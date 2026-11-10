@@ -1,10 +1,10 @@
 # LocationSpoofer
 
-**简体中文** | [English](README_EN.md)
+**简体中文** | [English](README_en.md)
 
 基于 LSPosed 的 Android 虚拟定位模块，同时模拟周边的 Wi-Fi、基站、蓝牙、卫星与计步数据，让位置和环境保持一致。
 
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](./LICENSE)
 [![Android](https://img.shields.io/badge/Android-13%2B-green.svg)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-purple.svg)](https://kotlinlang.org)
 [![libxposed](https://img.shields.io/badge/libxposed-API%20100%2B-purple.svg)](https://github.com/libxposed/api)
@@ -87,4 +87,4 @@ cd location-spoofer
 
 ## 协议
 
-本项目基于 [GNU General Public License v3.0](LICENSE) 协议开源。
+本项目采用 [GNU GPL v3.0 许可证](./LICENSE) 开源。

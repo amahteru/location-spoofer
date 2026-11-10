@@ -4,7 +4,7 @@
 
 An LSPosed module for location spoofing on Android that also simulates nearby Wi-Fi, cell towers, Bluetooth, satellites and step counts, so the location and its surroundings stay consistent.
 
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](./LICENSE)
 [![Android](https://img.shields.io/badge/Android-13%2B-green.svg)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-purple.svg)](https://kotlinlang.org)
 [![libxposed](https://img.shields.io/badge/libxposed-API%20100%2B-purple.svg)](https://github.com/libxposed/api)
@@ -87,4 +87,4 @@ This project is for learning, research and lawful development testing only. Do n
 
 ## License
 
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
+This project is licensed under the [GNU General Public License v3.0](./LICENSE).
