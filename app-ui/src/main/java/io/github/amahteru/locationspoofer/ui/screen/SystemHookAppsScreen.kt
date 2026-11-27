@@ -111,7 +111,9 @@ fun SystemHookAppsScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(bottom = AppSpacing.xl)
+            contentPadding = PaddingValues(
+                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + AppSpacing.xl
+            )
         ) {
             item {
                 Card(

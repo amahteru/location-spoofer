@@ -18,7 +18,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
@@ -26,6 +25,7 @@ import io.github.amahteru.locationspoofer.ui.components.AppMapView
 import io.github.amahteru.locationspoofer.ui.components.CollectedDataMenu
 import io.github.amahteru.locationspoofer.ui.components.CollectedLocationCard
 import io.github.amahteru.locationspoofer.ui.components.CollectedRouteCard
+import io.github.amahteru.locationspoofer.ui.components.EmptyState
 import io.github.amahteru.locationspoofer.ui.screen.managedata.ModernEditDataDialog
 import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDeleteConfirmDialog
 import io.github.amahteru.locationspoofer.ui.components.MapCoverageHelper
@@ -116,7 +116,9 @@ fun ManageDataScreen(
 
             if (manageDataUiState.isLoading) {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .navigationBarsPadding(),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
@@ -125,30 +127,14 @@ fun ManageDataScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(AppSpacing.xxl),
+                        .navigationBarsPadding(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
-                    ) {
-                        Icon(
-                            Icons.Rounded.Storage,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(48.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.no_data_collected),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Text(
-                            text = stringResource(R.string.manage_data_empty_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    EmptyState(
+                        icon = Icons.Rounded.Storage,
+                        title = stringResource(R.string.no_data_collected),
+                        description = stringResource(R.string.manage_data_empty_desc)
+                    )
                 }
             } else {
                 OutlinedCard(
@@ -186,7 +172,7 @@ fun ManageDataScreen(
                         start = AppSpacing.lg,
                         end = AppSpacing.lg,
                         top = AppSpacing.sm,
-                        bottom = AppSpacing.xl
+                        bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + AppSpacing.xl
                     ),
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
                 ) {

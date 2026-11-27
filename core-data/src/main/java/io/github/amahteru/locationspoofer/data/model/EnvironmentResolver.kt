@@ -62,7 +62,7 @@ object EnvironmentResolver {
         }
 
         val closestRecord = records.first()
-        val explicitWifiBssid = closestRecord.location?.selectedWifiBssid
+        val explicitWifiBssid = closestRecord.location.selectedWifiBssid
         val explicitWifi =
             if (explicitWifiBssid != null) {
                 closestRecord.wifis.find { it.device.bssid.equals(explicitWifiBssid, ignoreCase = true) }
@@ -162,7 +162,7 @@ object EnvironmentResolver {
             }
         }
 
-        val explicitCellKey = closestRecord.location?.selectedCellKey
+        val explicitCellKey = closestRecord.location.selectedCellKey
         val cellArr = JSONArray()
         val cellList = mutableListOf<JSONObject>()
         cellMap.forEach { (cellKey, rc) ->
@@ -209,7 +209,7 @@ object EnvironmentResolver {
             }
         }
 
-        val explicitBtAddress = closestRecord.location?.selectedBluetoothAddress
+        val explicitBtAddress = closestRecord.location.selectedBluetoothAddress
         val btArr = JSONArray()
         val btList = mutableListOf<JSONObject>()
         btMap.forEach { (address, rb) ->
