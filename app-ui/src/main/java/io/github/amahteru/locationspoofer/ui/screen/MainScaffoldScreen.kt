@@ -77,7 +77,7 @@ fun MainScaffoldScreen(
     uiState: AppState,
     @RawRes librariesRes: Int
 ) {
-    val pageCount = BottomTab.values().size
+    val pageCount = BottomTab.entries.size
     var selectedTab by remember { mutableIntStateOf(BottomTab.Location.ordinal) }
     var currentSubScreen by remember { mutableStateOf(MainSubScreen.None) }
     var activeSubScreen by remember { mutableStateOf(MainSubScreen.None) }
@@ -162,7 +162,7 @@ fun MainScaffoldScreen(
             },
             bottomBar = {
                 NavigationBar {
-                    BottomTab.values().forEachIndexed { index, tab ->
+                    BottomTab.entries.forEachIndexed { index, tab ->
                         val label = tab.getLabel()
                         NavigationBarItem(
                             selected = selectedTab == index,

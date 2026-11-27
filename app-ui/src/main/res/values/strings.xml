@@ -4,6 +4,7 @@
     <string name="map_type_standard">Standard</string>
     <string name="map_type_satellite">Satellite</string>
     <string name="map_type_3d">3D</string>
+    <string name="app_description">Location simulation module</string>
     <string name="current_location">Current location</string>
     <string name="cancel">Cancel</string>
     <string name="start_simulation">Start simulation</string>

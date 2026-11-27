@@ -177,6 +177,7 @@ fun ModernEditDataDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.surface,
             snackbarHost = { AppSnackbar.Host() },
             topBar = {
                 TopAppBar(
@@ -195,13 +196,16 @@ fun ModernEditDataDialog(
                     },
                     actions = {
                         TextButton(onClick = {
-            val parsedLat = latText.toDoubleOrNull() ?: item.location.lat
-            val parsedLng = lngText.toDoubleOrNull() ?: item.location.lng
-            onSave(parsedLat, parsedLng, placeName, remark, selectedWifiBssid, selectedBluetoothAddress, selectedCellKey)
+                            val parsedLat = latText.toDoubleOrNull() ?: item.location.lat
+                            val parsedLng = lngText.toDoubleOrNull() ?: item.location.lng
+                            onSave(parsedLat, parsedLng, placeName, remark, selectedWifiBssid, selectedBluetoothAddress, selectedCellKey)
                         }) {
                             Text(stringResource(R.string.save_changes))
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
                 )
             }
         ) { innerPadding ->
