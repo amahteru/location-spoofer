@@ -13,7 +13,7 @@ An LSPosed module for location spoofing on Android that also simulates nearby Wi
 
 **Location**
 - Fixed-point spoofing: pick a point on the map or search for a place.
-- Route spoofing: multi-point routes, optional real road planning through AMap, and 15-second stops at some intersections to imitate traffic lights. Runs as an automatic loop or under manual control with a floating joystick.
+- Route spoofing: multi-point routes with optional real road planning through AMap. Runs in "Auto loop" or "Manual joystick" mode, with an option to stop at the destination.
 - Speed presets: walking, running, cycling, driving, or a custom speed.
 - Motion realism: speed fluctuation, altitude variation, cadence changes, and optional slight position jitter.
 
@@ -60,11 +60,11 @@ Building requires JDK 17 and the Android SDK (API 37). Map keys are not included
 ## Usage
 
 1. Grant LocationSpoofer root access in your root manager.
-2. Enable the module in LSPosed and set its scope: for the scoped scheme, select the apps to spoof (for example WeChat, DingTalk, Chaoxing, AMap), then force-stop those apps or reboot; for the global scheme, select System Framework, Phone and Bluetooth, reboot, then pick target apps or enable global mode under "System-level simulation" on the **Features** tab.
+2. Enable the module in LSPosed and set its scope: for the scoped scheme, select the apps to spoof (for example WeChat, DingTalk, Chaoxing, AMap), then force-stop those apps or reboot; for the global scheme, select System Framework, Phone and Bluetooth, reboot, then pick target apps or enable global mode under "System simulation" on the **Features** tab.
 3. **Location** tab: choose a position, tap "Simulate here", select the Wi-Fi, cell and Bluetooth data to simulate under "Simulation options", then tap "Start simulation".
-4. **Route** tab: add waypoints, choose the run mode and speed, then tap "Start route simulation".
+4. **Route** tab: add waypoints, choose the run mode and speed, then tap "Start route".
 5. **Features** tab: "Collect local data", "Manage collected data", "Import & export data".
-6. **Info** tab: map settings, motion realism, root solution, background keep-alive and more.
+6. **Settings** tab: Map settings, Motion realism, Root & framework, Background keep-alive and more.
 
 Starting a simulation restarts the target apps by default so the new configuration takes effect immediately; you can turn this off under "Simulation options".
 
