@@ -50,7 +50,6 @@ fun SignatureAuthScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.env_and_signature),
-        subtitle = stringResource(R.string.api_key_binding_desc),
         onBack = onClose
     ) {
         Card(modifier = Modifier.fillMaxWidth()) {

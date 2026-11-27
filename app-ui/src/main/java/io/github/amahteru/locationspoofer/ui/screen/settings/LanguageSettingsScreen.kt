@@ -37,7 +37,6 @@ fun LanguageSettingsScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.select_language),
-        subtitle = stringResource(R.string.switch_language_desc),
         onBack = onClose
     ) {
         Card(modifier = Modifier.fillMaxWidth()) {

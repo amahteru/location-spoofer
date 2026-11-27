@@ -138,7 +138,6 @@ private fun VendorSchemeContent(
 ) {
     SubPageScaffold(
         title = stringResource(R.string.system_adaptation_title),
-        subtitle = null,
         onBack = onClose
     ) {
         DeviceAdaptationCard(markdown)

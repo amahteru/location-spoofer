@@ -33,10 +33,8 @@
     <string name="close">Close</string>
     <string name="delete">Delete</string>
     <string name="root_solution_title">Root &amp; framework</string>
-    <string name="root_solution_desc">Test the connection and restart target apps</string>
     <string name="overlay_permission_required">Allow “Display over other apps”, then open the floating joystick again</string>
     <string name="motion_realism_title">Motion realism</string>
-    <string name="motion_realism_desc">Make motion data look more human</string>
     <string name="realism_level_title">Randomness</string>
     <string name="realism_level_desc">Varies cadence, altitude and sensor data</string>
     <string name="realism_level_off">Off</string>
@@ -139,8 +137,6 @@
     <string name="tab_features">Features</string>
     <string name="tab_info">Settings</string>
     <string name="features_tab_title">Features</string>
-    <string name="features_tab_desc">Tools and local environment data</string>
-    <string name="info_tab_desc">Preferences, updates and environment</string>
     <string name="about_title">About</string>
     <string name="about_version_format">Version %1$s</string>
     <string name="about_github_desc">Source code and releases</string>
@@ -192,7 +188,6 @@
     <string name="real_road_matching_desc">Follow real city roads automatically</string>
     <string name="start_route_simulation">Start route simulation</string>
     <string name="software_update">Software update</string>
-    <string name="software_update_desc">Check for the latest build from GitHub Actions</string>
     <string name="checking_latest_release">Checking for updates…</string>
     <string name="check_failed_network">Check failed. Please check your network connection</string>
     <string name="new_version_found_format">New build %s</string>
@@ -215,7 +210,6 @@
     <string name="github_token_unset">Not set</string>
     <string name="github_token_set">Set</string>
     <string name="current_version_format">Current version %s</string>
-    <string name="total_collected_data_count">Records collected: %d</string>
     <string name="manage_data_empty_desc">Data collected from the Features tab appears here</string>
     <string name="delete_data_title">Delete collected data</string>
     <string name="delete_data_confirm_format">Delete “%s”? Its Wi-Fi, cell and Bluetooth data will also be removed and can’t be restored.</string>
@@ -225,25 +219,20 @@
     <string name="set_place_name_hint">e.g. Office, Home</string>
     <string name="add_remark_hint">Add a note…</string>
     <string name="save_changes">Save changes</string>
-    <string name="switch_language_desc">Change the app display language</string>
-    <string name="map_engine_and_keys">Choose the map engine and custom API keys</string>
     <string name="current_engine">Current engine</string>
     <string name="engine_auto_short">Auto</string>
     <string name="engine_amap_short">AMap</string>
     <string name="engine_baidu_short">Baidu</string>
     <string name="engine_google_short">Google</string>
     <string name="env_and_signature">Environment &amp; signature</string>
-    <string name="api_key_binding_desc">Used to apply for map platform API keys</string>
     <string name="reading_signature">Reading signature…</string>
     <string name="background_keep_alive_title">Background simulation &amp; keep-alive</string>
-    <string name="background_keep_alive_desc">Keep simulating in the background or when locked</string>
     <string name="ignore_battery_optimizations_title">Ignore battery optimization</string>
     <string name="ignore_battery_optimizations_desc">Keeps simulation running when locked or in the background</string>
     <string name="go_to_settings">Settings</string>
     <string name="app_info_settings_title">Autostart &amp; permissions</string>
     <string name="app_info_settings_desc">Enable autostart and remove battery restrictions</string>
     <string name="env_datasource_tokens_title">Data source API keys</string>
-    <string name="env_datasource_tokens_desc">Used to look up nearby Wi-Fi and cell signals online</string>
     <string name="map_layers">Map layers</string>
     <string name="local_collected_datasource">Local collected data</string>
     <string name="layers_and_engine_title">Layers &amp; map engine</string>
@@ -471,8 +460,6 @@
     <string name="hook_state_not_found">Class not found</string>
     <string name="hook_state_pending">Waiting for service</string>
     <string name="hook_status_absent_methods">Not present on this system: %1$s</string>
-    <string name="hook_status_adapter_auto">Adapter: %1$s (auto)</string>
-    <string name="hook_status_adapter_manual">Adapter: %1$s (manual)</string>
     <string name="hook_status_config">Config in use: %1$s (updated %2$s)</string>
     <string name="hook_status_config_none">No config file could be read</string>
     <string name="hook_status_debug_dump">Dump system services on boot</string>
@@ -487,10 +474,6 @@
     <string name="hook_status_updated_at">Updated at %1$s</string>
     <string name="no_hooked_apps">No hooked target apps</string>
     <string name="progress_refresh">Refresh</string>
-    <string name="progress_source_bundled">Offline: showing the progress bundled with this version</string>
-    <string name="progress_source_cache">Offline: showing the progress fetched last time</string>
-    <string name="progress_source_loading">Fetching the latest progress…</string>
-    <string name="progress_source_remote">Showing the latest progress from the repository</string>
     <string name="progress_status_broken">Not working</string>
     <string name="progress_status_partial">Partially working</string>
     <string name="progress_status_unverified">Unverified</string>
@@ -501,7 +484,6 @@
     <string name="selected_count_format">Selected (%d)</string>
     <string name="system_adaptation_title">System adaptation</string>
     <string name="system_hook_apps_card_desc">Simulate all apps, or only the selected ones</string>
-    <string name="system_hook_apps_subtitle">Takes over location and radio data in system processes</string>
     <string name="system_hook_apps_title">System-level simulation</string>
     <string name="system_hook_apps_warning" formatted="false">The global scheme intercepts location, satellite, Wi-Fi, cell and Bluetooth data in the System Framework, Phone and Bluetooth processes, with no hook code inside target apps. Select these three in the LSPosed scope; target apps do not need to be selected.</string>
     <string name="system_hook_clear_all">Clear selection</string>

@@ -34,7 +34,6 @@ fun BackgroundKeepAliveScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.background_keep_alive_title),
-        subtitle = stringResource(R.string.background_keep_alive_desc),
         onBack = onClose
     ) {
         Card(modifier = Modifier.fillMaxWidth()) {

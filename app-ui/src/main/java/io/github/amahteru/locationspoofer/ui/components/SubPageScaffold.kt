@@ -14,7 +14,6 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 fun SubPageScaffold(
     title: String,
     onBack: () -> Unit,
-    subtitle: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
@@ -23,7 +22,7 @@ fun SubPageScaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Box(modifier = Modifier.statusBarsPadding()) {
-                AppTopBar(title = title, onBack = onBack, subtitle = subtitle, actions = actions)
+                AppTopBar(title = title, onBack = onBack, actions = actions)
             }
         }
     ) { innerPadding ->

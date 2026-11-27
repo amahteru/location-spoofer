@@ -57,7 +57,6 @@ fun UpdateScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.software_update),
-        subtitle = stringResource(R.string.software_update_desc),
         onBack = onBack
     ) {
         CurrentVersionHeroCard(

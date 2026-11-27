@@ -37,7 +37,6 @@ fun EnvTokensScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.env_datasource_tokens_title),
-        subtitle = stringResource(R.string.env_datasource_tokens_desc),
         onBack = onClose
     ) {
         AppCard(

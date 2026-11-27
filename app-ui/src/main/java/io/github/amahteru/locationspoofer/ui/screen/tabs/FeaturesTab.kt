@@ -117,8 +117,7 @@ fun FeaturesTab(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             AppRootTopBar(
-                title = stringResource(R.string.features_tab_title),
-                subtitle = stringResource(R.string.features_tab_desc)
+                title = stringResource(R.string.features_tab_title)
             )
 
             LazyColumn(

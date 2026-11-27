@@ -50,16 +50,9 @@ fun HookStatusScreen(
 ) {
     BackHandler(onBack = onClose)
     val boot = remember(reports) { bootTimeMs() }
-    val vendorReport = reports.values.firstOrNull { it != null && !it.isStale(boot) }
 
     SubPageScaffold(
         title = stringResource(R.string.hook_status_title),
-        subtitle = vendorReport?.let {
-            stringResource(
-                if (it.manualVendor) R.string.hook_status_adapter_manual else R.string.hook_status_adapter_auto,
-                it.vendorId
-            )
-        },
         onBack = onClose,
         actions = {
             Crossfade(targetState = loading, animationSpec = AppMotion.defaultEffectsSpec(), label = "refresh_loading") { isLoading ->

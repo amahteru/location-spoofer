@@ -51,7 +51,6 @@ fun MapEngineSettingsScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.map_config),
-        subtitle = stringResource(R.string.map_engine_and_keys),
         onBack = onClose
     ) {
         SectionTitle(stringResource(R.string.current_engine))

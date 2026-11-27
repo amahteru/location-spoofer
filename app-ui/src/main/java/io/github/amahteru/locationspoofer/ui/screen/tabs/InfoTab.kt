@@ -125,8 +125,7 @@ fun InfoTab(
             .background(MaterialTheme.colorScheme.background)
     ) {
         AppRootTopBar(
-            title = stringResource(R.string.tab_info),
-            subtitle = stringResource(R.string.info_tab_desc)
+            title = stringResource(R.string.tab_info)
         )
 
         LazyColumn(

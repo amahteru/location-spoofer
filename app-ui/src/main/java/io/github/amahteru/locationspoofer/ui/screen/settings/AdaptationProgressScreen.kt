@@ -37,14 +37,6 @@ fun AdaptationProgressScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.adaptation_progress_title),
-        subtitle = stringResource(
-            when {
-                loading -> R.string.progress_source_loading
-                document.origin == AdaptationProgressSource.Origin.REMOTE -> R.string.progress_source_remote
-                document.origin == AdaptationProgressSource.Origin.CACHE -> R.string.progress_source_cache
-                else -> R.string.progress_source_bundled
-            }
-        ),
         onBack = onClose,
         actions = {
             Crossfade(targetState = loading, animationSpec = AppMotion.defaultEffectsSpec(), label = "refresh_loading") { isLoading ->

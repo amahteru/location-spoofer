@@ -37,10 +37,8 @@
     <string name="close">关闭</string>
     <string name="delete">删除</string>
     <string name="root_solution_title">Root 与框架</string>
-    <string name="root_solution_desc">测试连接与重启目标应用</string>
     <string name="overlay_permission_required">请允许「显示在其他应用上层」，然后再次打开悬浮摇杆</string>
     <string name="motion_realism_title">运动真实度</string>
-    <string name="motion_realism_desc">让速度和海拔变化更接近真人</string>
     <string name="realism_level_title">随机强度</string>
     <string name="realism_level_desc">控制步频、海拔与传感器的起伏</string>
     <string name="realism_level_off">关</string>
@@ -137,8 +135,6 @@
     <string name="tab_features">功能</string>
     <string name="tab_info">设置</string>
     <string name="features_tab_title">功能</string>
-    <string name="features_tab_desc">管理工具与本地环境数据</string>
-    <string name="info_tab_desc">偏好、更新与运行环境</string>
     <string name="about_title">关于</string>
     <string name="about_version_format">版本 %1$s</string>
     <string name="about_github_desc">查看源代码与发布记录</string>
@@ -190,7 +186,6 @@
     <string name="real_road_matching_desc">自动计算并贴合城市真实行车道路</string>
     <string name="start_route_simulation">开始路线模拟</string>
     <string name="software_update">软件更新</string>
-    <string name="software_update_desc">检查 GitHub Actions 上的最新构建</string>
     <string name="checking_latest_release">正在检查更新…</string>
     <string name="check_failed_network">检查失败，请检查网络连接</string>
     <string name="new_version_found_format">发现新构建 %s</string>
@@ -213,7 +208,6 @@
     <string name="github_token_unset">未设置</string>
     <string name="github_token_set">已设置</string>
     <string name="current_version_format">当前版本 %s</string>
-    <string name="total_collected_data_count">共 %d 条采集数据</string>
     <string name="manage_data_empty_desc">在「功能」页采集的数据会显示在这里</string>
     <string name="delete_data_title">删除采集数据</string>
     <string name="delete_data_confirm_format">确定要删除「%s」吗？该位置附带的 Wi-Fi、基站与蓝牙数据将一并删除且无法恢复。</string>
@@ -223,25 +217,20 @@
     <string name="set_place_name_hint">如：教学楼、宿舍</string>
     <string name="add_remark_hint">添加自定义备注说明…</string>
     <string name="save_changes">保存更改</string>
-    <string name="switch_language_desc">切换应用界面显示语言</string>
-    <string name="map_engine_and_keys">选择地图引擎与自定义 API 密钥</string>
     <string name="current_engine">当前引擎</string>
     <string name="engine_auto_short">自动</string>
     <string name="engine_amap_short">高德</string>
     <string name="engine_baidu_short">百度</string>
     <string name="engine_google_short">谷歌</string>
     <string name="env_and_signature">运行环境与签名</string>
-    <string name="api_key_binding_desc">用于申请第三方地图平台的 API 密钥</string>
     <string name="reading_signature">正在读取签名…</string>
     <string name="background_keep_alive_title">后台持续模拟与保活</string>
-    <string name="background_keep_alive_desc">切到后台或锁屏后继续模拟</string>
     <string name="ignore_battery_optimizations_title">忽略电池优化</string>
     <string name="ignore_battery_optimizations_desc">防止锁屏或切后台时被冻结</string>
     <string name="go_to_settings">设置</string>
     <string name="app_info_settings_title">自启动与后台权限</string>
     <string name="app_info_settings_desc">开启自启动并取消省电限制</string>
     <string name="env_datasource_tokens_title">环境数据源密钥</string>
-    <string name="env_datasource_tokens_desc">用于在线检索周边 Wi-Fi 与基站信号</string>
     <string name="map_layers">地图图层</string>
     <string name="local_collected_datasource">本地采集数据源</string>
     <string name="layers_and_engine_title">图层与引擎设置</string>
@@ -470,8 +459,6 @@
     <string name="hook_state_not_found">未找到类</string>
     <string name="hook_state_pending">等待服务启动</string>
     <string name="hook_status_absent_methods">本系统没有的方法名：%1$s</string>
-    <string name="hook_status_adapter_auto">适配器：%1$s（自动识别）</string>
-    <string name="hook_status_adapter_manual">适配器：%1$s（手动指定）</string>
     <string name="hook_status_config">读取的配置：%1$s（%2$s 更新）</string>
     <string name="hook_status_config_none">没有读到配置文件</string>
     <string name="hook_status_debug_dump">开机时转储系统服务结构</string>
@@ -486,10 +473,6 @@
     <string name="hook_status_updated_at">更新于 %1$s</string>
     <string name="no_hooked_apps">暂无已 Hook 的目标应用</string>
     <string name="progress_refresh">刷新</string>
-    <string name="progress_source_bundled">暂时无法联网，显示的是安装包内置的进度</string>
-    <string name="progress_source_cache">暂时无法联网，显示的是上次获取的进度</string>
-    <string name="progress_source_loading">正在获取最新进度…</string>
-    <string name="progress_source_remote">已获取仓库中的最新进度</string>
     <string name="progress_status_broken">实测不可用</string>
     <string name="progress_status_partial">部分可用</string>
     <string name="progress_status_unverified">未验证</string>
@@ -500,7 +483,6 @@
     <string name="selected_count_format">已选（%d）</string>
     <string name="system_adaptation_title">系统适配</string>
     <string name="system_hook_apps_card_desc">模拟所有应用，或只模拟选中的应用</string>
-    <string name="system_hook_apps_subtitle">在系统进程中接管定位与无线环境</string>
     <string name="system_hook_apps_title">系统级模拟</string>
     <string name="system_hook_apps_warning" formatted="false">全局方案在系统框架、电话、蓝牙进程中拦截定位、卫星、Wi-Fi、基站与蓝牙数据，目标应用进程内没有 Hook 代码。LSPosed 作用域勾选这三项即可，无需勾选目标应用。</string>
     <string name="system_hook_clear_all">清空已选</string>

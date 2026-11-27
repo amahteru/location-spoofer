@@ -47,7 +47,6 @@ fun MotionRealismScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.motion_realism_title),
-        subtitle = stringResource(R.string.motion_realism_desc),
         onBack = onClose
     ) {
         RealismLevelCard(uiState) { viewModel.setRealismLevel(it) }

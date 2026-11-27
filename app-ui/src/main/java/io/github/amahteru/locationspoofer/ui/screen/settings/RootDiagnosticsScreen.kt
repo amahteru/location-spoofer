@@ -41,7 +41,6 @@ fun RootDiagnosticsScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.root_solution_title),
-        subtitle = stringResource(R.string.root_solution_desc),
         onBack = onClose
     ) {
         Card(modifier = Modifier.fillMaxWidth()) {

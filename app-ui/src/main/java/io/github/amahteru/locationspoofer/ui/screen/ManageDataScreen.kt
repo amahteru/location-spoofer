@@ -103,7 +103,6 @@ fun ManageDataScreen(
         ) {
             AppTopBar(
                 title = stringResource(R.string.title_manage_data),
-                subtitle = stringResource(R.string.total_collected_data_count, (dataList.size + collectionRoutes.size)),
                 onBack = onClose,
                 actions = {
                     IconButton(

@@ -103,7 +103,6 @@ fun SystemHookAppsScreen(
     ) {
         AppTopBar(
             title = stringResource(R.string.system_hook_apps_title),
-            subtitle = stringResource(R.string.system_hook_apps_subtitle),
             onBack = onBack
         )
 
