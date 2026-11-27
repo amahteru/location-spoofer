@@ -251,11 +251,6 @@ fun ModernEditDataDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                Text(
-                    text = stringResource(R.string.edit_coordinates_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
                     StatusLabel(text = "${wifiList.size} Wi-Fi", icon = Icons.Rounded.Wifi, tone = LabelTone.Primary)
                     StatusLabel(text = "${cellList.size} ${stringResource(R.string.tag_cell)}", icon = Icons.Rounded.CellTower, tone = LabelTone.Warning)

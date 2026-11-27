@@ -175,17 +175,12 @@
     <string name="route_sim_settings">Route settings</string>
     <string name="run_mode">Run mode</string>
     <string name="loop_auto_cruise">Auto loop</string>
-    <string name="loop_auto_cruise_desc">Move automatically along the route</string>
     <string name="joystick_manual_control">Manual joystick</string>
-    <string name="joystick_manual_control_desc">Show a floating joystick to steer from any app</string>
     <string name="cruise_speed">Cruise speed</string>
     <string name="custom_speed">Custom speed</string>
     <string name="pace_format">Pace: %s</string>
     <string name="stop_at_destination_title">Stop at destination</string>
-    <string name="stop_at_destination_desc_on">Stay at the destination</string>
-    <string name="stop_at_destination_desc_off">Loop along the route</string>
     <string name="real_road_matching">Snap to roads</string>
-    <string name="real_road_matching_desc">Follow real city roads automatically</string>
     <string name="start_route_simulation">Start route</string>
     <string name="software_update">Software update</string>
     <string name="checking_latest_release">Checking for updates…</string>
@@ -251,7 +246,6 @@
     <string name="altitude_variation">Variation</string>
     <string name="altitude_variation_off">Fixed</string>
     <string name="altitude_variation_value">±%1$d m</string>
-    <string name="altitude_variation_desc" formatted="false">Follows terrain gently, slopes under 8%</string>
     <string name="satellite_count">Satellite count</string>
     <string name="tag_bluetooth">Bluetooth</string>
     <string name="tag_cell">Cell</string>
@@ -340,7 +334,6 @@
     <string name="delete_bt_confirm">Delete Bluetooth device “%1$s”?</string>
     <string name="save_bt">Save</string>
     <string name="edit_coordinates_title">Point coordinates</string>
-    <string name="edit_coordinates_desc">Reuse this point’s Wi-Fi, cell, and Bluetooth data at the new coordinates</string>
     <string name="export_select_title">Select what to export</string>
     <string name="import_select_title">Select what to import</string>
     <string name="export_action">Export</string>
@@ -350,7 +343,6 @@
     <string name="category_saved_routes">Favorite routes</string>
     <string name="category_app_settings">App settings</string>
     <string name="category_api_keys">API keys</string>
-    <string name="category_api_keys_warning">Personal credentials. Don’t include them when sharing with others</string>
     <string name="category_with_count">%1$s (%2$d)</string>
     <string name="category_empty">Nothing to include</string>
     <string name="import_parse_failed">Couldn’t read this file. Pick a valid backup</string>
@@ -362,7 +354,6 @@
     <string name="search_failed">Search failed. Check your network and try again</string>
     <string name="remove_from_favorites">Remove from favorites</string>
     <string name="env_simulation_section">Environment simulation</string>
-    <string name="enable_slight_jitter_desc">Adds natural GPS drift</string>
     <string name="refresh_data">Refresh</string>
     <string name="collection_save_failed">Couldn’t save collected data. Collection stopped</string>
     <string name="root_test_item_framework">Framework connected</string>

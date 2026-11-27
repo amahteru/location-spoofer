@@ -73,7 +73,6 @@ fun ImportExportSelectionDialog(
                 SelectionRow(
                     label = stringResource(R.string.category_api_keys),
                     count = counts.apiKeys,
-                    warning = stringResource(R.string.category_api_keys_warning),
                     checked = selection.apiKeys,
                     onCheckedChange = { selection = selection.copy(apiKeys = it) }
                 )
@@ -98,7 +97,6 @@ private fun SelectionRow(
     count: Int,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    warning: String? = null,
     showCount: Boolean = true
 ) {
     val enabled = count > 0
@@ -130,13 +128,7 @@ private fun SelectionRow(
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
             )
-            if (warning != null) {
-                Text(
-                    text = warning,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (enabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                )
-            } else if (!enabled) {
+            if (!enabled) {
                 Text(
                     text = stringResource(R.string.category_empty),
                     style = MaterialTheme.typography.bodySmall,

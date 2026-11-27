@@ -71,13 +71,6 @@ fun RouteConfigDialog(
                     }
                 }
             }
-            Text(
-                text = stringResource(
-                    if (uiState.routeRunMode == RouteRunMode.LOOP) R.string.loop_auto_cruise_desc else R.string.joystick_manual_control_desc
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
 
             SectionLabel(stringResource(R.string.cruise_speed))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
@@ -152,9 +145,6 @@ fun RouteConfigDialog(
             SwitchListItem(
                 modifier = Modifier.listItemBleed(),
                 title = stringResource(R.string.stop_at_destination_title),
-                summary = stringResource(
-                    if (uiState.stopAtDestination) R.string.stop_at_destination_desc_on else R.string.stop_at_destination_desc_off
-                ),
                 checked = uiState.stopAtDestination,
                 onCheckedChange = onStopAtDestinationChange
             )
@@ -169,7 +159,6 @@ fun RouteConfigDialog(
             SwitchListItem(
                 modifier = Modifier.listItemBleed(),
                 title = stringResource(R.string.real_road_matching),
-                summary = stringResource(R.string.real_road_matching_desc),
                 checked = uiState.useRealRoute,
                 onCheckedChange = onUseRealRouteChange
             )
@@ -201,7 +190,6 @@ fun RouteConfigDialog(
             SwitchListItem(
                 modifier = Modifier.listItemBleed(),
                 title = stringResource(R.string.enable_slight_jitter),
-                summary = stringResource(R.string.enable_slight_jitter_desc),
                 icon = Icons.Rounded.GraphicEq,
                 checked = uiState.enableJitter,
                 onCheckedChange = { onToggleJitter() }
