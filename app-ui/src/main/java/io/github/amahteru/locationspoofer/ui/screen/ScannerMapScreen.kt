@@ -85,7 +85,7 @@ fun ScannerMapScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         AppMapView(
             mapEngine = uiState.mapEngine,

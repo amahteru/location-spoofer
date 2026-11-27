@@ -128,7 +128,7 @@ fun InfoTab(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         AppRootTopBar(title = stringResource(R.string.tab_info))
 

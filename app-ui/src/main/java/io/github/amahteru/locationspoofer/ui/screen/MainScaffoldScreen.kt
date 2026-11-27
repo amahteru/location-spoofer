@@ -154,7 +154,7 @@ fun MainScaffoldScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = MaterialTheme.colorScheme.surface,
             snackbarHost = {
                 AppSnackbar.Host(
                     Modifier.padding(bottom = AppSnackbar.bottomInset)

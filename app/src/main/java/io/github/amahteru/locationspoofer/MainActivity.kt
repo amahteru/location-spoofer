@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.ui.screen.LanguageSelectionScreen
@@ -82,10 +81,6 @@ class MainActivity : ComponentActivity() {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 if (!uiState.isInitializing) SideEffect { isContentReady = true }
                 val isDark = isSystemInDarkTheme()
-                val baseDensity = LocalDensity.current
-                val appDensity = remember(baseDensity.density, baseDensity.fontScale) {
-                    Density(baseDensity.density, baseDensity.fontScale.coerceAtMost(1.15f))
-                }
 
                 val context = LocalContext.current
                 val wrappedContext = remember(uiState.currentLanguage) {
@@ -101,13 +96,12 @@ class MainActivity : ComponentActivity() {
 
                 CompositionLocalProvider(
                     LocalContext provides wrappedContext,
-                    LocalConfiguration provides configuration,
-                    LocalDensity provides appDensity
+                    LocalConfiguration provides configuration
                 ) {
                     AppTheme(isDark = isDark) {
                         Surface(
                             modifier = Modifier.fillMaxSize(),
-                            color = MaterialTheme.colorScheme.background
+                            color = MaterialTheme.colorScheme.surface
                         ) {
                             MainScreen(
                                 viewModel = viewModel,

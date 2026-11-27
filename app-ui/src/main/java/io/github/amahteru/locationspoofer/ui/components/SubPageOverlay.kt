@@ -21,7 +21,7 @@ fun SubPageOverlay(visible: Boolean, content: @Composable () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.surface)
         ) {
             content()
         }

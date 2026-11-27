@@ -167,7 +167,7 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { AppSnackbar.Host() },
         bottomBar = {
             Button(
@@ -216,7 +216,7 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
                 Text(
                     text = stringResource(R.string.permission_setup_title),
                     style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
                 Text(

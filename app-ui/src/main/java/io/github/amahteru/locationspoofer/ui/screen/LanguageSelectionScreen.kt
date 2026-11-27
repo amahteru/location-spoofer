@@ -17,7 +17,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
@@ -34,7 +33,6 @@ val LANGUAGES = listOf(
 
 @Composable
 fun LanguageSelectionScreen(viewModel: MainViewModel) {
-    val context = LocalContext.current
     val systemLocale = LocalLocale.current.platformLocale.language
 
     val defaultLang = when {
@@ -47,7 +45,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.surface)
             .safeDrawingPadding()
             .padding(start = AppSpacing.lg, top = AppSpacing.xl, end = AppSpacing.lg, bottom = AppSpacing.md),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -77,7 +75,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
             Text(
                 text = "Select Language / 选择语言",
                 style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
 
