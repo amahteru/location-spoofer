@@ -6,7 +6,6 @@ import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationPanelState
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddLocationAlt
@@ -22,11 +21,9 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
@@ -160,6 +157,11 @@ fun MainScaffoldScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = {
+                AppSnackbar.Host(
+                    Modifier.padding(bottom = AppSnackbar.bottomInset)
+                )
+            },
             bottomBar = {
                 NavigationBar {
                     BottomTab.values().forEachIndexed { index, tab ->
@@ -388,13 +390,6 @@ fun MainScaffoldScreen(
                 }
             }
         }
-
-        AppSnackbar.Host(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(bottom = if (currentSubScreen == MainSubScreen.None) 80.dp + AppSnackbar.bottomInset else 0.dp)
-        )
 
         if (showStartupUpdateDialog && latestBuild != null) {
             StartupUpdateDialog(

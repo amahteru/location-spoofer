@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.MapControlButton
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.PauseCircle
@@ -211,8 +212,16 @@ fun ScannerMapScreen(
             Icon(Icons.Rounded.MyLocation, contentDescription = stringResource(R.string.collection_route_center),
                 tint = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.Center).size(32.dp))
         }
-        CollectionRouteControls(viewModel, uiState, mapController,
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = AppSpacing.lg))
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = AppSpacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            AppSnackbar.Host()
+            CollectionRouteControls(viewModel, uiState, mapController)
+        }
     }
 
     if (showMapTypeDialog) {

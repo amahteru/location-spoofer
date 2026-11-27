@@ -99,7 +99,7 @@ fun RouteTab(
 
     val density = LocalDensity.current
     val bottomActionHeightDp = with(density) { bottomActionHeightPx.toDp() }
-    AppSnackbar.BottomInset(bottomActionHeightDp)
+    AppSnackbar.BottomInset(bottomActionHeightDp + AppSpacing.sm)
 
     LaunchedEffect(mapController, uiState.mapType, isActive) {
         if (!isActive) return@LaunchedEffect

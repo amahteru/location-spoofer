@@ -25,6 +25,7 @@ fun SubPageLayout(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
+        snackbarHost = { AppSnackbar.Host() },
         topBar = {
             AppTopBar(
                 title = title,
