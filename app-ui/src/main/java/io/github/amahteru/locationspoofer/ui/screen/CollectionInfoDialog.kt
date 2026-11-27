@@ -42,7 +42,6 @@ fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
         initialRemark = record.remark,
         saving = uiState.isSavingCollectionInfo,
         nameRequired = false,
-        description = stringResource(R.string.collection_info_description),
         dismissLabel = stringResource(R.string.collection_info_skip),
         onDismiss = viewModel::skipCollectionInfo,
         onSave = { name, remark -> viewModel.saveCollectionInfo(record.id, name, remark) }
@@ -67,7 +66,6 @@ fun CollectionRouteInfoDialog(route: CollectionRouteRecord, saving: Boolean, edi
         initialRemark = route.remark,
         saving = saving,
         nameRequired = true,
-        description = if (editing) null else stringResource(R.string.collection_info_description),
         dismissLabel = stringResource(if (editing) R.string.cancel else R.string.collection_info_skip),
         onDismiss = onDismiss,
         onSave = onSave
@@ -84,7 +82,6 @@ private fun CollectionDetailsDialog(
     initialRemark: String,
     saving: Boolean,
     nameRequired: Boolean,
-    description: String?,
     dismissLabel: String,
     onDismiss: () -> Unit,
     onSave: (String, String) -> Unit,
@@ -102,7 +99,6 @@ private fun CollectionDetailsDialog(
                 modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
             ) {
-                if (description != null) Text(description)
                 details()
                 OutlinedTextField(
                     value = name,

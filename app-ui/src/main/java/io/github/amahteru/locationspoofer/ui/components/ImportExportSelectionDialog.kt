@@ -39,47 +39,44 @@ fun ImportExportSelectionDialog(
             Text(stringResource(if (isExport) R.string.export_select_title else R.string.import_select_title))
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                Text(stringResource(if (isExport) R.string.export_select_desc else R.string.import_select_desc))
-                Column(
-                    modifier = Modifier
-                        .heightIn(max = 380.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
-                ) {
-                    SelectionRow(
-                        label = stringResource(R.string.category_collected_data),
-                        count = counts.locations,
-                        checked = selection.locations,
-                        onCheckedChange = { selection = selection.copy(locations = it) }
-                    )
-                    SelectionRow(
-                        label = stringResource(R.string.category_saved_locations),
-                        count = counts.savedLocations,
-                        checked = selection.savedLocations,
-                        onCheckedChange = { selection = selection.copy(savedLocations = it) }
-                    )
-                    SelectionRow(
-                        label = stringResource(R.string.category_saved_routes),
-                        count = counts.savedRoutes,
-                        checked = selection.savedRoutes,
-                        onCheckedChange = { selection = selection.copy(savedRoutes = it) }
-                    )
-                    SelectionRow(
-                        label = stringResource(R.string.category_app_settings),
-                        count = counts.settings,
-                        showCount = false,
-                        checked = selection.settings,
-                        onCheckedChange = { selection = selection.copy(settings = it) }
-                    )
-                    SelectionRow(
-                        label = stringResource(R.string.category_api_keys),
-                        count = counts.apiKeys,
-                        warning = stringResource(R.string.category_api_keys_warning),
-                        checked = selection.apiKeys,
-                        onCheckedChange = { selection = selection.copy(apiKeys = it) }
-                    )
-                }
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 380.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
+            ) {
+                SelectionRow(
+                    label = stringResource(R.string.category_collected_data),
+                    count = counts.locations,
+                    checked = selection.locations,
+                    onCheckedChange = { selection = selection.copy(locations = it) }
+                )
+                SelectionRow(
+                    label = stringResource(R.string.category_saved_locations),
+                    count = counts.savedLocations,
+                    checked = selection.savedLocations,
+                    onCheckedChange = { selection = selection.copy(savedLocations = it) }
+                )
+                SelectionRow(
+                    label = stringResource(R.string.category_saved_routes),
+                    count = counts.savedRoutes,
+                    checked = selection.savedRoutes,
+                    onCheckedChange = { selection = selection.copy(savedRoutes = it) }
+                )
+                SelectionRow(
+                    label = stringResource(R.string.category_app_settings),
+                    count = counts.settings,
+                    showCount = false,
+                    checked = selection.settings,
+                    onCheckedChange = { selection = selection.copy(settings = it) }
+                )
+                SelectionRow(
+                    label = stringResource(R.string.category_api_keys),
+                    count = counts.apiKeys,
+                    warning = stringResource(R.string.category_api_keys_warning),
+                    checked = selection.apiKeys,
+                    onCheckedChange = { selection = selection.copy(apiKeys = it) }
+                )
             }
         },
         confirmButton = {

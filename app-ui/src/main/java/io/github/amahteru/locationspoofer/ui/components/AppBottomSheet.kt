@@ -15,7 +15,6 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 fun AppBottomSheet(
     title: String,
     onDismiss: () -> Unit,
-    subtitle: String? = null,
     skipPartiallyExpanded: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
@@ -34,19 +33,14 @@ fun AppBottomSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = AppSpacing.screenMargin, end = AppSpacing.md, bottom = AppSpacing.sm),
+                        .padding(start = AppSpacing.screenMargin, end = AppSpacing.md, bottom = AppSpacing.md),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = title, style = MaterialTheme.typography.titleLarge)
-                        if (subtitle != null) {
-                            Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f)
+                    )
                     actions()
                 }
                 content()

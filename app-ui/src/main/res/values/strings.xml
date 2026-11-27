@@ -95,7 +95,6 @@
     <string name="import_merge_success">Imported and merged</string>
     <string name="confirm">Confirm</string>
     <string name="custom_coordinate_title">Custom coordinates</string>
-    <string name="custom_coord_desc">Enter coordinates to move the map</string>
     <string name="env_map_scan">Collect local data</string>
     <string name="scanning_reference_points">Collecting · %1$d pts</string>
     <string name="view_heatmap_start_scan">Collect Wi-Fi, cell and Bluetooth signals</string>
@@ -165,7 +164,6 @@
     <string name="planning_route_trajectory">Planning route…</string>
     <string name="bookmark_current_route">Favorite this route</string>
     <string name="selected_waypoints_count">%d waypoints</string>
-    <string name="total_saved_routes">%d routes</string>
     <string name="add_points_save_hint">Add waypoints, then tap “Favorite” to save the route</string>
     <string name="add_start_point">Start point</string>
     <string name="add_nth_point">Waypoint %d</string>
@@ -208,7 +206,6 @@
     <string name="ignore">Ignore</string>
     <string name="view">View</string>
     <string name="download">Download</string>
-    <string name="github_token_dialog_desc">Use a fine-grained token for this repo (Actions: Read-only)</string>
     <string name="github_token_unset">Not set</string>
     <string name="github_token_set">Set</string>
     <string name="current_version_format">Current version %s</string>
@@ -238,7 +235,6 @@
     <string name="map_layers">Map layers</string>
     <string name="local_collected_datasource">Local collected data</string>
     <string name="layers_and_engine_title">Layers &amp; map engine</string>
-    <string name="layers_and_engine_desc">Choose the map style and map engine</string>
     <string name="map_engine_service">Map engine</string>
     <string name="auto_match">Auto</string>
     <string name="search_remark_coord_hint">Search notes or coordinates…</string>
@@ -247,7 +243,6 @@
     <string name="import_external_data_json">Import data (JSON)</string>
     <string name="no_matching_collected_points">No matching points</string>
     <string name="search_place_building_coord_hint">Search places or coordinates…</string>
-    <string name="saved_locations_count_format">%d locations</string>
     <string name="map_save_location_hint">Pick a point on the map and tap “Favorite” to save it</string>
     <string name="altitude_meter">Altitude (m)</string>
     <string name="altitude_simulation">Altitude</string>
@@ -347,9 +342,7 @@
     <string name="edit_coordinates_title">Point coordinates</string>
     <string name="edit_coordinates_desc">Reuse this point’s Wi-Fi, cell, and Bluetooth data at the new coordinates</string>
     <string name="export_select_title">Select what to export</string>
-    <string name="export_select_desc">Only the checked categories are written to the file</string>
     <string name="import_select_title">Select what to import</string>
-    <string name="import_select_desc">Only the checked categories are applied</string>
     <string name="export_action">Export</string>
     <string name="import_action">Import</string>
     <string name="category_collected_data">Collected data</string>
@@ -379,7 +372,6 @@
     <string name="root_test_config_not_published">No configuration yet; start a simulation to publish one</string>
 
     <string name="collection_info_title">Point details</string>
-    <string name="collection_info_description">Saved. Add a name and note for later</string>
     <string name="collection_info_remaining">Points left to describe: %d</string>
     <string name="collection_location_name">Location name</string>
     <string name="collection_info_skip">Skip</string>

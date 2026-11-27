@@ -114,16 +114,13 @@ private fun GithubTokenDialog(
         icon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) },
         title = { Text(stringResource(R.string.github_token_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                Text(stringResource(R.string.github_token_dialog_desc))
-                ModernSettingsInput(
-                    label = stringResource(R.string.github_token_title),
-                    value = token,
-                    onValueChange = { token = it },
-                    placeholder = stringResource(R.string.github_token_hint),
-                    visualTransformation = PasswordVisualTransformation()
-                )
-            }
+            ModernSettingsInput(
+                label = stringResource(R.string.github_token_title),
+                value = token,
+                onValueChange = { token = it },
+                placeholder = stringResource(R.string.github_token_hint),
+                visualTransformation = PasswordVisualTransformation()
+            )
         },
         confirmButton = {
             TextButton(

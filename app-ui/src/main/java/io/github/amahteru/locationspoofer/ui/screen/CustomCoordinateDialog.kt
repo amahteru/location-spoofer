@@ -1,9 +1,8 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -40,9 +39,7 @@ fun CustomCoordinateDialog(
         modifier = Modifier.imePadding(),
         title = { Text(stringResource(R.string.custom_coordinate_title)) },
         text = {
-            Column {
-                Text(stringResource(R.string.custom_coord_desc))
-                Spacer(Modifier.height(AppSpacing.lg))
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                 OutlinedTextField(
                     value = lng,
                     onValueChange = { lng = it },
@@ -53,7 +50,6 @@ fun CustomCoordinateDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
-                Spacer(Modifier.height(AppSpacing.sm))
                 OutlinedTextField(
                     value = lat,
                     onValueChange = { lat = it },

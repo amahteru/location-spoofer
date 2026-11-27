@@ -98,7 +98,6 @@
     <string name="import_merge_success">已导入并合并</string>
     <string name="confirm">确认</string>
     <string name="custom_coordinate_title">自定义坐标</string>
-    <string name="custom_coord_desc">输入坐标后，地图将移动到该位置</string>
     <string name="env_map_scan">采集本地数据</string>
     <string name="scanning_reference_points">采集中 · %1$d 点</string>
     <string name="view_heatmap_start_scan">实时采集 Wi-Fi、基站与蓝牙</string>
@@ -163,7 +162,6 @@
     <string name="planning_route_trajectory">正在规划路线轨迹…</string>
     <string name="bookmark_current_route">收藏当前路线</string>
     <string name="selected_waypoints_count">已选 %d 个路点</string>
-    <string name="total_saved_routes">已收藏 %d 条路线</string>
     <string name="add_points_save_hint">添加路点后点击「收藏」即可保存规划路线</string>
     <string name="add_start_point">添加起始点</string>
     <string name="add_nth_point">添加第 %d 点</string>
@@ -206,7 +204,6 @@
     <string name="ignore">忽略</string>
     <string name="view">查看</string>
     <string name="download">下载</string>
-    <string name="github_token_dialog_desc">请使用仅限本仓库、Actions 只读权限的 Fine-grained Token</string>
     <string name="github_token_unset">未设置</string>
     <string name="github_token_set">已设置</string>
     <string name="current_version_format">当前版本 %s</string>
@@ -236,7 +233,6 @@
     <string name="map_layers">地图图层</string>
     <string name="local_collected_datasource">本地采集数据源</string>
     <string name="layers_and_engine_title">图层与引擎设置</string>
-    <string name="layers_and_engine_desc">选择地图渲染样式与底层地图引擎</string>
     <string name="map_engine_service">地图引擎服务</string>
     <string name="auto_match">自动匹配</string>
     <string name="search_remark_coord_hint">搜索备注、地点或坐标…</string>
@@ -245,7 +241,6 @@
     <string name="import_external_data_json">导入外部数据（JSON）</string>
     <string name="no_matching_collected_points">未找到匹配的采集点</string>
     <string name="search_place_building_coord_hint">搜索地点、建筑或坐标…</string>
-    <string name="saved_locations_count_format">已收藏 %d 个地点</string>
     <string name="map_save_location_hint">在地图选点后点击「收藏」即可保存常用地点</string>
     <string name="altitude_meter">海拔（米）</string>
     <string name="altitude_simulation">海拔</string>
@@ -346,9 +341,7 @@
     <string name="edit_coordinates_title">采集点坐标</string>
     <string name="edit_coordinates_desc">修改坐标后，在目标位置开启模拟时将复用此处的环境数据</string>
     <string name="export_select_title">选择要导出的内容</string>
-    <string name="export_select_desc">只有勾选的分类会写入文件</string>
     <string name="import_select_title">选择要导入的内容</string>
-    <string name="import_select_desc">只有勾选的分类会被应用</string>
     <string name="export_action">导出</string>
     <string name="import_action">导入</string>
     <string name="category_collected_data">采集数据</string>
@@ -378,7 +371,6 @@
     <string name="root_test_config_not_published">尚无已发布配置，开始模拟后会发布</string>
 
     <string name="collection_info_title">采集点基本信息</string>
-    <string name="collection_info_description">已保存，可填写名称和备注便于查找</string>
     <string name="collection_info_remaining">本次还有 %d 个点位待填写</string>
     <string name="collection_location_name">位置名称</string>
     <string name="collection_info_skip">跳过</string>

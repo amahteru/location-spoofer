@@ -26,7 +26,6 @@ fun SavedLocationsDialog(
 ) {
     AppBottomSheet(
         title = stringResource(R.string.saved_locations),
-        subtitle = if (savedLocations.isEmpty()) null else stringResource(R.string.saved_locations_count_format, savedLocations.size),
         onDismiss = onDismiss
     ) {
         if (savedLocations.isEmpty()) {

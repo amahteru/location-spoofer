@@ -65,7 +65,6 @@ fun LocalEnvironmentDataDialog(
 
     AppBottomSheet(
         title = stringResource(R.string.local_collected_datasource),
-        subtitle = if (dataList.isEmpty() && collectionRoutes.isEmpty()) stringResource(R.string.no_local_env_data) else stringResource(R.string.local_collection_records_count, dataList.size, collectionRoutes.size),
         onDismiss = onDismiss,
         skipPartiallyExpanded = true,
         actions = {
@@ -81,7 +80,7 @@ fun LocalEnvironmentDataDialog(
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
                 placeholder = stringResource(R.string.search_remark_coord_hint),
-                modifier = Modifier.padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md)
+                modifier = Modifier.padding(start = AppSpacing.lg, end = AppSpacing.lg, bottom = AppSpacing.md)
             )
         }
 

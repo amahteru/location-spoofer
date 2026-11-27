@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppMapType
@@ -40,10 +41,9 @@ fun MapTypeDialog(
 
     AppBottomSheet(
         title = stringResource(R.string.layers_and_engine_title),
-        subtitle = stringResource(R.string.layers_and_engine_desc),
         onDismiss = onDismiss
     ) {
-        SheetSectionHeader(stringResource(R.string.map_layers))
+        SheetSectionHeader(stringResource(R.string.map_layers), topPadding = AppSpacing.xs)
         SingleChoiceSegmentedButtonRow(
             modifier = Modifier
                 .fillMaxWidth()
@@ -84,11 +84,11 @@ fun MapTypeDialog(
 }
 
 @Composable
-private fun SheetSectionHeader(text: String) {
+private fun SheetSectionHeader(text: String, topPadding: Dp = AppSpacing.xl) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = AppSpacing.xl, bottom = AppSpacing.sm)
+        modifier = Modifier.padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = topPadding, bottom = AppSpacing.sm)
     )
 }
