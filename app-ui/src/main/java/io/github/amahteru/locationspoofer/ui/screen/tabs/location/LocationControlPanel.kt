@@ -33,6 +33,7 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocationControlPanel(
     modifier: Modifier,
@@ -99,7 +100,6 @@ fun LocationControlPanel(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = AppSpacing.xs, bottom = AppSpacing.xs)
                     .then(dragGestureModifier)
                     .clickable {
                         val next = when (panelState) {
@@ -111,17 +111,13 @@ fun LocationControlPanel(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Surface(
-                    modifier = Modifier.size(width = 32.dp, height = 4.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                ) {}
+                BottomSheetDefaults.DragHandle()
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = AppSpacing.xs)
+                    .padding(bottom = AppSpacing.xs)
                     .then(dragGestureModifier),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -233,11 +229,11 @@ fun LocationControlPanel(
             defaultOffset + (collapsedOffset - defaultOffset) * (drawerProgress - 1f)
         }.roundToInt()
 
-        layout(constraints.maxWidth, placeables.sumOf { it.height } + gap * (placeables.size - 1)) {
+        layout(constraints.maxWidth, placeables.sumOf { it.height } + gap * (placeables.size - 2)) {
             var y = offsetY
-            placeables.forEach {
-                it.place(0, y)
-                y += it.height + gap
+            placeables.forEachIndexed { index, placeable ->
+                placeable.place(0, y)
+                y += placeable.height + if (index > 0) gap else 0
             }
         }
     }
