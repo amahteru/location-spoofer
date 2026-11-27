@@ -9,44 +9,45 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.ui.graphics.TransformOrigin
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloseFullscreen
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Gamepad
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -63,12 +64,15 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.amahteru.locationspoofer.data.motion.MotionController
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.ui.theme.AppTypography
 import io.github.amahteru.locationspoofer.ui.theme.appColorScheme
 import io.github.amahteru.locationspoofer.ui.theme.onSuccess
-import io.github.amahteru.locationspoofer.ui.theme.onWarning
+import io.github.amahteru.locationspoofer.ui.theme.onWarningContainer
 import io.github.amahteru.locationspoofer.ui.theme.success
 import io.github.amahteru.locationspoofer.ui.theme.warning
+import io.github.amahteru.locationspoofer.ui.theme.warningContainer
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import java.text.SimpleDateFormat
@@ -76,7 +80,6 @@ import java.util.Date
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
 
@@ -197,52 +200,12 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
     }
 }
 
-private data class Palette(
-    val card: Color,
-    val border: Color,
-    val variant: Color,
-    val segment: Color,
-    val onSegment: Color,
-    val text: Color,
-    val textSecondary: Color,
-    val primary: Color,
-    val onPrimary: Color,
-    val success: Color,
-    val onSuccess: Color,
-    val warning: Color,
-    val onWarning: Color,
-    val red: Color,
-    val onRed: Color,
-    val redContainer: Color,
-    val onRedContainer: Color
-)
-
-private fun ColorScheme.toPalette() = Palette(
-    card = surfaceContainer,
-    border = outlineVariant,
-    variant = surfaceContainerHighest,
-    segment = secondaryContainer,
-    onSegment = onSecondaryContainer,
-    text = onSurface,
-    textSecondary = onSurfaceVariant,
-    primary = primary,
-    onPrimary = onPrimary,
-    success = success,
-    onSuccess = onSuccess,
-    warning = warning,
-    onWarning = onWarning,
-    red = error,
-    onRed = onError,
-    redContainer = errorContainer,
-    onRedContainer = onErrorContainer
-)
-
-private fun statusColor(state: MotionController.State, palette: Palette): Color = when {
-    !state.active -> palette.textSecondary
-    state.returning -> palette.primary
-    state.paused -> palette.warning
-    state.mode == MotionController.Mode.ROUTE -> palette.success
-    else -> palette.primary
+private fun statusColor(state: MotionController.State, colors: ColorScheme): Color = when {
+    !state.active -> colors.onSurfaceVariant
+    state.returning -> colors.primary
+    state.paused -> colors.warning
+    state.mode == MotionController.Mode.ROUTE -> colors.success
+    else -> colors.primary
 }
 
 @Composable
@@ -259,7 +222,6 @@ private fun FloatingJoystickOverlay(
     onDiscardRecording: () -> Unit,
     onNeedKeyboard: (Boolean) -> Unit
 ) {
-    val palette = MaterialTheme.colorScheme.toPalette()
     var collapsed by remember { mutableStateOf(false) }
     LaunchedEffect(state.hasPendingRecording) {
         if (state.hasPendingRecording) collapsed = false
@@ -281,110 +243,120 @@ private fun FloatingJoystickOverlay(
         label = "joystick_collapse"
     ) { isCollapsed ->
         if (isCollapsed) {
-            CollapsedBubble(state, palette, dragModifier) { collapsed = false }
+            CollapsedBubble(state, dragModifier) { collapsed = false }
             return@AnimatedContent
         }
 
-        Column(
+        Surface(
             modifier = Modifier
                 .padding(AppSpacing.md)
-                .width(208.dp)
-                .shadow(6.dp, MaterialTheme.shapes.extraLarge)
-                .clip(MaterialTheme.shapes.extraLarge)
-                .background(palette.card)
-                .border(1.dp, palette.border.copy(alpha = 0.6f), MaterialTheme.shapes.extraLarge)
-                .padding(start = AppSpacing.md, end = AppSpacing.md, bottom = AppSpacing.md),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+                .width(216.dp)
+                .then(dragModifier),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(18.dp)
-                    .then(dragModifier),
-                contentAlignment = Alignment.Center
+            Column(
+                modifier = Modifier.padding(AppSpacing.md),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(width = 32.dp, height = 4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(palette.textSecondary.copy(alpha = 0.4f))
-                )
-            }
+                Surface(
+                    modifier = Modifier.size(width = 32.dp, height = 4.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                ) {}
+                Spacer(Modifier.height(AppSpacing.md))
 
-            if (state.hasPendingRecording) {
-                SaveRecordingForm(palette, onSaveRecording, onDiscardRecording)
-                return@Column
-            }
+                if (state.hasPendingRecording) {
+                    SaveRecordingForm(onSaveRecording, onDiscardRecording)
+                    return@Column
+                }
 
-            Joystick(enabled = state.joystickEnabled, palette = palette, onJoystick = onJoystick)
-            SpeedSegments(state, palette, onPreset)
-            ActionTabs(state, palette, onPause, onResume, onStartRecording, onStopRecording, onCollapse = { collapsed = true })
+                Joystick(enabled = state.joystickEnabled, onJoystick = onJoystick)
+                Spacer(Modifier.height(AppSpacing.md))
+                SpeedSegments(state, onPreset)
+                Spacer(Modifier.height(AppSpacing.sm))
+                ActionTabs(state, onPause, onResume, onStartRecording, onStopRecording, onCollapse = { collapsed = true })
+            }
         }
     }
 }
 
 @Composable
-private fun CollapsedBubble(state: MotionController.State, palette: Palette, modifier: Modifier, onExpand: () -> Unit) {
+private fun CollapsedBubble(state: MotionController.State, modifier: Modifier, onExpand: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     Box(modifier = Modifier.padding(AppSpacing.md)) {
-        Box(
+        Surface(
             modifier = Modifier
-                .size(52.dp)
-                .shadow(6.dp, CircleShape)
-                .clip(CircleShape)
-                .background(palette.card)
-                .border(2.dp, statusColor(state, palette), CircleShape)
+                .size(48.dp)
                 .then(modifier)
                 .pointerInput(Unit) { detectTapGestures(onTap = { onExpand() }) },
-            contentAlignment = Alignment.Center
+            shape = CircleShape,
+            color = colors.surfaceContainer,
+            shadowElevation = 6.dp,
+            border = BorderStroke(2.dp, statusColor(state, colors))
         ) {
-            Icon(
-                Icons.Rounded.Gamepad,
-                stringResource(R.string.floating_joystick_title),
-                tint = palette.primary,
-                modifier = Modifier.size(24.dp)
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Rounded.Gamepad,
+                    stringResource(R.string.floating_joystick_title),
+                    tint = colors.primary,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
         }
         if (state.recording) {
-            Box(
+            Badge(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .size(14.dp)
-                    .clip(CircleShape)
-                    .background(palette.card)
-                    .padding(AppSpacing.xs)
-                    .clip(CircleShape)
-                    .background(palette.red)
+                    .size(12.dp)
+                    .border(2.dp, colors.surfaceContainer, CircleShape),
+                containerColor = colors.error
             )
         }
     }
 }
 
 @Composable
-private fun Joystick(enabled: Boolean, palette: Palette, onJoystick: (Double, Float) -> Unit) {
+private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
+    val colors = MaterialTheme.colorScheme
     val baseSize = 120.dp
-    val thumbSize = 44.dp
-    val maxRadiusPx = with(androidx.compose.ui.platform.LocalDensity.current) { ((baseSize - thumbSize) / 2).toPx() }
+    val thumbSize = 48.dp
+    val maxRadiusPx = with(LocalDensity.current) { ((baseSize - thumbSize) / 2).toPx() }
     var thumb by remember { mutableStateOf(Offset.Zero) }
+    var dragging by remember { mutableStateOf(false) }
     LaunchedEffect(enabled) {
-        if (!enabled) thumb = Offset.Zero
+        if (!enabled) {
+            thumb = Offset.Zero
+            dragging = false
+        }
     }
+    val thumbElevation by animateDpAsState(
+        targetValue = when {
+            !enabled -> 0.dp
+            dragging -> 6.dp
+            else -> 3.dp
+        },
+        animationSpec = AppMotion.fastEffectsSpec(),
+        label = "joystick_thumb_elevation"
+    )
 
-    Box(
+    Surface(
         modifier = Modifier
             .size(baseSize)
-            .alpha(if (enabled) 1f else 0.4f)
-            .clip(CircleShape)
-            .background(palette.variant)
-            .border(1.dp, palette.border.copy(alpha = 0.5f), CircleShape)
+            .alpha(if (enabled) 1f else 0.38f)
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 detectDragGestures(
+                    onDragStart = { dragging = true },
                     onDragEnd = {
+                        dragging = false
                         thumb = Offset.Zero
                         onJoystick(0.0, 0f)
                     },
                     onDragCancel = {
+                        dragging = false
                         thumb = Offset.Zero
                         onJoystick(0.0, 0f)
                     }
@@ -398,39 +370,49 @@ private fun Joystick(enabled: Boolean, palette: Palette, onJoystick: (Double, Fl
                     onJoystick((Math.toDegrees(angle) + 90 + 360) % 360, intensity)
                 }
             },
-        contentAlignment = Alignment.Center
+        shape = CircleShape,
+        color = colors.surfaceContainerHighest,
+        border = BorderStroke(1.dp, colors.outlineVariant)
     ) {
-        listOf(Alignment.TopCenter, Alignment.BottomCenter, Alignment.CenterStart, Alignment.CenterEnd).forEach { align ->
-            Box(
+        Box(contentAlignment = Alignment.Center) {
+            listOf(
+                Alignment.TopCenter to Icons.Rounded.KeyboardArrowUp,
+                Alignment.BottomCenter to Icons.Rounded.KeyboardArrowDown,
+                Alignment.CenterStart to Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                Alignment.CenterEnd to Icons.AutoMirrored.Rounded.KeyboardArrowRight
+            ).forEach { (align, arrow) ->
+                Icon(
+                    imageVector = arrow,
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier
+                        .align(align)
+                        .padding(AppSpacing.xs)
+                        .size(16.dp)
+                )
+            }
+            Surface(
                 modifier = Modifier
-                    .align(align)
-                    .padding(AppSpacing.sm)
-                    .size(4.dp)
-                    .clip(CircleShape)
-                    .background(palette.textSecondary.copy(alpha = 0.45f))
-            )
-        }
-        Box(
-            modifier = Modifier
-                .offset { IntOffset(thumb.x.roundToInt(), thumb.y.roundToInt()) }
-                .size(thumbSize)
-                .shadow(if (enabled) 6.dp else 0.dp, CircleShape)
-                .clip(CircleShape)
-                .background(palette.primary),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(14.dp)
-                    .clip(CircleShape)
-                    .background(palette.onPrimary.copy(alpha = 0.85f))
-            )
+                    .offset { IntOffset(thumb.x.roundToInt(), thumb.y.roundToInt()) }
+                    .size(thumbSize),
+                shape = CircleShape,
+                color = colors.primary,
+                shadowElevation = thumbElevation
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Surface(
+                        modifier = Modifier.size(14.dp),
+                        shape = CircleShape,
+                        color = colors.onPrimary.copy(alpha = 0.85f)
+                    ) {}
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun SpeedSegments(state: MotionController.State, palette: Palette, onPreset: (MotionController.SpeedPreset) -> Unit) {
+private fun SpeedSegments(state: MotionController.State, onPreset: (MotionController.SpeedPreset) -> Unit) {
     val labels = mapOf(
         "WALKING" to stringResource(R.string.fj_preset_walking),
         "RUNNING" to stringResource(R.string.fj_preset_running),
@@ -439,32 +421,25 @@ private fun SpeedSegments(state: MotionController.State, palette: Palette, onPre
     )
     val presets = MotionController.PRESETS +
         listOfNotNull(state.preset.takeIf { p -> MotionController.PRESETS.none { it.name == p.name } })
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .background(palette.variant)
-            .padding(AppSpacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
-    ) {
-        presets.forEach { preset ->
-            val selected = preset.name == state.preset.name
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(if (selected) palette.segment else Color.Transparent)
-                    .clickable(enabled = state.active) { onPreset(preset) }
-                    .padding(vertical = AppSpacing.sm),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    labels[preset.name] ?: stringResource(R.string.fj_preset_custom),
-                    color = if (selected) palette.onSegment else palette.textSecondary,
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1
-                )
-            }
+
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        presets.forEachIndexed { index, preset ->
+            SegmentedButton(
+                selected = preset.name == state.preset.name,
+                onClick = { onPreset(preset) },
+                enabled = state.active,
+                shape = SegmentedButtonDefaults.itemShape(index, presets.size),
+                icon = {},
+                contentPadding = PaddingValues(horizontal = 2.dp),
+                label = {
+                    Text(
+                        text = labels[preset.name] ?: stringResource(R.string.fj_preset_custom),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            )
         }
     }
 }
@@ -472,24 +447,25 @@ private fun SpeedSegments(state: MotionController.State, palette: Palette, onPre
 @Composable
 private fun ActionTabs(
     state: MotionController.State,
-    palette: Palette,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onStartRecording: () -> Unit,
     onStopRecording: () -> Unit,
     onCollapse: () -> Unit
 ) {
+    val colors = MaterialTheme.colorScheme
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
         if (state.hasRoute) {
-            when {
-                state.paused -> TabButton(
+            if (state.paused) {
+                TabButton(
                     Icons.Rounded.PlayArrow, stringResource(R.string.fj_resume),
-                    container = palette.success, content = palette.onSuccess,
+                    container = colors.success, content = colors.onSuccess,
                     enabled = state.active && !state.returning, onClick = onResume
                 )
-                else -> TabButton(
+            } else {
+                TabButton(
                     Icons.Rounded.Pause, stringResource(R.string.fj_pause),
-                    container = palette.warning, content = palette.onWarning,
+                    container = colors.warningContainer, content = colors.onWarningContainer,
                     enabled = state.active && !state.returning, onClick = onPause
                 )
             }
@@ -497,18 +473,18 @@ private fun ActionTabs(
         if (state.recording) {
             TabButton(
                 Icons.Rounded.Stop, stringResource(R.string.fj_stop_record),
-                container = palette.red, content = palette.onRed, enabled = true, onClick = onStopRecording
+                container = colors.error, content = colors.onError, enabled = true, onClick = onStopRecording
             )
         } else {
             TabButton(
                 Icons.Rounded.FiberManualRecord, stringResource(R.string.fj_record),
-                container = palette.redContainer, content = palette.onRedContainer,
+                container = colors.errorContainer, content = colors.onErrorContainer,
                 enabled = state.active, onClick = onStartRecording
             )
         }
         TabButton(
-            Icons.Rounded.Remove, stringResource(R.string.fj_collapse),
-            container = palette.variant, content = palette.textSecondary, enabled = true, onClick = onCollapse
+            Icons.Rounded.CloseFullscreen, stringResource(R.string.fj_collapse),
+            container = colors.surfaceContainerHighest, content = colors.onSurfaceVariant, enabled = true, onClick = onCollapse
         )
     }
 }
@@ -522,22 +498,26 @@ private fun RowScope.TabButton(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    Box(
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = container,
+            contentColor = content
+        ),
+        contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .weight(1f)
-            .height(38.dp)
-            .alpha(if (enabled) 1f else 0.45f)
-            .clip(MaterialTheme.shapes.medium)
-            .background(container)
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center
+            .height(40.dp)
     ) {
-        Icon(icon, description, tint = content, modifier = Modifier.size(20.dp))
+        Icon(icon, description, modifier = Modifier.size(20.dp))
     }
 }
 
 @Composable
-private fun SaveRecordingForm(palette: Palette, onSave: (String) -> Unit, onDiscard: () -> Unit) {
+private fun SaveRecordingForm(onSave: (String) -> Unit, onDiscard: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     val defaultName = stringResource(
         R.string.fj_default_route_name,
         SimpleDateFormat("MM-dd HH:mm", LocalConfiguration.current.locales[0]).format(Date())
@@ -549,23 +529,17 @@ private fun SaveRecordingForm(palette: Palette, onSave: (String) -> Unit, onDisc
         singleLine = true,
         placeholder = { Text(stringResource(R.string.fj_route_name_hint)) },
         textStyle = MaterialTheme.typography.bodyMedium,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = palette.text,
-            unfocusedTextColor = palette.text,
-            focusedBorderColor = palette.primary,
-            unfocusedBorderColor = palette.border,
-            cursorColor = palette.primary
-        ),
         modifier = Modifier.fillMaxWidth()
     )
+    Spacer(Modifier.height(AppSpacing.sm))
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
         TabButton(
             Icons.Rounded.Close, stringResource(R.string.fj_discard),
-            container = palette.variant, content = palette.textSecondary, enabled = true, onClick = onDiscard
+            container = colors.surfaceContainerHighest, content = colors.onSurfaceVariant, enabled = true, onClick = onDiscard
         )
         TabButton(
             Icons.Rounded.Check, stringResource(R.string.fj_save),
-            container = palette.primary, content = palette.onPrimary, enabled = name.isNotBlank(), onClick = { onSave(name) }
+            container = colors.primary, content = colors.onPrimary, enabled = name.isNotBlank(), onClick = { onSave(name) }
         )
     }
 }
