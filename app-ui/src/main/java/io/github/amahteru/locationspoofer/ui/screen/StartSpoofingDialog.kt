@@ -33,7 +33,6 @@ fun StartSpoofingDialog(
 ) {
     AppBottomSheet(
         title = stringResource(R.string.spoofing_options_title),
-        subtitle = stringResource(R.string.spoofing_options_desc),
         onDismiss = onDismiss,
         skipPartiallyExpanded = true
     ) {

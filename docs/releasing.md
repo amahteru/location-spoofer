@@ -32,7 +32,7 @@
 推送到 `main`、提交 PR 或在 Actions 页面手动触发时，`Build` 工作流会运行单元测试并构建 Release APK，作为构建产物上传，下载即为 APK 文件：
 
 ```text
-LocationSpoofer-scoped-arm64-v8a-<版本名>.apk
+LocationSpoofer-arm64-v8a-<版本名>.apk
 ```
 
 未配置签名 Secrets 时 APK 不签名，文件名带 `-unsigned`，无法安装；未配置地图 Key 时构建日志会给出警告。工作流不再创建 Tag 和 Release。

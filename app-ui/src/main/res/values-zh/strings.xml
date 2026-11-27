@@ -111,7 +111,6 @@
     <string name="title_manage_data">管理采集数据</string>
     <string name="manage_collected_data_desc">查看、选择与删除采集数据</string>
     <string name="spoofing_options_title">模拟选项</string>
-    <string name="spoofing_options_desc">位置始终模拟，周边环境数据按需开启</string>
     <string name="mock_wifi_data">Wi-Fi 数据</string>
     <string name="mock_cell_data">基站数据</string>
     <string name="mock_bluetooth_data">蓝牙数据</string>

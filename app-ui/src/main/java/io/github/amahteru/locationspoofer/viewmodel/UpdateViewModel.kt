@@ -107,9 +107,7 @@ class UpdateViewModel(
         for (i in 0 until artifacts.length()) {
             val artifact = artifacts.getJSONObject(i)
             val name = artifact.optString("name")
-            if (!artifact.optBoolean("expired") && name.endsWith(".apk") &&
-                !name.contains("unsigned") && isArtifactForCurrentScheme(name)
-            ) {
+            if (!artifact.optBoolean("expired") && name.endsWith(".apk") && !name.contains("unsigned")) {
                 return artifact
             }
         }
@@ -141,26 +139,33 @@ class UpdateViewModel(
     }
 
     fun startUpdate() {
-        val build = _uiState.value.latestBuild ?: return
+        val state = _uiState.value
+        val build = state.latestBuild ?: return
+        if (state.isResolvingDownload) return
         val token = settingsRepository.githubToken
-        if (token.isBlank()) {
-            openInBrowser(build.runUrl)
-            return
-        }
 
         _uiState.update { it.copy(isResolvingDownload = true) }
         viewModelScope.launch(Dispatchers.IO) {
             val artifact = runCatching { findArtifact(build.runId) }.getOrNull()
-            val downloadUrl = artifact?.let {
-                runCatching { resolveArtifactUrl(it.optString("archive_download_url"), token) }.getOrNull()
+            val browserUrl = artifact?.optLong("id", -1L)?.takeIf { it > 0L }
+                ?.let { "${build.runUrl.trimEnd('/')}/artifacts/$it" }
+                ?: build.runUrl
+            val downloadUrl = if (token.isNotBlank()) {
+                artifact?.let {
+                    runCatching { resolveArtifactUrl(it.optString("archive_download_url"), token) }.getOrNull()
+                }
+            } else {
+                null
             }
             withContext(Dispatchers.Main) {
                 _uiState.update { it.copy(isResolvingDownload = false) }
-                if (artifact == null || downloadUrl == null) {
-                    AppSnackbar.show(context.getString(R.string.github_token_download_failed), long = true)
-                    openInBrowser(build.runUrl)
-                } else {
+                if (artifact != null && downloadUrl != null) {
                     startDownload(downloadUrl, artifact.optString("name"))
+                } else {
+                    if (token.isNotBlank()) {
+                        AppSnackbar.show(context.getString(R.string.github_token_download_failed), long = true)
+                    }
+                    openInBrowser(browserUrl)
                 }
             }
         }
@@ -241,6 +246,3 @@ class UpdateViewModel(
         const val WORKFLOW = "build.yml"
     }
 }
-
-private fun isArtifactForCurrentScheme(assetName: String): Boolean =
-    !assetName.contains("-global-")

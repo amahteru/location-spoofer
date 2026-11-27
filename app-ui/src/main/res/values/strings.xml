@@ -108,7 +108,6 @@
     <string name="title_manage_data">Manage collected data</string>
     <string name="manage_collected_data_desc">View, select or delete data</string>
     <string name="spoofing_options_title">Simulation options</string>
-    <string name="spoofing_options_desc">Location is always simulated; nearby data is optional</string>
     <string name="mock_wifi_data">Wi-Fi data</string>
     <string name="mock_cell_data">Cell data</string>
     <string name="mock_bluetooth_data">Bluetooth data</string>
