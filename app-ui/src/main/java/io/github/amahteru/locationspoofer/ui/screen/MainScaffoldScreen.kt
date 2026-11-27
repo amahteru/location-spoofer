@@ -64,13 +64,11 @@ enum class MainSubScreen {
     MapEngineSettings,
     SignatureAuth,
     RootDiagnostics,
-    VendorScheme,
     MotionRealism,
     BackgroundKeepAlive,
     EnvTokens,
     About,
-    Licenses,
-    SystemHookApps
+    Licenses
 }
 
 @Composable
@@ -263,8 +261,7 @@ fun MainScaffoldScreen(
                             uiState = uiState,
                             tabBarHeight = paddingValues.calculateBottomPadding(),
                             onNavigateToScanner = { currentSubScreen = MainSubScreen.ScannerMap },
-                            onNavigateToManageData = { currentSubScreen = MainSubScreen.ManageData },
-                            onNavigateToSystemHookApps = { currentSubScreen = MainSubScreen.SystemHookApps }
+                            onNavigateToManageData = { currentSubScreen = MainSubScreen.ManageData }
                         )
 
                         BottomTab.Info.ordinal -> io.github.amahteru.locationspoofer.ui.screen.tabs.InfoTab(
@@ -277,7 +274,6 @@ fun MainScaffoldScreen(
                             onNavigateToMapEngine = { currentSubScreen = MainSubScreen.MapEngineSettings },
                             onNavigateToSignatureAuth = { currentSubScreen = MainSubScreen.SignatureAuth },
                             onNavigateToRootDiagnostics = { currentSubScreen = MainSubScreen.RootDiagnostics },
-                            onNavigateToVendorScheme = { currentSubScreen = MainSubScreen.VendorScheme },
                             onNavigateToMotionRealism = { currentSubScreen = MainSubScreen.MotionRealism },
                             onNavigateToBackgroundKeepAlive = { currentSubScreen = MainSubScreen.BackgroundKeepAlive },
                             onNavigateToEnvTokens = { currentSubScreen = MainSubScreen.EnvTokens },
@@ -351,12 +347,6 @@ fun MainScaffoldScreen(
                             onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.VendorScheme -> io.github.amahteru.locationspoofer.ui.screen.settings.VendorSchemeScreen(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            onClose = { currentSubScreen = MainSubScreen.None }
-                        )
-
                         MainSubScreen.BackgroundKeepAlive -> io.github.amahteru.locationspoofer.ui.screen.settings.BackgroundKeepAliveScreen(
                             viewModel = viewModel,
                             uiState = uiState,
@@ -377,12 +367,6 @@ fun MainScaffoldScreen(
                         MainSubScreen.Licenses -> io.github.amahteru.locationspoofer.ui.screen.settings.LicensesScreen(
                             librariesRes = librariesRes,
                             onClose = { currentSubScreen = MainSubScreen.About }
-                        )
-
-                        MainSubScreen.SystemHookApps -> SystemHookAppsScreen(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            onBack = { currentSubScreen = MainSubScreen.None }
                         )
 
                         MainSubScreen.None -> Unit

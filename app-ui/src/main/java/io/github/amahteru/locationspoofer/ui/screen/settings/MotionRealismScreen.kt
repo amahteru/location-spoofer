@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
-import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppCard
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
@@ -45,7 +44,7 @@ fun MotionRealismScreen(
         RealismLevelCard(uiState) { viewModel.setRealismLevel(it) }
         SpeedFluctuationCard(uiState) { viewModel.setSpeedFluctuationPct(it) }
         HintRow(stringResource(R.string.realism_next_session_hint))
-        if (!BuildConfig.GLOBAL_SCHEME) Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
             SwitchListItem(
                 title = stringResource(R.string.step_simulation_title),
                 summary = stringResource(R.string.step_simulation_desc),

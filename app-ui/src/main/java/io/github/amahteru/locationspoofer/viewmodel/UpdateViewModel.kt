@@ -243,4 +243,4 @@ class UpdateViewModel(
 }
 
 private fun isArtifactForCurrentScheme(assetName: String): Boolean =
-    assetName.contains(if (BuildConfig.GLOBAL_SCHEME) "-global-" else "-scoped-")
+    !assetName.contains("-global-")

@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Map
@@ -21,16 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
-import io.github.amahteru.locationspoofer.progress.AdaptationProgress
-import io.github.amahteru.locationspoofer.progress.AdaptationProgressSource
-import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppRootTopBar
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
@@ -39,7 +33,6 @@ import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
 import io.github.amahteru.locationspoofer.ui.screen.UpdateCheckCard
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import io.github.amahteru.locationspoofer.vendor.VendorProfile
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateUiState
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
@@ -55,7 +48,6 @@ fun InfoTab(
     onNavigateToMapEngine: () -> Unit = {},
     onNavigateToSignatureAuth: () -> Unit = {},
     onNavigateToRootDiagnostics: () -> Unit = {},
-    onNavigateToVendorScheme: () -> Unit = {},
     onNavigateToMotionRealism: () -> Unit = {},
     onNavigateToBackgroundKeepAlive: () -> Unit = {},
     onNavigateToEnvTokens: () -> Unit = {},
@@ -69,24 +61,6 @@ fun InfoTab(
     val currentLangName = remember(savedLangCode, defaultLangText) {
         LANGUAGES.firstOrNull { it.code == savedLangCode }?.nativeName ?: defaultLangText
     }
-
-    val progressContext = LocalContext.current
-    val progressLocale = LocalConfiguration.current.locales[0]
-    val adaptationStatusChip = if (BuildConfig.GLOBAL_SCHEME) {
-        val adaptationStatus = remember(progressLocale) {
-            val markdown = AdaptationProgressSource(progressContext).local().markdown
-            val family = VendorProfile.current.family
-            AdaptationProgress.findGlobalSystem(markdown, family.progressKeywords)?.status ?: AdaptationProgress.Status.UNVERIFIED
-        }
-        stringResource(
-            when (adaptationStatus) {
-                AdaptationProgress.Status.VERIFIED -> R.string.progress_status_verified
-                AdaptationProgress.Status.PARTIAL -> R.string.progress_status_partial
-                AdaptationProgress.Status.BROKEN -> R.string.progress_status_broken
-                AdaptationProgress.Status.UNVERIFIED -> R.string.progress_status_unverified
-            }
-        )
-    } else null
 
     val realismLevelNames = listOf(
         stringResource(R.string.realism_level_off),
@@ -120,15 +94,12 @@ fun InfoTab(
         ),
         SettingsGroup(
             title = stringResource(R.string.permission_group_environment),
-            entries = buildList {
-                if (BuildConfig.GLOBAL_SCHEME) {
-                    add(SettingsEntry(Icons.Rounded.Devices, stringResource(R.string.system_adaptation_title), onNavigateToVendorScheme, adaptationStatusChip))
-                }
-                add(SettingsEntry(Icons.Rounded.Shield, stringResource(R.string.root_solution_title), onNavigateToRootDiagnostics))
-                add(SettingsEntry(Icons.Rounded.BatteryChargingFull, stringResource(R.string.background_keep_alive_title), onNavigateToBackgroundKeepAlive))
-                add(SettingsEntry(Icons.Rounded.VpnKey, stringResource(R.string.env_datasource_tokens_title), onNavigateToEnvTokens))
-                add(SettingsEntry(Icons.Rounded.Security, stringResource(R.string.env_and_signature), onNavigateToSignatureAuth))
-            }
+            entries = listOf(
+                SettingsEntry(Icons.Rounded.Shield, stringResource(R.string.root_solution_title), onNavigateToRootDiagnostics),
+                SettingsEntry(Icons.Rounded.BatteryChargingFull, stringResource(R.string.background_keep_alive_title), onNavigateToBackgroundKeepAlive),
+                SettingsEntry(Icons.Rounded.VpnKey, stringResource(R.string.env_datasource_tokens_title), onNavigateToEnvTokens),
+                SettingsEntry(Icons.Rounded.Security, stringResource(R.string.env_and_signature), onNavigateToSignatureAuth)
+            )
         ),
         SettingsGroup(
             title = stringResource(R.string.settings_group_app),

@@ -7,7 +7,6 @@ import io.github.amahteru.locationspoofer.data.model.CollectionIssue
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import androidx.core.net.toUri
-import io.github.amahteru.locationspoofer.ui.BuildConfig
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.ui.R
 import kotlinx.coroutines.Dispatchers
@@ -73,11 +72,7 @@ internal fun MainViewModel.startSpoofing() {
 }
 
 private suspend fun MainViewModel.restartHookedAppsSilently() {
-    val toKill = if (BuildConfig.GLOBAL_SCHEME) {
-        systemHookRestartTargets()
-    } else {
-        lsposedManager.getHookedApps(context).map { it.packageName }
-    }
+    val toKill = lsposedManager.getHookedApps(context).map { it.packageName }
     if (toKill.isNotEmpty()) {
         locationRepository.checkRootAccess()
         locationRepository.forceStopApps(toKill)
@@ -289,8 +284,6 @@ internal fun MainViewModel.toggleContinuousScanning() {
 internal fun MainViewModel.skipCollectionInfo() {
     if (_uiState.value.isSavingCollectionInfo) return
     _uiState.update { it.copy(pendingCollectionLocations = it.pendingCollectionLocations.drop(1)) }
-}
-
 }
 
 internal fun MainViewModel.saveCollectionInfo(locationId: Long, placeName: String, remark: String) {

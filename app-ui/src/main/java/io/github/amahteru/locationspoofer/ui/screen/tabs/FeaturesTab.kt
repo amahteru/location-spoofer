@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.screen.ImportExportDataCard
@@ -33,7 +32,6 @@ import io.github.amahteru.locationspoofer.viewmodel.collectExportCounts
 import io.github.amahteru.locationspoofer.viewmodel.exportEnvironmentData
 import io.github.amahteru.locationspoofer.viewmodel.parseImportPackage
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import io.github.amahteru.locationspoofer.ui.screen.SystemHookAppsConfigCard
 
 @Composable
 fun FeaturesTab(
@@ -41,8 +39,7 @@ fun FeaturesTab(
     uiState: AppState,
     tabBarHeight: Dp = 90.dp,
     onNavigateToScanner: () -> Unit,
-    onNavigateToManageData: () -> Unit,
-    onNavigateToSystemHookApps: () -> Unit
+    onNavigateToManageData: () -> Unit
 ) {
     val resources = LocalResources.current
 
@@ -138,15 +135,6 @@ fun FeaturesTab(
                     ManageDataCard(
                         onClick = onNavigateToManageData
                     )
-                }
-
-                if (BuildConfig.GLOBAL_SCHEME) {
-                    item {
-                        SystemHookAppsConfigCard(
-                            uiState = uiState,
-                            onClick = onNavigateToSystemHookApps
-                        )
-                    }
                 }
 
                 item {

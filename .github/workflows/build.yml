@@ -55,34 +55,25 @@ jobs:
         run: |
           [ -n "$AMAP_API_KEY" ] || echo "::warning::未配置 AMAP_API_KEY，安装包里的高德地图不可用"
           [ -n "$BAIDU_API_KEY" ] || echo "::warning::未配置 BAIDU_API_KEY，安装包里的百度地图不可用"
-          ./gradlew :app:assembleScopedRelease :app:assembleGlobalRelease
+          ./gradlew :app:assembleRelease
 
           DIST_DIR="app/build/outputs/apk/dist"
           mkdir -p "$DIST_DIR"
-          for SCHEME in scoped global; do
-            OUT_DIR="app/build/outputs/apk/$SCHEME/release"
-            VERSION=$(jq -r '.elements[0].versionName' "$OUT_DIR/output-metadata.json")
-            APK=$(find "$OUT_DIR" -name "*arm64-v8a*.apk" | head -n 1)
-            if [ -z "$APK" ]; then
-              echo "::error::没有找到 $SCHEME 方案的 arm64-v8a 安装包"
-              exit 1
-            fi
-            SUFFIX=""
-            case "$APK" in *unsigned*) SUFFIX="-unsigned" ;; esac
-            mv "$APK" "$DIST_DIR/LocationSpoofer-$SCHEME-arm64-v8a-$VERSION$SUFFIX.apk"
-          done
+          OUT_DIR="app/build/outputs/apk/release"
+          VERSION=$(jq -r '.elements[0].versionName' "$OUT_DIR/output-metadata.json")
+          APK=$(find "$OUT_DIR" -name "*arm64-v8a*.apk" | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::没有找到 arm64-v8a 安装包"
+            exit 1
+          fi
+          SUFFIX=""
+          case "$APK" in *unsigned*) SUFFIX="-unsigned" ;; esac
+          mv "$APK" "$DIST_DIR/LocationSpoofer-scoped-arm64-v8a-$VERSION$SUFFIX.apk"
           ls -l "$DIST_DIR"
 
-      - name: Upload Scoped APK
+      - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           path: app/build/outputs/apk/dist/LocationSpoofer-scoped-*.apk
-          archive: false
-          if-no-files-found: error
-
-      - name: Upload Global APK
-        uses: actions/upload-artifact@v7
-        with:
-          path: app/build/outputs/apk/dist/LocationSpoofer-global-*.apk
           archive: false
           if-no-files-found: error
