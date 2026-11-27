@@ -48,7 +48,7 @@ fun ActionButtons(
                 color = LocalContentColor.current,
                 strokeWidth = 2.dp
             )
-            else -> Icon(Icons.Rounded.MyLocation, null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            else -> Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(ButtonDefaults.IconSize))
         }
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(stringResource(if (spoofing) R.string.stop_simulation else R.string.fixed_simulation))

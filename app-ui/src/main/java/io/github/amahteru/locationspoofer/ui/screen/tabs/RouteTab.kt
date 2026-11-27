@@ -25,10 +25,10 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
 import io.github.amahteru.locationspoofer.ui.components.AppMapOverlay
+import io.github.amahteru.locationspoofer.ui.components.MapControlButton
 import io.github.amahteru.locationspoofer.ui.components.MapControlColumn
 import io.github.amahteru.locationspoofer.ui.components.MapControlGroup
 import io.github.amahteru.locationspoofer.ui.components.MapControlGroupItem
-import io.github.amahteru.locationspoofer.ui.components.MapLocateFab
 import io.github.amahteru.locationspoofer.ui.components.MapTypeDialog
 import io.github.amahteru.locationspoofer.ui.components.CollectionRouteMapHelper
 import io.github.amahteru.locationspoofer.ui.components.MAP_LINE_WIDTH_DP
@@ -243,7 +243,8 @@ fun RouteTab(
                     onClick = { showSavedRoutesDialog = true }
                 )
             }
-            MapLocateFab(
+            MapControlButton(
+                icon = Icons.Rounded.MyLocation,
                 contentDescription = stringResource(R.string.current_location),
                 onClick = {
                     viewModel.fetchCurrentLocation(context) { lat, lng ->

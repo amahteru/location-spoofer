@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +31,8 @@ fun MapControlButton(
 ) {
     SmallFloatingActionButton(
         onClick = onClick,
+        modifier = Modifier.size(48.dp),
+        shape = MaterialTheme.shapes.large,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.primary,
         elevation = FloatingActionButtonDefaults.loweredElevation()
@@ -70,23 +70,6 @@ fun MapControlGroupItem(
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
-    }
-}
-
-@Composable
-fun MapLocateFab(
-    contentDescription: String,
-    onClick: () -> Unit
-) {
-    SmallFloatingActionButton(
-        onClick = onClick,
-        modifier = Modifier.size(48.dp),
-        shape = MaterialTheme.shapes.large,
-        containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        elevation = FloatingActionButtonDefaults.loweredElevation()
-    ) {
-        Icon(Icons.Rounded.MyLocation, contentDescription = contentDescription)
     }
 }
 

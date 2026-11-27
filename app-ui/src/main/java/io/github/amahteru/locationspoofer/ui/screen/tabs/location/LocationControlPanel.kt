@@ -12,7 +12,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,6 +31,8 @@ import io.github.amahteru.locationspoofer.ui.screen.CoordinateInputCard
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,7 +101,8 @@ fun LocationControlPanel(
         content = {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .width(96.dp)
+                    .clip(CircleShape)
                     .then(dragGestureModifier)
                     .clickable {
                         val next = when (panelState) {
@@ -155,7 +158,7 @@ fun LocationControlPanel(
                                     strokeWidth = 2.dp
                                 )
                             } else {
-                                Icon(Icons.Rounded.MyLocation, contentDescription = null)
+                                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                             }
                         },
                         text = {
@@ -220,7 +223,7 @@ fun LocationControlPanel(
         }
     ) { measurables, constraints ->
         val gap = AppSpacing.sm.roundToPx()
-        val placeables = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
+        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
         val defaultOffset = placeables[3].height + gap
         val collapsedOffset = defaultOffset + placeables[2].height + gap
         val offsetY = if (drawerProgress <= 1f) {
@@ -232,7 +235,7 @@ fun LocationControlPanel(
         layout(constraints.maxWidth, placeables.sumOf { it.height } + gap * (placeables.size - 2)) {
             var y = offsetY
             placeables.forEachIndexed { index, placeable ->
-                placeable.place(0, y)
+                placeable.place((constraints.maxWidth - placeable.width) / 2, y)
                 y += placeable.height + if (index > 0) gap else 0
             }
         }

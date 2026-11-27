@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.runtime.*
@@ -56,10 +57,10 @@ import io.github.amahteru.locationspoofer.viewmodel.updateLatitude
 import io.github.amahteru.locationspoofer.viewmodel.updateLongitude
 import org.koin.androidx.compose.koinViewModel
 import io.github.amahteru.locationspoofer.ui.screen.tabs.location.*
+import io.github.amahteru.locationspoofer.ui.components.MapControlButton
 import io.github.amahteru.locationspoofer.ui.components.MapControlColumn
 import io.github.amahteru.locationspoofer.ui.components.MapControlGroup
 import io.github.amahteru.locationspoofer.ui.components.MapControlGroupItem
-import io.github.amahteru.locationspoofer.ui.components.MapLocateFab
 import io.github.amahteru.locationspoofer.ui.components.STREET_ZOOM
 
 @Composable
@@ -100,34 +101,6 @@ fun LocationTab(
             .fillMaxSize()
             .onGloballyPositioned { tabBottom = it.boundsInRoot().bottom }
     ) {
-        MapControlColumn(anchorTop = panelSearchTop, containerBottom = tabBottom) {
-            MapControlGroup {
-                MapControlGroupItem(
-                    icon = Icons.Rounded.Layers,
-                    contentDescription = stringResource(R.string.map_layers),
-                    onClick = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(true)) }
-                )
-                MapControlGroupItem(
-                    icon = Icons.Rounded.Star,
-                    contentDescription = stringResource(R.string.saved_locations),
-                    onClick = { onIntent(SpoofingIntent.SetSavedLocationsVisible(true)) }
-                )
-                MapControlGroupItem(
-                    icon = Icons.Rounded.Storage,
-                    contentDescription = stringResource(R.string.local_collected_datasource),
-                    onClick = { showLocalDataDialog = true }
-                )
-            }
-            MapLocateFab(
-                contentDescription = stringResource(R.string.current_location),
-                onClick = {
-                    viewModel.fetchCurrentLocation(context) { lat, lng ->
-                        mapController?.focusOn(lat, lng)
-                    }
-                }
-            )
-        }
-
         LocationControlPanel(
             modifier = Modifier.align(Alignment.BottomCenter),
             uiState = uiState,
@@ -166,6 +139,35 @@ fun LocationTab(
                 )
             }
         )
+
+        MapControlColumn(anchorTop = panelSearchTop, containerBottom = tabBottom) {
+            MapControlGroup {
+                MapControlGroupItem(
+                    icon = Icons.Rounded.Layers,
+                    contentDescription = stringResource(R.string.map_layers),
+                    onClick = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(true)) }
+                )
+                MapControlGroupItem(
+                    icon = Icons.Rounded.Star,
+                    contentDescription = stringResource(R.string.saved_locations),
+                    onClick = { onIntent(SpoofingIntent.SetSavedLocationsVisible(true)) }
+                )
+                MapControlGroupItem(
+                    icon = Icons.Rounded.Storage,
+                    contentDescription = stringResource(R.string.local_collected_datasource),
+                    onClick = { showLocalDataDialog = true }
+                )
+            }
+            MapControlButton(
+                icon = Icons.Rounded.MyLocation,
+                contentDescription = stringResource(R.string.current_location),
+                onClick = {
+                    viewModel.fetchCurrentLocation(context) { lat, lng ->
+                        mapController?.focusOn(lat, lng)
+                    }
+                }
+            )
+        }
     }
 
     LaunchedEffect(mapController, uiState.pinnedCollectedLocationId) {
