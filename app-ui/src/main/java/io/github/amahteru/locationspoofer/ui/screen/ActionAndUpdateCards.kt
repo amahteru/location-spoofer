@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -37,7 +38,7 @@ fun ActionButtons(
         enabled = spoofing || !uiState.isSavingConfig,
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .height(AppSpacing.actionButtonHeight),
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
         colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor)
     ) {

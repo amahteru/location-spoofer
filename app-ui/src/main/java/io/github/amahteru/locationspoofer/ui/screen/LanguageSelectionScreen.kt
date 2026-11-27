@@ -82,15 +82,15 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
             )
 
             Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
-              Column(modifier = Modifier.selectableGroup().padding(vertical = AppSpacing.sm)) {
-                LANGUAGES.forEach { lang ->
-                    LanguageItem(
-                        option = lang,
-                        isSelected = selectedLang == lang.code,
-                        onClick = { selectedLang = lang.code }
-                    )
+                Column(modifier = Modifier.selectableGroup()) {
+                    LANGUAGES.forEach { lang ->
+                        LanguageItem(
+                            option = lang,
+                            isSelected = selectedLang == lang.code,
+                            onClick = { selectedLang = lang.code }
+                        )
+                    }
                 }
-              }
             }
         }
 

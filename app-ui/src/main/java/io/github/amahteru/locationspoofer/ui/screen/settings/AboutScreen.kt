@@ -80,21 +80,19 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
         }
 
         Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
-            Column(modifier = Modifier.padding(vertical = AppSpacing.sm)) {
-                NavigationListItem(
-                    icon = ImageVector.vectorResource(R.drawable.ic_github),
-                    title = stringResource(R.string.brand_github),
-                    summary = stringResource(R.string.about_github_desc),
-                    onClick = { uriHandler.openUri("https://github.com/amahteru/location-spoofer") },
-                    trailing = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) }
-                )
-                NavigationListItem(
-                    icon = Icons.Rounded.Gavel,
-                    title = stringResource(R.string.licenses_title),
-                    summary = stringResource(R.string.about_licenses_desc),
-                    onClick = onOpenLicenses
-                )
-            }
+            NavigationListItem(
+                icon = ImageVector.vectorResource(R.drawable.ic_github),
+                title = stringResource(R.string.brand_github),
+                summary = stringResource(R.string.about_github_desc),
+                onClick = { uriHandler.openUri("https://github.com/amahteru/location-spoofer") },
+                trailing = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) }
+            )
+            NavigationListItem(
+                icon = Icons.Rounded.Gavel,
+                title = stringResource(R.string.licenses_title),
+                summary = stringResource(R.string.about_licenses_desc),
+                onClick = onOpenLicenses
+            )
         }
     }
 }

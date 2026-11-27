@@ -1,13 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.components.listItemBleed
-import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
-import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Info
@@ -17,26 +11,24 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
+import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppCard
+import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.setRealismLevel
 import io.github.amahteru.locationspoofer.viewmodel.setSpeedFluctuationPct
 import io.github.amahteru.locationspoofer.viewmodel.setStepSimulationEnabled
 import kotlin.math.roundToInt
-import io.github.amahteru.locationspoofer.ui.components.AppCard
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
-import io.github.amahteru.locationspoofer.ui.components.AppTopBar
-import androidx.compose.ui.text.style.TextOverflow
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import io.github.amahteru.locationspoofer.ui.BuildConfig
 
 @Composable
 fun MotionRealismScreen(
@@ -68,7 +60,7 @@ fun MotionRealismScreen(
 @Composable
 private fun CardHeader(icon: ImageVector, title: String, desc: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(AppSpacing.lg))
         Column {
             Text(

@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Card
@@ -26,7 +25,6 @@ import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
 import io.github.amahteru.locationspoofer.viewmodel.selectLanguage
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun LanguageSettingsScreen(
@@ -41,7 +39,7 @@ fun LanguageSettingsScreen(
         onBack = onClose
     ) {
         Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
-            Column(modifier = Modifier.selectableGroup().padding(vertical = AppSpacing.sm)) {
+            Column(modifier = Modifier.selectableGroup()) {
                 LANGUAGES.forEach { lang ->
                     val isSelected = viewModel.getSavedLanguage() == lang.code
                     ListItem(

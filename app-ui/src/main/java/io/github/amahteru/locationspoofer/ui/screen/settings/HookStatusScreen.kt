@@ -1,36 +1,32 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import androidx.compose.animation.Crossfade
-import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
-import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.components.StatusLabel
-import io.github.amahteru.locationspoofer.ui.components.LabelTone
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.Card
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.HookStatusReport
 import io.github.amahteru.locationspoofer.data.model.HookStatusReport.State
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppCard
+import io.github.amahteru.locationspoofer.ui.components.LabelTone
+import io.github.amahteru.locationspoofer.ui.components.StatusLabel
+import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.text.SimpleDateFormat
 import java.util.Date
-import androidx.compose.ui.platform.LocalConfiguration
-import io.github.amahteru.locationspoofer.ui.components.AppCard
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 internal fun bootTimeMs(): Long = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()
 

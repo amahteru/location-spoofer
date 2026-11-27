@@ -5,8 +5,9 @@ import io.github.amahteru.locationspoofer.viewmodel.saveRoute
 import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import androidx.compose.animation.*
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.*
@@ -333,18 +334,17 @@ fun RouteTab(
     }
 
     if (uiState.isFetchingRoute) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)),
-            contentAlignment = Alignment.Center
+        Dialog(
+            onDismissRequest = {},
+            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
         ) {
-            ElevatedCard(
-                shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.padding(AppSpacing.xxl)
+            Surface(
+                shape = AlertDialogDefaults.shape,
+                color = AlertDialogDefaults.containerColor,
+                tonalElevation = AlertDialogDefaults.TonalElevation
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = AppSpacing.xl, vertical = AppSpacing.xl),
+                    modifier = Modifier.padding(AppSpacing.xl),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg)
                 ) {

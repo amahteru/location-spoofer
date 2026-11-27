@@ -115,7 +115,7 @@ fun ScannerMapScreen(
             )
 
             Surface(
-                shape = MaterialTheme.shapes.small,
+                shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shadowElevation = 3.dp
             ) {

@@ -68,7 +68,9 @@ fun EnvTokensScreen(
                 viewModel.setOpencellidApiToken(localOpencellidToken)
                 AppSnackbar.show(resources.getString(R.string.save_success))
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(AppSpacing.actionButtonHeight)
         ) {
             Text(stringResource(R.string.save))
         }

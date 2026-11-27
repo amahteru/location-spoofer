@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.amahteru.locationspoofer.ui.R
@@ -185,14 +186,12 @@ fun ModernEditDataDialog(
                         }
                     },
                     title = {
-                        Column {
-                            Text(stringResource(R.string.edit_location_data), style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                text = timeStr,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            stringResource(R.string.edit_location_data),
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     },
                     actions = {
                         TextButton(onClick = {
@@ -226,7 +225,7 @@ fun ModernEditDataDialog(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "ID: #${item.location.id}",
+                        text = "#${item.location.id} · $timeStr",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -183,16 +183,14 @@ fun InfoTab(
                 }
                 item {
                     Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
-                        Column(modifier = Modifier.padding(vertical = AppSpacing.xs)) {
-                            group.entries.forEach { entry ->
-                                NavigationListItem(
-                                    icon = entry.icon,
-                                    title = entry.title,
-                                    summary = entry.summary,
-                                    trailing = entry.trailing,
-                                    onClick = entry.onClick
-                                )
-                            }
+                        group.entries.forEach { entry ->
+                            NavigationListItem(
+                                icon = entry.icon,
+                                title = entry.title,
+                                summary = entry.summary,
+                                trailing = entry.trailing,
+                                onClick = entry.onClick
+                            )
                         }
                     }
                 }
