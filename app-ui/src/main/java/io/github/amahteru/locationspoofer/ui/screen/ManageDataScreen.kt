@@ -5,9 +5,8 @@ import io.github.amahteru.locationspoofer.data.db.displayName
 import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
-import io.github.amahteru.locationspoofer.ui.components.AppTopBar
+import io.github.amahteru.locationspoofer.ui.components.SubPageLayout
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -91,52 +90,46 @@ fun ManageDataScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-        ) {
-            AppTopBar(
-                title = stringResource(R.string.title_manage_data),
-                onBack = onClose,
-                actions = {
-                    IconButton(
-                        onClick = { manageDataViewModel.loadManageData() },
-                        enabled = !manageDataUiState.isLoading
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.refresh_data))
-                    }
-                }
-            )
-
-            if (manageDataUiState.isLoading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .navigationBarsPadding(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            } else if ((dataList.isEmpty() && collectionRoutes.isEmpty())) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .navigationBarsPadding(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    EmptyState(
-                        icon = Icons.Rounded.Storage,
-                        title = stringResource(R.string.no_data_collected),
-                        description = stringResource(R.string.manage_data_empty_desc)
-                    )
-                }
-            } else {
+    SubPageLayout(
+        title = stringResource(R.string.title_manage_data),
+        onBack = onClose,
+        actions = {
+            IconButton(
+                onClick = { manageDataViewModel.loadManageData() },
+                enabled = !manageDataUiState.isLoading
+            ) {
+                Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.refresh_data))
+            }
+        }
+    ) { innerPadding ->
+        if (manageDataUiState.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else if (dataList.isEmpty() && collectionRoutes.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                EmptyState(
+                    icon = Icons.Rounded.Storage,
+                    title = stringResource(R.string.no_data_collected),
+                    description = stringResource(R.string.manage_data_empty_desc)
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = innerPadding.calculateTopPadding())
+            ) {
                 OutlinedCard(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -172,7 +165,7 @@ fun ManageDataScreen(
                         start = AppSpacing.lg,
                         end = AppSpacing.lg,
                         top = AppSpacing.sm,
-                        bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + AppSpacing.xl
+                        bottom = innerPadding.calculateBottomPadding() + AppSpacing.xl
                     ),
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
                 ) {
@@ -217,7 +210,6 @@ fun ManageDataScreen(
                         }
                     }
                 }
-
             }
         }
     }

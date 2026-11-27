@@ -12,7 +12,6 @@ import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -23,6 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -36,7 +36,7 @@ import io.github.amahteru.locationspoofer.viewmodel.setSystemHookGlobalMode
 import io.github.amahteru.locationspoofer.viewmodel.setForceLocationEnabled
 import io.github.amahteru.locationspoofer.viewmodel.selectAllUserAppsForSystemHook
 import io.github.amahteru.locationspoofer.viewmodel.clearAllSystemHookApps
-import io.github.amahteru.locationspoofer.ui.components.AppTopBar
+import io.github.amahteru.locationspoofer.ui.components.SubPageLayout
 import io.github.amahteru.locationspoofer.ui.theme.warningContainer
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
@@ -96,23 +96,15 @@ fun SystemHookAppsScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-    ) {
-        AppTopBar(
-            title = stringResource(R.string.system_hook_apps_title),
-            onBack = onBack
-        )
-
+    SubPageLayout(
+        title = stringResource(R.string.system_hook_apps_title),
+        onBack = onBack
+    ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + AppSpacing.xl
+                top = innerPadding.calculateTopPadding() + AppSpacing.sm,
+                bottom = innerPadding.calculateBottomPadding() + AppSpacing.xl
             )
         ) {
             item {
@@ -299,6 +291,7 @@ private fun SystemHookAppItemCard(
         supportingContent = {
             Text(text = appInfo.packageName, maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
-        trailingContent = { Switch(checked = isSelected, onCheckedChange = null) }
+        trailingContent = { Switch(checked = isSelected, onCheckedChange = null) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
     )
 }
