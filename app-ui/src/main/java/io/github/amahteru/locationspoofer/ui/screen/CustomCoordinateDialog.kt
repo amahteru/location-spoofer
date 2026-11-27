@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.material.icons.outlined.East
-import androidx.compose.material.icons.outlined.North
+import androidx.compose.material.icons.rounded.East
+import androidx.compose.material.icons.rounded.North
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -68,13 +68,13 @@ fun CustomCoordinateDialog(
                         placeholder = {
                             androidx.compose.material3.Text(
                                 androidx.compose.ui.res.stringResource(
-                                    io.github.amahteru.locationspoofer.ui.R.string.coordinate_hint
+                                    io.github.amahteru.locationspoofer.ui.R.string.longitude_hint
                                 )
                             )
                         },
                         leadingIcon = {
                             androidx.compose.material3.Icon(
-                                androidx.compose.material.icons.Icons.Outlined.East,
+                                androidx.compose.material.icons.Icons.Rounded.East,
                                 null
                             )
                         },
@@ -98,13 +98,13 @@ fun CustomCoordinateDialog(
                         placeholder = {
                             androidx.compose.material3.Text(
                                 androidx.compose.ui.res.stringResource(
-                                    io.github.amahteru.locationspoofer.ui.R.string.coordinate_hint
+                                    io.github.amahteru.locationspoofer.ui.R.string.latitude_hint
                                 )
                             )
                         },
                         leadingIcon = {
                             androidx.compose.material3.Icon(
-                                androidx.compose.material.icons.Icons.Outlined.North,
+                                androidx.compose.material.icons.Icons.Rounded.North,
                                 null
                             )
                         },

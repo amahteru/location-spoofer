@@ -4,7 +4,6 @@ import io.github.amahteru.locationspoofer.data.model.isAt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,7 +37,7 @@ fun CoordinateInputCard(
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionHeader(
-                Icons.Outlined.PinDrop,
+                Icons.Rounded.PinDrop,
                 stringResource(R.string.target_coordinates),
                 modifier = Modifier.weight(1f))
             Row(modifier = Modifier.offset(x = 8.dp)) {
@@ -46,7 +45,7 @@ fun CoordinateInputCard(
                     onClick = onCustomClick,
                     contentPadding = ButtonDefaults.TextButtonWithIconContentPadding
                 ) {
-                    Icon(Icons.Outlined.Edit, null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Icon(Icons.Rounded.Edit, null, modifier = Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.custom_coordinate_btn))
                 }
@@ -152,7 +151,7 @@ fun CoordinateInputCard(
             Spacer(Modifier.height(AppSpacing.md))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Outlined.ErrorOutline,
+                    Icons.Rounded.ErrorOutline,
                     null,
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(14.dp)

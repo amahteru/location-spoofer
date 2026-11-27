@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +79,7 @@ private fun CopyableListItem(label: String, value: String, onCopy: () -> Unit) {
         modifier = Modifier.clickable(onClick = onCopy),
         overlineContent = { Text(label) },
         headlineContent = { Text(value, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        trailingContent = { Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.copy)) },
+        trailingContent = { Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.copy)) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
     )
 }

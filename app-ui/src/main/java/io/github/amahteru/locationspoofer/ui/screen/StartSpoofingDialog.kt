@@ -5,7 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,7 +34,7 @@ fun StartSpoofingDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
-        icon = { Icon(Icons.Outlined.PlayCircle, contentDescription = null) },
+        icon = { Icon(Icons.Rounded.PlayCircle, contentDescription = null) },
         title = { Text(stringResource(R.string.spoofing_options_title)) },
         text = {
             Column(
@@ -53,7 +53,7 @@ fun StartSpoofingDialog(
                     SwitchListItem(
                         modifier = Modifier.listItemBleed(),
                         title = stringResource(R.string.mock_wifi_data),
-                        icon = Icons.Outlined.Wifi,
+                        icon = Icons.Rounded.Wifi,
                         checked = uiState.mockWifi,
                         onCheckedChange = { onToggleWifi() }
                     )
@@ -62,7 +62,7 @@ fun StartSpoofingDialog(
                     SwitchListItem(
                         modifier = Modifier.listItemBleed(),
                         title = stringResource(R.string.mock_cell_data),
-                        icon = Icons.Outlined.CellTower,
+                        icon = Icons.Rounded.CellTower,
                         checked = uiState.mockCell,
                         onCheckedChange = { onToggleCell() }
                     )
@@ -71,7 +71,7 @@ fun StartSpoofingDialog(
                     SwitchListItem(
                         modifier = Modifier.listItemBleed(),
                         title = stringResource(R.string.mock_bluetooth_data),
-                        icon = Icons.Outlined.Bluetooth,
+                        icon = Icons.Rounded.Bluetooth,
                         checked = uiState.mockBluetooth,
                         onCheckedChange = { onToggleBluetooth() }
                     )
@@ -79,14 +79,14 @@ fun StartSpoofingDialog(
                 SwitchListItem(
                     modifier = Modifier.listItemBleed(),
                     title = stringResource(R.string.enable_slight_jitter),
-                    icon = Icons.Outlined.GraphicEq,
+                    icon = Icons.Rounded.GraphicEq,
                     checked = uiState.enableJitter,
                     onCheckedChange = { onToggleJitter() }
                 )
                 SwitchListItem(
                     modifier = Modifier.listItemBleed(),
                     title = stringResource(R.string.restart_apps_on_spoof),
-                    icon = Icons.Outlined.RestartAlt,
+                    icon = Icons.Rounded.RestartAlt,
                     checked = uiState.restartAppsOnSpoof,
                     onCheckedChange = { onToggleRestartApps() }
                 )

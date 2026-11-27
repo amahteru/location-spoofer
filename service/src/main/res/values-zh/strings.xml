@@ -6,7 +6,7 @@
     <string name="spoofing_notification_route">路线模拟中</string>
     <string name="spoofing_notification_joystick">摇杆模拟中</string>
     <string name="spoofing_service_channel_name">位置模拟服务</string>
-    <string name="spoofing_bg_notification_title">模拟定位后台保活通知</string>
+    <string name="spoofing_bg_notification_title">后台模拟保活</string>
     <string name="floating_joystick_title">摇杆</string>
     <string name="fj_collapse">收起</string>
     <string name="fj_preset_walking">步行</string>
@@ -15,7 +15,7 @@
     <string name="fj_preset_driving">驾驶</string>
     <string name="fj_preset_custom">自定义</string>
     <string name="fj_pause">暂停</string>
-    <string name="fj_resume">开始</string>
+    <string name="fj_resume">继续</string>
     <string name="fj_record">录制路线</string>
     <string name="fj_stop_record">结束录制</string>
     <string name="fj_route_name_hint">路线名称</string>
