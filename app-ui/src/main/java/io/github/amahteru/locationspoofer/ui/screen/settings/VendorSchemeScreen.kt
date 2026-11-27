@@ -9,7 +9,6 @@ import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.ui.components.SubPageOverlay
 import androidx.activity.compose.BackHandler
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.Info
@@ -43,6 +41,7 @@ import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.setVendorScheme
 import kotlinx.coroutines.launch
 import io.github.amahteru.locationspoofer.ui.components.AppCard
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -223,13 +222,12 @@ private fun NavigationRowCard(
     chipTone: LabelTone = LabelTone.Neutral,
     onClick: () -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
         ListItem(
             modifier = Modifier.clickable(onClick = onClick),
-            leadingContent = { Icon(icon, contentDescription = null) },
+            leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             headlineContent = { Text(title) },
             supportingContent = chip?.let { { StatusLabel(text = it, tone = chipTone, modifier = Modifier.padding(top = AppSpacing.xs)) } },
-            trailingContent = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
         )
     }

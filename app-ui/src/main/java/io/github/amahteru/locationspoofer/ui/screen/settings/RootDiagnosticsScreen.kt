@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen.settings
 
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import androidx.compose.material3.Card
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import androidx.activity.compose.BackHandler
@@ -43,7 +44,7 @@ fun RootDiagnosticsScreen(
         title = stringResource(R.string.root_solution_title),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
             Column(modifier = Modifier.padding(vertical = AppSpacing.sm)) {
                 NavigationListItem(
                     icon = Icons.Rounded.VerifiedUser,

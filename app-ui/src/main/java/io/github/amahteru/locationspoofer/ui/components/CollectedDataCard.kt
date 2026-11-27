@@ -121,9 +121,9 @@ private fun CollectedDataCard(
     trailing: (@Composable () -> Unit)?
 ) {
     val counts = remember(records) { EnvironmentResolver.signalCounts(records) }
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
         ListItem(
-            leadingContent = { Icon(icon, contentDescription = null) },
+            leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             headlineContent = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             supportingContent = {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {

@@ -29,6 +29,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import androidx.compose.ui.platform.LocalConfiguration
 import io.github.amahteru.locationspoofer.ui.components.AppCard
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 internal fun bootTimeMs(): Long = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()
@@ -68,7 +69,7 @@ fun HookStatusScreen(
     ) {
         reports.forEach { (process, report) -> ProcessCard(process, report, boot) }
 
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
             SwitchListItem(
                 title = stringResource(R.string.hook_status_debug_dump),
                 summary = stringResource(R.string.hook_status_debug_dump_desc),

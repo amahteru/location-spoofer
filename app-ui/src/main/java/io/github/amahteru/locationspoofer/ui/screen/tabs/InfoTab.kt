@@ -1,44 +1,48 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
-import io.github.amahteru.locationspoofer.ui.components.AppRootTopBar
-import androidx.compose.material3.Card
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.VpnKey
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.BuildConfig
-import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
+import io.github.amahteru.locationspoofer.progress.AdaptationProgress
+import io.github.amahteru.locationspoofer.progress.AdaptationProgressSource
+import io.github.amahteru.locationspoofer.ui.BuildConfig
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppRootTopBar
+import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
+import io.github.amahteru.locationspoofer.ui.components.SectionTitle
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
 import io.github.amahteru.locationspoofer.ui.screen.UpdateCheckCard
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.vendor.VendorProfile
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateUiState
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import androidx.compose.material.icons.rounded.Devices
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
-import io.github.amahteru.locationspoofer.progress.AdaptationProgress
-import io.github.amahteru.locationspoofer.progress.AdaptationProgressSource
-import io.github.amahteru.locationspoofer.vendor.VendorProfile
 
 @Composable
 fun InfoTab(
@@ -58,7 +62,7 @@ fun InfoTab(
     onNavigateToAbout: () -> Unit = {}
 ) {
     val latestBuild = updateUiState?.latestBuild
-    val hasNewVersion = latestBuild?.hasUpdate == true
+    val newVersionName = if (latestBuild?.hasUpdate == true) latestBuild.shortSha else null
 
     val defaultLangText = stringResource(R.string.default_language)
     val savedLangCode = viewModel.getSavedLanguage()
@@ -105,54 +109,90 @@ fun InfoTab(
         }
     }
 
-    val entries = buildList {
-        add(SettingsEntry(Icons.Rounded.Language, stringResource(R.string.select_language), onNavigateToLanguage, currentLangName))
-        add(SettingsEntry(Icons.Rounded.Map, stringResource(R.string.map_config), onNavigateToMapEngine, currentEngineName))
-        add(SettingsEntry(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.motion_realism_title), onNavigateToMotionRealism, currentRealismLevelName))
-        if (BuildConfig.GLOBAL_SCHEME) {
-            add(SettingsEntry(Icons.Rounded.Devices, stringResource(R.string.system_adaptation_title), onNavigateToVendorScheme, adaptationStatusChip))
-        }
-        add(SettingsEntry(Icons.Rounded.Security, stringResource(R.string.env_and_signature), onNavigateToSignatureAuth))
-        add(SettingsEntry(Icons.Rounded.Shield, stringResource(R.string.root_solution_title), onNavigateToRootDiagnostics))
-        add(SettingsEntry(Icons.Rounded.BatteryChargingFull, stringResource(R.string.background_keep_alive_title), onNavigateToBackgroundKeepAlive))
-        add(SettingsEntry(Icons.Rounded.VpnKey, stringResource(R.string.env_datasource_tokens_title), onNavigateToEnvTokens))
-        add(SettingsEntry(Icons.Rounded.Info, stringResource(R.string.about_title), onNavigateToAbout))
-    }
+    val groups = listOf(
+        SettingsGroup(
+            title = stringResource(R.string.settings_group_general),
+            entries = listOf(
+                SettingsEntry(Icons.Rounded.Language, stringResource(R.string.select_language), onNavigateToLanguage, currentLangName),
+                SettingsEntry(Icons.Rounded.Map, stringResource(R.string.map_config), onNavigateToMapEngine, currentEngineName),
+                SettingsEntry(Icons.AutoMirrored.Rounded.DirectionsWalk, stringResource(R.string.motion_realism_title), onNavigateToMotionRealism, currentRealismLevelName)
+            )
+        ),
+        SettingsGroup(
+            title = stringResource(R.string.permission_group_environment),
+            entries = buildList {
+                if (BuildConfig.GLOBAL_SCHEME) {
+                    add(SettingsEntry(Icons.Rounded.Devices, stringResource(R.string.system_adaptation_title), onNavigateToVendorScheme, adaptationStatusChip))
+                }
+                add(SettingsEntry(Icons.Rounded.Shield, stringResource(R.string.root_solution_title), onNavigateToRootDiagnostics))
+                add(SettingsEntry(Icons.Rounded.BatteryChargingFull, stringResource(R.string.background_keep_alive_title), onNavigateToBackgroundKeepAlive))
+                add(SettingsEntry(Icons.Rounded.VpnKey, stringResource(R.string.env_datasource_tokens_title), onNavigateToEnvTokens))
+                add(SettingsEntry(Icons.Rounded.Security, stringResource(R.string.env_and_signature), onNavigateToSignatureAuth))
+            }
+        ),
+        SettingsGroup(
+            title = stringResource(R.string.settings_group_app),
+            entries = listOf(
+                SettingsEntry(
+                    icon = Icons.Rounded.SystemUpdateAlt,
+                    title = stringResource(R.string.check_updates),
+                    onClick = onNavigateToUpdate,
+                    summary = if (newVersionName != null) stringResource(R.string.new_version_found)
+                    else stringResource(R.string.check_updates_desc),
+                    trailing = newVersionName?.let { version ->
+                        {
+                            Text(
+                                text = version,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                ),
+                SettingsEntry(Icons.Rounded.Info, stringResource(R.string.about_title), onNavigateToAbout)
+            )
+        )
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        AppRootTopBar(
-            title = stringResource(R.string.tab_info)
-        )
+        AppRootTopBar(title = stringResource(R.string.tab_info))
 
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = AppSpacing.lg),
             contentPadding = PaddingValues(bottom = tabBarHeight + AppSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
         ) {
-            item {
-                UpdateCheckCard(
-                    hasNewVersion = hasNewVersion,
-                    newVersionName = if (hasNewVersion) latestBuild.shortSha else null,
-                    onCheckClick = onNavigateToUpdate
-                )
+            if (newVersionName != null) {
+                item {
+                    UpdateCheckCard(
+                        newVersionName = newVersionName,
+                        onCheckClick = onNavigateToUpdate
+                    )
+                }
             }
 
-            item {
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(vertical = AppSpacing.sm)) {
-                        entries.forEach { entry ->
-                            NavigationListItem(
-                                icon = entry.icon,
-                                title = entry.title,
-                                summary = entry.summary,
-                                onClick = entry.onClick
-                            )
+            groups.forEach { group ->
+                item {
+                    SectionTitle(group.title)
+                }
+                item {
+                    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+                        Column(modifier = Modifier.padding(vertical = AppSpacing.xs)) {
+                            group.entries.forEach { entry ->
+                                NavigationListItem(
+                                    icon = entry.icon,
+                                    title = entry.title,
+                                    summary = entry.summary,
+                                    trailing = entry.trailing,
+                                    onClick = entry.onClick
+                                )
+                            }
                         }
                     }
                 }
@@ -161,9 +201,15 @@ fun InfoTab(
     }
 }
 
+private class SettingsGroup(
+    val title: String,
+    val entries: List<SettingsEntry>
+)
+
 private class SettingsEntry(
     val icon: ImageVector,
     val title: String,
     val onClick: () -> Unit,
-    val summary: String? = null
+    val summary: String? = null,
+    val trailing: (@Composable () -> Unit)? = null
 )

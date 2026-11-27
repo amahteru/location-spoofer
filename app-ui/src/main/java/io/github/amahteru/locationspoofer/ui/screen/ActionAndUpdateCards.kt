@@ -1,23 +1,21 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import io.github.amahteru.locationspoofer.ui.components.NavigationCard
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.stopSpoofing
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun ActionButtons(
@@ -59,30 +57,27 @@ fun ActionButtons(
 
 @Composable
 fun UpdateCheckCard(
-    hasNewVersion: Boolean = false,
-    newVersionName: String? = null,
+    newVersionName: String,
     onCheckClick: () -> Unit
 ) {
-    val showNew = hasNewVersion && newVersionName != null
-
-    NavigationCard(
-        icon = Icons.Rounded.SystemUpdateAlt,
-        title = stringResource(R.string.check_updates),
-        summary = if (showNew) stringResource(R.string.new_version_found)
-        else stringResource(R.string.check_updates_desc),
-        onClick = onCheckClick,
-        trailing = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (showNew) {
-                    Text(
-                        text = newVersionName,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.width(AppSpacing.sm))
-                }
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
-            }
-        }
-    )
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    ) {
+        ListItem(
+            modifier = Modifier.clickable(onClick = onCheckClick),
+            leadingContent = { Icon(Icons.Rounded.SystemUpdateAlt, contentDescription = null) },
+            headlineContent = { Text(stringResource(R.string.new_version_found)) },
+            supportingContent = { Text(stringResource(R.string.build_ready_format, newVersionName)) },
+            colors = ListItemDefaults.colors(
+                containerColor = Color.Transparent,
+                headlineColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                supportingColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                leadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        )
+    }
 }

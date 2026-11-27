@@ -30,6 +30,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.ui.components.AppCard
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.components.AppTopBar
 import io.github.amahteru.locationspoofer.ui.theme.warning
 import androidx.compose.foundation.clickable
@@ -52,7 +53,7 @@ fun SignatureAuthScreen(
         title = stringResource(R.string.env_and_signature),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
             Column(modifier = Modifier.padding(vertical = AppSpacing.sm)) {
                 CopyableListItem(
                     label = stringResource(R.string.app_package_name),

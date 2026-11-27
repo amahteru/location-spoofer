@@ -21,6 +21,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -48,7 +49,7 @@ fun LicensesScreen(@RawRes librariesRes: Int, onClose: () -> Unit) {
                     SectionTitle(stringResource(R.string.licenses_project_section))
                 }
                 item {
-                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.sm)) {
+                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.sm), colors = appCardColors()) {
                         NavigationListItem(
                             icon = Icons.Rounded.Gavel,
                             title = stringResource(R.string.licenses_project_title),

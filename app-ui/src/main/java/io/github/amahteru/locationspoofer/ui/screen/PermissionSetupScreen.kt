@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.MediumButtonDefaults
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -282,7 +283,7 @@ private fun EnvironmentGroup(
 ) {
     GroupCard(title = stringResource(R.string.permission_group_environment)) {
         ListItem(
-            leadingContent = { Icon(Icons.Rounded.Tag, contentDescription = null) },
+            leadingContent = { Icon(Icons.Rounded.Tag, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             headlineContent = { Text(stringResource(R.string.env_root_title)) },
             supportingContent = { Text(stringResource(R.string.env_root_desc)) },
             trailingContent = {
@@ -297,7 +298,7 @@ private fun EnvironmentGroup(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
         )
         ListItem(
-            leadingContent = { Icon(Icons.Rounded.Extension, contentDescription = null) },
+            leadingContent = { Icon(Icons.Rounded.Extension, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             headlineContent = { Text(stringResource(R.string.env_lsposed_title)) },
             supportingContent = { Text(stringResource(R.string.env_lsposed_desc)) },
             trailingContent = {
@@ -323,7 +324,7 @@ private fun GroupCard(title: String, content: @Composable ColumnScope.() -> Unit
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = AppSpacing.lg)
         )
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
             Column(modifier = Modifier.padding(vertical = AppSpacing.sm), content = content)
         }
     }
@@ -370,7 +371,7 @@ private fun PermissionItem(
     onRequest: () -> Unit
 ) {
     ListItem(
-        leadingContent = { Icon(permission.icon, contentDescription = null) },
+        leadingContent = { Icon(permission.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         headlineContent = { Text(stringResource(permission.titleRes)) },
         supportingContent = {
             Text(stringResource(if (enabled) permission.descRes else R.string.perm_background_location_requires))

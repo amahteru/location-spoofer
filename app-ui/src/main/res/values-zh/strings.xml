@@ -135,6 +135,8 @@
     <string name="tab_route">路线</string>
     <string name="tab_features">功能</string>
     <string name="tab_info">设置</string>
+    <string name="settings_group_general">通用</string>
+    <string name="settings_group_app">应用</string>
     <string name="features_tab_title">功能</string>
     <string name="about_title">关于</string>
     <string name="about_version_format">版本 %1$s</string>

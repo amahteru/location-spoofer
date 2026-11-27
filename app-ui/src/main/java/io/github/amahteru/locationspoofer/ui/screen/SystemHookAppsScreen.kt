@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 import io.github.amahteru.locationspoofer.ui.theme.onWarningContainer
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.EmptyState
@@ -134,7 +135,8 @@ fun SystemHookAppsScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm)
+                        .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
+                    colors = appCardColors()
                 ) {
                     SwitchListItem(
                         title = stringResource(R.string.system_hook_global_mode_title),

@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.ui.screen
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.NavigationCard
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import androidx.compose.material.icons.rounded.Shield
 
@@ -66,15 +66,9 @@ fun ScannerMapCard(
         title = stringResource(R.string.env_map_scan),
         summary = statusText,
         onClick = onClick,
-        trailing = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (uiState.isContinuousScanning) {
-                    Badge(containerColor = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(AppSpacing.sm))
-                }
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
-            }
-        }
+        trailing = if (uiState.isContinuousScanning) {
+            { Badge(containerColor = MaterialTheme.colorScheme.primary) }
+        } else null
     )
 }
 
@@ -90,9 +84,11 @@ fun ManageDataCard(onClick: () -> Unit) {
 
 @Composable
 fun ImportExportDataCard(onImportClick: () -> Unit, onExportClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
         ListItem(
-            leadingContent = { Icon(Icons.Rounded.ImportExport, contentDescription = null) },
+            leadingContent = {
+                Icon(Icons.Rounded.ImportExport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            },
             headlineContent = { Text(stringResource(R.string.env_data_sharing)) },
             supportingContent = { Text(stringResource(R.string.env_data_sharing_desc)) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)

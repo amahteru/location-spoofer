@@ -24,6 +24,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.components.AppCard
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.components.ModernSettingsInput
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
@@ -118,7 +119,7 @@ fun MapEngineSettingsScreen(
             Text(stringResource(R.string.save))
         }
 
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
             SwitchListItem(
                 title = stringResource(R.string.keep_last_map_position_title),
                 summary = stringResource(R.string.keep_last_map_position_desc),

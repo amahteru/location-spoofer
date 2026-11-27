@@ -8,7 +8,6 @@ import androidx.compose.animation.AnimatedContent
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.ModernSettingsInput
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.VpnKey
 import io.github.amahteru.locationspoofer.ui.components.NavigationCard
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
@@ -78,17 +77,13 @@ fun UpdateScreen(
             summary = stringResource(R.string.github_token_desc),
             onClick = { showTokenDialog = true },
             trailing = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(
-                            if (uiState.hasGithubToken) R.string.github_token_set else R.string.github_token_unset
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.width(AppSpacing.sm))
-                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
-                }
+                Text(
+                    text = stringResource(
+                        if (uiState.hasGithubToken) R.string.github_token_set else R.string.github_token_unset
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         )
     }

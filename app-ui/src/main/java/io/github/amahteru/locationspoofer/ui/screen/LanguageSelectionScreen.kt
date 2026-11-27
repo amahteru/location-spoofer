@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import io.github.amahteru.locationspoofer.ui.components.MediumButtonDefaults
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.selectableGroup
@@ -80,7 +81,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
 
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
               Column(modifier = Modifier.selectableGroup().padding(vertical = AppSpacing.sm)) {
                 LANGUAGES.forEach { lang ->
                     LanguageItem(
