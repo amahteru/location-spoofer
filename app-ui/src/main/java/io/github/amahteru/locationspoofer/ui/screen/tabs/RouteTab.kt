@@ -25,8 +25,10 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
 import io.github.amahteru.locationspoofer.ui.components.AppMapOverlay
-import io.github.amahteru.locationspoofer.ui.components.MapControlButton
 import io.github.amahteru.locationspoofer.ui.components.MapControlColumn
+import io.github.amahteru.locationspoofer.ui.components.MapControlGroup
+import io.github.amahteru.locationspoofer.ui.components.MapControlGroupItem
+import io.github.amahteru.locationspoofer.ui.components.MapLocateFab
 import io.github.amahteru.locationspoofer.ui.components.MapTypeDialog
 import io.github.amahteru.locationspoofer.ui.components.CollectionRouteMapHelper
 import io.github.amahteru.locationspoofer.ui.components.MAP_LINE_WIDTH_DP
@@ -229,18 +231,19 @@ fun RouteTab(
         }
 
         MapControlColumn(anchorTop = panelTop, containerBottom = tabBottom) {
-            MapControlButton(
-                icon = Icons.Rounded.Layers,
-                contentDescription = stringResource(R.string.map_layers),
-                onClick = { showMapTypeDialog = true }
-            )
-            MapControlButton(
-                icon = Icons.Rounded.Star,
-                contentDescription = stringResource(R.string.route_library),
-                onClick = { showSavedRoutesDialog = true }
-            )
-            MapControlButton(
-                icon = Icons.Rounded.MyLocation,
+            MapControlGroup {
+                MapControlGroupItem(
+                    icon = Icons.Rounded.Layers,
+                    contentDescription = stringResource(R.string.map_layers),
+                    onClick = { showMapTypeDialog = true }
+                )
+                MapControlGroupItem(
+                    icon = Icons.Rounded.Star,
+                    contentDescription = stringResource(R.string.route_library),
+                    onClick = { showSavedRoutesDialog = true }
+                )
+            }
+            MapLocateFab(
                 contentDescription = stringResource(R.string.current_location),
                 onClick = {
                     viewModel.fetchCurrentLocation(context) { lat, lng ->
