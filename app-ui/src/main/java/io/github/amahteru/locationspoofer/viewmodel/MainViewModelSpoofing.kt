@@ -291,8 +291,6 @@ internal fun MainViewModel.skipCollectionInfo() {
     _uiState.update { it.copy(pendingCollectionLocations = it.pendingCollectionLocations.drop(1)) }
 }
 
-internal fun MainViewModel.skipAllCollectionInfo() {
-    if (!_uiState.value.isSavingCollectionInfo) _uiState.update { it.copy(pendingCollectionLocations = emptyList()) }
 }
 
 internal fun MainViewModel.saveCollectionInfo(locationId: Long, placeName: String, remark: String) {

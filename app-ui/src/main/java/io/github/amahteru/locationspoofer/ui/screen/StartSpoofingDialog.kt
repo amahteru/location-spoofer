@@ -13,8 +13,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
-import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -31,74 +31,69 @@ fun StartSpoofingDialog(
     onAltitudeVariationChange: (Int) -> Unit,
     onSatelliteCountChange: (String) -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.imePadding(),
-        icon = { Icon(Icons.Rounded.PlayCircle, contentDescription = null) },
-        title = { Text(stringResource(R.string.spoofing_options_title)) },
-        text = {
+    AppBottomSheet(
+        title = stringResource(R.string.spoofing_options_title),
+        subtitle = stringResource(R.string.spoofing_options_desc),
+        onDismiss = onDismiss,
+        skipPartiallyExpanded = true
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+        ) {
+            val showWifiToggle = uiState.canMockWifi || uiState.wigleToken.isNotBlank()
+            val showCellToggle = uiState.canMockCell || uiState.opencellidToken.isNotBlank()
+            val showBluetoothToggle = uiState.canMockBluetooth
+
+            if (showWifiToggle) {
+                SwitchListItem(
+                    title = stringResource(R.string.mock_wifi_data),
+                    icon = Icons.Rounded.Wifi,
+                    checked = uiState.mockWifi,
+                    onCheckedChange = { onToggleWifi() }
+                )
+            }
+            if (showCellToggle) {
+                SwitchListItem(
+                    title = stringResource(R.string.mock_cell_data),
+                    icon = Icons.Rounded.CellTower,
+                    checked = uiState.mockCell,
+                    onCheckedChange = { onToggleCell() }
+                )
+            }
+            if (showBluetoothToggle) {
+                SwitchListItem(
+                    title = stringResource(R.string.mock_bluetooth_data),
+                    icon = Icons.Rounded.Bluetooth,
+                    checked = uiState.mockBluetooth,
+                    onCheckedChange = { onToggleBluetooth() }
+                )
+            }
+            SwitchListItem(
+                title = stringResource(R.string.enable_slight_jitter),
+                icon = Icons.Rounded.GraphicEq,
+                checked = uiState.enableJitter,
+                onCheckedChange = { onToggleJitter() }
+            )
+            SwitchListItem(
+                title = stringResource(R.string.restart_apps_on_spoof),
+                icon = Icons.Rounded.RestartAlt,
+                checked = uiState.restartAppsOnSpoof,
+                onCheckedChange = { onToggleRestartApps() }
+            )
+
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                modifier = Modifier.padding(horizontal = AppSpacing.screenMargin, vertical = AppSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
             ) {
-                Text(text = stringResource(R.string.spoofing_options_desc))
-                Spacer(Modifier.height(AppSpacing.sm))
-
-                val showWifiToggle = uiState.canMockWifi || uiState.wigleToken.isNotBlank()
-                val showCellToggle = uiState.canMockCell || uiState.opencellidToken.isNotBlank()
-                val showBluetoothToggle = uiState.canMockBluetooth
-
-                if (showWifiToggle) {
-                    SwitchListItem(
-                        modifier = Modifier.listItemBleed(),
-                        title = stringResource(R.string.mock_wifi_data),
-                        icon = Icons.Rounded.Wifi,
-                        checked = uiState.mockWifi,
-                        onCheckedChange = { onToggleWifi() }
-                    )
-                }
-                if (showCellToggle) {
-                    SwitchListItem(
-                        modifier = Modifier.listItemBleed(),
-                        title = stringResource(R.string.mock_cell_data),
-                        icon = Icons.Rounded.CellTower,
-                        checked = uiState.mockCell,
-                        onCheckedChange = { onToggleCell() }
-                    )
-                }
-                if (showBluetoothToggle) {
-                    SwitchListItem(
-                        modifier = Modifier.listItemBleed(),
-                        title = stringResource(R.string.mock_bluetooth_data),
-                        icon = Icons.Rounded.Bluetooth,
-                        checked = uiState.mockBluetooth,
-                        onCheckedChange = { onToggleBluetooth() }
-                    )
-                }
-                SwitchListItem(
-                    modifier = Modifier.listItemBleed(),
-                    title = stringResource(R.string.enable_slight_jitter),
-                    icon = Icons.Rounded.GraphicEq,
-                    checked = uiState.enableJitter,
-                    onCheckedChange = { onToggleJitter() }
-                )
-                SwitchListItem(
-                    modifier = Modifier.listItemBleed(),
-                    title = stringResource(R.string.restart_apps_on_spoof),
-                    icon = Icons.Rounded.RestartAlt,
-                    checked = uiState.restartAppsOnSpoof,
-                    onCheckedChange = { onToggleRestartApps() }
-                )
-
-                Spacer(Modifier.height(AppSpacing.sm))
                 AltitudeSettingsCard(
                     altitudeInput = uiState.altitudeInput,
                     variationM = uiState.altitudeVariationM,
                     onAltitudeChange = onAltitudeChange,
                     onVariationChange = onAltitudeVariationChange
                 )
-                Spacer(Modifier.height(AppSpacing.sm))
                 OutlinedTextField(
                     value = uiState.satelliteCountInput,
                     onValueChange = onSatelliteCountChange,
@@ -108,16 +103,19 @@ fun StartSpoofingDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.start_simulation))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
         }
-    )
+
+        Button(
+            onClick = onConfirm,
+            contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = AppSpacing.md)
+                .height(AppSpacing.actionButtonHeight)
+        ) {
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.start_simulation))
+        }
+    }
 }

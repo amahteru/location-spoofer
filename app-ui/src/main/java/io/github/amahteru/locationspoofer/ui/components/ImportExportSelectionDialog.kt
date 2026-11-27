@@ -108,6 +108,7 @@ private fun SelectionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clip(MaterialTheme.shapes.small)
             .toggleable(
                 value = checked && enabled,
@@ -115,7 +116,7 @@ private fun SelectionRow(
                 role = Role.Checkbox,
                 onValueChange = onCheckedChange
             )
-            .padding(vertical = AppSpacing.xs),
+            .padding(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(

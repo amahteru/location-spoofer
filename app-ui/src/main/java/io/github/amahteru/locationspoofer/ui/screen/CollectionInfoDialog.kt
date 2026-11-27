@@ -14,7 +14,6 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.saveCollectionInfo
-import io.github.amahteru.locationspoofer.viewmodel.skipAllCollectionInfo
 import io.github.amahteru.locationspoofer.viewmodel.skipCollectionInfo
 import io.github.amahteru.locationspoofer.viewmodel.saveCollectionRouteInfo
 import io.github.amahteru.locationspoofer.viewmodel.skipCollectionRouteInfo
@@ -46,7 +45,6 @@ fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
         description = stringResource(R.string.collection_info_description),
         dismissLabel = stringResource(R.string.collection_info_skip),
         onDismiss = viewModel::skipCollectionInfo,
-        onSkipAll = if (remaining > 1) viewModel::skipAllCollectionInfo else null,
         onSave = { name, remark -> viewModel.saveCollectionInfo(record.id, name, remark) }
     ) {
         if (remaining > 1) Text(stringResource(R.string.collection_info_remaining, remaining))
@@ -90,7 +88,6 @@ private fun CollectionDetailsDialog(
     dismissLabel: String,
     onDismiss: () -> Unit,
     onSave: (String, String) -> Unit,
-    onSkipAll: (() -> Unit)? = null,
     details: @Composable ColumnScope.() -> Unit = {}
 ) {
     var name by rememberSaveable(key) { mutableStateOf(initialName) }
@@ -129,15 +126,8 @@ private fun CollectionDetailsDialog(
             }
         },
         dismissButton = {
-            Row {
-                onSkipAll?.let {
-                    TextButton(enabled = !saving, onClick = it) {
-                        Text(stringResource(R.string.collection_info_skip_all))
-                    }
-                }
-                TextButton(enabled = !saving, onClick = onDismiss) {
-                    Text(dismissLabel)
-                }
+            TextButton(enabled = !saving, onClick = onDismiss) {
+                Text(dismissLabel)
             }
         },
         confirmButton = {

@@ -383,7 +383,6 @@
     <string name="collection_info_remaining">本次还有 %d 个点位待填写</string>
     <string name="collection_location_name">位置名称</string>
     <string name="collection_info_skip">跳过</string>
-    <string name="collection_info_skip_all">全部跳过</string>
     <string name="collection_waiting_location">正在等待定位…</string>
     <string name="collection_off_route">不在路线 50 米范围内，暂不保存</string>
     <string name="clear_text">清除</string>

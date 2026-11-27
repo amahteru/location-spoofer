@@ -384,7 +384,6 @@
     <string name="collection_info_remaining">Points left to describe: %d</string>
     <string name="collection_location_name">Location name</string>
     <string name="collection_info_skip">Skip</string>
-    <string name="collection_info_skip_all">Skip all</string>
     <string name="collection_waiting_location">Waiting for location…</string>
     <string name="collection_off_route">Outside the 50 m route corridor. Not saving</string>
     <string name="clear_text">Clear</string>
