@@ -277,7 +277,6 @@
     <string name="amap_search_failed_code_format">高德搜索失败（错误码：%d）</string>
 
     <string name="no_saved_locations_card_hint">暂无收藏，点击上方「收藏」添加</string>
-    <string name="saved_locations_card_title">收藏的地点</string>
 
 
     <string name="manage_wifi_list_title">模拟 Wi-Fi</string>

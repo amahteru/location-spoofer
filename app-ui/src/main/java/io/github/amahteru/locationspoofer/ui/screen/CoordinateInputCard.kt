@@ -27,7 +27,6 @@ fun CoordinateInputCard(
     onSaveClick: () -> Unit,
     onCustomClick: () -> Unit
 ) {
-    val textSecondary = MaterialTheme.colorScheme.onSurfaceVariant
     val favorite = remember(uiState.savedLocations, uiState.latitudeInput, uiState.longitudeInput) {
         val lat = uiState.latitudeInput.toDoubleOrNull()
         val lng = uiState.longitudeInput.toDoubleOrNull()
@@ -35,134 +34,121 @@ fun CoordinateInputCard(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = AppSpacing.lg, end = AppSpacing.sm, top = AppSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             SectionHeader(
                 Icons.Rounded.PinDrop,
                 stringResource(R.string.target_coordinates),
-                modifier = Modifier.weight(1f))
-            Row(modifier = Modifier.offset(x = 8.dp)) {
-                TextButton(
-                    onClick = onCustomClick,
-                    contentPadding = ButtonDefaults.TextButtonWithIconContentPadding
-                ) {
-                    Icon(Icons.Rounded.Edit, null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(R.string.custom_coordinate_btn))
-                }
-                TextButton(
-                    onClick = { if (favorite != null) viewModel.removeSavedLocation(favorite) else onSaveClick() },
-                    contentPadding = ButtonDefaults.TextButtonWithIconContentPadding
-                ) {
-                    Icon(
-                        if (favorite != null) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                        null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize)
-                    )
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(if (favorite != null) R.string.favorited else R.string.bookmark))
-                }
-            }
-        }
-        Spacer(Modifier.height(AppSpacing.md))
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    )
-                    .padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm)
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.longitude),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = textSecondary
-                    )
-                    Text(
-                        text = uiState.longitudeInput.ifEmpty { "0.0" },
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1
-                    )
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    )
-                    .padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm)
-            ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.latitude),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = textSecondary
-                    )
-                    Text(
-                        text = uiState.latitudeInput.ifEmpty { "0.0" },
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-
-        if (uiState.pinnedCollectedLocationId != null) {
-            Spacer(Modifier.height(AppSpacing.md))
-            InputChip(
-                selected = true,
-                onClick = { viewModel.clearPinnedCollectedLocation() },
-                label = {
-                    Text(
-                        text = stringResource(
-                            R.string.pinned_collected_location_badge,
-                            uiState.pinnedLocationName ?: ""
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                leadingIcon = {
-                    Icon(Icons.Rounded.PinDrop, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize))
-                },
-                trailingIcon = {
-                    Icon(
-                        Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.unpin_collected_location),
-                        modifier = Modifier.size(InputChipDefaults.IconSize)
-                    )
-                }
+                modifier = Modifier.weight(1f)
             )
-        }
-
-        if (uiState.showCoordinateError) {
-            Spacer(Modifier.height(AppSpacing.md))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onCustomClick) {
                 Icon(
-                    Icons.Rounded.ErrorOutline,
-                    null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(14.dp)
+                    Icons.Rounded.Edit,
+                    contentDescription = stringResource(R.string.custom_coordinate_btn),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.width(AppSpacing.xs))
-                Text(
-                    stringResource(R.string.invalid_coordinates),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
+            }
+            IconButton(
+                onClick = { if (favorite != null) viewModel.removeSavedLocation(favorite) else onSaveClick() }
+            ) {
+                Icon(
+                    if (favorite != null) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                    contentDescription = stringResource(if (favorite != null) R.string.favorited else R.string.bookmark),
+                    tint = if (favorite != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
+        Spacer(Modifier.height(AppSpacing.sm))
+
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.lg)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                CoordinateValueBox(
+                    label = stringResource(R.string.longitude),
+                    value = uiState.longitudeInput.ifEmpty { "0.0" },
+                    modifier = Modifier.weight(1f)
+                )
+                CoordinateValueBox(
+                    label = stringResource(R.string.latitude),
+                    value = uiState.latitudeInput.ifEmpty { "0.0" },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            if (uiState.pinnedCollectedLocationId != null) {
+                Spacer(Modifier.height(AppSpacing.md))
+                InputChip(
+                    selected = true,
+                    onClick = { viewModel.clearPinnedCollectedLocation() },
+                    label = {
+                        Text(
+                            text = stringResource(
+                                R.string.pinned_collected_location_badge,
+                                uiState.pinnedLocationName ?: ""
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.PinDrop, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize))
+                    },
+                    trailingIcon = {
+                        Icon(
+                            Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.unpin_collected_location),
+                            modifier = Modifier.size(InputChipDefaults.IconSize)
+                        )
+                    }
+                )
+            }
+
+            if (uiState.showCoordinateError) {
+                Spacer(Modifier.height(AppSpacing.md))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Rounded.ErrorOutline,
+                        null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(Modifier.width(AppSpacing.xs))
+                    Text(
+                        stringResource(R.string.invalid_coordinates),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoordinateValueBox(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1
+        )
     }
 }

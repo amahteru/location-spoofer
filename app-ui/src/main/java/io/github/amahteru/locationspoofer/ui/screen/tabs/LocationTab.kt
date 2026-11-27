@@ -122,9 +122,6 @@ fun LocationTab(
             onDeleteSavedLocation = { location ->
                 viewModel.removeSavedLocation(location)
             },
-            onOpenManageSavedLocations = {
-                onIntent(SpoofingIntent.SetSavedLocationsVisible(true))
-            },
             searchBar = { slotModifier ->
                 PlaceSearchBar(
                     mapEngine = uiState.mapEngine,

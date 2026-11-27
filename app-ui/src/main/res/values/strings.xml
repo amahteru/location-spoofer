@@ -278,7 +278,6 @@
     <string name="amap_search_failed_code_format">AMap search failed (error code: %d)</string>
 
     <string name="no_saved_locations_card_hint">No favorites yet. Tap “Favorite” above to add one</string>
-    <string name="saved_locations_card_title">Favorite locations</string>
 
 
     <string name="manage_wifi_list_title">Simulated Wi-Fi</string>

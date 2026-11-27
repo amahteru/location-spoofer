@@ -51,7 +51,6 @@ fun LocationControlPanel(
     onSelectSavedLocation: (SavedLocation) -> Unit,
     onRenameSavedLocation: (SavedLocation) -> Unit,
     onDeleteSavedLocation: (SavedLocation) -> Unit,
-    onOpenManageSavedLocations: () -> Unit,
     searchBar: @Composable (Modifier) -> Unit
 ) {
     val motion = AppMotion
@@ -184,7 +183,7 @@ fun LocationControlPanel(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(AppSpacing.lg)
+                        .padding(bottom = AppSpacing.lg)
                 ) {
                     CoordinateInputCard(
                         viewModel = viewModel,
@@ -195,11 +194,13 @@ fun LocationControlPanel(
 
                     Spacer(Modifier.height(AppSpacing.md))
 
-                    ActionButtons(
-                        viewModel = viewModel,
-                        uiState = uiState,
-                        onStartFixedSpoofing = onStartFixedSpoofing
-                    )
+                    Box(modifier = Modifier.padding(horizontal = AppSpacing.lg)) {
+                        ActionButtons(
+                            viewModel = viewModel,
+                            uiState = uiState,
+                            onStartFixedSpoofing = onStartFixedSpoofing
+                        )
+                    }
                 }
             }
 
@@ -217,7 +218,6 @@ fun LocationControlPanel(
                     }
                     onPanelStateChange(next)
                 },
-                onOpenManageDialog = onOpenManageSavedLocations,
                 dragGestureModifier = dragGestureModifier
             )
         }

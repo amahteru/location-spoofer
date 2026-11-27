@@ -145,7 +145,7 @@ fun MainScaffoldScreen(
     }
 
     var locationPanelState by remember {
-        mutableStateOf(if (uiState.isSpoofingActive) LocationPanelState.COLLAPSED else LocationPanelState.DEFAULT)
+        mutableStateOf(LocationPanelState.COLLAPSED)
     }
     LaunchedEffect(uiState.isSpoofingActive) {
         if (uiState.isSpoofingActive) locationPanelState = LocationPanelState.COLLAPSED

@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
+import io.github.amahteru.locationspoofer.ui.screen.SectionHeader
 import java.util.Locale
 import androidx.compose.foundation.clickable
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -35,7 +36,6 @@ fun SavedLocationsCard(
     onRename: (SavedLocation) -> Unit,
     onDelete: (SavedLocation) -> Unit,
     onToggleExpand: () -> Unit,
-    onOpenManageDialog: () -> Unit,
     dragGestureModifier: Modifier = Modifier
 ) {
     Surface(
@@ -44,25 +44,17 @@ fun SavedLocationsCard(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 3.dp
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.sm)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = AppSpacing.lg, end = AppSpacing.xs)
+                    .padding(start = AppSpacing.lg, end = AppSpacing.sm, top = AppSpacing.sm)
                     .then(dragGestureModifier),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    Icons.Rounded.Star,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(AppSpacing.sm))
-                Text(
-                    text = stringResource(R.string.saved_locations_card_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface
+                SectionHeader(
+                    icon = Icons.Rounded.Star,
+                    title = stringResource(R.string.saved_locations)
                 )
                 Spacer(Modifier.width(AppSpacing.sm))
                 Badge(
@@ -73,12 +65,6 @@ fun SavedLocationsCard(
                 }
 
                 Spacer(Modifier.weight(1f))
-
-                if (savedLocations.isNotEmpty()) {
-                    TextButton(onClick = onOpenManageDialog) {
-                        Text(stringResource(R.string.saved_locations))
-                    }
-                }
 
                 IconButton(onClick = onToggleExpand) {
                     Icon(
@@ -92,7 +78,7 @@ fun SavedLocationsCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.lg)
+                        .padding(start = AppSpacing.lg, end = AppSpacing.lg, top = AppSpacing.sm, bottom = AppSpacing.lg)
                         .then(dragGestureModifier),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.CenterHorizontally)
