@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.MediumButtonDefaults
+import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import android.Manifest
 import android.content.Context
@@ -318,12 +319,7 @@ private fun EnvironmentGroup(
 @Composable
 private fun GroupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = AppSpacing.lg)
-        )
+        SectionTitle(title)
         Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
             Column(modifier = Modifier.padding(vertical = AppSpacing.sm), content = content)
         }

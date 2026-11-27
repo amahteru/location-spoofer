@@ -15,7 +15,7 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun appCardColors(): CardColors = CardDefaults.cardColors(
-    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+    containerColor = MaterialTheme.colorScheme.surfaceContainer
 )
 
 @Composable

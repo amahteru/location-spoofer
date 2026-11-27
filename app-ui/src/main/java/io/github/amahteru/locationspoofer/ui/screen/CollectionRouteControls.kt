@@ -18,7 +18,9 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 fun CollectionRouteControls(viewModel: MainViewModel, state: AppState, map: AppMapController?, modifier: Modifier = Modifier) {
     val busy = state.isContinuousScanning || state.isStoppingCollection
     Surface(
-        modifier = modifier.fillMaxWidth(0.92f),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = AppSpacing.lg),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = 3.dp
