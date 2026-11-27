@@ -219,12 +219,6 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
-                Text(
-                    text = stringResource(R.string.permission_setup_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
             }
 
             EnvironmentGroup(

@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.amahteru.locationspoofer.ui.BuildConfig
@@ -70,12 +69,6 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text(
-                    text = stringResource(R.string.app_slogan),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
             }
         }
 
@@ -83,14 +76,12 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
             NavigationListItem(
                 icon = ImageVector.vectorResource(R.drawable.ic_github),
                 title = stringResource(R.string.brand_github),
-                summary = stringResource(R.string.about_github_desc),
                 onClick = { uriHandler.openUri("https://github.com/amahteru/location-spoofer") },
                 trailing = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) }
             )
             NavigationListItem(
                 icon = Icons.Rounded.Gavel,
                 title = stringResource(R.string.licenses_title),
-                summary = stringResource(R.string.about_licenses_desc),
                 onClick = onOpenLicenses
             )
         }

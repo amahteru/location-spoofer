@@ -74,7 +74,6 @@ fun UpdateScreen(
         NavigationCard(
             icon = Icons.Rounded.VpnKey,
             title = stringResource(R.string.github_token_title),
-            summary = stringResource(R.string.github_token_desc),
             onClick = { showTokenDialog = true },
             trailing = {
                 Text(
@@ -163,12 +162,6 @@ private fun CurrentVersionHeroCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(AppSpacing.xs))
-                Text(
-                    text = stringResource(R.string.app_description),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(AppSpacing.sm))
                 Text(
                     text = stringResource(R.string.current_version_format, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodyMedium,

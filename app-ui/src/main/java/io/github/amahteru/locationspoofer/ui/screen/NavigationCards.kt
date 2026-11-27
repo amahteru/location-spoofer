@@ -14,7 +14,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.NavigationCard
+import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
@@ -34,34 +34,30 @@ fun SectionHeader(icon: ImageVector, title: String, modifier: Modifier = Modifie
 }
 
 @Composable
-fun ScannerMapCard(
+fun LocalDataGroupCard(
     uiState: AppState,
-    onClick: () -> Unit
+    onScannerClick: () -> Unit,
+    onManageDataClick: () -> Unit
 ) {
-    val statusText = if (uiState.isContinuousScanning) {
+    val scanStatus = if (uiState.isContinuousScanning) {
         stringResource(R.string.scanning_reference_points, uiState.scannedPointCount)
-    } else {
-        stringResource(R.string.view_heatmap_start_scan)
+    } else null
+    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        NavigationListItem(
+            icon = Icons.Rounded.Map,
+            title = stringResource(R.string.env_map_scan),
+            summary = scanStatus,
+            onClick = onScannerClick,
+            trailing = if (uiState.isContinuousScanning) {
+                { Badge(containerColor = MaterialTheme.colorScheme.primary) }
+            } else null
+        )
+        NavigationListItem(
+            icon = Icons.Rounded.FolderShared,
+            title = stringResource(R.string.title_manage_data),
+            onClick = onManageDataClick
+        )
     }
-    NavigationCard(
-        icon = Icons.Rounded.Map,
-        title = stringResource(R.string.env_map_scan),
-        summary = statusText,
-        onClick = onClick,
-        trailing = if (uiState.isContinuousScanning) {
-            { Badge(containerColor = MaterialTheme.colorScheme.primary) }
-        } else null
-    )
-}
-
-@Composable
-fun ManageDataCard(onClick: () -> Unit) {
-    NavigationCard(
-        icon = Icons.Rounded.FolderShared,
-        title = stringResource(R.string.title_manage_data),
-        summary = stringResource(R.string.manage_collected_data_desc),
-        onClick = onClick
-    )
 }
 
 @Composable
@@ -72,7 +68,6 @@ fun ImportExportDataCard(onImportClick: () -> Unit, onExportClick: () -> Unit) {
                 Icon(Icons.Rounded.ImportExport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             },
             headlineContent = { Text(stringResource(R.string.env_data_sharing)) },
-            supportingContent = { Text(stringResource(R.string.env_data_sharing_desc)) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
         )
         Row(

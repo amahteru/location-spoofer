@@ -88,7 +88,6 @@
     <string name="copy">复制</string>
     <string name="restart_required_hint">修改 API 密钥后需重启应用生效</string>
     <string name="check_updates">检查更新</string>
-    <string name="check_updates_desc">从 GitHub Actions 获取最新构建</string>
     <string name="location_permission_denied">未授予精准定位权限，无法获取位置</string>
     <string name="disable_continuous_scan_first">请先停止采集再开启定点模拟</string>
     <string name="disable_continuous_scan_route_first">请先停止采集再开启路线模拟</string>
@@ -100,15 +99,12 @@
     <string name="custom_coordinate_title">自定义坐标</string>
     <string name="env_map_scan">采集本地数据</string>
     <string name="scanning_reference_points">采集中 · %1$d 点</string>
-    <string name="view_heatmap_start_scan">实时采集 Wi-Fi、基站与蓝牙</string>
     <string name="env_data_sharing">导入与导出数据</string>
-    <string name="env_data_sharing_desc">以 JSON 备份或合并本地数据</string>
     <string name="import_data">导入</string>
     <string name="export_data">导出</string>
     <string name="scanning_status_active">采集中（%1$d）</string>
     <string name="scanning_status_inactive">未开启采集</string>
     <string name="title_manage_data">管理采集数据</string>
-    <string name="manage_collected_data_desc">查看、选择与删除采集数据</string>
     <string name="spoofing_options_title">模拟选项</string>
     <string name="mock_wifi_data">Wi-Fi 数据</string>
     <string name="mock_cell_data">基站数据</string>
@@ -136,15 +132,13 @@
     <string name="settings_group_general">通用</string>
     <string name="settings_group_app">应用</string>
     <string name="features_tab_title">功能</string>
+    <string name="features_group_local_data">本地数据</string>
+    <string name="features_group_backup">备份</string>
     <string name="about_title">关于</string>
     <string name="about_version_format">版本 %1$s</string>
-    <string name="about_github_desc">查看源代码与发布记录</string>
-    <string name="app_slogan">位置、路线与周边环境模拟</string>
-    <string name="about_licenses_desc">本项目与第三方库的许可证</string>
     <string name="licenses_title">开源许可</string>
     <string name="licenses_project_section">本项目</string>
     <string name="licenses_project_title">GNU GPL v3.0</string>
-    <string name="licenses_project_desc">以此许可证开源发布</string>
     <string name="licenses_third_party_section">第三方库</string>
     <string name="licenses_action_source">源代码</string>
     <string name="licenses_action_website">网站</string>
@@ -175,7 +169,7 @@
     <string name="loop_auto_cruise">循环自动巡航</string>
     <string name="joystick_manual_control">摇杆手动控制</string>
     <string name="cruise_speed">巡航速度</string>
-    <string name="custom_speed">自定义速度</string>
+    <string name="route_options_section">路线选项</string>
     <string name="pace_format">配速：%s</string>
     <string name="stop_at_destination_title">到达终点后停下</string>
     <string name="real_road_matching">真实道路匹配</string>
@@ -192,7 +186,6 @@
     <string name="build_compare_unknown">无法与当前构建比较</string>
     <string name="github_token_title">GitHub Token</string>
     <string name="github_token_hint">github_pat_…</string>
-    <string name="github_token_desc">用于在应用内下载更新</string>
     <string name="github_token_download_failed">使用 Token 下载失败，已改为跳转浏览器</string>
     <string name="build_ready_format">%s 已可下载</string>
     <string name="built_at_format">构建于 %s</string>
@@ -247,7 +240,6 @@
     <string name="satellite_count">卫星数</string>
     <string name="tag_bluetooth">蓝牙</string>
     <string name="tag_cell">基站</string>
-    <string name="app_description">位置模拟器模块</string>
 
     <string name="collection_paused_by_system">采集曾被系统暂停，这段时间没有数据</string>
     <string name="opencellid_fetch_failed">OpenCellID 查询失败，未添加基站数据</string>
@@ -268,7 +260,6 @@
 
 
     <string name="manage_wifi_list_title">模拟 Wi-Fi</string>
-    <string name="designated_wifi_tip">点击可设为模拟首选，也可编辑或新增</string>
     <string name="add_wifi_btn">添加 Wi-Fi</string>
     <string name="edit_wifi_title">编辑 Wi-Fi 数据</string>
     <string name="new_wifi_title">新增 Wi-Fi 数据</string>
@@ -296,7 +287,6 @@
     <string name="manage_tab_bluetooth">蓝牙（%1$d）</string>
 
     <string name="manage_cell_list_title">模拟基站</string>
-    <string name="designated_cell_tip">点击可设为模拟首选，也可编辑或新增</string>
     <string name="add_cell_btn">添加基站</string>
     <string name="edit_cell_title">编辑基站数据</string>
     <string name="new_cell_title">新增基站数据</string>
@@ -316,7 +306,6 @@
     <string name="save_cell">保存</string>
 
     <string name="manage_bt_list_title">模拟蓝牙</string>
-    <string name="designated_bt_tip">点击可设为模拟首选，也可编辑或新增</string>
     <string name="add_bt_btn">添加蓝牙</string>
     <string name="edit_bt_title">编辑蓝牙数据</string>
     <string name="new_bt_title">新增蓝牙数据</string>
@@ -353,11 +342,11 @@
     <string name="search_failed">搜索失败，请检查网络后重试</string>
     <string name="remove_from_favorites">取消收藏</string>
     <string name="env_simulation_section">环境模拟</string>
+    <string name="location_params_section">定位参数</string>
     <string name="refresh_data">刷新</string>
     <string name="collection_save_failed">本地数据保存失败，采集已自动停止</string>
     <string name="root_test_item_framework">框架已连接</string>
     <string name="root_test_item_remote_config">框架配置可访问</string>
-    <string name="root_test_remote_config_detail">仅检查应用侧读写能力；系统进程状态请看「Hook 运行状态」</string>
     <string name="root_test_item_config_published">配置已发布</string>
     <string name="root_test_config_not_published">尚无已发布配置，开始模拟后会发布</string>
 
@@ -392,7 +381,6 @@
     <string name="collection_route_delete_message">删除「%1$s」及其全部采样数据？</string>
     <string name="local_collection_records_count">%1$d 个点位 · %2$d 条路线</string>
     <string name="permission_setup_title">授予权限</string>
-    <string name="permission_setup_desc">按需授予，跳过的会在用到时再提示</string>
     <string name="permission_group_core">核心功能</string>
     <string name="permission_group_optional">可选功能</string>
     <string name="perm_location_title">位置信息</string>

@@ -5,9 +5,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -20,6 +24,8 @@ import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.screen.AltitudeSettingsCard
+import io.github.amahteru.locationspoofer.ui.screen.EnvSimulationSection
+import io.github.amahteru.locationspoofer.ui.screen.SpoofingSectionLabel
 import java.util.Locale
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
@@ -54,7 +60,7 @@ fun RouteConfigDialog(
                 .padding(horizontal = AppSpacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
         ) {
-            SectionLabel(stringResource(R.string.run_mode))
+            SpoofingSectionLabel(stringResource(R.string.run_mode), isFirst = true)
             val runModes = listOf(
                 Triple(RouteRunMode.LOOP, Icons.Rounded.Autorenew, R.string.loop_auto_cruise),
                 Triple(RouteRunMode.MANUAL, Icons.Rounded.SportsEsports, R.string.joystick_manual_control)
@@ -72,43 +78,76 @@ fun RouteConfigDialog(
                 }
             }
 
-            SectionLabel(stringResource(R.string.cruise_speed))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                listOf(
-                    Triple(SimMode.WALKING, stringResource(R.string.walking), "1.4m/s"),
-                    Triple(SimMode.RUNNING, stringResource(R.string.running), "3.0m/s"),
-                    Triple(SimMode.CYCLING, stringResource(R.string.cycling), "5.5m/s"),
-                    Triple(SimMode.DRIVING, stringResource(R.string.driving), "15m/s"),
-                    Triple(SimMode.CUSTOM, stringResource(R.string.custom), "${String.format(Locale.US, "%.1f", uiState.customSpeedMs)}m/s")
-                ).forEach { (mode, name, speed) ->
-                    FilterChip(
+            var sliderValue by remember(uiState.customSpeedMs) {
+                mutableFloatStateOf(uiState.customSpeedMs.toFloat())
+            }
+            val activeSpeedMs = if (uiState.routeSimMode == SimMode.CUSTOM) {
+                sliderValue.toDouble()
+            } else {
+                uiState.routeSimMode.speedMs
+            }
+            val speedModes = listOf(
+                Triple(SimMode.WALKING, Icons.AutoMirrored.Rounded.DirectionsWalk, R.string.walking),
+                Triple(SimMode.RUNNING, Icons.AutoMirrored.Rounded.DirectionsRun, R.string.running),
+                Triple(SimMode.CYCLING, Icons.AutoMirrored.Rounded.DirectionsBike, R.string.cycling),
+                Triple(SimMode.DRIVING, Icons.Rounded.DirectionsCar, R.string.driving),
+                Triple(SimMode.CUSTOM, Icons.Rounded.Tune, R.string.custom)
+            )
+            val activeModeLabelRes = speedModes.firstOrNull { it.first == uiState.routeSimMode }?.third ?: R.string.walking
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = AppSpacing.sm),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.cruise_speed),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "${stringResource(activeModeLabelRes)} · ${stringResource(R.string.route_speed_format, String.format(Locale.US, "%.1f", activeSpeedMs))}",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                speedModes.forEachIndexed { index, (mode, icon, labelRes) ->
+                    SegmentedButton(
                         selected = uiState.routeSimMode == mode,
                         onClick = { onSpeedChange(mode) },
-                        label = { Text("$name · $speed") }
-                    )
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = speedModes.size),
+                        icon = {}
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = stringResource(labelRes),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
 
             if (uiState.routeSimMode == SimMode.CUSTOM) {
-                var sliderValue by remember(uiState.customSpeedMs) {
-                    mutableFloatStateOf(uiState.customSpeedMs.toFloat())
-                }
                 val paceSec = if (sliderValue > 0.2f) (1000.0 / sliderValue).toInt() else 0
                 val paceStr = if (paceSec in 60..3599) "${paceSec / 60}'${String.format(Locale.US, "%02d", paceSec % 60)}\"/km" else "--"
 
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.custom_speed), style = MaterialTheme.typography.bodyMedium)
-                        Text(
-                            stringResource(R.string.pace_format, paceStr),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        "${String.format(Locale.US, "%.1f", sliderValue)} m/s (${String.format(Locale.US, "%.1f", sliderValue * 3.6)} km/h)",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary
+                        stringResource(R.string.pace_format, paceStr),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "${String.format(Locale.US, "%.1f", sliderValue * 3.6)} km/h",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Slider(
@@ -140,13 +179,38 @@ fun RouteConfigDialog(
                 }
             }
 
-            HorizontalDivider()
+            SpoofingSectionLabel(stringResource(R.string.route_options_section))
+            Column {
+                SwitchListItem(
+                    modifier = Modifier.listItemBleed(),
+                    title = stringResource(R.string.stop_at_destination_title),
+                    icon = Icons.Rounded.Flag,
+                    checked = uiState.stopAtDestination,
+                    onCheckedChange = onStopAtDestinationChange
+                )
+                SwitchListItem(
+                    modifier = Modifier.listItemBleed(),
+                    title = stringResource(R.string.real_road_matching),
+                    icon = Icons.Rounded.Route,
+                    checked = uiState.useRealRoute,
+                    onCheckedChange = onUseRealRouteChange
+                )
+            }
 
+            EnvSimulationSection(
+                uiState = uiState,
+                onToggleWifi = onToggleWifi,
+                onToggleCell = onToggleCell,
+                onToggleBluetooth = onToggleBluetooth
+            )
+
+            SpoofingSectionLabel(stringResource(R.string.location_params_section))
             SwitchListItem(
                 modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.stop_at_destination_title),
-                checked = uiState.stopAtDestination,
-                onCheckedChange = onStopAtDestinationChange
+                title = stringResource(R.string.enable_slight_jitter),
+                icon = Icons.Rounded.GraphicEq,
+                checked = uiState.enableJitter,
+                onCheckedChange = { onToggleJitter() }
             )
 
             AltitudeSettingsCard(
@@ -154,45 +218,6 @@ fun RouteConfigDialog(
                 variationM = uiState.altitudeVariationM,
                 onAltitudeChange = onAltitudeChange,
                 onVariationChange = onAltitudeVariationChange
-            )
-
-            SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.real_road_matching),
-                checked = uiState.useRealRoute,
-                onCheckedChange = onUseRealRouteChange
-            )
-
-            HorizontalDivider()
-
-            SectionLabel(stringResource(R.string.env_simulation_section))
-            if (uiState.canMockWifi || uiState.wigleToken.isNotBlank()) SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.mock_wifi_data),
-                icon = Icons.Rounded.Wifi,
-                checked = uiState.mockWifi,
-                onCheckedChange = { onToggleWifi() }
-            )
-            if (uiState.canMockCell || uiState.opencellidToken.isNotBlank()) SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.mock_cell_data),
-                icon = Icons.Rounded.CellTower,
-                checked = uiState.mockCell,
-                onCheckedChange = { onToggleCell() }
-            )
-            if (uiState.canMockBluetooth) SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.mock_bluetooth_data),
-                icon = Icons.Rounded.Bluetooth,
-                checked = uiState.mockBluetooth,
-                onCheckedChange = { onToggleBluetooth() }
-            )
-            SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.enable_slight_jitter),
-                icon = Icons.Rounded.GraphicEq,
-                checked = uiState.enableJitter,
-                onCheckedChange = { onToggleJitter() }
             )
 
             OutlinedTextField(
@@ -218,14 +243,4 @@ fun RouteConfigDialog(
             Text(stringResource(R.string.start_route_simulation))
         }
     }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = AppSpacing.sm)
-    )
 }

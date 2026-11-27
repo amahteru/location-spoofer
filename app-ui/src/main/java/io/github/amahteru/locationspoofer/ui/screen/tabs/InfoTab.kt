@@ -108,8 +108,7 @@ fun InfoTab(
                     icon = Icons.Rounded.SystemUpdateAlt,
                     title = stringResource(R.string.check_updates),
                     onClick = onNavigateToUpdate,
-                    summary = if (newVersionName != null) stringResource(R.string.new_version_found)
-                    else stringResource(R.string.check_updates_desc),
+                    summary = newVersionName?.let { stringResource(R.string.new_version_found) },
                     trailing = newVersionName?.let { version ->
                         {
                             Text(

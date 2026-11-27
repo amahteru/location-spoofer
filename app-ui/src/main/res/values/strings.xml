@@ -4,7 +4,6 @@
     <string name="map_type_standard">Standard</string>
     <string name="map_type_satellite">Satellite</string>
     <string name="map_type_3d">3D</string>
-    <string name="app_description">Location simulation module</string>
     <string name="current_location">Current location</string>
     <string name="cancel">Cancel</string>
     <string name="start_simulation">Start simulation</string>
@@ -85,7 +84,6 @@
     <string name="copy">Copy</string>
     <string name="restart_required_hint">Restart the app for API key changes to take effect</string>
     <string name="check_updates">Check for updates</string>
-    <string name="check_updates_desc">Get the latest build from GitHub Actions</string>
     <string name="location_permission_denied">Precise location permission not granted. Couldn’t get location</string>
     <string name="disable_continuous_scan_first">Stop collecting before simulating</string>
     <string name="disable_continuous_scan_route_first">Stop collecting before starting route</string>
@@ -97,15 +95,12 @@
     <string name="custom_coordinate_title">Custom coordinates</string>
     <string name="env_map_scan">Collect local data</string>
     <string name="scanning_reference_points">Collecting · %1$d pts</string>
-    <string name="view_heatmap_start_scan">Collect Wi-Fi, cell and Bluetooth signals</string>
     <string name="env_data_sharing">Import &amp; export data</string>
-    <string name="env_data_sharing_desc">Back up or merge local data as JSON</string>
     <string name="import_data">Import</string>
     <string name="export_data">Export</string>
     <string name="scanning_status_active">Collecting (%1$d)</string>
     <string name="scanning_status_inactive">Not started</string>
     <string name="title_manage_data">Manage collected data</string>
-    <string name="manage_collected_data_desc">View, select or delete data</string>
     <string name="spoofing_options_title">Simulation options</string>
     <string name="mock_wifi_data">Wi-Fi data</string>
     <string name="mock_cell_data">Cell data</string>
@@ -138,15 +133,13 @@
     <string name="settings_group_general">General</string>
     <string name="settings_group_app">App</string>
     <string name="features_tab_title">Features</string>
+    <string name="features_group_local_data">Local data</string>
+    <string name="features_group_backup">Backup</string>
     <string name="about_title">About</string>
     <string name="about_version_format">Version %1$s</string>
-    <string name="about_github_desc">Source code and releases</string>
-    <string name="app_slogan">Location, route and nearby environment simulation</string>
-    <string name="about_licenses_desc">Licenses for this app and third-party libraries</string>
     <string name="licenses_title">Open source licenses</string>
     <string name="licenses_project_section">This app</string>
     <string name="licenses_project_title">GNU GPL v3.0</string>
-    <string name="licenses_project_desc">Released as open source under this license</string>
     <string name="licenses_third_party_section">Third-party libraries</string>
     <string name="licenses_action_source">Source</string>
     <string name="licenses_action_website">Website</string>
@@ -177,7 +170,7 @@
     <string name="loop_auto_cruise">Auto loop</string>
     <string name="joystick_manual_control">Manual joystick</string>
     <string name="cruise_speed">Cruise speed</string>
-    <string name="custom_speed">Custom speed</string>
+    <string name="route_options_section">Route options</string>
     <string name="pace_format">Pace: %s</string>
     <string name="stop_at_destination_title">Stop at destination</string>
     <string name="real_road_matching">Snap to roads</string>
@@ -194,7 +187,6 @@
     <string name="build_compare_unknown">Can’t compare with the current build</string>
     <string name="github_token_title">GitHub token</string>
     <string name="github_token_hint">github_pat_…</string>
-    <string name="github_token_desc">Used to download updates in the app</string>
     <string name="github_token_download_failed">Couldn’t download with the token. Opening the browser instead</string>
     <string name="build_ready_format">%s is ready to download</string>
     <string name="built_at_format">Built %s</string>
@@ -269,7 +261,6 @@
 
 
     <string name="manage_wifi_list_title">Simulated Wi-Fi</string>
-    <string name="designated_wifi_tip">Tap to set as preferred, or edit and add items</string>
     <string name="add_wifi_btn">Add Wi-Fi</string>
     <string name="edit_wifi_title">Edit Wi-Fi</string>
     <string name="new_wifi_title">Add Wi-Fi</string>
@@ -297,7 +288,6 @@
     <string name="manage_tab_bluetooth">Bluetooth (%1$d)</string>
 
     <string name="manage_cell_list_title">Simulated cells</string>
-    <string name="designated_cell_tip">Tap to set as preferred, or edit and add items</string>
     <string name="add_cell_btn">Add cell</string>
     <string name="edit_cell_title">Edit cell</string>
     <string name="new_cell_title">Add cell</string>
@@ -317,7 +307,6 @@
     <string name="save_cell">Save</string>
 
     <string name="manage_bt_list_title">Simulated Bluetooth</string>
-    <string name="designated_bt_tip">Tap to set as preferred, or edit and add items</string>
     <string name="add_bt_btn">Add Bluetooth</string>
     <string name="edit_bt_title">Edit Bluetooth device</string>
     <string name="new_bt_title">Add Bluetooth device</string>
@@ -354,11 +343,11 @@
     <string name="search_failed">Search failed. Check your network and try again</string>
     <string name="remove_from_favorites">Remove from favorites</string>
     <string name="env_simulation_section">Environment simulation</string>
+    <string name="location_params_section">Location parameters</string>
     <string name="refresh_data">Refresh</string>
     <string name="collection_save_failed">Couldn’t save collected data. Collection stopped</string>
     <string name="root_test_item_framework">Framework connected</string>
     <string name="root_test_item_remote_config">Config accessible</string>
-    <string name="root_test_remote_config_detail">Checks app access only; see Hook status for system processes</string>
     <string name="root_test_item_config_published">Config published</string>
     <string name="root_test_config_not_published">No configuration yet; start a simulation to publish one</string>
 
@@ -393,7 +382,6 @@
     <string name="collection_route_delete_message">Delete “%1$s” and all its collected samples?</string>
     <string name="local_collection_records_count">%1$d points · %2$d routes</string>
     <string name="permission_setup_title">Permissions</string>
-    <string name="permission_setup_desc">Skipped ones are asked again when needed</string>
     <string name="permission_group_core">Core</string>
     <string name="permission_group_optional">Optional</string>
     <string name="perm_location_title">Location</string>

@@ -88,8 +88,7 @@ fun RootSetupTestResultDialog(
                 )
                 DiagnosticItemRow(
                     label = stringResource(R.string.root_test_item_remote_config),
-                    ok = result.remoteConfigAccessible,
-                    detail = stringResource(R.string.root_test_remote_config_detail)
+                    ok = result.remoteConfigAccessible
                 )
                 DiagnosticItemRow(
                     label = stringResource(R.string.root_test_item_config_published),

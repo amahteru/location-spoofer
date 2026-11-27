@@ -26,7 +26,6 @@ data class DeviceBadge(val text: String, val tone: LabelTone)
 fun <T> DesignatedDeviceList(
     title: String,
     addLabel: String,
-    tip: String,
     autoLabel: String,
     emptyText: String,
     items: List<T>,
@@ -58,12 +57,6 @@ fun <T> DesignatedDeviceList(
                 Text(addLabel)
             }
         }
-        Text(
-            text = tip,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = AppSpacing.lg)
-        )
 
         Column(modifier = Modifier.selectableGroup().padding(vertical = AppSpacing.sm)) {
             val autoSelected = items.none(isSelected)

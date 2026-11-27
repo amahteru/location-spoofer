@@ -18,7 +18,6 @@ fun ManageBluetoothTabContent(
     DesignatedDeviceList(
         title = stringResource(R.string.manage_bt_list_title),
         addLabel = stringResource(R.string.add_bt_btn),
-        tip = stringResource(R.string.designated_bt_tip),
         autoLabel = stringResource(R.string.no_designated_bt),
         emptyText = stringResource(R.string.no_bt_data_in_record),
         items = btList,

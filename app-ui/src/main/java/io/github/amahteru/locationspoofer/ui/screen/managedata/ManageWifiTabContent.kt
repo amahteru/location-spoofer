@@ -19,7 +19,6 @@ fun ManageWifiTabContent(
     DesignatedDeviceList(
         title = stringResource(R.string.manage_wifi_list_title),
         addLabel = stringResource(R.string.add_wifi_btn),
-        tip = stringResource(R.string.designated_wifi_tip),
         autoLabel = stringResource(R.string.no_designated_wifi),
         emptyText = stringResource(R.string.no_wifi_data_in_record),
         items = wifiList,

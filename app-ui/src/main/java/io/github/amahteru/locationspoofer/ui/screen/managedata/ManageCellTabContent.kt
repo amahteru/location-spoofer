@@ -19,7 +19,6 @@ fun ManageCellTabContent(
     DesignatedDeviceList(
         title = stringResource(R.string.manage_cell_list_title),
         addLabel = stringResource(R.string.add_cell_btn),
-        tip = stringResource(R.string.designated_cell_tip),
         autoLabel = stringResource(R.string.no_designated_cell),
         emptyText = stringResource(R.string.no_cell_data_in_record),
         items = cellList,

@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen.tabs
 
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.AppRootTopBar
+import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -21,8 +22,7 @@ import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.screen.ImportExportDataCard
-import io.github.amahteru.locationspoofer.ui.screen.ManageDataCard
-import io.github.amahteru.locationspoofer.ui.screen.ScannerMapCard
+import io.github.amahteru.locationspoofer.ui.screen.LocalDataGroupCard
 import io.github.amahteru.locationspoofer.ui.components.ImportExportSelectionDialog
 import io.github.amahteru.locationspoofer.data.model.ImportExportCounts
 import io.github.amahteru.locationspoofer.data.model.ImportExportSelection
@@ -122,21 +122,21 @@ fun FeaturesTab(
                     .fillMaxSize()
                     .padding(horizontal = AppSpacing.lg),
                 contentPadding = PaddingValues(bottom = tabBarHeight + AppSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
             ) {
                 item {
-                    ScannerMapCard(
-                        uiState = uiState,
-                        onClick = onNavigateToScanner
-                    )
+                    SectionTitle(stringResource(R.string.features_group_local_data))
                 }
-
                 item {
-                    ManageDataCard(
-                        onClick = onNavigateToManageData
+                    LocalDataGroupCard(
+                        uiState = uiState,
+                        onScannerClick = onNavigateToScanner,
+                        onManageDataClick = onNavigateToManageData
                     )
                 }
-
+                item {
+                    SectionTitle(stringResource(R.string.features_group_backup))
+                }
                 item {
                     ImportExportDataCard(
                         onImportClick = {

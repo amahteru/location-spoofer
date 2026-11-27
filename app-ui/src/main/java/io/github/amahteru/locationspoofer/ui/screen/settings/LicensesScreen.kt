@@ -53,7 +53,6 @@ fun LicensesScreen(@RawRes librariesRes: Int, onClose: () -> Unit) {
                         NavigationListItem(
                             icon = Icons.Rounded.Gavel,
                             title = stringResource(R.string.licenses_project_title),
-                            summary = stringResource(R.string.licenses_project_desc),
                             onClick = { uriHandler.openUri("https://github.com/amahteru/location-spoofer/blob/main/LICENSE") },
                             trailing = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) }
                         )
