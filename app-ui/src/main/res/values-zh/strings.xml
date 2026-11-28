@@ -25,6 +25,8 @@
     <string name="longitude_hint">如：116.4074</string>
     <string name="latitude_hint">如：39.9042</string>
     <string name="invalid_coordinates">坐标超出合法范围</string>
+    <string name="latitude_range_error">范围 -90 ~ 90</string>
+    <string name="longitude_range_error">范围 -180 ~ 180</string>
     <string name="stop_simulation">停止模拟</string>
     <string name="route_pause">暂停</string>
     <string name="route_resume">继续</string>

@@ -46,7 +46,7 @@ fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
     ) {
         if (remaining > 1) Text(stringResource(R.string.collection_info_remaining, remaining))
         Text(
-            String.format(Locale.US, "%.6f, %.6f", record.lat, record.lng),
+            String.format(Locale.US, "%.6f, %.6f", record.lng, record.lat),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

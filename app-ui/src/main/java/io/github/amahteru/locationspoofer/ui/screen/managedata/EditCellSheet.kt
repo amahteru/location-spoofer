@@ -55,7 +55,7 @@ fun EditCellSheet(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            val types = listOf("LTE", "NR", "GSM", "WCDMA")
+            val types = listOf("LTE", "NR", "GSM", "WCDMA") + listOfNotNull("CDMA".takeIf { initialItem?.type.equals("CDMA", ignoreCase = true) })
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 types.forEachIndexed { index, t ->
                     SegmentedButton(
@@ -172,9 +172,9 @@ fun EditCellSheet(
                         cid = cid,
                         psc = psc,
                         nci = nci,
-                        networkId = 0,
-                        systemId = 0,
-                        basestationId = 0,
+                        networkId = if (type == "CDMA") initialItem?.networkId ?: 0 else 0,
+                        systemId = if (type == "CDMA") initialItem?.systemId ?: 0 else 0,
+                        basestationId = if (type == "CDMA") initialItem?.basestationId ?: 0 else 0,
                         dbm = dbm,
                         isRegistered = isRegistered,
                         isDesignated = isDesignated

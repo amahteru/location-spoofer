@@ -162,7 +162,7 @@ fun MainScaffoldScreen(
                         NavigationBarItem(
                             selected = selectedTab == index,
                             onClick = { selectPage(index) },
-                            icon = { Icon(imageVector = tab.icon, contentDescription = label) },
+                            icon = { Icon(imageVector = tab.icon, contentDescription = null) },
                             label = { Text(text = label, maxLines = 1) }
                         )
                     }

@@ -21,6 +21,8 @@
     <string name="longitude_hint">e.g. 116.4074</string>
     <string name="latitude_hint">e.g. 39.9042</string>
     <string name="invalid_coordinates">Coordinates out of range</string>
+    <string name="latitude_range_error">Range -90 to 90</string>
+    <string name="longitude_range_error">Range -180 to 180</string>
     <string name="stop_simulation">Stop simulation</string>
     <string name="route_pause">Pause</string>
     <string name="route_resume">Resume</string>

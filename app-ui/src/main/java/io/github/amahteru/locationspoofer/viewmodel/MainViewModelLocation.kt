@@ -361,7 +361,7 @@ internal suspend fun MainViewModel.fetchMissingEnvironment(lat: Double, lng: Dou
 }
 
 private fun MainViewModel.importRemark(lat: Double, lng: Double): String =
-    String.format(Locale.US, "%s (%.6f, %.6f)", context.getString(R.string.lat_lng_format_prefix), lat, lng)
+    String.format(Locale.US, "%s (%.6f, %.6f)", context.getString(R.string.lat_lng_format_prefix), lng, lat)
 
 private fun wifiChannelFrequency(channel: Int): Int =
     if (channel <= 14) 2407 + channel * 5 else 5000 + channel * 5

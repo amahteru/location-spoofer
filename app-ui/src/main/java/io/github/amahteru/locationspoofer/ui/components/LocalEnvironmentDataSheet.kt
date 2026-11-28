@@ -56,6 +56,7 @@ fun LocalEnvironmentDataSheet(
                         item.location.placeName.lowercase().contains(query) ||
                         item.location.lat.toString().contains(query) ||
                         item.location.lng.toString().contains(query) ||
+                        "${item.location.lng},${item.location.lat}".contains(query) ||
                         "${item.location.lat},${item.location.lng}".contains(query)
             }
         }

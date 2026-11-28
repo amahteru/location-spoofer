@@ -94,7 +94,7 @@ class SpoofingService : Service(), KoinComponent {
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(title))
-            .setContentText(String.format(java.util.Locale.US, "%.6f, %.6f", state.lat, state.lng))
+            .setContentText(String.format(java.util.Locale.US, "%.6f, %.6f", state.lng, state.lat))
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentIntent(contentIntent)
             .setOngoing(true)

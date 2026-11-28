@@ -24,6 +24,8 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
+import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
+import io.github.amahteru.locationspoofer.ui.screen.isValidLongitude
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.text.SimpleDateFormat
@@ -48,6 +50,8 @@ fun EditLocationDataDialog(
     var lngText by remember(item.location.id) {
         mutableStateOf(String.format(Locale.US, "%.6f", item.location.lng))
     }
+    val latError = latText.isNotEmpty() && !latText.isValidLatitude()
+    val lngError = lngText.isNotEmpty() && !lngText.isValidLongitude()
     var placeName by remember(item.location.id) { mutableStateOf(item.location.placeName) }
     var remark by remember(item.location.id) { mutableStateOf(item.location.remark) }
     var selectedWifiBssid by remember(item.location.id, item.location.selectedWifiBssid) {
@@ -195,11 +199,12 @@ fun EditLocationDataDialog(
                         )
                     },
                     actions = {
-                        TextButton(onClick = {
-                            val parsedLat = latText.toDoubleOrNull() ?: item.location.lat
-                            val parsedLng = lngText.toDoubleOrNull() ?: item.location.lng
-                            onSave(parsedLat, parsedLng, placeName, remark, selectedWifiBssid, selectedBluetoothAddress, selectedCellKey)
-                        }) {
+                        TextButton(
+                            onClick = {
+                                onSave(latText.trim().toDouble(), lngText.trim().toDouble(), placeName, remark, selectedWifiBssid, selectedBluetoothAddress, selectedCellKey)
+                            },
+                            enabled = latText.isValidLatitude() && lngText.isValidLongitude()
+                        ) {
                             Text(stringResource(R.string.save_changes))
                         }
                     },
@@ -239,19 +244,31 @@ fun EditLocationDataDialog(
                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)
                 ) {
                     OutlinedTextField(
-                        value = latText,
-                        onValueChange = { latText = it },
-                        label = { Text(stringResource(R.string.latitude)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedTextField(
                         value = lngText,
                         onValueChange = { lngText = it },
                         label = { Text(stringResource(R.string.longitude)) },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        isError = lngError,
+                        supportingText = if (lngError) {
+                            { Text(stringResource(R.string.longitude_range_error)) }
+                        } else {
+                            null
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = latText,
+                        onValueChange = { latText = it },
+                        label = { Text(stringResource(R.string.latitude)) },
+                        singleLine = true,
+                        isError = latError,
+                        supportingText = if (latError) {
+                            { Text(stringResource(R.string.latitude_range_error)) }
+                        } else {
+                            null
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f)
                     )
                 }

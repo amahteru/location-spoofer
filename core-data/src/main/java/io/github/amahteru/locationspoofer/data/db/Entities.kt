@@ -37,7 +37,7 @@ data class LocationRecord(
 )
 
 val LocationRecord.coordinateText: String
-    get() = String.format(Locale.US, "%.5f, %.5f", lat, lng)
+    get() = String.format(Locale.US, "%.5f, %.5f", lng, lat)
 
 fun LocationRecord.displayName(fallback: String = "($coordinateText)"): String =
     placeName.ifBlank { remark }.ifBlank { fallback }
