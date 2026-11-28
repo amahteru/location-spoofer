@@ -44,6 +44,7 @@ fun RouteBottomPanel(
     onRestartSelecting: () -> Unit,
     onSaveRoute: () -> Unit,
     onStartPlanning: () -> Unit,
+    onCancelPlanning: () -> Unit,
     onStopRoute: () -> Unit,
     onPauseRoute: () -> Unit,
     onResumeRoute: () -> Unit,
@@ -67,9 +68,15 @@ fun RouteBottomPanel(
             shadowElevation = 3.dp
         ) {
             AnimatedContent(
-                targetState = stage,
+                targetState = if (uiState.isFetchingRoute) null else stage,
                 modifier = Modifier.padding(AppSpacing.lg),
-                contentKey = { if (it == RoutePlanStage.IDLE) RoutePlanStage.SELECTING else it },
+                contentKey = {
+                    when (it) {
+                        null -> "FETCHING"
+                        RoutePlanStage.IDLE -> RoutePlanStage.SELECTING
+                        else -> it
+                    }
+                },
                 contentAlignment = Alignment.BottomCenter,
                 transitionSpec = {
                     fadeIn(AppMotion.defaultEffectsSpec()) togetherWith fadeOut(AppMotion.fastEffectsSpec()) using
@@ -78,6 +85,30 @@ fun RouteBottomPanel(
                 label = "route_panel_stage"
             ) { panelStage ->
                 when (panelStage) {
+                    null -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Text(
+                                text = stringResource(R.string.planning_route_trajectory),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(onClick = onCancelPlanning) {
+                                Text(stringResource(R.string.cancel))
+                            }
+                        }
+                    }
+
                     RoutePlanStage.IDLE, RoutePlanStage.SELECTING -> {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

@@ -18,7 +18,9 @@ import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.data.model.SimMode
 import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.data.state.SpoofingState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
@@ -41,6 +43,7 @@ internal fun MainViewModel.finishSelectingPoints() {
 }
 
 internal fun MainViewModel.restartSelectingPoints() {
+    cancelRoutePlanning()
     _uiState.update {
         it.copy(
             routePoints = emptyList(),
@@ -160,6 +163,7 @@ internal fun MainViewModel.setStopAtDestination(stop: Boolean) {
 
 internal fun MainViewModel.startRoutePlanning() {
     val state = _uiState.value
+    if (state.isFetchingRoute) return
     if (state.isContinuousScanning || state.isStoppingCollection) {
         AppSnackbar.show(context.getString(io.github.amahteru.locationspoofer.ui.R.string.disable_continuous_scan_route_first))
         return
@@ -175,9 +179,18 @@ internal fun MainViewModel.startRoutePlanning() {
     }
 }
 
+internal fun MainViewModel.cancelRoutePlanning() {
+    routeFetchJob?.cancel()
+    routeFetchJob = null
+    if (_uiState.value.isFetchingRoute) {
+        _uiState.update { it.copy(isFetchingRoute = false) }
+    }
+}
+
 @Suppress("DEPRECATION")
 private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>, state: AppState) {
-    viewModelScope.launch(Dispatchers.IO) {
+    routeFetchJob?.cancel()
+    routeFetchJob = viewModelScope.launch(Dispatchers.IO) {
         try {
             com.amap.api.services.core.ServiceSettings.updatePrivacyShow(context, true, true)
             com.amap.api.services.core.ServiceSettings.updatePrivacyAgree(context, true)
@@ -187,6 +200,7 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>, state
             var hasError = false
 
             for (i in 0 until points.size - 1) {
+                ensureActive()
                 val start = com.amap.api.services.core.LatLonPoint(points[i].lat, points[i].lng)
                 val end =
                     com.amap.api.services.core.LatLonPoint(points[i + 1].lat, points[i + 1].lng)
@@ -201,6 +215,7 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>, state
                 )
 
                 val result = routeSearch.calculateDriveRoute(query)
+                ensureActive()
                 if (result != null && result.paths.isNotEmpty()) {
                     val path = result.paths[0]
                     val segmentPoints = mutableListOf<RoutePoint>()
@@ -216,6 +231,7 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>, state
                 }
             }
 
+            ensureActive()
             if (!hasError && allRealPoints.isNotEmpty()) {
                 withContext(Dispatchers.Main) {
                     _uiState.update { it.copy(isFetchingRoute = false) }
@@ -228,6 +244,8 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>, state
                     startSimulationWithPoints(points, state)
                 }
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             e.printStackTrace()
             withContext(Dispatchers.Main) {
@@ -302,6 +320,7 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
 }
 
 internal fun MainViewModel.stopRoutePlanning() {
+    cancelRoutePlanning()
     stopSpoofing()
     resetRouteState()
 }

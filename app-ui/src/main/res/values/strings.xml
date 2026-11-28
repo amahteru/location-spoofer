@@ -83,6 +83,7 @@
     <string name="custom_google_key_hint">Enter your Google Maps API key…</string>
     <string name="google_key_required_hint">Set up your own Google Maps API key in Settings first</string>
     <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
     <string name="restart_required_hint">Restart the app for API key changes to take effect</string>
     <string name="check_updates">Check for updates</string>
     <string name="location_permission_denied">Precise location permission not granted. Couldn’t get location</string>

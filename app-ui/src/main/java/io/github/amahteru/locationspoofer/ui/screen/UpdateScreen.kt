@@ -110,6 +110,7 @@ private fun GithubTokenDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.imePadding(),
         icon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) },
         title = { Text(stringResource(R.string.github_token_title)) },
         text = {

@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -47,6 +48,7 @@ fun SaveNameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.imePadding(),
         icon = { Icon(icon, contentDescription = null) },
         title = { Text(text = title) },
         text = {

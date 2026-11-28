@@ -86,6 +86,7 @@
     <string name="custom_google_key_hint">输入谷歌地图 API 密钥…</string>
     <string name="google_key_required_hint">使用谷歌地图需先在设置中配置个人谷歌 API 密钥</string>
     <string name="copy">复制</string>
+    <string name="copied">已复制</string>
     <string name="restart_required_hint">修改 API 密钥后需重启应用生效</string>
     <string name="check_updates">检查更新</string>
     <string name="location_permission_denied">未授予精准定位权限，无法获取位置</string>

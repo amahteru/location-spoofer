@@ -42,6 +42,7 @@ class MainViewModel(
     internal var mapDragPending = false
     internal var mockCapabilitiesJob: Job? = null
     internal var environmentUpdateJob: Job? = null
+    internal var routeFetchJob: Job? = null
 
     val collectionRoutes = environmentDao.observeCollectionRoutes().distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())

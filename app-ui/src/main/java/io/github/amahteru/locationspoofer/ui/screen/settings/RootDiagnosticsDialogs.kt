@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.theme.success
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
@@ -58,6 +59,7 @@ fun RootSetupTestResultDialog(
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
+    val copiedMessage = stringResource(R.string.copied)
     val overallOk = result.hasRoot && result.overallVerified
 
     AlertDialog(
@@ -98,11 +100,6 @@ fun RootSetupTestResultDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.close))
-            }
-        },
-        dismissButton = {
             TextButton(onClick = {
                 val summary = buildString {
                     appendLine("rootImplementation=${result.rootImplementation}")
@@ -113,9 +110,18 @@ fun RootSetupTestResultDialog(
                     appendLine("configPublished=${result.configPublished}")
                     appendLine("frameworkDetail=${result.frameworkDetail}")
                 }
-                scope.launch { clipboard.setClipEntry(ClipData.newPlainText(null, summary).toClipEntry()) }
+                scope.launch {
+                    clipboard.setClipEntry(ClipData.newPlainText(null, summary).toClipEntry())
+                    AppSnackbar.show(copiedMessage)
+                    onDismiss()
+                }
             }) {
                 Text(stringResource(R.string.copy_diagnostic_info))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.close))
             }
         }
     )

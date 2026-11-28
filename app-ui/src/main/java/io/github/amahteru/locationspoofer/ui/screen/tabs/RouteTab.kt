@@ -6,8 +6,6 @@ import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.*
@@ -46,6 +44,7 @@ import io.github.amahteru.locationspoofer.viewmodel.setAltitude
 import io.github.amahteru.locationspoofer.viewmodel.setAltitudeVariation
 import io.github.amahteru.locationspoofer.viewmodel.ManageDataViewModel
 import io.github.amahteru.locationspoofer.viewmodel.addRoutePoint
+import io.github.amahteru.locationspoofer.viewmodel.cancelRoutePlanning
 import io.github.amahteru.locationspoofer.viewmodel.cancelRouteSimulationOptions
 import io.github.amahteru.locationspoofer.viewmodel.fetchCurrentLocation
 import io.github.amahteru.locationspoofer.viewmodel.finishSelectingPoints
@@ -287,6 +286,7 @@ fun RouteTab(
             },
             onSaveRoute = { showSaveRouteDialog = true },
             onStartPlanning = { viewModel.prepareRouteSimulationOptions { showConfigDialog = true } },
+            onCancelPlanning = { viewModel.cancelRoutePlanning() },
             onStopRoute = {
                 viewModel.stopRoutePlanning()
             },
@@ -331,32 +331,6 @@ fun RouteTab(
             onAltitudeVariationChange = viewModel::setAltitudeVariation,
             onSatelliteCountChange = viewModel::setSatelliteCount
         )
-    }
-
-    if (uiState.isFetchingRoute) {
-        Dialog(
-            onDismissRequest = {},
-            properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
-        ) {
-            Surface(
-                shape = AlertDialogDefaults.shape,
-                color = AlertDialogDefaults.containerColor,
-                tonalElevation = AlertDialogDefaults.TonalElevation
-            ) {
-                Row(
-                    modifier = Modifier.padding(AppSpacing.xl),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg)
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    Text(
-                        stringResource(R.string.planning_route_trajectory),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
     }
 
     if (showMapTypeDialog) {
