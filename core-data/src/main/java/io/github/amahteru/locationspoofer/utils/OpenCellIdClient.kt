@@ -1,13 +1,13 @@
 package io.github.amahteru.locationspoofer.utils
 
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Locale
+import java.io.IOException
+import java.util.*
 
 class OpenCellIdClient {
     private val client = OkHttpClient()

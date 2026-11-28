@@ -123,44 +123,46 @@ internal fun SpoofingSectionLabel(text: String, isFirst: Boolean = false) {
 @Composable
 internal fun EnvSimulationSection(
     uiState: AppState,
-    isFirst: Boolean = false,
     onToggleWifi: () -> Unit,
     onToggleCell: () -> Unit,
-    onToggleBluetooth: () -> Unit
+    onToggleBluetooth: () -> Unit,
+    isFirst: Boolean = false
 ) {
     val showWifi = uiState.canMockWifi || uiState.wigleToken.isNotBlank()
     val showCell = uiState.canMockCell || uiState.opencellidToken.isNotBlank()
     val showBluetooth = uiState.canMockBluetooth
     if (!showWifi && !showCell && !showBluetooth) return
 
-    SpoofingSectionLabel(stringResource(R.string.env_simulation_section), isFirst = isFirst)
-    Column {
-        if (showWifi) {
-            SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.mock_wifi_data),
-                icon = Icons.Rounded.Wifi,
-                checked = uiState.mockWifi,
-                onCheckedChange = { onToggleWifi() }
-            )
-        }
-        if (showCell) {
-            SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.mock_cell_data),
-                icon = Icons.Rounded.CellTower,
-                checked = uiState.mockCell,
-                onCheckedChange = { onToggleCell() }
-            )
-        }
-        if (showBluetooth) {
-            SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.mock_bluetooth_data),
-                icon = Icons.Rounded.Bluetooth,
-                checked = uiState.mockBluetooth,
-                onCheckedChange = { onToggleBluetooth() }
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+        SpoofingSectionLabel(stringResource(R.string.env_simulation_section), isFirst = isFirst)
+        Column {
+            if (showWifi) {
+                SwitchListItem(
+                    modifier = Modifier.listItemBleed(),
+                    title = stringResource(R.string.mock_wifi_data),
+                    icon = Icons.Rounded.Wifi,
+                    checked = uiState.mockWifi,
+                    onCheckedChange = { onToggleWifi() }
+                )
+            }
+            if (showCell) {
+                SwitchListItem(
+                    modifier = Modifier.listItemBleed(),
+                    title = stringResource(R.string.mock_cell_data),
+                    icon = Icons.Rounded.CellTower,
+                    checked = uiState.mockCell,
+                    onCheckedChange = { onToggleCell() }
+                )
+            }
+            if (showBluetooth) {
+                SwitchListItem(
+                    modifier = Modifier.listItemBleed(),
+                    title = stringResource(R.string.mock_bluetooth_data),
+                    icon = Icons.Rounded.Bluetooth,
+                    checked = uiState.mockBluetooth,
+                    onCheckedChange = { onToggleBluetooth() }
+                )
+            }
         }
     }
 }

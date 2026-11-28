@@ -2,7 +2,8 @@ package io.github.amahteru.locationspoofer.xposed.utils
 
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
-import kotlin.math.*
+import kotlin.math.abs
+import kotlin.math.sqrt
 
 internal fun LocationHooker.gcj02ToWgs84(gcjLat: Double, gcjLng: Double): Pair<Double, Double> {
     val r = CoordinateUtils.gcj02ToWgs84(gcjLat, gcjLng)

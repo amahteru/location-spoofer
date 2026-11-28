@@ -5,14 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Map
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.SystemUpdateAlt
-import androidx.compose.material.icons.rounded.VpnKey
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,8 +33,8 @@ import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
 fun SettingsTab(
     viewModel: MainViewModel,
     uiState: AppState,
-    updateUiState: UpdateUiState? = null,
     bottomBarHeight: Dp,
+    updateUiState: UpdateUiState? = null,
     onNavigateToUpdate: () -> Unit = {},
     onNavigateToLanguage: () -> Unit = {},
     onNavigateToMapEngine: () -> Unit = {},

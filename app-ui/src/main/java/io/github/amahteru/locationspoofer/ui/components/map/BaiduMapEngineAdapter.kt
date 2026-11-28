@@ -2,31 +2,23 @@ package io.github.amahteru.locationspoofer.ui.components.map
 
 import android.content.Context
 import android.graphics.Point
-import kotlin.math.abs
-import kotlin.math.log2
-import kotlin.math.pow
-import com.baidu.mapapi.animation.AlphaAnimation
-import com.baidu.mapapi.animation.Animation
-import com.baidu.mapapi.animation.AnimationSet
-import com.baidu.mapapi.animation.ScaleAnimation
 import androidx.compose.runtime.*
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
-import com.baidu.mapapi.map.BaiduMap
-import com.baidu.mapapi.map.BaiduMapOptions
-import com.baidu.mapapi.map.MapStatus
-import com.baidu.mapapi.map.Marker
-import com.baidu.mapapi.map.Stroke
-import com.baidu.mapapi.map.TextureMapView
+import com.baidu.mapapi.animation.AlphaAnimation
+import com.baidu.mapapi.animation.Animation
+import com.baidu.mapapi.animation.AnimationSet
+import com.baidu.mapapi.animation.ScaleAnimation
+import com.baidu.mapapi.map.*
 import com.baidu.mapapi.model.LatLng
 import io.github.amahteru.locationspoofer.data.model.AppMapType
-import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.ui.components.AppMapMarker
-import io.github.amahteru.locationspoofer.ui.components.AppMapOverlay
-import io.github.amahteru.locationspoofer.ui.components.MapCamera
-import io.github.amahteru.locationspoofer.ui.components.MapMarkerStyle
+import io.github.amahteru.locationspoofer.ui.components.*
+import kotlin.math.abs
+import kotlin.math.log2
+import kotlin.math.pow
 
 class BaiduMapControllerImpl(
     private val map: BaiduMap,

@@ -1,9 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.MediumButtonDefaults
-import io.github.amahteru.locationspoofer.ui.components.SectionTitle
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -19,20 +15,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Gamepad
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Phone
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,8 +33,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.ui.components.MediumButtonDefaults
+import io.github.amahteru.locationspoofer.ui.components.SectionTitle
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.completePermissionSetup

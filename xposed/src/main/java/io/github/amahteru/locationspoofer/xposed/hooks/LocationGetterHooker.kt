@@ -2,10 +2,7 @@ package io.github.amahteru.locationspoofer.xposed.hooks
 
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.*
-import io.github.amahteru.locationspoofer.xposed.hooks.*
-import java.lang.reflect.*
-import kotlin.math.*
-import io.github.libxposed.api.*
+import kotlin.math.log
 
 internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, currentPkg: String) {
     try {

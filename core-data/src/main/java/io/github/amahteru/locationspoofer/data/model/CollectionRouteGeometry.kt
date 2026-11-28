@@ -6,8 +6,8 @@ import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.PolylineCoverage
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 
 private val collectionRouteJson = Json { ignoreUnknownKeys = true }
 

@@ -1,10 +1,9 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
-import io.github.amahteru.locationspoofer.xposed.utils.*
-import io.github.amahteru.locationspoofer.xposed.hooks.*
-import kotlin.math.*
-import io.github.libxposed.api.*
+import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
+import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.libxposed.api.XposedInterface
 
 internal fun LocationHooker.hookCellEnvironment(
     classLoader: ClassLoader,

@@ -4,31 +4,20 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
-import io.github.amahteru.locationspoofer.data.model.CollectionIssue
-import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
-import io.github.amahteru.locationspoofer.data.model.simulatedBluetooth
-import io.github.amahteru.locationspoofer.data.model.simulatedCell
-import io.github.amahteru.locationspoofer.data.model.simulatedWifi
+import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.PolylineCoverage
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
+import java.text.SimpleDateFormat
+import java.util.*
 
 internal fun MainViewModel.startSpoofing() {
-    val state = _uiState.value
+    val state = mutableUiState.value
 
     if (state.isContinuousScanning || state.isStoppingCollection) {
         AppSnackbar.show(context.getString(R.string.disable_continuous_scan_first))
@@ -38,7 +27,7 @@ internal fun MainViewModel.startSpoofing() {
     val lng = state.longitudeInput.toDoubleOrNull()
     val lat = state.latitudeInput.toDoubleOrNull()
     if (lng == null || lat == null || lng !in -180.0..180.0 || lat !in -90.0..90.0) {
-        _uiState.update { it.copy(showCoordinateError = true) }
+        mutableUiState.update { it.copy(showCoordinateError = true) }
         return
     }
 
@@ -47,12 +36,12 @@ internal fun MainViewModel.startSpoofing() {
     settingsRepository.lastSpoofedLng = lng.toString()
 
     viewModelScope.launch {
-        _uiState.update { it.copy(isSavingConfig = true) }
+        mutableUiState.update { it.copy(isSavingConfig = true) }
 
         val fetched = fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
         evaluateMockCapabilitiesSuspend(lat, lng, fetched)
 
-        val updatedState = _uiState.value
+        val updatedState = mutableUiState.value
         val now = System.currentTimeMillis()
         locationRepository.startSpoofing(
             context, lat, lng,
@@ -74,7 +63,7 @@ internal fun MainViewModel.startSpoofing() {
             restartHookedAppsSilently()
         }
 
-        _uiState.update {
+        mutableUiState.update {
             it.copy(isSpoofingActive = true, isSavingConfig = false)
         }
     }
@@ -95,7 +84,7 @@ internal fun MainViewModel.stopSpoofing() {
     motionController.onStopped()
     viewModelScope.launch {
         locationRepository.stopSpoofing(context)
-        _uiState.update {
+        mutableUiState.update {
             it.copy(isSpoofingActive = false)
         }
     }
@@ -118,42 +107,42 @@ internal fun MainViewModel.ensureOverlayPermission(): Boolean {
 }
 
 internal fun MainViewModel.toggleMockWifi() {
-    val newVal = !_uiState.value.mockWifi
+    val newVal = !mutableUiState.value.mockWifi
     settingsRepository.mockWifi = newVal
-    _uiState.update { it.copy(mockWifi = newVal) }
+    mutableUiState.update { it.copy(mockWifi = newVal) }
     syncMockSettings()
 }
 
 internal fun MainViewModel.toggleMockCell() {
-    val newVal = !_uiState.value.mockCell
+    val newVal = !mutableUiState.value.mockCell
     settingsRepository.mockCell = newVal
-    _uiState.update { it.copy(mockCell = newVal) }
+    mutableUiState.update { it.copy(mockCell = newVal) }
     syncMockSettings()
 }
 
 internal fun MainViewModel.toggleMockBluetooth() {
-    val newVal = !_uiState.value.mockBluetooth
+    val newVal = !mutableUiState.value.mockBluetooth
     settingsRepository.mockBluetooth = newVal
-    _uiState.update { it.copy(mockBluetooth = newVal) }
+    mutableUiState.update { it.copy(mockBluetooth = newVal) }
     syncMockSettings()
 }
 
 internal fun MainViewModel.toggleEnableJitter() {
-    val newVal = !_uiState.value.enableJitter
+    val newVal = !mutableUiState.value.enableJitter
     settingsRepository.enableJitter = newVal
-    _uiState.update { it.copy(enableJitter = newVal) }
+    mutableUiState.update { it.copy(enableJitter = newVal) }
     syncMockSettings()
 }
 
 internal fun MainViewModel.toggleRestartAppsOnSpoof() {
-    val newVal = !_uiState.value.restartAppsOnSpoof
+    val newVal = !mutableUiState.value.restartAppsOnSpoof
     settingsRepository.restartAppsOnSpoof = newVal
-    _uiState.update { it.copy(restartAppsOnSpoof = newVal) }
+    mutableUiState.update { it.copy(restartAppsOnSpoof = newVal) }
 }
 
 private fun MainViewModel.syncMockSettings() {
-    if (!_uiState.value.isSpoofingActive) return
-    val state = _uiState.value
+    if (!mutableUiState.value.isSpoofingActive) return
+    val state = mutableUiState.value
     viewModelScope.launch {
         locationRepository.patchConfig { json ->
             json.put("mock_wifi", state.simulatedWifi)
@@ -167,7 +156,7 @@ private fun MainViewModel.syncMockSettings() {
 private const val COLLECTION_PAUSE_MS = 90_000L
 
 internal fun MainViewModel.toggleContinuousScanning() {
-    val state = _uiState.value
+    val state = mutableUiState.value
     if (state.isStoppingCollection || state.pendingCollectionLocations.isNotEmpty() || state.pendingCollectionRoute != null) return
     if (state.isSpoofingActive) {
         AppSnackbar.show(context.getString(R.string.stop_spoofing_before_scan))
@@ -175,14 +164,14 @@ internal fun MainViewModel.toggleContinuousScanning() {
     }
 
     if (state.isContinuousScanning) {
-        _uiState.update { it.copy(isContinuousScanning = false, isStoppingCollection = true) }
+        mutableUiState.update { it.copy(isContinuousScanning = false, isStoppingCollection = true) }
         continuousScanJob?.cancel()
         return
     }
 
     if (state.isRouteCollection && (state.isDrawingCollectionRoute || state.collectionRoutePoints.size < 2)) return
 
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             isContinuousScanning = true,
             collectionIssue = null,
@@ -210,7 +199,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
                         CoordinateUtils.LatLng(realLoc.first, realLoc.second),
                         state.collectionRoutePoints.map { CoordinateUtils.LatLng(it.lat, it.lng) }
                     ) <= EnvironmentResolver.COVERAGE_RADIUS_M)
-                _uiState.update {
+                mutableUiState.update {
                     it.copy(collectionIssue = when {
                         realLoc == null -> CollectionIssue.NO_LOCATION
                         !insideRoute -> CollectionIssue.OFF_ROUTE
@@ -239,7 +228,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
                         val id = saveEnvironmentData(lat, lng, wifiJson, cellJson, bluetoothJson, mergeNearby = true, collectionRouteId = routeId)
                         environmentDao.getCompleteLocationById(id)?.let { saved[id] = it }
                         val counts = EnvironmentResolver.signalCounts(saved.values.toList())
-                        _uiState.update {
+                        mutableUiState.update {
                             it.copy(
                                 scannedPointCount = saved.size,
                                 scannedWifiCount = counts.wifi,
@@ -268,9 +257,9 @@ internal fun MainViewModel.toggleContinuousScanning() {
                     } else runCatching { environmentDao.getCollectionRoute(id)?.route }.getOrNull()
                 }
                 withContext(Dispatchers.Main) {
-                    val requestedStop = _uiState.value.isStoppingCollection
+                    val requestedStop = mutableUiState.value.isStoppingCollection
                     continuousScanJob = null
-                    _uiState.update {
+                    mutableUiState.update {
                         it.copy(
                             isContinuousScanning = false,
                             isStoppingCollection = false,
@@ -291,20 +280,20 @@ internal fun MainViewModel.toggleContinuousScanning() {
 }
 
 internal fun MainViewModel.skipCollectionInfo() {
-    if (_uiState.value.isSavingCollectionInfo) return
-    _uiState.update { it.copy(pendingCollectionLocations = it.pendingCollectionLocations.drop(1)) }
+    if (mutableUiState.value.isSavingCollectionInfo) return
+    mutableUiState.update { it.copy(pendingCollectionLocations = it.pendingCollectionLocations.drop(1)) }
 }
 
 internal fun MainViewModel.saveCollectionInfo(locationId: Long, placeName: String, remark: String) {
-    val state = _uiState.value
+    val state = mutableUiState.value
     if (state.isSavingCollectionInfo || state.pendingCollectionLocations.firstOrNull()?.id != locationId) return
-    _uiState.update { it.copy(isSavingCollectionInfo = true) }
+    mutableUiState.update { it.copy(isSavingCollectionInfo = true) }
     viewModelScope.launch {
         try {
             withContext(Dispatchers.IO) {
                 environmentDao.updateBasicInfo(locationId, placeName.trim(), remark.trim())
             }
-            _uiState.update {
+            mutableUiState.update {
                 it.copy(
                     isSavingCollectionInfo = false,
                     pendingCollectionLocations = it.pendingCollectionLocations.drop(1),
@@ -316,7 +305,7 @@ internal fun MainViewModel.saveCollectionInfo(locationId: Long, placeName: Strin
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            _uiState.update { it.copy(isSavingCollectionInfo = false) }
+            mutableUiState.update { it.copy(isSavingCollectionInfo = false) }
             AppSnackbar.show(context.getString(R.string.collection_info_save_failed), long = true)
         }
     }

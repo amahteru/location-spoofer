@@ -1,6 +1,9 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -13,18 +16,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.data.model.MapEngine
+import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapTypeSheet(
     currentMapType: AppMapType,
-    onMapTypeSelected: (AppMapType) -> Unit,
+    onMapTypeChange: (AppMapType) -> Unit,
     currentMapEngine: MapEngine,
-    onMapEngineSelected: (MapEngine) -> Unit,
+    onMapEngineChange: (MapEngine) -> Unit,
     onDismiss: () -> Unit
 ) {
     val mapTypes = listOf(
@@ -52,7 +55,7 @@ fun MapTypeSheet(
             mapTypes.forEachIndexed { index, (type, icon, label) ->
                 SegmentedButton(
                     selected = currentMapType == type,
-                    onClick = { onMapTypeSelected(type) },
+                    onClick = { onMapTypeChange(type) },
                     shape = SegmentedButtonDefaults.itemShape(index, mapTypes.size),
                     icon = { SegmentedButtonDefaults.Icon(active = currentMapType == type) { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) } }
                 ) {
@@ -75,7 +78,7 @@ fun MapTypeSheet(
                         .selectable(
                             selected = selected,
                             role = Role.RadioButton,
-                            onClick = { onMapEngineSelected(engine) }
+                            onClick = { onMapEngineChange(engine) }
                         )
                 )
             }

@@ -11,23 +11,25 @@ import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RouteRunMode
 import io.github.amahteru.locationspoofer.data.model.SimMode
+import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.screen.AltitudeSettingsCard
 import io.github.amahteru.locationspoofer.ui.screen.EnvSimulationSection
 import io.github.amahteru.locationspoofer.ui.screen.SpoofingSectionLabel
-import java.util.Locale
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import java.util.*
 
 @Composable
 fun RouteConfigSheet(

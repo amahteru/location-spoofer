@@ -1,22 +1,22 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import androidx.core.net.toUri
-import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
-import androidx.compose.material.icons.rounded.AppSettingsAlt
-import androidx.compose.material3.Card
-import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AppSettingsAlt
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material3.Card
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import io.github.amahteru.locationspoofer.ui.R
+import androidx.core.net.toUri
 import io.github.amahteru.locationspoofer.data.model.AppState
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
+import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 
 @android.annotation.SuppressLint("BatteryLife")

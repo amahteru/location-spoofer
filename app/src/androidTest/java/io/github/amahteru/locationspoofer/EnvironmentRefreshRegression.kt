@@ -7,15 +7,11 @@ import androidx.room.Room
 import androidx.room.withTransaction
 import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDataUiState
-import io.github.amahteru.locationspoofer.viewmodel.ManageDataViewModel
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
+import io.github.amahteru.locationspoofer.viewmodel.ManageDataViewModel
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 
 internal fun Instrumentation.verifyEnvironmentRefresh(): Bundle {
     val output = Bundle()

@@ -1,13 +1,7 @@
 package io.github.amahteru.locationspoofer.utils
 
-import java.util.Random
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.floor
-import kotlin.math.pow
-import kotlin.math.sin
+import java.util.*
+import kotlin.math.*
 
 object MotionRealism {
     enum class Level(

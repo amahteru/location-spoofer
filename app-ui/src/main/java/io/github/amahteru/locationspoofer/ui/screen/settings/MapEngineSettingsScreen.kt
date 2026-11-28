@@ -1,40 +1,23 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
-import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
-import io.github.amahteru.locationspoofer.ui.components.AppCard
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
-import io.github.amahteru.locationspoofer.ui.components.SettingsTextField
-import io.github.amahteru.locationspoofer.ui.components.SectionTitle
-import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
-import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
-import io.github.amahteru.locationspoofer.viewmodel.setAmapApiKey
-import io.github.amahteru.locationspoofer.viewmodel.setBaiduApiKey
-import io.github.amahteru.locationspoofer.viewmodel.setGoogleApiKey
-import io.github.amahteru.locationspoofer.viewmodel.setKeepLastMapPosition
-import io.github.amahteru.locationspoofer.viewmodel.setMapEngine
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.*
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
 fun MapEngineSettingsScreen(

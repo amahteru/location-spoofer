@@ -13,15 +13,10 @@ import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.MacVendorHelper
-import java.util.Locale
-import kotlin.coroutines.resume
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
+import java.util.*
+import kotlin.coroutines.resume
 
 private fun oneShotLocationOption() = AMapLocationClientOption().apply {
     locationMode = AMapLocationClientOption.AMapLocationMode.Hight_Accuracy
@@ -41,8 +36,8 @@ internal fun MainViewModel.fetchCurrentLocation(ctx: Context, forceCallback: ((D
         client.setLocationOption(oneShotLocationOption())
         client.setLocationListener { loc ->
             if (loc != null && loc.errorCode == 0) {
-                if (_uiState.value.longitudeInput.isEmpty() || _uiState.value.latitudeInput.isEmpty()) {
-                    _uiState.update {
+                if (mutableUiState.value.longitudeInput.isEmpty() || mutableUiState.value.latitudeInput.isEmpty()) {
+                    mutableUiState.update {
                         it.copy(
                             latitudeInput = String.format(Locale.US, "%.6f", loc.latitude),
                             longitudeInput = String.format(Locale.US, "%.6f", loc.longitude),
@@ -109,8 +104,8 @@ private fun MainViewModel.applyNativeLocation(
         finalLng = gcj.longitude
     }
 
-    if (_uiState.value.longitudeInput.isEmpty() || _uiState.value.latitudeInput.isEmpty()) {
-        _uiState.update {
+    if (mutableUiState.value.longitudeInput.isEmpty() || mutableUiState.value.latitudeInput.isEmpty()) {
+        mutableUiState.update {
             it.copy(
                 latitudeInput = String.format(Locale.US, "%.6f", finalLat),
                 longitudeInput = String.format(Locale.US, "%.6f", finalLng),
@@ -203,14 +198,14 @@ private fun MainViewModel.getNativeConverted(
 
 internal fun MainViewModel.updateLongitude(value: String) {
     if (isValidCoord(value)) {
-        _uiState.update { it.copy(longitudeInput = value, showCoordinateError = false) }
+        mutableUiState.update { it.copy(longitudeInput = value, showCoordinateError = false) }
         evaluateMockCapabilities()
     }
 }
 
 internal fun MainViewModel.updateLatitude(value: String) {
     if (isValidCoord(value)) {
-        _uiState.update { it.copy(latitudeInput = value, showCoordinateError = false) }
+        mutableUiState.update { it.copy(latitudeInput = value, showCoordinateError = false) }
         evaluateMockCapabilities()
     }
 }
@@ -222,12 +217,12 @@ private fun MainViewModel.isValidCoord(value: String): Boolean {
 
 internal fun MainViewModel.evaluateMockCapabilities() {
     mockCapabilitiesJob?.cancel()
-    val state = _uiState.value
+    val state = mutableUiState.value
     val lat = state.latitudeInput.toDoubleOrNull()
     val lng = state.longitudeInput.toDoubleOrNull()
 
     if (lat == null || lng == null) {
-        _uiState.update {
+        mutableUiState.update {
             it.copy(
                 canMockWifi = false,
                 canMockCell = false,
@@ -253,7 +248,7 @@ internal fun MainViewModel.selectCollectedLocation(locationId: Long, announce: B
         if (record != null) {
             pinnedLocationRecordId = locationId
             val name = record.location.displayName()
-            _uiState.update {
+            mutableUiState.update {
                 it.copy(
                     latitudeInput = record.location.lat.toString(),
                     longitudeInput = record.location.lng.toString(),
@@ -270,7 +265,7 @@ internal fun MainViewModel.selectCollectedLocation(locationId: Long, announce: B
 
 internal fun MainViewModel.clearPinnedCollectedLocation() {
     pinnedLocationRecordId = null
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             pinnedCollectedLocationId = null,
             pinnedLocationName = null
@@ -294,7 +289,7 @@ internal suspend fun MainViewModel.evaluateMockCapabilitiesSuspend(lat: Double, 
             } else {
                 pinnedLocationRecordId = null
                 withContext(Dispatchers.Main) {
-                    _uiState.update {
+                    mutableUiState.update {
                         it.copy(
                             pinnedCollectedLocationId = null,
                             pinnedLocationName = null
@@ -305,7 +300,7 @@ internal suspend fun MainViewModel.evaluateMockCapabilitiesSuspend(lat: Double, 
         } else {
             pinnedLocationRecordId = null
             withContext(Dispatchers.Main) {
-                _uiState.update {
+                mutableUiState.update {
                     it.copy(
                         pinnedCollectedLocationId = null,
                         pinnedLocationName = null
@@ -322,7 +317,7 @@ internal suspend fun MainViewModel.evaluateMockCapabilitiesSuspend(lat: Double, 
                 environmentDao.getCollectionRoutes(),
                 lat,
                 lng,
-                _uiState.value.selectedCollectionRouteId
+                mutableUiState.value.selectedCollectionRouteId
             )
         }
     } else {
@@ -336,7 +331,7 @@ internal suspend fun MainViewModel.evaluateMockCapabilitiesSuspend(lat: Double, 
     }
 
     withContext(Dispatchers.Main) {
-        val current = _uiState.value
+        val current = mutableUiState.value
         if (current.latitudeInput.toDoubleOrNull() != lat || current.longitudeInput.toDoubleOrNull() != lng) {
             return@withContext
         }
@@ -346,7 +341,7 @@ internal suspend fun MainViewModel.evaluateMockCapabilitiesSuspend(lat: Double, 
 
 internal fun MainViewModel.applyEnvironment(records: List<CompleteLocation>, lat: Double, lng: Double) {
     val (wifi, cell, bluetooth) = EnvironmentResolver.toJson(records, lat, lng, pinnedLocationRecordId)
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             canMockWifi = EnvironmentResolver.hasWifi(records),
             canMockCell = EnvironmentResolver.hasCell(records),

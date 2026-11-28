@@ -1,8 +1,8 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
-import io.github.amahteru.locationspoofer.xposed.utils.*
-import io.github.libxposed.api.*
+import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
+import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 
 internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
     try {

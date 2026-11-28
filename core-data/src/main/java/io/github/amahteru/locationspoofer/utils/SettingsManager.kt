@@ -1,10 +1,10 @@
 package io.github.amahteru.locationspoofer.utils
 
-import io.github.amahteru.locationspoofer.data.model.isAt
-import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
+import io.github.amahteru.locationspoofer.data.model.isAt
 import org.json.JSONArray
 import org.json.JSONObject
 

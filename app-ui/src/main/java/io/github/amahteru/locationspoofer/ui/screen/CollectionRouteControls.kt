@@ -10,9 +10,9 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.CollectionIssue
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.viewmodel.*
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
 fun CollectionRouteControls(viewModel: MainViewModel, state: AppState, map: AppMapController?, modifier: Modifier = Modifier) {

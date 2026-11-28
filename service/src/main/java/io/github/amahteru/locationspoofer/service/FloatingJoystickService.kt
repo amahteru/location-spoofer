@@ -8,13 +8,8 @@ import android.os.IBinder
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Toast
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -25,18 +20,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloseFullscreen
-import androidx.compose.material.icons.rounded.FiberManualRecord
-import androidx.compose.material.icons.rounded.Gamepad
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -51,32 +40,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.lifecycle.*
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.amahteru.locationspoofer.data.motion.MotionController
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import io.github.amahteru.locationspoofer.ui.theme.AppTypography
-import io.github.amahteru.locationspoofer.ui.theme.appColorScheme
-import io.github.amahteru.locationspoofer.ui.theme.onSuccess
-import io.github.amahteru.locationspoofer.ui.theme.onWarningContainer
-import io.github.amahteru.locationspoofer.ui.theme.success
-import io.github.amahteru.locationspoofer.ui.theme.warning
-import io.github.amahteru.locationspoofer.ui.theme.warningContainer
+import io.github.amahteru.locationspoofer.ui.theme.*
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import java.text.SimpleDateFormat
-import java.util.Date
+import java.util.*
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -223,9 +197,10 @@ private fun FloatingJoystickOverlay(
     onNeedKeyboard: (Boolean) -> Unit
 ) {
     var collapsed by remember { mutableStateOf(false) }
+    val currentOnNeedKeyboard by rememberUpdatedState(onNeedKeyboard)
     LaunchedEffect(state.hasPendingRecording) {
         if (state.hasPendingRecording) collapsed = false
-        onNeedKeyboard(state.hasPendingRecording)
+        currentOnNeedKeyboard(state.hasPendingRecording)
     }
     val dragModifier = Modifier.pointerInput(Unit) {
         detectDragGestures { change, drag ->
@@ -243,7 +218,11 @@ private fun FloatingJoystickOverlay(
         label = "joystick_collapse"
     ) { isCollapsed ->
         if (isCollapsed) {
-            CollapsedBubble(state, dragModifier) { collapsed = false }
+            CollapsedBubble(
+                state = state,
+                onExpand = { collapsed = false },
+                modifier = Modifier.padding(AppSpacing.md).then(dragModifier)
+            )
             return@AnimatedContent
         }
 
@@ -284,13 +263,12 @@ private fun FloatingJoystickOverlay(
 }
 
 @Composable
-private fun CollapsedBubble(state: MotionController.State, modifier: Modifier, onExpand: () -> Unit) {
+private fun CollapsedBubble(state: MotionController.State, onExpand: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Box(modifier = Modifier.padding(AppSpacing.md)) {
+    Box(modifier = modifier) {
         Surface(
             modifier = Modifier
                 .size(48.dp)
-                .then(modifier)
                 .pointerInput(Unit) { detectTapGestures(onTap = { onExpand() }) },
             shape = CircleShape,
             color = colors.surfaceContainer,
@@ -523,23 +501,25 @@ private fun SaveRecordingForm(onSave: (String) -> Unit, onDiscard: () -> Unit) {
         SimpleDateFormat("MM-dd HH:mm", LocalConfiguration.current.locales[0]).format(Date())
     )
     var name by remember { mutableStateOf(defaultName) }
-    OutlinedTextField(
-        value = name,
-        onValueChange = { name = it },
-        singleLine = true,
-        placeholder = { Text(stringResource(R.string.fj_route_name_hint)) },
-        textStyle = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.fillMaxWidth()
-    )
-    Spacer(Modifier.height(AppSpacing.sm))
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-        TabButton(
-            Icons.Rounded.Close, stringResource(R.string.fj_discard),
-            container = colors.surfaceContainerHighest, content = colors.onSurfaceVariant, enabled = true, onClick = onDiscard
+    Column(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.fj_route_name_hint)) },
+            textStyle = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.fillMaxWidth()
         )
-        TabButton(
-            Icons.Rounded.Check, stringResource(R.string.fj_save),
-            container = colors.primary, content = colors.onPrimary, enabled = name.isNotBlank(), onClick = { onSave(name) }
-        )
+        Spacer(Modifier.height(AppSpacing.sm))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
+            TabButton(
+                Icons.Rounded.Close, stringResource(R.string.fj_discard),
+                container = colors.surfaceContainerHighest, content = colors.onSurfaceVariant, enabled = true, onClick = onDiscard
+            )
+            TabButton(
+                Icons.Rounded.Check, stringResource(R.string.fj_save),
+                container = colors.primary, content = colors.onPrimary, enabled = name.isNotBlank(), onClick = { onSave(name) }
+            )
+        }
     }
 }

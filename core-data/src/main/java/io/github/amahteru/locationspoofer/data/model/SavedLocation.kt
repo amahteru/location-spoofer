@@ -1,7 +1,7 @@
 package io.github.amahteru.locationspoofer.data.model
 
-import kotlin.math.abs
 import kotlinx.serialization.Serializable
+import kotlin.math.abs
 
 private const val SAME_COORDINATE_DEGREES = 0.00001
 

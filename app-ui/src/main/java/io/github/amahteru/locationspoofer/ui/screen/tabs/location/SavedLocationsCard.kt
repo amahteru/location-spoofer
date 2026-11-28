@@ -1,32 +1,26 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.location
 
-import androidx.compose.material.icons.rounded.Edit
-import io.github.amahteru.locationspoofer.ui.theme.animateListItem
-import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarOutline
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
+import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.screen.SectionHeader
-import java.util.Locale
-import androidx.compose.foundation.clickable
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.theme.animateListItem
+import java.util.*
 
 @Composable
 fun SavedLocationsCard(

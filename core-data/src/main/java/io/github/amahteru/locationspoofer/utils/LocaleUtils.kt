@@ -3,7 +3,7 @@ package io.github.amahteru.locationspoofer.utils
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
-import java.util.Locale
+import java.util.*
 
 class LocaleUtils {
     companion object {

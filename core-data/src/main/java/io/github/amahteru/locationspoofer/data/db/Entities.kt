@@ -2,16 +2,11 @@
 
 package io.github.amahteru.locationspoofer.data.db
 
-import androidx.room.Entity
-import androidx.room.ForeignKey
-import androidx.room.Index
-import androidx.room.PrimaryKey
-import androidx.room.Embedded
-import androidx.room.Relation
+import androidx.room.*
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
-import java.util.Locale
 import kotlinx.serialization.Serializable
+import java.util.*
 
 @Serializable
 @Entity(

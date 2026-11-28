@@ -3,53 +3,37 @@ package io.github.amahteru.locationspoofer.viewmodel
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.displayName
-import io.github.amahteru.locationspoofer.data.model.AppState
-import io.github.amahteru.locationspoofer.data.model.CollectionRouteMatcher
-import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
-import io.github.amahteru.locationspoofer.data.model.RouteRunMode
-import io.github.amahteru.locationspoofer.data.model.SavedLocation
-import io.github.amahteru.locationspoofer.data.model.SavedRoute
-import io.github.amahteru.locationspoofer.data.model.SimMode
-import io.github.amahteru.locationspoofer.data.model.isAt
-import io.github.amahteru.locationspoofer.data.model.routePoints
-import io.github.amahteru.locationspoofer.data.model.simulatedBluetooth
-import io.github.amahteru.locationspoofer.data.model.simulatedCell
-import io.github.amahteru.locationspoofer.data.model.simulatedWifi
+import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.state.SpoofingState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.GeoMath
-import java.util.Locale
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
+import java.util.*
 
 internal fun MainViewModel.addRoutePoint(lat: Double, lng: Double) {
-    _uiState.update { it.copy(routePoints = it.routePoints + RoutePoint(lat, lng)) }
+    mutableUiState.update { it.copy(routePoints = it.routePoints + RoutePoint(lat, lng)) }
 }
 
 internal fun MainViewModel.undoLastRoutePoint() {
-    _uiState.update { state ->
+    mutableUiState.update { state ->
         if (state.routePoints.isEmpty()) state
         else state.copy(routePoints = state.routePoints.dropLast(1))
     }
 }
 
 internal fun MainViewModel.finishSelectingPoints() {
-    if (_uiState.value.routePoints.size < 2) return
-    _uiState.update { it.copy(routePlanStage = RoutePlanStage.READY) }
+    if (mutableUiState.value.routePoints.size < 2) return
+    mutableUiState.update { it.copy(routePlanStage = RoutePlanStage.READY) }
 }
 
 internal fun MainViewModel.restartSelectingPoints() {
     cancelRoutePlanning()
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             routePoints = emptyList(),
             routePlanStage = RoutePlanStage.SELECTING,
@@ -59,7 +43,7 @@ internal fun MainViewModel.restartSelectingPoints() {
 }
 
 internal fun MainViewModel.setRouteRunMode(mode: RouteRunMode) {
-    _uiState.update { it.copy(routeRunMode = mode) }
+    mutableUiState.update { it.copy(routeRunMode = mode) }
 }
 
 internal fun MainViewModel.saveRoute(name: String, points: List<RoutePoint>) {
@@ -71,7 +55,7 @@ internal fun MainViewModel.saveRoute(name: String, points: List<RoutePoint>) {
 
 internal fun MainViewModel.toggleCollectedRouteFavorite(route: CollectionRouteRecord) {
     val points = route.routePoints()
-    val existing = _uiState.value.savedRoutes.firstOrNull { it.points == points }
+    val existing = mutableUiState.value.savedRoutes.firstOrNull { it.points == points }
     if (existing != null) deleteSavedRoute(existing)
     else saveRoute(route.name.ifBlank { context.getString(R.string.collection_route_unnamed) }, points)
 }
@@ -96,15 +80,15 @@ internal fun MainViewModel.renameSavedRoute(route: SavedRoute, name: String) {
 }
 
 internal fun MainViewModel.setRouteSimMode(mode: SimMode) {
-    _uiState.update { it.copy(routeSimMode = mode) }
+    mutableUiState.update { it.copy(routeSimMode = mode) }
 }
 
 internal fun MainViewModel.setCustomSpeedMs(speed: Double) {
-    _uiState.update { it.copy(customSpeedMs = speed.coerceIn(0.1, 100.0)) }
+    mutableUiState.update { it.copy(customSpeedMs = speed.coerceIn(0.1, 100.0)) }
 }
 
 private fun MainViewModel.getEffectiveSpeedMs(): Double {
-    val state = _uiState.value
+    val state = mutableUiState.value
     return if (state.routeSimMode == SimMode.CUSTOM) state.customSpeedMs
     else state.routeSimMode.speedMs
 }
@@ -114,14 +98,14 @@ internal fun MainViewModel.joystickMaxSpeedMs(): Float =
 
 internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging: Boolean = false) {
     if (motionController.state.value.hasRoute) return
-    val before = _uiState.value
+    val before = mutableUiState.value
     val currentLat = (if (before.isSpoofingActive) settingsRepository.lastSpoofedLat else before.latitudeInput).toDoubleOrNull()
     val currentLng = (if (before.isSpoofingActive) settingsRepository.lastSpoofedLng else before.longitudeInput).toDoubleOrNull()
     val unchanged = currentLat != null && currentLng != null &&
         GeoMath.distance(CoordinateUtils.LatLng(currentLat, currentLng), CoordinateUtils.LatLng(lat, lng)) < 1.0
     if (unchanged && (isDragging || !mapDragPending)) return
     mapDragPending = isDragging
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             latitudeInput = String.format(Locale.US, "%.6f", lat),
             longitudeInput = String.format(Locale.US, "%.6f", lng),
@@ -129,14 +113,14 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
         )
     }
     evaluateMockCapabilities()
-    val state = _uiState.value
+    val state = mutableUiState.value
     if (state.isSpoofingActive) {
         settingsRepository.lastSpoofedLat = lat.toString()
         settingsRepository.lastSpoofedLng = lng.toString()
         viewModelScope.launch {
             val fetched = !isDragging && fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
             evaluateMockCapabilitiesSuspend(state.latitudeInput.toDouble(), state.longitudeInput.toDouble(), fetched)
-            val updatedState = _uiState.value
+            val updatedState = mutableUiState.value
             locationRepository.updateConfig(
                 lat = lat,
                 lng = lng,
@@ -159,15 +143,15 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
 }
 
 internal fun MainViewModel.setUseRealRoute(use: Boolean) {
-    _uiState.update { it.copy(useRealRoute = use) }
+    mutableUiState.update { it.copy(useRealRoute = use) }
 }
 
 internal fun MainViewModel.setStopAtDestination(stop: Boolean) {
-    _uiState.update { it.copy(stopAtDestination = stop) }
+    mutableUiState.update { it.copy(stopAtDestination = stop) }
 }
 
 internal fun MainViewModel.startRoutePlanning() {
-    val state = _uiState.value
+    val state = mutableUiState.value
     if (state.isFetchingRoute) return
     if (state.isContinuousScanning || state.isStoppingCollection) {
         AppSnackbar.show(context.getString(R.string.disable_continuous_scan_route_first))
@@ -177,7 +161,7 @@ internal fun MainViewModel.startRoutePlanning() {
     if (state.routeRunMode == RouteRunMode.MANUAL && !ensureOverlayPermission()) return
 
     if (state.useRealRoute) {
-        _uiState.update { it.copy(isFetchingRoute = true) }
+        mutableUiState.update { it.copy(isFetchingRoute = true) }
         fetchRealRouteAndStart(state.routePoints, state)
     } else {
         startSimulationWithPoints(state.routePoints, state)
@@ -187,8 +171,8 @@ internal fun MainViewModel.startRoutePlanning() {
 internal fun MainViewModel.cancelRoutePlanning() {
     routeFetchJob?.cancel()
     routeFetchJob = null
-    if (_uiState.value.isFetchingRoute) {
-        _uiState.update { it.copy(isFetchingRoute = false) }
+    if (mutableUiState.value.isFetchingRoute) {
+        mutableUiState.update { it.copy(isFetchingRoute = false) }
     }
 }
 
@@ -239,12 +223,12 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>, state
             ensureActive()
             if (!hasError && allRealPoints.isNotEmpty()) {
                 withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(isFetchingRoute = false) }
+                    mutableUiState.update { it.copy(isFetchingRoute = false) }
                     startSimulationWithPoints(allRealPoints, state)
                 }
             } else {
                 withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(isFetchingRoute = false) }
+                    mutableUiState.update { it.copy(isFetchingRoute = false) }
                     AppSnackbar.show(context.getString(R.string.route_plan_failed_fallback_straight), long = true)
                     startSimulationWithPoints(points, state)
                 }
@@ -254,7 +238,7 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>, state
         } catch (e: Exception) {
             e.printStackTrace()
             withContext(Dispatchers.Main) {
-                _uiState.update { it.copy(isFetchingRoute = false) }
+                mutableUiState.update { it.copy(isFetchingRoute = false) }
                 var msg = context.getString(R.string.route_request_exception, e.message ?: "")
                 if (e is com.amap.api.services.core.AMapException) {
                     val errCode = e.errorCode
@@ -276,7 +260,7 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>, state
 private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint>, state: AppState) {
     val startPoint = pointsToRun.first()
 
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             latitudeInput = String.format(Locale.US, "%.6f", startPoint.lat),
             longitudeInput = String.format(Locale.US, "%.6f", startPoint.lng),
@@ -285,7 +269,7 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
         )
     }
 
-    val isLoop = _uiState.value.routeRunMode == RouteRunMode.LOOP
+    val isLoop = mutableUiState.value.routeRunMode == RouteRunMode.LOOP
     val now = System.currentTimeMillis()
     val speed = getEffectiveSpeedMs()
 
@@ -300,25 +284,25 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
             context,
             startPoint.lat,
             startPoint.lng,
-            if (isLoop) _uiState.value.routeSimMode.name else "STILL",
+            if (isLoop) mutableUiState.value.routeSimMode.name else "STILL",
             0f,
             now,
             pointsToRun,
             isLoop,
-            _uiState.value.collectedWifiJson,
-            _uiState.value.collectedCellJson,
-            _uiState.value.collectedBluetoothJson,
-            _uiState.value.simulatedWifi,
-            _uiState.value.simulatedCell,
-            _uiState.value.simulatedBluetooth,
-            _uiState.value.enableJitter,
+            mutableUiState.value.collectedWifiJson,
+            mutableUiState.value.collectedCellJson,
+            mutableUiState.value.collectedBluetoothJson,
+            mutableUiState.value.simulatedWifi,
+            mutableUiState.value.simulatedCell,
+            mutableUiState.value.simulatedBluetooth,
+            mutableUiState.value.enableJitter,
             speedMs = speed,
-            stopAtDestination = _uiState.value.stopAtDestination
+            stopAtDestination = mutableUiState.value.stopAtDestination
         )
-        val preset = MotionController.SpeedPreset(_uiState.value.routeSimMode.name, joystickMaxSpeedMs().toDouble())
-        motionController.onRouteStarted(pointsToRun, preset, _uiState.value.stopAtDestination, now, startPaused = !isLoop)
+        val preset = MotionController.SpeedPreset(mutableUiState.value.routeSimMode.name, joystickMaxSpeedMs().toDouble())
+        motionController.onRouteStarted(pointsToRun, preset, mutableUiState.value.stopAtDestination, now, startPaused = !isLoop)
         if (!isLoop) locationRepository.setFloatingJoystickVisible(context, true)
-        _uiState.update {
+        mutableUiState.update {
             it.copy(isSpoofingActive = true)
         }
     }
@@ -332,7 +316,7 @@ internal fun MainViewModel.stopRoutePlanning() {
 
 private fun MainViewModel.resetRouteState() {
     environmentUpdateJob?.cancel()
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             routePlanStage = RoutePlanStage.IDLE,
             routePoints = emptyList(),
@@ -358,12 +342,12 @@ internal fun MainViewModel.replanRouteFromCurrentPosition() {
 }
 
 private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepStartPoint: Boolean) {
-    val lat = _uiState.value.latitudeInput.toDoubleOrNull() ?: return
-    val lng = _uiState.value.longitudeInput.toDoubleOrNull() ?: return
+    val lat = mutableUiState.value.latitudeInput.toDoubleOrNull() ?: return
+    val lng = mutableUiState.value.longitudeInput.toDoubleOrNull() ?: return
     motionController.onStaticStarted(lat, lng)
     settingsRepository.lastSpoofedLat = lat.toString()
     settingsRepository.lastSpoofedLng = lng.toString()
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             routePlanStage = nextStage,
             routePoints = if (keepStartPoint) listOf(RoutePoint(lat, lng)) else emptyList(),
@@ -372,7 +356,7 @@ private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepSta
         )
     }
     viewModelScope.launch {
-        val state = _uiState.value
+        val state = mutableUiState.value
         locationRepository.updateConfig(
             lat = lat,
             lng = lng,
@@ -390,10 +374,10 @@ private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepSta
 }
 
 internal fun MainViewModel.saveCurrentLocation(name: String) {
-    val lng = _uiState.value.longitudeInput.toDoubleOrNull() ?: return
-    val lat = _uiState.value.latitudeInput.toDoubleOrNull() ?: return
+    val lng = mutableUiState.value.longitudeInput.toDoubleOrNull() ?: return
+    val lat = mutableUiState.value.latitudeInput.toDoubleOrNull() ?: return
     settingsRepository.addSavedLocation(SavedLocation(name, lat, lng))
-    _uiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+    mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
     AppSnackbar.show(context.getString(R.string.favorite_added, name))
 }
 
@@ -416,7 +400,7 @@ internal fun MainViewModel.toggleCollectedLocationFavorite(locationId: Long) {
             } else {
                 val name = record.location.displayName()
                 settingsRepository.addSavedLocation(SavedLocation(name, lat, lng))
-                _uiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+                mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
                 AppSnackbar.show(context.getString(R.string.favorite_added, name))
             }
         }
@@ -429,11 +413,11 @@ internal fun MainViewModel.syncFavoriteCoordinateIfExists(oldLat: Double, oldLng
             .map { if (it.isAt(oldLat, oldLng)) it.copy(lat = newLat, lng = newLng) else it }
             .distinctBy { it.lat to it.lng }
     )
-    _uiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+    mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
 }
 
 internal fun MainViewModel.loadSavedLocation(loc: SavedLocation) {
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             latitudeInput = String.format(Locale.US, "%.6f", loc.lat),
             longitudeInput = String.format(Locale.US, "%.6f", loc.lng),
@@ -445,7 +429,7 @@ internal fun MainViewModel.loadSavedLocation(loc: SavedLocation) {
 internal fun MainViewModel.removeSavedLocation(location: SavedLocation) {
     val index = settingsRepository.getSavedLocations().indexOfFirst { it.isAt(location.lat, location.lng) }
     settingsRepository.removeSavedLocation(location)
-    _uiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+    mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
     AppSnackbar.show(
         context.getString(R.string.favorite_removed, location.name),
         actionLabel = context.getString(R.string.undo),
@@ -454,7 +438,7 @@ internal fun MainViewModel.removeSavedLocation(location: SavedLocation) {
             if (saved.none { it.isAt(location.lat, location.lng) }) {
                 saved.add(index.coerceIn(0, saved.size), location)
                 settingsRepository.setSavedLocations(saved)
-                _uiState.update { it.copy(savedLocations = saved) }
+                mutableUiState.update { it.copy(savedLocations = saved) }
             }
         }
     )
@@ -464,12 +448,12 @@ internal fun MainViewModel.renameSavedLocation(location: SavedLocation, name: St
     settingsRepository.setSavedLocations(
         settingsRepository.getSavedLocations().map { if (it == location) it.copy(name = name) else it }
     )
-    _uiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+    mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
     AppSnackbar.show(context.getString(R.string.save_success))
 }
 
 internal fun MainViewModel.loadSavedRoute(route: SavedRoute) {
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             routePoints = route.points,
             routePlanStage = RoutePlanStage.READY
@@ -483,26 +467,26 @@ internal fun MainViewModel.observeMotionController() {
         motionController.state.collect { st ->
             val routeEnded = hadRoute && !st.hasRoute
             hadRoute = st.hasRoute
-            if (routeEnded && _uiState.value.routePlanStage == RoutePlanStage.RUNNING) {
+            if (routeEnded && mutableUiState.value.routePlanStage == RoutePlanStage.RUNNING) {
                 resetRouteState()
             }
-            if (st.paused != _uiState.value.isRoutePaused) {
-                _uiState.update { it.copy(isRoutePaused = st.paused) }
+            if (st.paused != mutableUiState.value.isRoutePaused) {
+                mutableUiState.update { it.copy(isRoutePaused = st.paused) }
             }
             if (!st.active) return@collect
             if (st.mode == MotionController.Mode.ROUTE || st.mode == MotionController.Mode.MANUAL) {
                 updatePosition(st.lat, st.lng, st.bearing)
             }
             val simMode = SimMode.entries.firstOrNull { it.name == st.preset.name }
-            if (simMode != null && simMode != _uiState.value.routeSimMode) {
-                _uiState.update { it.copy(routeSimMode = simMode) }
+            if (simMode != null && simMode != mutableUiState.value.routeSimMode) {
+                mutableUiState.update { it.copy(routeSimMode = simMode) }
             }
         }
     }
 }
 
 private fun MainViewModel.updatePosition(lat: Double, lng: Double, bearing: Float) {
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             latitudeInput = String.format(Locale.US, "%.6f", lat),
             longitudeInput = String.format(Locale.US, "%.6f", lng),
@@ -522,7 +506,7 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double, bearing: Floa
     val coveredRouteId = CollectionRouteMatcher.routeAt(
         collectionRoutes.value,
         CoordinateUtils.LatLng(lat, lng),
-        _uiState.value.selectedCollectionRouteId
+        mutableUiState.value.selectedCollectionRouteId
     )?.route?.id
     if (distance > 20.0 || coveredRouteId != lastEnvironmentRouteId) {
         lastEnvironmentRouteId = coveredRouteId
@@ -532,7 +516,7 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double, bearing: Floa
         environmentUpdateJob?.cancel()
         environmentUpdateJob = viewModelScope.launch {
             applyEnvironment(environmentRecordsAt(lat, lng), lat, lng)
-            val state = _uiState.value
+            val state = mutableUiState.value
             locationRepository.updateEnvironment(
                 state.collectedWifiJson,
                 state.collectedCellJson,

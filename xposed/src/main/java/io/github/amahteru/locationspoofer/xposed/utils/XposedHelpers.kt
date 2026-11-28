@@ -1,11 +1,10 @@
 package io.github.amahteru.locationspoofer.xposed.utils
 
-import io.github.amahteru.locationspoofer.xposed.utils.*
-import io.github.amahteru.locationspoofer.xposed.hooks.*
-import java.util.concurrent.ConcurrentHashMap
+import io.github.libxposed.api.XposedInterface
+import io.github.libxposed.api.XposedModule
 import java.lang.reflect.*
-import kotlin.math.*
-import io.github.libxposed.api.*
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.log
 
 interface HookReporter {
     fun methodHooked(className: String, methodName: String, count: Int)

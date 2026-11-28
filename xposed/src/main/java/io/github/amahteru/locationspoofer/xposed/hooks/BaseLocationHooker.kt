@@ -2,10 +2,6 @@ package io.github.amahteru.locationspoofer.xposed.hooks
 
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.*
-import io.github.amahteru.locationspoofer.xposed.hooks.*
-import java.lang.reflect.*
-import kotlin.math.*
-import io.github.libxposed.api.*
 
 private data class MotionSnapshot(
     val motion: SpoofedMotion,

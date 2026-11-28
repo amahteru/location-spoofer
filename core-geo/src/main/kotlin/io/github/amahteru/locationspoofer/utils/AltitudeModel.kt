@@ -1,12 +1,9 @@
 package io.github.amahteru.locationspoofer.utils
 
-import java.util.Random
-import kotlin.math.PI
-import kotlin.math.cos
+import java.util.*
+import kotlin.math.*
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.pow
-import kotlin.math.sin
 
 object AltitudeModel {
 

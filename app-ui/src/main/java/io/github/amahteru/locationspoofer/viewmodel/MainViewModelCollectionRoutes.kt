@@ -16,62 +16,62 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal fun MainViewModel.setRouteCollection(enabled: Boolean) {
-    if (_uiState.value.isContinuousScanning || _uiState.value.isStoppingCollection) return
-    _uiState.update { it.copy(isRouteCollection = enabled, isDrawingCollectionRoute = enabled && it.collectionRoutePoints.size < 2) }
+    if (mutableUiState.value.isContinuousScanning || mutableUiState.value.isStoppingCollection) return
+    mutableUiState.update { it.copy(isRouteCollection = enabled, isDrawingCollectionRoute = enabled && it.collectionRoutePoints.size < 2) }
 }
 
 internal fun MainViewModel.addCollectionRoutePoint(lat: Double, lng: Double) {
-    if (_uiState.value.isContinuousScanning || _uiState.value.isStoppingCollection) return
-    val previous = _uiState.value.collectionRoutePoints.lastOrNull()
+    if (mutableUiState.value.isContinuousScanning || mutableUiState.value.isStoppingCollection) return
+    val previous = mutableUiState.value.collectionRoutePoints.lastOrNull()
     if (previous != null && GeoMath.distance(LatLng(previous.lat, previous.lng), LatLng(lat, lng)) < 2.0) return
-    _uiState.update { it.copy(collectionRoutePoints = it.collectionRoutePoints + RoutePoint(lat, lng)) }
+    mutableUiState.update { it.copy(collectionRoutePoints = it.collectionRoutePoints + RoutePoint(lat, lng)) }
 }
 
 internal fun MainViewModel.undoCollectionRoutePoint() {
-    if (!_uiState.value.isContinuousScanning && !_uiState.value.isStoppingCollection) {
-        _uiState.update { it.copy(collectionRoutePoints = it.collectionRoutePoints.dropLast(1)) }
+    if (!mutableUiState.value.isContinuousScanning && !mutableUiState.value.isStoppingCollection) {
+        mutableUiState.update { it.copy(collectionRoutePoints = it.collectionRoutePoints.dropLast(1)) }
     }
 }
 
 internal fun MainViewModel.drawCollectionRoute() {
-    if (_uiState.value.isContinuousScanning || _uiState.value.isStoppingCollection) return
-    _uiState.update { it.copy(isRouteCollection = true, isDrawingCollectionRoute = true) }
+    if (mutableUiState.value.isContinuousScanning || mutableUiState.value.isStoppingCollection) return
+    mutableUiState.update { it.copy(isRouteCollection = true, isDrawingCollectionRoute = true) }
 }
 
 internal fun MainViewModel.finishCollectionRouteDrawing() {
-    if (_uiState.value.collectionRoutePoints.size >= 2) {
-        _uiState.update { it.copy(isDrawingCollectionRoute = false) }
+    if (mutableUiState.value.collectionRoutePoints.size >= 2) {
+        mutableUiState.update { it.copy(isDrawingCollectionRoute = false) }
     }
 }
 
 internal fun MainViewModel.saveCollectionRouteInfo(id: Long, name: String, remark: String, closePending: Boolean = true, onSaved: () -> Unit = {}) {
-    if (_uiState.value.isSavingCollectionInfo || name.isBlank()) return
-    _uiState.update { it.copy(isSavingCollectionInfo = true) }
+    if (mutableUiState.value.isSavingCollectionInfo || name.isBlank()) return
+    mutableUiState.update { it.copy(isSavingCollectionInfo = true) }
     viewModelScope.launch {
         try {
             withContext(Dispatchers.IO) { environmentDao.updateCollectionRouteInfo(id, name.trim(), remark.trim()) }
-            _uiState.update {
+            mutableUiState.update {
                 it.copy(isSavingCollectionInfo = false, pendingCollectionRoute = if (closePending) null else it.pendingCollectionRoute)
             }
             onSaved()
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            _uiState.update { it.copy(isSavingCollectionInfo = false) }
+            mutableUiState.update { it.copy(isSavingCollectionInfo = false) }
             AppSnackbar.show(context.getString(R.string.collection_info_save_failed), long = true)
         }
     }
 }
 
 internal fun MainViewModel.skipCollectionRouteInfo() {
-    if (!_uiState.value.isSavingCollectionInfo) _uiState.update { it.copy(pendingCollectionRoute = null) }
+    if (!mutableUiState.value.isSavingCollectionInfo) mutableUiState.update { it.copy(pendingCollectionRoute = null) }
 }
 
 internal fun MainViewModel.selectCollectedRoute(id: Long) {
     val route = collectionRoutes.value.firstOrNull { it.route.id == id } ?: return
     val points = route.route.geometry().takeIf { it.isNotEmpty() } ?: return
     pinnedLocationRecordId = null
-    _uiState.update {
+    mutableUiState.update {
         it.copy(selectedCollectionRouteId = id, pinnedCollectedLocationId = null, pinnedLocationName = null,
             routePoints = points.map { p -> RoutePoint(p.lat, p.lng) },
             routePlanStage = RoutePlanStage.READY,
@@ -82,7 +82,7 @@ internal fun MainViewModel.selectCollectedRoute(id: Long) {
 
 internal fun MainViewModel.deleteCollectedRoute(id: Long) {
     viewModelScope.launch(Dispatchers.IO) { environmentDao.deleteCollectionRouteWithDevices(id) }
-    _uiState.update { if (it.selectedCollectionRouteId == id) it.copy(selectedCollectionRouteId = null) else it }
+    mutableUiState.update { if (it.selectedCollectionRouteId == id) it.copy(selectedCollectionRouteId = null) else it }
 }
 
 internal fun MainViewModel.environmentRecordsAt(lat: Double, lng: Double): List<CompleteLocation> =
@@ -91,14 +91,14 @@ internal fun MainViewModel.environmentRecordsAt(lat: Double, lng: Double): List<
         collectionRoutes.value,
         lat,
         lng,
-        _uiState.value.selectedCollectionRouteId
+        mutableUiState.value.selectedCollectionRouteId
     )
 
 internal fun MainViewModel.prepareRouteSimulationOptions(onReady: () -> Unit) {
-    val point = _uiState.value.routePoints.firstOrNull() ?: return
-    routeOptionsBackup = _uiState.value
+    val point = mutableUiState.value.routePoints.firstOrNull() ?: return
+    routeOptionsBackup = mutableUiState.value
     viewModelScope.launch {
-        _uiState.update { it.copy(latitudeInput = point.lat.toString(), longitudeInput = point.lng.toString()) }
+        mutableUiState.update { it.copy(latitudeInput = point.lat.toString(), longitudeInput = point.lng.toString()) }
         evaluateMockCapabilitiesSuspend(point.lat, point.lng)
         onReady()
     }
@@ -110,7 +110,7 @@ internal fun MainViewModel.cancelRouteSimulationOptions() {
     settingsRepository.mockWifi = backup.mockWifi
     settingsRepository.mockCell = backup.mockCell
     settingsRepository.mockBluetooth = backup.mockBluetooth
-    _uiState.update {
+    mutableUiState.update {
         it.copy(
             latitudeInput = backup.latitudeInput,
             longitudeInput = backup.longitudeInput,

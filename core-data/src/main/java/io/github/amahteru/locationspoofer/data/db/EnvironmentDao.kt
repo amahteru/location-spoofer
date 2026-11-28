@@ -1,9 +1,9 @@
 package io.github.amahteru.locationspoofer.data.db
 
 import androidx.room.*
-import kotlinx.coroutines.flow.Flow
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
+import kotlinx.coroutines.flow.Flow
 import kotlin.math.abs
 import kotlin.math.cos
 

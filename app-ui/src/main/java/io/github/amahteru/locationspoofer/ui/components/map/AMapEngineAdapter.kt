@@ -3,7 +3,10 @@ package io.github.amahteru.locationspoofer.ui.components.map
 import android.content.Context
 import android.graphics.Point
 import android.os.Bundle
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -14,20 +17,16 @@ import com.amap.api.maps.CameraUpdateFactory
 import com.amap.api.maps.TextureMapView
 import com.amap.api.maps.model.BitmapDescriptorFactory
 import com.amap.api.maps.model.CameraPosition
-import com.amap.api.maps.model.LatLng as AMapLatLng
-import com.amap.api.maps.model.MarkerOptions as AMapMarkerOptions
-import com.amap.api.maps.model.PolylineOptions as AMapPolylineOptions
 import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.animation.AlphaAnimation
 import com.amap.api.maps.model.animation.Animation
 import com.amap.api.maps.model.animation.AnimationSet
 import com.amap.api.maps.model.animation.ScaleAnimation
 import io.github.amahteru.locationspoofer.data.model.AppMapType
-import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.ui.components.AppMapMarker
-import io.github.amahteru.locationspoofer.ui.components.AppMapOverlay
-import io.github.amahteru.locationspoofer.ui.components.MapCamera
-import io.github.amahteru.locationspoofer.ui.components.MapMarkerStyle
+import io.github.amahteru.locationspoofer.ui.components.*
+import com.amap.api.maps.model.LatLng as AMapLatLng
+import com.amap.api.maps.model.MarkerOptions as AMapMarkerOptions
+import com.amap.api.maps.model.PolylineOptions as AMapPolylineOptions
 
 class AMapControllerImpl(
     private val map: AMap,

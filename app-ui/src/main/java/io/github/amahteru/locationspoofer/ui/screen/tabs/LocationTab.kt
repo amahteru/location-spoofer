@@ -1,15 +1,17 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
@@ -19,50 +21,16 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.LocalEnvironmentDataSheet
-import io.github.amahteru.locationspoofer.ui.components.MapControlButton
-import io.github.amahteru.locationspoofer.ui.components.MapControlColumn
-import io.github.amahteru.locationspoofer.ui.components.MapControlGroup
-import io.github.amahteru.locationspoofer.ui.components.MapControlGroupItem
-import io.github.amahteru.locationspoofer.ui.components.MapTypeSheet
-import io.github.amahteru.locationspoofer.ui.components.STREET_ZOOM
+import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.*
-import io.github.amahteru.locationspoofer.ui.screen.RenameDialog
 import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
-import io.github.amahteru.locationspoofer.ui.screen.tabs.location.*
-import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
-import io.github.amahteru.locationspoofer.viewmodel.clearPinnedCollectedLocation
-import io.github.amahteru.locationspoofer.viewmodel.ManageDataViewModel
-import io.github.amahteru.locationspoofer.viewmodel.fetchCurrentLocation
-import io.github.amahteru.locationspoofer.viewmodel.handleSpoofingIntent
-import io.github.amahteru.locationspoofer.viewmodel.importEnvironmentData
-import io.github.amahteru.locationspoofer.viewmodel.loadSavedLocation
-import io.github.amahteru.locationspoofer.viewmodel.removeSavedLocation
-import io.github.amahteru.locationspoofer.viewmodel.renameSavedLocation
-import io.github.amahteru.locationspoofer.viewmodel.saveCurrentLocation
-import io.github.amahteru.locationspoofer.viewmodel.selectCollectedLocation
-import io.github.amahteru.locationspoofer.viewmodel.selectCollectedRoute
-import io.github.amahteru.locationspoofer.viewmodel.setAltitude
-import io.github.amahteru.locationspoofer.viewmodel.setAltitudeVariation
-import io.github.amahteru.locationspoofer.viewmodel.setMapEngine
-import io.github.amahteru.locationspoofer.viewmodel.setMapType
-import io.github.amahteru.locationspoofer.viewmodel.setSatelliteCount
-import io.github.amahteru.locationspoofer.viewmodel.startSpoofing
-import io.github.amahteru.locationspoofer.viewmodel.stopSpoofing
-import io.github.amahteru.locationspoofer.viewmodel.toggleCollectedLocationFavorite
-import io.github.amahteru.locationspoofer.viewmodel.toggleCollectedRouteFavorite
-import io.github.amahteru.locationspoofer.viewmodel.toggleEnableJitter
-import io.github.amahteru.locationspoofer.viewmodel.toggleMockBluetooth
-import io.github.amahteru.locationspoofer.viewmodel.toggleMockCell
-import io.github.amahteru.locationspoofer.viewmodel.toggleMockWifi
-import io.github.amahteru.locationspoofer.viewmodel.toggleRestartAppsOnSpoof
-import io.github.amahteru.locationspoofer.viewmodel.updateLatitude
-import io.github.amahteru.locationspoofer.viewmodel.updateLongitude
+import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationControlPanel
+import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationPanelState
+import io.github.amahteru.locationspoofer.viewmodel.*
 import org.koin.androidx.compose.koinViewModel
 
 @Composable
@@ -74,7 +42,7 @@ fun LocationTab(
     panelState: LocationPanelState,
     onPanelStateChange: (LocationPanelState) -> Unit,
     manageDataViewModel: ManageDataViewModel = koinViewModel(),
-    onCollectionRouteSelected: () -> Unit = {}
+    onCollectionRouteSelect: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -183,7 +151,7 @@ fun LocationTab(
             collectionRoutes = manageDataUiState.collectionRoutes,
             onSelectRoute = { route ->
                 viewModel.selectCollectedRoute(route.route.id)
-                onCollectionRouteSelected()
+                onCollectionRouteSelect()
                 showLocalDataDialog = false
             },
             isLoading = manageDataUiState.isLoading,
@@ -278,9 +246,9 @@ fun LocationTab(
     if (spoofingUiState.showMapTypeDialog) {
         MapTypeSheet(
             currentMapType = uiState.mapType,
-            onMapTypeSelected = viewModel::setMapType,
+            onMapTypeChange = viewModel::setMapType,
             currentMapEngine = uiState.mapEngine,
-            onMapEngineSelected = viewModel::setMapEngine,
+            onMapEngineChange = viewModel::setMapEngine,
             onDismiss = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(false)) }
         )
     }

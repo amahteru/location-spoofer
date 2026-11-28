@@ -3,17 +3,11 @@ package io.github.amahteru.locationspoofer.di
 import io.github.amahteru.locationspoofer.data.db.AppDatabase
 import io.github.amahteru.locationspoofer.data.motion.ConfigMotionSink
 import io.github.amahteru.locationspoofer.data.motion.MotionController
-import io.github.amahteru.locationspoofer.data.state.SpoofingState
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
 import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import io.github.amahteru.locationspoofer.data.repository.WifiRepository
-import io.github.amahteru.locationspoofer.utils.ConfigManager
-import io.github.amahteru.locationspoofer.utils.EnvironmentScanner
-import io.github.amahteru.locationspoofer.utils.LSPosedManager
-import io.github.amahteru.locationspoofer.utils.OpenCellIdClient
-import io.github.amahteru.locationspoofer.utils.RootManager
-import io.github.amahteru.locationspoofer.utils.SettingsManager
-import io.github.amahteru.locationspoofer.utils.WigleClient
+import io.github.amahteru.locationspoofer.data.state.SpoofingState
+import io.github.amahteru.locationspoofer.utils.*
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 

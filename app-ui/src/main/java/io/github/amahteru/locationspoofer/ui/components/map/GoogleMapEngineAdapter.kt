@@ -3,35 +3,29 @@ package io.github.amahteru.locationspoofer.ui.components.map
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Point
-import androidx.core.animation.doOnEnd
-import com.google.android.gms.maps.model.JointType
-import com.google.android.gms.maps.model.Marker
-import com.google.android.gms.maps.model.RoundCap
 import android.os.Bundle
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.core.animation.doOnEnd
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
-import com.google.android.gms.maps.CameraUpdateFactory as GCameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMapOptions
+import com.google.android.gms.maps.model.*
+import com.google.android.gms.maps.model.MapStyleOptions.loadRawResourceStyle
+import io.github.amahteru.locationspoofer.data.model.AppMapType
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.*
+import com.google.android.gms.maps.CameraUpdateFactory as GCameraUpdateFactory
 import com.google.android.gms.maps.MapView as GMapView
 import com.google.android.gms.maps.model.BitmapDescriptorFactory as GBitmapDescriptorFactory
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.CircleOptions
 import com.google.android.gms.maps.model.LatLng as GLatLng
-import com.google.android.gms.maps.model.LatLngBounds
-import com.google.android.gms.maps.model.MapStyleOptions.loadRawResourceStyle
 import com.google.android.gms.maps.model.MarkerOptions as GMarkerOptions
 import com.google.android.gms.maps.model.PolylineOptions as GPolylineOptions
-import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.data.model.AppMapType
-import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.ui.components.AppMapMarker
-import io.github.amahteru.locationspoofer.ui.components.AppMapOverlay
-import io.github.amahteru.locationspoofer.ui.components.MapCamera
-import io.github.amahteru.locationspoofer.ui.components.MapMarkerStyle
 
 class GMapControllerImpl(
     private val map: GoogleMap,

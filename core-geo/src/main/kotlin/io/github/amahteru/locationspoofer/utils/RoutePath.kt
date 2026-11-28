@@ -1,12 +1,7 @@
 package io.github.amahteru.locationspoofer.utils
 
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
-import kotlin.math.asin
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.pow
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 
 object GeoMath {
     const val EARTH_RADIUS_M = 6378137.0

@@ -1,10 +1,6 @@
 package io.github.amahteru.locationspoofer.data.model
 
-import io.github.amahteru.locationspoofer.data.db.CompleteCollectionRoute
-import io.github.amahteru.locationspoofer.data.db.CompleteLocation
-import io.github.amahteru.locationspoofer.data.db.LocationWithBluetooth
-import io.github.amahteru.locationspoofer.data.db.LocationWithCell
-import io.github.amahteru.locationspoofer.data.db.LocationWithWifi
+import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.MacVendorHelper

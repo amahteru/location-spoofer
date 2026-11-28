@@ -1,13 +1,13 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
-import android.content.Context
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.db.EnvironmentDao
-import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.AppMapType
+import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
@@ -18,12 +18,7 @@ import io.github.amahteru.locationspoofer.utils.EnvironmentScanner
 import io.github.amahteru.locationspoofer.utils.LSPosedManager
 import io.github.amahteru.locationspoofer.utils.OpenCellIdClient
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.*
 
 class MainViewModel(
     internal val locationRepository: LocationRepository,
@@ -52,7 +47,7 @@ class MainViewModel(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    internal val _uiState = MutableStateFlow(
+    internal val mutableUiState = MutableStateFlow(
         AppState(
             mapType = try {
                 AppMapType.valueOf(settingsRepository.getMapType())
@@ -85,12 +80,12 @@ class MainViewModel(
             opencellidToken = settingsRepository.getOpencellidApiToken()
         )
     )
-    val uiState: StateFlow<AppState> = _uiState.asStateFlow()
+    val uiState: StateFlow<AppState> = mutableUiState.asStateFlow()
 
-    internal val _spoofingUiState =
+    internal val mutableSpoofingUiState =
         MutableStateFlow(SpoofingUiState())
     val spoofingUiState: StateFlow<SpoofingUiState> =
-        _spoofingUiState.asStateFlow()
+        mutableSpoofingUiState.asStateFlow()
 
     internal var locationSyncJob: Job? = null
     internal var continuousScanJob: Job? = null

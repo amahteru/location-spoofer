@@ -1,11 +1,10 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
-import io.github.amahteru.locationspoofer.xposed.utils.*
-import io.github.amahteru.locationspoofer.xposed.hooks.*
+import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
+import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import org.json.JSONObject
-import kotlin.math.*
-import io.github.libxposed.api.*
+import kotlin.math.log
 
 internal fun LocationHooker.buildFakeServiceState(
     classLoader: ClassLoader,

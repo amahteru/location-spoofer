@@ -1,50 +1,32 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.annotation.RawRes
-import androidx.compose.animation.*
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AddLocationAlt
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.Route
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.ui.components.AppMapView
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.MapCamera
-import io.github.amahteru.locationspoofer.ui.components.MapCenterPin
-import io.github.amahteru.locationspoofer.ui.components.SubPageOverlay
-import io.github.amahteru.locationspoofer.ui.screen.settings.AboutScreen
-import io.github.amahteru.locationspoofer.ui.screen.settings.BackgroundKeepAliveScreen
-import io.github.amahteru.locationspoofer.ui.screen.settings.EnvTokensScreen
-import io.github.amahteru.locationspoofer.ui.screen.settings.LanguageSettingsScreen
-import io.github.amahteru.locationspoofer.ui.screen.settings.LicensesScreen
-import io.github.amahteru.locationspoofer.ui.screen.settings.MapEngineSettingsScreen
-import io.github.amahteru.locationspoofer.ui.screen.settings.MotionRealismScreen
-import io.github.amahteru.locationspoofer.ui.screen.settings.RootDiagnosticsScreen
-import io.github.amahteru.locationspoofer.ui.screen.settings.SignatureAuthScreen
+import io.github.amahteru.locationspoofer.ui.components.*
+import io.github.amahteru.locationspoofer.ui.screen.settings.*
 import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
 import io.github.amahteru.locationspoofer.ui.screen.tabs.FeaturesTab
-import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.LocationTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.RouteTab
+import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationPanelState
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
@@ -254,7 +236,7 @@ fun MainScaffoldScreen(
                             viewModel = viewModel,
                             uiState = uiState,
                             mapController = mapController,
-                            onCollectionRouteSelected = { selectedTab = BottomTab.Route.ordinal },
+                            onCollectionRouteSelect = { selectedTab = BottomTab.Route.ordinal },
                             bottomBarHeight = paddingValues.calculateBottomPadding(),
                             panelState = locationPanelState,
                             onPanelStateChange = { locationPanelState = it }

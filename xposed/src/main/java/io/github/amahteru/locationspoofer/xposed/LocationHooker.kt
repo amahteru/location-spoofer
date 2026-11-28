@@ -1,18 +1,17 @@
 package io.github.amahteru.locationspoofer.xposed
 
-import io.github.amahteru.locationspoofer.xposed.utils.*
+import android.os.ParcelFileDescriptor
+import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
 import io.github.amahteru.locationspoofer.xposed.hooks.*
 import io.github.amahteru.locationspoofer.xposed.hooks.network.*
-
+import io.github.amahteru.locationspoofer.xposed.utils.*
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import org.json.JSONObject
 import java.io.File
-import android.os.ParcelFileDescriptor
-import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
-import java.util.Random
+import java.lang.reflect.Proxy
+import java.util.*
 import java.util.concurrent.ConcurrentHashMap
-import java.lang.reflect.*
 import java.util.concurrent.CopyOnWriteArrayList
 
 class LocationHooker : XposedModule() {

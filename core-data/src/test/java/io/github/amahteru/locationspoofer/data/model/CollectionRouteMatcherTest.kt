@@ -3,9 +3,10 @@ package io.github.amahteru.locationspoofer.data.model
 import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
-import org.junit.Assert.*
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CollectionRouteMatcherTest {

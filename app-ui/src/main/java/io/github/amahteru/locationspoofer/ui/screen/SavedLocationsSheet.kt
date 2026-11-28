@@ -1,13 +1,11 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import io.github.amahteru.locationspoofer.ui.screen.tabs.location.SavedLocationItemRow
 import androidx.compose.foundation.layout.Box
-import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
+import androidx.compose.material.icons.rounded.List
+import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -15,6 +13,8 @@ import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.EmptyState
+import io.github.amahteru.locationspoofer.ui.screen.tabs.location.SavedLocationItemRow
+import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 
 @Composable
 fun SavedLocationsSheet(

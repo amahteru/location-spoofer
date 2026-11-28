@@ -7,11 +7,11 @@ import com.amap.api.services.core.ServiceSettings
 import com.google.android.libraries.places.api.Places
 import io.github.amahteru.locationspoofer.di.appModules
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
+import io.github.libxposed.service.XposedService
+import io.github.libxposed.service.XposedServiceHelper
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
-import io.github.libxposed.service.XposedService
-import io.github.libxposed.service.XposedServiceHelper
 
 class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
 

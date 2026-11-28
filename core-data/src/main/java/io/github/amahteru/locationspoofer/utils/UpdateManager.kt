@@ -1,11 +1,11 @@
 package io.github.amahteru.locationspoofer.utils
 
-import androidx.core.net.toUri
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Environment
+import androidx.core.net.toUri
 
 class UpdateManager(private val context: Context) {
     fun downloadApk(url: String, fileName: String): Long {

@@ -1,13 +1,14 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
+import android.app.Application
 import android.app.DownloadManager
 import android.content.Context
-import android.app.Application
 import android.content.Intent
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
+import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.UpdateManager
@@ -22,7 +23,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
-import io.github.amahteru.locationspoofer.ui.BuildConfig
 
 data class LatestBuild(
     val sha: String,
@@ -52,10 +52,10 @@ class UpdateViewModel(
     private val settingsRepository: SettingsRepository
 ) : AndroidViewModel(application) {
     private val context: Context get() = getApplication()
-    private val _uiState = MutableStateFlow(
+    private val mutableUiState = MutableStateFlow(
         UpdateUiState(hasGithubToken = settingsRepository.githubToken.isNotBlank())
     )
-    val uiState: StateFlow<UpdateUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<UpdateUiState> = mutableUiState.asStateFlow()
 
     private val updateManager = UpdateManager(context)
     private val okHttpClient = OkHttpClient()
@@ -64,16 +64,16 @@ class UpdateViewModel(
     val githubToken: String get() = settingsRepository.githubToken
 
     fun fetchLatestBuild() {
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        mutableUiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val build = loadLatestBuild()
                 withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(isLoading = false, latestBuild = build) }
+                    mutableUiState.update { it.copy(isLoading = false, latestBuild = build) }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    _uiState.update { it.copy(isLoading = false, error = e.message) }
+                    mutableUiState.update { it.copy(isLoading = false, error = e.message) }
                 }
             }
         }
@@ -129,7 +129,7 @@ class UpdateViewModel(
     fun saveGithubToken(token: String) {
         val trimmed = token.trim()
         settingsRepository.githubToken = trimmed
-        _uiState.update { it.copy(hasGithubToken = trimmed.isNotEmpty()) }
+        mutableUiState.update { it.copy(hasGithubToken = trimmed.isNotEmpty()) }
     }
 
     fun getIgnoredSha(): String = settingsRepository.getIgnoredVersion()
@@ -139,12 +139,12 @@ class UpdateViewModel(
     }
 
     fun startUpdate() {
-        val state = _uiState.value
+        val state = mutableUiState.value
         val build = state.latestBuild ?: return
         if (state.isResolvingDownload) return
         val token = settingsRepository.githubToken
 
-        _uiState.update { it.copy(isResolvingDownload = true) }
+        mutableUiState.update { it.copy(isResolvingDownload = true) }
         viewModelScope.launch(Dispatchers.IO) {
             val artifact = runCatching { findArtifact(build.runId) }.getOrNull()
             val browserUrl = artifact?.optLong("id", -1L)?.takeIf { it > 0L }
@@ -158,7 +158,7 @@ class UpdateViewModel(
                 null
             }
             withContext(Dispatchers.Main) {
-                _uiState.update { it.copy(isResolvingDownload = false) }
+                mutableUiState.update { it.copy(isResolvingDownload = false) }
                 if (artifact != null && downloadUrl != null) {
                     startDownload(downloadUrl, artifact.optString("name"))
                 } else {
@@ -189,7 +189,7 @@ class UpdateViewModel(
 
     private fun startDownload(url: String, fileName: String) {
         val downloadId = updateManager.downloadApk(url, fileName)
-        _uiState.update {
+        mutableUiState.update {
             it.copy(
                 activeDownloadId = downloadId,
                 downloadProgress = 0,
@@ -206,7 +206,7 @@ class UpdateViewModel(
                 val progress = updateManager.getDownloadProgress(downloadId)
 
                 withContext(Dispatchers.Main) {
-                    _uiState.update {
+                    mutableUiState.update {
                         it.copy(
                             downloadStatus = status,
                             downloadProgress = progress
@@ -223,15 +223,15 @@ class UpdateViewModel(
     }
 
     fun installApk() {
-        _uiState.value.activeDownloadId?.let { downloadId ->
+        mutableUiState.value.activeDownloadId?.let { downloadId ->
             updateManager.installApk(downloadId)
         }
     }
 
     fun cancelDownload() {
-        _uiState.value.activeDownloadId?.let { downloadId ->
+        mutableUiState.value.activeDownloadId?.let { downloadId ->
             updateManager.cancelDownload(downloadId)
-            _uiState.update {
+            mutableUiState.update {
                 it.copy(
                     activeDownloadId = null,
                     downloadProgress = 0,

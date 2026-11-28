@@ -1,11 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.MapControlButton
-import androidx.compose.material.icons.rounded.Radar
-import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -16,30 +10,33 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material3.*
+import androidx.compose.material.icons.rounded.PauseCircle
+import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import kotlinx.serialization.encodeToString
-import io.github.amahteru.locationspoofer.ui.components.CollectionRouteMapHelper
-import io.github.amahteru.locationspoofer.ui.components.rememberMapPalette
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
-import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
-import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.ui.components.MapCamera
-import io.github.amahteru.locationspoofer.ui.components.AppMapView
-import io.github.amahteru.locationspoofer.ui.components.MapTypeSheet
-import io.github.amahteru.locationspoofer.ui.components.MapCoverageHelper
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.*
+import io.github.amahteru.locationspoofer.ui.theme.AppElevation
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.fetchCurrentLocation
 import io.github.amahteru.locationspoofer.viewmodel.setMapEngine
 import io.github.amahteru.locationspoofer.viewmodel.setMapType
-import io.github.amahteru.locationspoofer.ui.theme.AppElevation
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import kotlinx.serialization.encodeToString
 
 @Composable
 fun ScannerMapScreen(
@@ -229,9 +226,9 @@ fun ScannerMapScreen(
     if (showMapTypeDialog) {
         MapTypeSheet(
             currentMapType = uiState.mapType,
-            onMapTypeSelected = { viewModel.setMapType(it) },
+            onMapTypeChange = { viewModel.setMapType(it) },
             currentMapEngine = uiState.mapEngine,
-            onMapEngineSelected = { viewModel.setMapEngine(it) },
+            onMapEngineChange = { viewModel.setMapEngine(it) },
             onDismiss = { showMapTypeDialog = false }
         )
     }

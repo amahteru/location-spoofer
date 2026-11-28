@@ -1,26 +1,19 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import io.github.amahteru.locationspoofer.data.model.AppMapType
-import io.github.amahteru.locationspoofer.data.model.MapEngine
-import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
-import io.github.amahteru.locationspoofer.data.model.SavedRoute
+import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.sample
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.*
 
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 internal fun MainViewModel.initialize() {
@@ -42,7 +35,7 @@ internal fun MainViewModel.initialize() {
             settingsRepository.keepLastMapPosition -> settingsRepository.getLastMapPosition()
             else -> null
         }
-        _uiState.update {
+        mutableUiState.update {
             it.copy(
                 isInitializing = false,
                 hasRootAccess = root,
@@ -71,7 +64,7 @@ internal fun MainViewModel.initialize() {
     }
 
     viewModelScope.launch {
-        _uiState
+        mutableUiState
             .map { it.latitudeInput to it.longitudeInput }
             .distinctUntilChanged()
             .sample(2_000)
@@ -84,7 +77,7 @@ internal fun MainViewModel.initialize() {
 
     viewModelScope.launch {
         XposedModuleStatus.isModuleActive.collect { active ->
-            _uiState.update {
+            mutableUiState.update {
                 it.copy(
                     isLSPosedActive = active
                 )
@@ -107,48 +100,48 @@ internal fun MainViewModel.initialize() {
                 }
                 SavedRoute(entity.name, points, entity.id)
             }
-            _uiState.update { it.copy(savedRoutes = routes) }
+            mutableUiState.update { it.copy(savedRoutes = routes) }
         }
     }
 }
 
 internal fun MainViewModel.setMapType(type: AppMapType) {
     settingsRepository.setMapType(type.name)
-    _uiState.update { it.copy(mapType = type) }
+    mutableUiState.update { it.copy(mapType = type) }
 }
 
 internal fun MainViewModel.setMapEngine(engine: MapEngine) {
     settingsRepository.setMapEngine(engine.name)
-    _uiState.update { it.copy(mapEngine = engine) }
+    mutableUiState.update { it.copy(mapEngine = engine) }
 }
 
 internal fun MainViewModel.testRootSetup() {
     viewModelScope.launch(Dispatchers.IO) {
-        _uiState.update { it.copy(isTestingRootSetup = true) }
+        mutableUiState.update { it.copy(isTestingRootSetup = true) }
         val result = locationRepository.testRootSetup()
-        _uiState.update { it.copy(isTestingRootSetup = false, rootSetupTestResult = result) }
+        mutableUiState.update { it.copy(isTestingRootSetup = false, rootSetupTestResult = result) }
     }
 }
 
 internal fun MainViewModel.dismissRootSetupTestResult() {
-    _uiState.update { it.copy(rootSetupTestResult = null) }
+    mutableUiState.update { it.copy(rootSetupTestResult = null) }
 }
 
 internal fun MainViewModel.requestRestartHookedApps() {
-    _uiState.update { it.copy(hookedAppsToRestart = lsposedManager.getHookedApps(context)) }
+    mutableUiState.update { it.copy(hookedAppsToRestart = lsposedManager.getHookedApps(context)) }
 }
 
 internal fun MainViewModel.dismissRestartHookedAppsDialog() {
-    _uiState.update { it.copy(hookedAppsToRestart = null) }
+    mutableUiState.update { it.copy(hookedAppsToRestart = null) }
 }
 
 internal fun MainViewModel.confirmRestartHookedApps(onDone: (Int) -> Unit = {}) {
-    val apps = _uiState.value.hookedAppsToRestart ?: return
-    _uiState.update { it.copy(isRestartingHookedApps = true, hookedAppsToRestart = null) }
+    val apps = mutableUiState.value.hookedAppsToRestart ?: return
+    mutableUiState.update { it.copy(isRestartingHookedApps = true, hookedAppsToRestart = null) }
     viewModelScope.launch(Dispatchers.IO) {
         locationRepository.checkRootAccess()
         locationRepository.forceStopApps(apps.map { it.packageName })
-        _uiState.update { it.copy(isRestartingHookedApps = false) }
+        mutableUiState.update { it.copy(isRestartingHookedApps = false) }
         withContext(Dispatchers.Main) { onDone(apps.size) }
     }
 }
@@ -156,13 +149,13 @@ internal fun MainViewModel.confirmRestartHookedApps(onDone: (Int) -> Unit = {}) 
 internal fun MainViewModel.selectLanguage(languageCode: String) {
     settingsRepository.setLanguage(languageCode)
     settingsRepository.setLanguageSet(true)
-    _uiState.update { it.copy(isLanguageSet = true, currentLanguage = languageCode) }
+    mutableUiState.update { it.copy(isLanguageSet = true, currentLanguage = languageCode) }
 }
 
 internal fun MainViewModel.recheckRootAccess(onResult: (Boolean) -> Unit) {
     viewModelScope.launch(Dispatchers.IO) {
         val root = locationRepository.checkRootAccess()
-        _uiState.update { it.copy(hasRootAccess = root) }
+        mutableUiState.update { it.copy(hasRootAccess = root) }
         withContext(Dispatchers.Main) { onResult(root) }
     }
 }
@@ -173,25 +166,25 @@ internal fun MainViewModel.setBlockedPermissions(value: Set<String>) = settingsR
 
 internal fun MainViewModel.completePermissionSetup() {
     settingsRepository.setPermissionSetupDone(true)
-    _uiState.update { it.copy(isPermissionSetupDone = true) }
+    mutableUiState.update { it.copy(isPermissionSetupDone = true) }
 }
 
 fun MainViewModel.getSavedLanguage(): String = settingsRepository.getLanguage()
 
 internal fun MainViewModel.setAltitude(altitude: String) {
     settingsRepository.altitude = altitude
-    _uiState.update { it.copy(altitudeInput = altitude) }
+    mutableUiState.update { it.copy(altitudeInput = altitude) }
 }
 
 internal fun MainViewModel.setAltitudeVariation(meters: Int) {
     val value = meters.coerceIn(0, AltitudeModel.MAX_VARIATION_M)
     settingsRepository.altitudeVariationM = value
-    _uiState.update { it.copy(altitudeVariationM = value) }
+    mutableUiState.update { it.copy(altitudeVariationM = value) }
 }
 
 internal fun MainViewModel.setSatelliteCount(count: String) {
     settingsRepository.satelliteCount = count
-    _uiState.update { it.copy(satelliteCountInput = count) }
+    mutableUiState.update { it.copy(satelliteCountInput = count) }
 }
 
 internal fun MainViewModel.normalizeCellArrayForStorage(cellsArray: org.json.JSONArray): org.json.JSONArray {
@@ -268,27 +261,27 @@ internal fun MainViewModel.cellSignalDbm(cell: org.json.JSONObject, index: Int):
 
 internal fun MainViewModel.setAmapApiKey(key: String) {
     settingsRepository.setAmapApiKey(key)
-    _uiState.update { it.copy(amapApiKey = key) }
+    mutableUiState.update { it.copy(amapApiKey = key) }
 }
 
 internal fun MainViewModel.setBaiduApiKey(key: String) {
     settingsRepository.setBaiduApiKey(key)
-    _uiState.update { it.copy(baiduApiKey = key) }
+    mutableUiState.update { it.copy(baiduApiKey = key) }
 }
 
 internal fun MainViewModel.setGoogleApiKey(key: String) {
     settingsRepository.setGoogleApiKey(key)
-    _uiState.update { it.copy(googleApiKey = key) }
+    mutableUiState.update { it.copy(googleApiKey = key) }
 }
 
 internal fun MainViewModel.setWigleApiToken(token: String) {
     settingsRepository.setWigleApiToken(token)
-    _uiState.update { it.copy(wigleToken = token) }
+    mutableUiState.update { it.copy(wigleToken = token) }
 }
 
 internal fun MainViewModel.setOpencellidApiToken(token: String) {
     settingsRepository.setOpencellidApiToken(token)
-    _uiState.update { it.copy(opencellidToken = token) }
+    mutableUiState.update { it.copy(opencellidToken = token) }
 }
 
 private fun MainViewModel.getAppSignatureSHA1(): String {
@@ -320,32 +313,32 @@ private fun MainViewModel.getAppSignatureSHA1(): String {
 
 internal fun MainViewModel.handleSpoofingIntent(intent: SpoofingIntent) {
     when (intent) {
-        is SpoofingIntent.SetSaveDialogVisible -> _spoofingUiState.update {
+        is SpoofingIntent.SetSaveDialogVisible -> mutableSpoofingUiState.update {
             it.copy(
                 showSaveDialog = intent.visible
             )
         }
 
-        is SpoofingIntent.SetSavedLocationsVisible -> _spoofingUiState.update {
+        is SpoofingIntent.SetSavedLocationsVisible -> mutableSpoofingUiState.update {
             it.copy(
                 showSavedLocationsDialog = intent.visible
             )
         }
 
-        is SpoofingIntent.SetMapTypeDialogVisible -> _spoofingUiState.update {
+        is SpoofingIntent.SetMapTypeDialogVisible -> mutableSpoofingUiState.update {
             it.copy(
                 showMapTypeDialog = intent.visible
             )
         }
 
-        is SpoofingIntent.SetCustomCoordDialogVisible -> _spoofingUiState.update {
+        is SpoofingIntent.SetCustomCoordDialogVisible -> mutableSpoofingUiState.update {
             it.copy(
                 showCustomCoordDialog = intent.visible
             )
         }
 
         is SpoofingIntent.SetStartSpoofingDialogVisible -> {
-            _spoofingUiState.update { it.copy(showStartSpoofingDialog = intent.visible) }
+            mutableSpoofingUiState.update { it.copy(showStartSpoofingDialog = intent.visible) }
         }
 
 

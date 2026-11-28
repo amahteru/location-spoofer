@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
-import io.github.amahteru.locationspoofer.xposed.utils.*
-import io.github.libxposed.api.*
+import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 
 internal fun hexStringToByteArray(s: String): ByteArray {
     val len = s.length

@@ -2,29 +2,17 @@ package io.github.amahteru.locationspoofer.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.amahteru.locationspoofer.data.db.BluetoothDevice
-import io.github.amahteru.locationspoofer.data.db.CellDevice
-import io.github.amahteru.locationspoofer.data.db.EnvironmentDao
-import io.github.amahteru.locationspoofer.data.db.LocationBluetooth
-import io.github.amahteru.locationspoofer.data.db.LocationCell
-import io.github.amahteru.locationspoofer.data.db.LocationConnectedWifi
-import io.github.amahteru.locationspoofer.data.db.LocationWifi
-import io.github.amahteru.locationspoofer.data.db.WifiDevice
+import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDataUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewModel() {
-    private val _uiState = MutableStateFlow(ManageDataUiState())
-    val uiState: StateFlow<ManageDataUiState> = _uiState.asStateFlow()
+    private val mutableUiState = MutableStateFlow(ManageDataUiState())
+    val uiState: StateFlow<ManageDataUiState> = mutableUiState.asStateFlow()
     private var observationJob: Job? = null
 
     init {
@@ -33,12 +21,12 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
 
     fun loadManageData() {
         observationJob?.cancel()
-        _uiState.update { it.copy(isLoading = true) }
+        mutableUiState.update { it.copy(isLoading = true) }
         observationJob = viewModelScope.launch {
             combine(environmentDao.observeAllCompleteLocations(), environmentDao.observeCollectionRoutes()) { list, routes ->
                 list.filter { it.location.collectionRouteId == null } to routes
             }.distinctUntilChanged().collect { (list, routes) ->
-                _uiState.update { it.copy(dataList = list, collectionRoutes = routes, isLoading = false) }
+                mutableUiState.update { it.copy(dataList = list, collectionRoutes = routes, isLoading = false) }
             }
         }
     }
@@ -131,7 +119,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
     fun deleteLocationWifi(locationId: Long, bssid: String) {
         viewModelScope.launch(Dispatchers.IO) {
             environmentDao.deleteLocationWifi(locationId, bssid)
-            val target = _uiState.value.dataList.find { it.location.id == locationId }
+            val target = mutableUiState.value.dataList.find { it.location.id == locationId }
             if (target?.connectedWifi?.bssid.equals(bssid, ignoreCase = true)) {
                 environmentDao.deleteConnectedWifi(locationId)
             }
@@ -196,7 +184,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
     fun deleteLocationCell(locationId: Long, cellKey: String) {
         viewModelScope.launch(Dispatchers.IO) {
             environmentDao.deleteLocationCell(locationId, cellKey)
-            val target = _uiState.value.dataList.find { it.location.id == locationId }
+            val target = mutableUiState.value.dataList.find { it.location.id == locationId }
             if (target?.location?.selectedCellKey.equals(cellKey, ignoreCase = true)) {
                 environmentDao.updateSelectedCell(locationId, null)
             }
@@ -234,7 +222,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
     fun deleteLocationBluetooth(locationId: Long, address: String) {
         viewModelScope.launch(Dispatchers.IO) {
             environmentDao.deleteLocationBluetooth(locationId, address)
-            val target = _uiState.value.dataList.find { it.location.id == locationId }
+            val target = mutableUiState.value.dataList.find { it.location.id == locationId }
             if (target?.location?.selectedBluetoothAddress.equals(address, ignoreCase = true)) {
                 environmentDao.updateSelectedBluetooth(locationId, null)
             }

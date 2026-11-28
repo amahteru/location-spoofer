@@ -1,11 +1,11 @@
 package io.github.amahteru.locationspoofer.utils
 
-import java.util.Random
-import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.*
+import kotlin.math.abs
 
 class MotionRealismTest {
     private val start = 1_789_398_037_217L

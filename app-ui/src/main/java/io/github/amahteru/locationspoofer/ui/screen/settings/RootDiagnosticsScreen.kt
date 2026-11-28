@@ -20,12 +20,7 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
-import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
-import io.github.amahteru.locationspoofer.viewmodel.confirmRestartHookedApps
-import io.github.amahteru.locationspoofer.viewmodel.dismissRestartHookedAppsDialog
-import io.github.amahteru.locationspoofer.viewmodel.dismissRootSetupTestResult
-import io.github.amahteru.locationspoofer.viewmodel.requestRestartHookedApps
-import io.github.amahteru.locationspoofer.viewmodel.testRootSetup
+import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
 fun RootDiagnosticsScreen(

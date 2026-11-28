@@ -1,11 +1,14 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
-import io.github.amahteru.locationspoofer.xposed.utils.*
-import io.github.amahteru.locationspoofer.xposed.hooks.*
-import java.lang.reflect.*
-import kotlin.math.*
-import io.github.libxposed.api.*
+import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
+import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
+import io.github.amahteru.locationspoofer.xposed.utils.getAppTargetCoordinate
+import java.lang.reflect.InvocationHandler
+import java.lang.reflect.Method
+import java.lang.reflect.Proxy
+import kotlin.math.E
+import kotlin.math.log
 
 internal fun LocationHooker.createOnNmeaMessageListenerProxy(
     original: Any,

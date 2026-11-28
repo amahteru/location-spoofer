@@ -1,22 +1,8 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import io.github.amahteru.locationspoofer.data.db.BluetoothDevice
-import io.github.amahteru.locationspoofer.data.db.CellDevice
-import io.github.amahteru.locationspoofer.data.db.ExportedApiKeys
-import io.github.amahteru.locationspoofer.data.db.ExportedSettings
-import io.github.amahteru.locationspoofer.data.db.LocationBluetooth
-import io.github.amahteru.locationspoofer.data.db.LocationCell
-import io.github.amahteru.locationspoofer.data.db.LocationConnectedWifi
-import io.github.amahteru.locationspoofer.data.db.LocationRecord
-import io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage
-import io.github.amahteru.locationspoofer.data.db.LocationWifi
-import io.github.amahteru.locationspoofer.data.db.WifiDevice
-import io.github.amahteru.locationspoofer.data.model.AppMapType
-import io.github.amahteru.locationspoofer.data.model.ImportExportCounts
-import io.github.amahteru.locationspoofer.data.model.ImportExportSelection
-import io.github.amahteru.locationspoofer.data.model.MapEngine
-import io.github.amahteru.locationspoofer.data.model.isAt
+import io.github.amahteru.locationspoofer.data.db.*
+import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
@@ -400,7 +386,7 @@ internal fun MainViewModel.applyImportPackage(
 
             val updatedSaved = settingsRepository.getSavedLocations()
 
-            _uiState.update {
+            mutableUiState.update {
                 it.copy(
                     savedLocations = updatedSaved,
                     mockWifi = settingsRepository.mockWifi,

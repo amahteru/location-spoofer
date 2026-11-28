@@ -1,7 +1,7 @@
 package io.github.amahteru.locationspoofer.utils
 
 import org.json.JSONObject
-import java.util.UUID
+import java.util.*
 
 internal interface FrameworkConfigStore {
     fun commit(snapshot: String): Boolean

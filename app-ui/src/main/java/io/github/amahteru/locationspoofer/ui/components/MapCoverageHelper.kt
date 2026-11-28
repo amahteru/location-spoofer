@@ -1,7 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.data.db.LocationRecord
+import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import kotlin.math.cos
 
 object MapCoverageHelper {

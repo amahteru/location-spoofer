@@ -1,12 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.components.map
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.Rect
-import android.graphics.Typeface
+import android.graphics.*
 import android.view.animation.PathInterpolator
 import androidx.core.graphics.PathParser
 import androidx.core.graphics.createBitmap

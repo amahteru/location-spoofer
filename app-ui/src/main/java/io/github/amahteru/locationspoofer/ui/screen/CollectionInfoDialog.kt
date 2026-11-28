@@ -5,20 +5,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
-import io.github.amahteru.locationspoofer.viewmodel.saveCollectionInfo
-import io.github.amahteru.locationspoofer.viewmodel.skipCollectionInfo
-import io.github.amahteru.locationspoofer.viewmodel.saveCollectionRouteInfo
-import io.github.amahteru.locationspoofer.viewmodel.skipCollectionRouteInfo
-import java.util.Locale
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.viewmodel.*
+import java.util.*
 
 @Composable
 fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
@@ -56,7 +54,7 @@ fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
 }
 
 @Composable
-fun CollectionRouteInfoDialog(route: CollectionRouteRecord, saving: Boolean, editing: Boolean = false, onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
+fun CollectionRouteInfoDialog(route: CollectionRouteRecord, saving: Boolean, onDismiss: () -> Unit, onSave: (String, String) -> Unit, editing: Boolean = false) {
     CollectionDetailsDialog(
         key = "route-${route.id}",
         title = stringResource(R.string.collection_route_details),
