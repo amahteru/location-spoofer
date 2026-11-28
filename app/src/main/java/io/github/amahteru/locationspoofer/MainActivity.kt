@@ -75,6 +75,7 @@ fun MainScreen(
     viewModel: MainViewModel,
     uiState: AppState
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val stage = when {
         uiState.isInitializing -> AppStage.Initializing
         !uiState.isLanguageSet -> AppStage.Language
@@ -90,8 +91,8 @@ fun MainScreen(
             if (initialState == AppStage.Initializing) {
                 EnterTransition.None togetherWith ExitTransition.None
             } else {
-                (slideInHorizontally { slideDistance } + fadeIn()) togetherWith
-                    (slideOutHorizontally { -slideDistance } + fadeOut())
+                (slideInHorizontally(motionScheme.defaultSpatialSpec()) { slideDistance } + fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
+                    (slideOutHorizontally(motionScheme.defaultSpatialSpec()) { -slideDistance } + fadeOut(motionScheme.fastEffectsSpec()))
             }
         },
         label = "app_stage_transition"

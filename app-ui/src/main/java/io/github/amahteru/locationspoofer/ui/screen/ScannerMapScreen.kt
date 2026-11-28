@@ -43,6 +43,7 @@ fun ScannerMapScreen(
     uiState: AppState,
     onClose: () -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     BackHandler(onBack = onClose)
 
     val context = LocalContext.current
@@ -149,8 +150,8 @@ fun ScannerMapScreen(
 
         AnimatedVisibility(
             visible = uiState.isContinuousScanning,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(motionScheme.defaultEffectsSpec()),
+            exit = fadeOut(motionScheme.fastEffectsSpec()),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()

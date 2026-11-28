@@ -33,6 +33,7 @@ fun SavedLocationsCard(
     modifier: Modifier = Modifier,
     dragGestureModifier: Modifier = Modifier
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -97,7 +98,7 @@ fun SavedLocationsCard(
                         items = savedLocations,
                         key = { "${it.lat}_${it.lng}" }
                     ) { loc ->
-                        Box(Modifier.animateItem()) {
+                        Box(Modifier.animateItem(fadeInSpec = motionScheme.defaultEffectsSpec(), placementSpec = motionScheme.defaultSpatialSpec(), fadeOutSpec = motionScheme.fastEffectsSpec())) {
                             SavedLocationItemRow(
                                 location = loc,
                                 onSelect = { onSelect(loc) },

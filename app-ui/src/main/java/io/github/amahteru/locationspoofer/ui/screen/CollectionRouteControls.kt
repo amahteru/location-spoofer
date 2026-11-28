@@ -27,6 +27,7 @@ fun CollectionRouteControls(
     map: AppMapController?,
     modifier: Modifier = Modifier
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val busy = state.isContinuousScanning || state.isStoppingCollection
     val size = ButtonDefaults.MediumContainerHeight
     Surface(
@@ -123,10 +124,12 @@ fun CollectionRouteControls(
             if (!state.isRouteCollection || !state.isDrawingCollectionRoute) {
                 val scanning = state.isContinuousScanning
                 val containerColor by animateColorAsState(
-                    if (scanning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary
+                    if (scanning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary,
+                    animationSpec = motionScheme.defaultEffectsSpec()
                 )
                 val contentColor by animateColorAsState(
-                    if (scanning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary
+                    if (scanning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary,
+                    animationSpec = motionScheme.defaultEffectsSpec()
                 )
                 Button(
                     enabled = !state.isStoppingCollection,

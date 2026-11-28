@@ -46,6 +46,7 @@ fun EditLocationDataDialog(
     onSaveBluetooth: (EditableBluetoothItem) -> Unit,
     onDeleteBluetooth: (address: String) -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     var latText by remember(item.location.id) {
         mutableStateOf(String.format(Locale.US, "%.6f", item.location.lat))
     }
@@ -326,8 +327,8 @@ fun EditLocationDataDialog(
                     targetState = selectedTab,
                     transitionSpec = {
                         val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                        slideInHorizontally { width -> width * direction } togetherWith
-                            slideOutHorizontally { width -> -width * direction }
+                        slideInHorizontally(motionScheme.defaultSpatialSpec()) { width -> width * direction } togetherWith
+                            slideOutHorizontally(motionScheme.defaultSpatialSpec()) { width -> -width * direction }
                     },
                     label = "edit_data_tab"
                 ) { tab ->

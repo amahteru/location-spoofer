@@ -195,6 +195,7 @@ private fun FloatingJoystickOverlay(
     onDiscardRecording: () -> Unit,
     onNeedKeyboard: (Boolean) -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     var collapsed by remember { mutableStateOf(false) }
     val currentOnNeedKeyboard by rememberUpdatedState(onNeedKeyboard)
     LaunchedEffect(state.hasPendingRecording) {
@@ -211,8 +212,8 @@ private fun FloatingJoystickOverlay(
     AnimatedContent(
         targetState = collapsed,
         transitionSpec = {
-            (fadeIn() + scaleIn(initialScale = 0.8f, transformOrigin = TransformOrigin(0f, 0f))) togetherWith
-                (fadeOut() + scaleOut(targetScale = 0.8f, transformOrigin = TransformOrigin(0f, 0f))) using null
+            (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(motionScheme.defaultSpatialSpec(), initialScale = 0.8f, transformOrigin = TransformOrigin(0f, 0f))) togetherWith
+                (fadeOut(motionScheme.fastEffectsSpec()) + scaleOut(motionScheme.fastSpatialSpec(), targetScale = 0.8f, transformOrigin = TransformOrigin(0f, 0f))) using null
         },
         label = "joystick_collapse"
     ) { isCollapsed ->
@@ -297,6 +298,7 @@ private fun CollapsedBubble(state: MotionController.State, onExpand: () -> Unit,
 
 @Composable
 private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
+    val motionScheme = MaterialTheme.motionScheme
     val colors = MaterialTheme.colorScheme
     val baseSize = 120.dp
     val thumbSize = 48.dp
@@ -315,6 +317,7 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
             dragging -> 6.dp
             else -> 3.dp
         },
+        animationSpec = motionScheme.defaultEffectsSpec(),
         label = "joystick_thumb_elevation"
     )
 

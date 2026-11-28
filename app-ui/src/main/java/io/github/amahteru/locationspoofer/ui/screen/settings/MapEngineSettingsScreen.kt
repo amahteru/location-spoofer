@@ -23,6 +23,7 @@ fun MapEngineSettingsScreen(
     uiState: AppState,
     onClose: () -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val resources = LocalResources.current
     var localAmapApiKey by remember(uiState.amapApiKey) { mutableStateOf(uiState.amapApiKey) }
     var localBaiduApiKey by remember(uiState.baiduApiKey) { mutableStateOf(uiState.baiduApiKey) }
@@ -58,8 +59,8 @@ fun MapEngineSettingsScreen(
                 val keyEngine = lastKeyEngine[0]
                 AnimatedVisibility(
                     visible = uiState.mapEngine != MapEngine.AUTO,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
+                    enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
+                    exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec())
                 ) {
                     val (label, hint) = when (keyEngine) {
                         MapEngine.BAIDU -> R.string.custom_baidu_key to R.string.custom_baidu_key_hint

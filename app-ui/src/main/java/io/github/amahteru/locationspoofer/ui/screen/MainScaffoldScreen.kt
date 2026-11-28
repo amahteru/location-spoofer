@@ -69,6 +69,7 @@ fun MainScaffoldScreen(
     uiState: AppState,
     @RawRes librariesRes: Int
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val pageCount = BottomTab.entries.size
     var selectedTab by remember { mutableIntStateOf(BottomTab.Location.ordinal) }
     var currentSubScreen by remember { mutableStateOf(MainSubScreen.None) }
@@ -224,8 +225,8 @@ fun MainScaffoldScreen(
                     targetState = selectedTab,
                     transitionSpec = {
                         val direction = if (targetState > initialState) 1 else -1
-                        slideInHorizontally { width -> width * direction } togetherWith
-                            slideOutHorizontally { width -> -width * direction }
+                        slideInHorizontally(motionScheme.defaultSpatialSpec()) { width -> width * direction } togetherWith
+                            slideOutHorizontally(motionScheme.defaultSpatialSpec()) { width -> -width * direction }
                     },
                     label = "main_tabs_transition"
                 ) { targetTab ->
@@ -284,8 +285,8 @@ fun MainScaffoldScreen(
                 targetState = subScreenToRender,
                 transitionSpec = {
                     when (MainSubScreen.Licenses) {
-                        targetState -> slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
-                        initialState -> slideInHorizontally { -it } togetherWith slideOutHorizontally { it }
+                        targetState -> slideInHorizontally(motionScheme.defaultSpatialSpec()) { it } togetherWith slideOutHorizontally(motionScheme.defaultSpatialSpec()) { -it }
+                        initialState -> slideInHorizontally(motionScheme.defaultSpatialSpec()) { -it } togetherWith slideOutHorizontally(motionScheme.defaultSpatialSpec()) { it }
                         else -> EnterTransition.None togetherWith ExitTransition.None
                     }
                 },

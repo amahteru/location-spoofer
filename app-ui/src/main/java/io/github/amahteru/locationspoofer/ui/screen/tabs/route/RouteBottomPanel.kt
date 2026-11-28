@@ -39,11 +39,12 @@ fun RouteBottomPanel(
     modifier: Modifier = Modifier,
     searchBar: @Composable (Modifier) -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
             visible = stage == RoutePlanStage.IDLE || stage == RoutePlanStage.SELECTING,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
+            exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec())
         ) {
             searchBar(Modifier.fillMaxWidth().padding(bottom = AppSpacing.md))
         }
@@ -66,7 +67,7 @@ fun RouteBottomPanel(
                 },
                 contentAlignment = Alignment.BottomCenter,
                 transitionSpec = {
-                    fadeIn() togetherWith fadeOut() using SizeTransform()
+                    fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) using SizeTransform { _, _ -> motionScheme.defaultSpatialSpec() }
                 },
                 label = "route_panel_stage"
             ) { panelStage ->

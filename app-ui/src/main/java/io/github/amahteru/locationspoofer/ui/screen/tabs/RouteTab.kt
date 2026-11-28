@@ -46,6 +46,7 @@ fun RouteTab(
     isActive: Boolean = true,
     manageDataViewModel: ManageDataViewModel = koinViewModel()
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val collectionRoutes by viewModel.collectionRoutes.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showMapTypeDialog by remember { mutableStateOf(false) }
@@ -157,15 +158,15 @@ fun RouteTab(
             contentKey = { it != null },
             contentAlignment = Alignment.Center,
             transitionSpec = {
-                (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith
-                    (fadeOut() + scaleOut(targetScale = 0.8f)) using
-                    SizeTransform(clip = false)
+                (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(motionScheme.defaultSpatialSpec(), initialScale = 0.8f)) togetherWith
+                    (fadeOut(motionScheme.fastEffectsSpec()) + scaleOut(motionScheme.fastSpatialSpec(), targetScale = 0.8f)) using
+                    SizeTransform(clip = false) { _, _ -> motionScheme.defaultSpatialSpec() }
             },
             label = "waypoint_count"
         ) { count ->
             if (count == null) return@AnimatedContent
             Surface(
-                modifier = Modifier.animateContentSize(),
+                modifier = Modifier.animateContentSize(motionScheme.defaultSpatialSpec()),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shadowElevation = AppElevation.floating

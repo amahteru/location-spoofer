@@ -12,10 +12,11 @@ import androidx.compose.ui.Modifier
 
 @Composable
 fun SubPageOverlay(visible: Boolean, content: @Composable () -> Unit) {
+    val motionScheme = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = visible,
-        enter = slideInHorizontally { width -> width },
-        exit = slideOutHorizontally { width -> width }
+        enter = slideInHorizontally(motionScheme.defaultSpatialSpec()) { width -> width },
+        exit = slideOutHorizontally(motionScheme.defaultSpatialSpec()) { width -> width }
     ) {
         Box(
             modifier = Modifier

@@ -22,13 +22,16 @@ fun ActionButtons(
     onStartFixedSpoofing: () -> Unit,
     onStopSpoofing: () -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val spoofing = uiState.isSpoofingActive
     val size = ButtonDefaults.MediumContainerHeight
     val containerColor by animateColorAsState(
-        if (spoofing) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary
+        if (spoofing) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary,
+        animationSpec = motionScheme.defaultEffectsSpec()
     )
     val contentColor by animateColorAsState(
-        if (spoofing) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary
+        if (spoofing) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary,
+        animationSpec = motionScheme.defaultEffectsSpec()
     )
     Button(
         onClick = { if (spoofing) onStopSpoofing() else onStartFixedSpoofing() },

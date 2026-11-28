@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -80,6 +81,7 @@ fun AppMapView(
     modifier: Modifier = Modifier,
     initialCamera: MapCamera? = null
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val isDark = isSystemInDarkTheme()
@@ -102,6 +104,7 @@ fun AppMapView(
             key(engine) {
                 val alpha = animateFloatAsState(
                     targetValue = if (engine == renderedEngine || engine != activeEngine) 1f else 0f,
+                    animationSpec = motionScheme.defaultEffectsSpec(),
                     label = "map_reveal",
                     finishedListener = { if (it == 1f && engine == activeEngine) settledEngine = engine }
                 )

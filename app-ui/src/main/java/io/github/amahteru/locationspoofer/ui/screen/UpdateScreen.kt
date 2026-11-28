@@ -143,6 +143,7 @@ private fun CurrentVersionHeroCard(
     onCancelDownload: () -> Unit,
     onIgnore: (String) -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             Column(
@@ -174,7 +175,7 @@ private fun CurrentVersionHeroCard(
                 }
                 AnimatedContent(
                     targetState = buildStatus,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = { fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) },
                     label = "build_status"
                 ) { status ->
                     Row(

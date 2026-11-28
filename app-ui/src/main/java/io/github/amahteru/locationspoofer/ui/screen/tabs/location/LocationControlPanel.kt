@@ -51,6 +51,7 @@ fun LocationControlPanel(
     modifier: Modifier = Modifier,
     searchBar: @Composable (Modifier) -> Unit
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
 
     val dragGestureModifier = Modifier.pointerInput(panelState) {
@@ -86,6 +87,7 @@ fun LocationControlPanel(
             LocationPanelState.DEFAULT -> 1f
             LocationPanelState.COLLAPSED -> 2f
         },
+        animationSpec = motionScheme.defaultSpatialSpec(),
         label = "drawer_progress"
     )
 
@@ -132,15 +134,17 @@ fun LocationControlPanel(
 
                 AnimatedVisibility(
                     visible = panelState == LocationPanelState.COLLAPSED,
-                    enter = expandHorizontally() + fadeIn(),
-                    exit = shrinkHorizontally() + fadeOut()
+                    enter = expandHorizontally(motionScheme.defaultSpatialSpec()) + fadeIn(motionScheme.defaultEffectsSpec()),
+                    exit = shrinkHorizontally(motionScheme.fastSpatialSpec()) + fadeOut(motionScheme.fastEffectsSpec())
                 ) {
                     val spoofing = uiState.isSpoofingActive
                     val containerColor by animateColorAsState(
-                        if (spoofing) MaterialTheme.colorScheme.errorContainer else FloatingActionButtonDefaults.containerColor
+                        if (spoofing) MaterialTheme.colorScheme.errorContainer else FloatingActionButtonDefaults.containerColor,
+                        animationSpec = motionScheme.defaultEffectsSpec()
                     )
                     val contentColor by animateColorAsState(
-                        if (spoofing) MaterialTheme.colorScheme.onErrorContainer else contentColorFor(FloatingActionButtonDefaults.containerColor)
+                        if (spoofing) MaterialTheme.colorScheme.onErrorContainer else contentColorFor(FloatingActionButtonDefaults.containerColor),
+                        animationSpec = motionScheme.defaultEffectsSpec()
                     )
                     ExtendedFloatingActionButton(
                         onClick = {
@@ -166,7 +170,7 @@ fun LocationControlPanel(
                         contentColor = contentColor,
                         modifier = Modifier
                             .padding(start = AppSpacing.sm)
-                            .animateContentSize()
+                            .animateContentSize(motionScheme.defaultSpatialSpec())
                     )
                 }
             }
