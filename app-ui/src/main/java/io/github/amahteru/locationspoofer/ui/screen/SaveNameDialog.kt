@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -61,7 +61,7 @@ fun SaveNameDialog(
                 trailingIcon = if (field.text.isNotEmpty()) {
                     {
                         IconButton(onClick = { field = TextFieldValue() }) {
-                            Icon(Icons.Rounded.Cancel, contentDescription = stringResource(R.string.clear_text))
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text))
                         }
                     }
                 } else null,

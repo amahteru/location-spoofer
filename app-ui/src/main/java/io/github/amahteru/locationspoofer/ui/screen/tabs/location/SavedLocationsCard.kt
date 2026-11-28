@@ -69,7 +69,9 @@ fun SavedLocationsCard(
                 IconButton(onClick = onToggleExpand) {
                     Icon(
                         if (panelState == LocationPanelState.EXPANDED) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
-                        contentDescription = null
+                        contentDescription = stringResource(
+                            if (panelState == LocationPanelState.EXPANDED) R.string.collapse else R.string.expand
+                        )
                     )
                 }
             }

@@ -359,6 +359,10 @@
     <string name="collection_waiting_location">正在等待定位…</string>
     <string name="collection_off_route">不在路线 50 米范围内，暂不保存</string>
     <string name="clear_text">清除</string>
+    <string name="show_secret">显示</string>
+    <string name="hide_secret">隐藏</string>
+    <string name="expand">展开</string>
+    <string name="collapse">收起</string>
     <string name="more_options">更多选项</string>
     <string name="collection_info_saving">保存中…</string>
     <string name="collection_stopping">正在完成采集…</string>

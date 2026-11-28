@@ -33,6 +33,9 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,12 +101,16 @@ fun LocationControlPanel(
             .padding(horizontal = AppSpacing.lg)
             .padding(bottom = (tabBarHeight + AppSpacing.sm).coerceAtLeast(0.dp)),
         content = {
+            val handleDescription = stringResource(
+                if (panelState == LocationPanelState.EXPANDED) R.string.collapse else R.string.expand
+            )
             Box(
                 modifier = Modifier
                     .width(96.dp)
                     .clip(CircleShape)
                     .then(dragGestureModifier)
-                    .clickable {
+                    .semantics { contentDescription = handleDescription }
+                    .clickable(role = Role.Button) {
                         val next = when (panelState) {
                             LocationPanelState.COLLAPSED -> LocationPanelState.DEFAULT
                             LocationPanelState.DEFAULT -> LocationPanelState.EXPANDED

@@ -360,6 +360,10 @@
     <string name="collection_waiting_location">Waiting for location…</string>
     <string name="collection_off_route">Outside the 50 m route corridor. Not saving</string>
     <string name="clear_text">Clear</string>
+    <string name="show_secret">Show</string>
+    <string name="hide_secret">Hide</string>
+    <string name="expand">Expand</string>
+    <string name="collapse">Collapse</string>
     <string name="more_options">More options</string>
     <string name="collection_info_saving">Saving…</string>
     <string name="collection_stopping">Finishing collection…</string>

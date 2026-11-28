@@ -268,7 +268,7 @@ fun ModernEditDataDialog(
                     placeholder = { Text(stringResource(R.string.set_place_name_hint)) },
                     leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                     trailingIcon = if (placeName.isNotEmpty()) {
-                        { IconButton(onClick = { placeName = "" }) { Icon(Icons.Rounded.Cancel, contentDescription = stringResource(R.string.clear_text)) } }
+                        { IconButton(onClick = { placeName = "" }) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text)) } }
                     } else null,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -280,7 +280,7 @@ fun ModernEditDataDialog(
                     placeholder = { Text(stringResource(R.string.add_remark_hint)) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null) },
                     trailingIcon = if (remark.isNotEmpty()) {
-                        { IconButton(onClick = { remark = "" }) { Icon(Icons.Rounded.Cancel, contentDescription = stringResource(R.string.clear_text)) } }
+                        { IconButton(onClick = { remark = "" }) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text)) } }
                     } else null,
                     minLines = 2,
                     maxLines = 3,
