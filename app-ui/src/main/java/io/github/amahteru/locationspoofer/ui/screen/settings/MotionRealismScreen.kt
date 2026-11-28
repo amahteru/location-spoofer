@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
@@ -35,7 +34,6 @@ fun MotionRealismScreen(
     uiState: AppState,
     onClose: () -> Unit
 ) {
-    BackHandler(onBack = onClose)
 
     SubPageScaffold(
         title = stringResource(R.string.motion_realism_title),
@@ -144,7 +142,7 @@ private fun HintRow(text: String) {
     ) {
         Icon(
             Icons.Rounded.Info,
-            null,
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp)
         )

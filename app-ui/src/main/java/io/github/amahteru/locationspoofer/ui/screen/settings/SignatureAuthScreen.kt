@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
 import android.content.ClipData
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -37,7 +36,6 @@ fun SignatureAuthScreen(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
 
-    BackHandler(onBack = onClose)
 
     SubPageScaffold(
         title = stringResource(R.string.env_and_signature),

@@ -1,12 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import io.github.amahteru.locationspoofer.data.model.isAt
-import io.github.amahteru.locationspoofer.data.db.displayName
-import io.github.amahteru.locationspoofer.ui.theme.animateListItem
-import io.github.amahteru.locationspoofer.ui.components.LabelTone
-import io.github.amahteru.locationspoofer.ui.components.StatusLabel
-import io.github.amahteru.locationspoofer.ui.components.SubPageLayout
-import androidx.activity.compose.BackHandler
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,38 +11,47 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
+import io.github.amahteru.locationspoofer.data.db.displayName
+import io.github.amahteru.locationspoofer.data.model.AppState
+import io.github.amahteru.locationspoofer.data.model.geometry
+import io.github.amahteru.locationspoofer.data.model.isAt
+import io.github.amahteru.locationspoofer.data.model.routePoints
+import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
 import io.github.amahteru.locationspoofer.ui.components.AppMapView
 import io.github.amahteru.locationspoofer.ui.components.CollectedDataMenu
 import io.github.amahteru.locationspoofer.ui.components.CollectedLocationCard
 import io.github.amahteru.locationspoofer.ui.components.CollectedRouteCard
+import io.github.amahteru.locationspoofer.ui.components.CollectionRouteMapHelper
 import io.github.amahteru.locationspoofer.ui.components.EmptyState
-import io.github.amahteru.locationspoofer.ui.screen.managedata.ModernEditDataDialog
-import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDeleteConfirmDialog
+import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.MapCoverageHelper
-import io.github.amahteru.locationspoofer.ui.components.rememberMapPalette
 import io.github.amahteru.locationspoofer.ui.components.STREET_ZOOM
+import io.github.amahteru.locationspoofer.ui.components.StatusLabel
+import io.github.amahteru.locationspoofer.ui.components.SubPageLayout
+import io.github.amahteru.locationspoofer.ui.components.rememberMapPalette
+import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDeleteConfirmDialog
+import io.github.amahteru.locationspoofer.ui.screen.managedata.EditLocationDataDialog
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.ManageDataViewModel
-import io.github.amahteru.locationspoofer.data.model.geometry
-import io.github.amahteru.locationspoofer.viewmodel.selectCollectedRoute
-import io.github.amahteru.locationspoofer.viewmodel.saveCollectionRouteInfo
 import io.github.amahteru.locationspoofer.viewmodel.deleteCollectedRoute
+import io.github.amahteru.locationspoofer.viewmodel.saveCollectionRouteInfo
 import io.github.amahteru.locationspoofer.viewmodel.selectCollectedLocation
+import io.github.amahteru.locationspoofer.viewmodel.selectCollectedRoute
 import io.github.amahteru.locationspoofer.viewmodel.syncFavoriteCoordinateIfExists
 import io.github.amahteru.locationspoofer.viewmodel.toggleCollectedLocationFavorite
 import io.github.amahteru.locationspoofer.viewmodel.toggleCollectedRouteFavorite
-import io.github.amahteru.locationspoofer.data.model.routePoints
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun ManageDataScreen(
     viewModel: MainViewModel,
-    uiState: io.github.amahteru.locationspoofer.data.model.AppState,
+    uiState: AppState,
     onClose: () -> Unit,
     manageDataViewModel: ManageDataViewModel = koinViewModel()
 ) {
@@ -56,15 +59,14 @@ fun ManageDataScreen(
     var editingItem by remember { mutableStateOf<CompleteLocation?>(null) }
     var itemToDelete by remember { mutableStateOf<CompleteLocation?>(null) }
 
-    val manageDataUiState by manageDataViewModel.uiState.collectAsState()
+    val manageDataUiState by manageDataViewModel.uiState.collectAsStateWithLifecycle()
     val dataList = manageDataUiState.dataList
     val collectionRoutes = manageDataUiState.collectionRoutes
-    var editingRoute by remember { mutableStateOf<io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord?>(null) }
-    var deletingRoute by remember { mutableStateOf<io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord?>(null) }
+    var editingRoute by remember { mutableStateOf<CollectionRouteRecord?>(null) }
+    var deletingRoute by remember { mutableStateOf<CollectionRouteRecord?>(null) }
 
     val favoritedRoutes = remember(uiState.savedRoutes) { uiState.savedRoutes.mapTo(HashSet()) { it.points } }
 
-    BackHandler(onBack = onClose)
 
     LaunchedEffect(mapController, uiState.mapType) {
         mapController?.setMapType(uiState.mapType)
@@ -78,7 +80,7 @@ fun ManageDataScreen(
         val last = locations.lastOrNull()
         MapCoverageHelper.drawCoverage(controller, locations, palette, last?.lat, last?.lng)
         collectionRoutes.take(20).forEach { route ->
-            io.github.amahteru.locationspoofer.ui.components.CollectionRouteMapHelper.draw(controller, route.route, palette, maxOf(8, 160 / maxOf(1, collectionRoutes.size)))
+            CollectionRouteMapHelper.draw(controller, route.route, palette, maxOf(8, 160 / maxOf(1, collectionRoutes.size)))
         }
         if (collectionRoutes.isNotEmpty()) {
             val geometry = collectionRoutes.first().route.geometry()
@@ -175,7 +177,7 @@ fun ManageDataScreen(
                                 route,
                                 onClick = {
                                     viewModel.selectCollectedRoute(route.route.id)
-                                    mapController?.let { io.github.amahteru.locationspoofer.ui.components.CollectionRouteMapHelper.show(it, route.route, palette, 120) }
+                                    mapController?.let { CollectionRouteMapHelper.show(it, route.route, palette, 120) }
                                 }
                             ) {
                                 CollectedDataMenu(
@@ -214,9 +216,9 @@ fun ManageDataScreen(
         }
     }
 
-    if (editingItem != null) {
-        val currentItem = dataList.find { it.location.id == editingItem?.location?.id } ?: editingItem!!
-        ModernEditDataDialog(
+    editingItem?.let { editing ->
+        val currentItem = dataList.find { it.location.id == editing.location.id } ?: editing
+        EditLocationDataDialog(
             item = currentItem,
             onDismiss = { editingItem = null },
             onSave = { lat, lng, placeName, remark, selectedWifiBssid, selectedBluetoothAddress, selectedCellKey ->
@@ -235,17 +237,17 @@ fun ManageDataScreen(
                 }
                 editingItem = null
             },
-            onSaveWifi = { bssid, ssid, frequency, level, capabilities, vendor, isConnected, isDesignated ->
+            onSaveWifi = { wifi ->
                 manageDataViewModel.saveOrUpdateLocationWifi(
                     locationId = currentItem.location.id,
-                    bssid = bssid,
-                    ssid = ssid,
-                    frequency = frequency,
-                    level = level,
-                    capabilities = capabilities,
-                    vendor = vendor,
-                    isConnected = isConnected,
-                    isDesignatedSimulation = isDesignated
+                    bssid = wifi.bssid,
+                    ssid = wifi.ssid,
+                    frequency = wifi.frequency,
+                    level = wifi.level,
+                    capabilities = wifi.capabilities,
+                    vendor = wifi.vendor,
+                    isConnected = wifi.isConnected,
+                    isDesignatedSimulation = wifi.isDesignated
                 )
             },
             onDeleteWifi = { bssid ->
@@ -254,26 +256,26 @@ fun ManageDataScreen(
                     bssid = bssid
                 )
             },
-            onSaveCell = { cellKey, type, mcc, mnc, tac, ci, pci, lac, cid, psc, nci, networkId, systemId, basestationId, dbm, isRegistered, isDesignated ->
+            onSaveCell = { cell ->
                 manageDataViewModel.saveOrUpdateLocationCell(
                     locationId = currentItem.location.id,
-                    cellKey = cellKey,
-                    type = type,
-                    mcc = mcc,
-                    mnc = mnc,
-                    tac = tac,
-                    ci = ci,
-                    pci = pci,
-                    lac = lac,
-                    cid = cid,
-                    psc = psc,
-                    nci = nci,
-                    networkId = networkId,
-                    systemId = systemId,
-                    basestationId = basestationId,
-                    dbm = dbm,
-                    isRegistered = isRegistered,
-                    isDesignated = isDesignated
+                    cellKey = cell.cellKey,
+                    type = cell.type,
+                    mcc = cell.mcc,
+                    mnc = cell.mnc,
+                    tac = cell.tac,
+                    ci = cell.ci,
+                    pci = cell.pci,
+                    lac = cell.lac,
+                    cid = cell.cid,
+                    psc = cell.psc,
+                    nci = cell.nci,
+                    networkId = cell.networkId,
+                    systemId = cell.systemId,
+                    basestationId = cell.basestationId,
+                    dbm = cell.dbm,
+                    isRegistered = cell.isRegistered,
+                    isDesignated = cell.isDesignated
                 )
             },
             onDeleteCell = { cellKey ->
@@ -282,14 +284,14 @@ fun ManageDataScreen(
                     cellKey = cellKey
                 )
             },
-            onSaveBluetooth = { address, name, scanRecordHex, rssi, isDesignated ->
+            onSaveBluetooth = { bt ->
                 manageDataViewModel.saveOrUpdateLocationBluetooth(
                     locationId = currentItem.location.id,
-                    address = address,
-                    name = name,
-                    scanRecordHex = scanRecordHex,
-                    rssi = rssi,
-                    isDesignated = isDesignated
+                    address = bt.address,
+                    name = bt.name,
+                    scanRecordHex = bt.scanRecordHex,
+                    rssi = bt.rssi,
+                    isDesignated = bt.isDesignated
                 )
             },
             onDeleteBluetooth = { address ->
@@ -320,8 +322,7 @@ fun ManageDataScreen(
         )
     }
 
-    if (itemToDelete != null) {
-        val targetItem = itemToDelete!!
+    itemToDelete?.let { targetItem ->
         ManageDeleteConfirmDialog(
             title = stringResource(R.string.delete_data_title),
             message = stringResource(R.string.delete_data_confirm_format, targetItem.location.displayName()),

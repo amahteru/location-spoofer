@@ -1,20 +1,21 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import java.util.Locale
 import androidx.lifecycle.viewModelScope
-import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
-import io.github.amahteru.locationspoofer.utils.AltitudeModel
-import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
 import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.data.model.MapEngine
+import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
+import io.github.amahteru.locationspoofer.data.model.RoutePoint
+import io.github.amahteru.locationspoofer.data.model.SavedRoute
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
+import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.update
@@ -104,7 +105,7 @@ internal fun MainViewModel.initialize() {
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
-                io.github.amahteru.locationspoofer.data.model.SavedRoute(entity.name, points, entity.id)
+                SavedRoute(entity.name, points, entity.id)
             }
             _uiState.update { it.copy(savedRoutes = routes) }
         }
@@ -227,7 +228,7 @@ internal fun MainViewModel.normalizeCellArrayForStorage(cellsArray: org.json.JSO
 }
 
 internal fun MainViewModel.normalizeCellType(rawType: String): String {
-    return when (rawType.uppercase(java.util.Locale.US)) {
+    return when (rawType.uppercase(Locale.US)) {
         "GSM" -> "GSM"
         "UMTS", "WCDMA" -> "WCDMA"
         "NR", "NR5G", "5G" -> "NR"

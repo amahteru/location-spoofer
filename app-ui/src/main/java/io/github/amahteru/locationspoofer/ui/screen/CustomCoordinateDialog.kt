@@ -45,7 +45,7 @@ fun CustomCoordinateDialog(
                     onValueChange = { lng = it },
                     label = { Text(stringResource(R.string.longitude)) },
                     placeholder = { Text(stringResource(R.string.longitude_hint)) },
-                    leadingIcon = { Icon(Icons.Rounded.East, null) },
+                    leadingIcon = { Icon(Icons.Rounded.East, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
@@ -55,7 +55,7 @@ fun CustomCoordinateDialog(
                     onValueChange = { lat = it },
                     label = { Text(stringResource(R.string.latitude)) },
                     placeholder = { Text(stringResource(R.string.latitude_hint)) },
-                    leadingIcon = { Icon(Icons.Rounded.North, null) },
+                    leadingIcon = { Icon(Icons.Rounded.North, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true

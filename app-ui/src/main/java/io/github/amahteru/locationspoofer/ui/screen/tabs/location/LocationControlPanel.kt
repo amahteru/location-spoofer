@@ -28,7 +28,6 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.ui.screen.ActionButtons
 import io.github.amahteru.locationspoofer.ui.screen.CoordinateInputCard
-import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import kotlin.math.roundToInt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
@@ -36,17 +35,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocationControlPanel(
-    modifier: Modifier,
     uiState: AppState,
     panelState: LocationPanelState,
     onPanelStateChange: (LocationPanelState) -> Unit,
-    viewModel: MainViewModel,
-    tabBarHeight: Dp,
+    bottomBarHeight: Dp,
     onSaveClick: () -> Unit,
     onCustomClick: () -> Unit,
     onStartFixedSpoofing: () -> Unit,
@@ -54,9 +52,10 @@ fun LocationControlPanel(
     onSelectSavedLocation: (SavedLocation) -> Unit,
     onRenameSavedLocation: (SavedLocation) -> Unit,
     onDeleteSavedLocation: (SavedLocation) -> Unit,
+    onClearPinnedLocation: () -> Unit,
+    modifier: Modifier = Modifier,
     searchBar: @Composable (Modifier) -> Unit
 ) {
-    val motion = AppMotion
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
 
     val dragGestureModifier = Modifier.pointerInput(panelState) {
@@ -91,7 +90,7 @@ fun LocationControlPanel(
             LocationPanelState.DEFAULT -> 1f
             LocationPanelState.COLLAPSED -> 2f
         },
-        animationSpec = motion.defaultSpatialSpec(),
+        animationSpec = AppMotion.defaultSpatialSpec(),
         label = "drawer_progress"
     )
 
@@ -99,7 +98,7 @@ fun LocationControlPanel(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppSpacing.lg)
-            .padding(bottom = (tabBarHeight + AppSpacing.sm).coerceAtLeast(0.dp)),
+            .padding(bottom = (bottomBarHeight + AppSpacing.sm).coerceAtLeast(0.dp)),
         content = {
             val handleDescription = stringResource(
                 if (panelState == LocationPanelState.EXPANDED) R.string.collapse else R.string.expand
@@ -138,17 +137,17 @@ fun LocationControlPanel(
 
                 AnimatedVisibility(
                     visible = panelState == LocationPanelState.COLLAPSED,
-                    enter = expandHorizontally(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-                    exit = shrinkHorizontally(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
+                    enter = expandHorizontally(AppMotion.defaultSpatialSpec()) + fadeIn(AppMotion.defaultEffectsSpec()),
+                    exit = shrinkHorizontally(AppMotion.fastSpatialSpec()) + fadeOut(AppMotion.fastEffectsSpec())
                 ) {
                     val spoofing = uiState.isSpoofingActive
                     val containerColor by animateColorAsState(
                         if (spoofing) MaterialTheme.colorScheme.errorContainer else FloatingActionButtonDefaults.containerColor,
-                        motion.defaultEffectsSpec()
+                        AppMotion.defaultEffectsSpec()
                     )
                     val contentColor by animateColorAsState(
                         if (spoofing) MaterialTheme.colorScheme.onErrorContainer else contentColorFor(FloatingActionButtonDefaults.containerColor),
-                        motion.defaultEffectsSpec()
+                        AppMotion.defaultEffectsSpec()
                     )
                     ExtendedFloatingActionButton(
                         onClick = {
@@ -174,7 +173,7 @@ fun LocationControlPanel(
                         contentColor = contentColor,
                         modifier = Modifier
                             .padding(start = AppSpacing.sm)
-                            .animateContentSize(motion.defaultSpatialSpec())
+                            .animateContentSize(AppMotion.defaultSpatialSpec())
                     )
                 }
             }
@@ -185,7 +184,7 @@ fun LocationControlPanel(
                     .then(dragGestureModifier),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shadowElevation = 3.dp
+                shadowElevation = AppElevation.floating
             ) {
                 Column(
                     modifier = Modifier
@@ -193,19 +192,20 @@ fun LocationControlPanel(
                         .padding(bottom = AppSpacing.lg)
                 ) {
                     CoordinateInputCard(
-                        viewModel = viewModel,
                         uiState = uiState,
                         onSaveClick = onSaveClick,
-                        onCustomClick = onCustomClick
+                        onCustomClick = onCustomClick,
+                        onRemoveSavedLocation = onDeleteSavedLocation,
+                        onClearPinnedLocation = onClearPinnedLocation
                     )
 
                     Spacer(Modifier.height(AppSpacing.md))
 
                     Box(modifier = Modifier.padding(horizontal = AppSpacing.lg)) {
                         ActionButtons(
-                            viewModel = viewModel,
                             uiState = uiState,
-                            onStartFixedSpoofing = onStartFixedSpoofing
+                            onStartFixedSpoofing = onStartFixedSpoofing,
+                            onStopSpoofing = onStopSpoofing
                         )
                     }
                 }

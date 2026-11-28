@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
+import android.content.ClipData
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -7,20 +8,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.stringResource
-import android.content.ClipData
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
+import io.github.amahteru.locationspoofer.data.model.AppInfoItem
 import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.theme.success
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.theme.success
+import kotlinx.coroutines.launch
 
 @Composable
 private fun DiagnosticItemRow(label: String, ok: Boolean, detail: String? = null) {
@@ -129,7 +130,7 @@ fun RootSetupTestResultDialog(
 
 @Composable
 fun RestartHookedAppsConfirmDialog(
-    apps: List<io.github.amahteru.locationspoofer.data.model.AppInfoItem>,
+    apps: List<AppInfoItem>,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {

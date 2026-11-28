@@ -17,7 +17,7 @@ import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.EmptyState
 
 @Composable
-fun SavedLocationsDialog(
+fun SavedLocationsSheet(
     savedLocations: List<SavedLocation>,
     onDismiss: () -> Unit,
     onSelect: (SavedLocation) -> Unit,

@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.ui.screen.settings
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -16,7 +15,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
-import io.github.amahteru.locationspoofer.ui.components.ModernSettingsInput
+import io.github.amahteru.locationspoofer.ui.components.SettingsTextField
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.setOpencellidApiToken
 import io.github.amahteru.locationspoofer.viewmodel.setWigleApiToken
@@ -33,7 +32,6 @@ fun EnvTokensScreen(
     var localWigleToken by remember(uiState.wigleToken) { mutableStateOf(uiState.wigleToken) }
     var localOpencellidToken by remember(uiState.opencellidToken) { mutableStateOf(uiState.opencellidToken) }
 
-    BackHandler(onBack = onClose)
 
     SubPageScaffold(
         title = stringResource(R.string.env_datasource_tokens_title),
@@ -44,7 +42,7 @@ fun EnvTokensScreen(
             insideMargin = PaddingValues(AppSpacing.lg)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                ModernSettingsInput(
+                SettingsTextField(
                     label = stringResource(R.string.custom_wigle_token),
                     value = localWigleToken,
                     onValueChange = { localWigleToken = it },
@@ -52,7 +50,7 @@ fun EnvTokensScreen(
                     visualTransformation = PasswordVisualTransformation()
                 )
 
-                ModernSettingsInput(
+                SettingsTextField(
                     label = stringResource(R.string.custom_opencellid_token),
                     value = localOpencellidToken,
                     onValueChange = { localOpencellidToken = it },

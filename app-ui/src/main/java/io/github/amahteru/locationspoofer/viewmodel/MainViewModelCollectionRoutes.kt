@@ -1,14 +1,15 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
+import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.model.geometry
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
-import io.github.amahteru.locationspoofer.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -73,7 +74,7 @@ internal fun MainViewModel.selectCollectedRoute(id: Long) {
     _uiState.update {
         it.copy(selectedCollectionRouteId = id, pinnedCollectedLocationId = null, pinnedLocationName = null,
             routePoints = points.map { p -> RoutePoint(p.lat, p.lng) },
-            routePlanStage = io.github.amahteru.locationspoofer.data.model.RoutePlanStage.READY,
+            routePlanStage = RoutePlanStage.READY,
             useRealRoute = false)
     }
     evaluateMockCapabilities()

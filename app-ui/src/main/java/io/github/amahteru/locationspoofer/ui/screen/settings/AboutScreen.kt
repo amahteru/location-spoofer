@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +34,6 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
-    BackHandler(onBack = onClose)
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     val appIcon = remember {

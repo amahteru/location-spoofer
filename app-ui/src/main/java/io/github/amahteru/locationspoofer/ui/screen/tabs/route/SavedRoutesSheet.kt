@@ -29,7 +29,7 @@ import io.github.amahteru.locationspoofer.viewmodel.loadSavedRoute
 import io.github.amahteru.locationspoofer.viewmodel.renameSavedRoute
 
 @Composable
-fun SavedRoutesDialog(
+fun SavedRoutesSheet(
     uiState: AppState,
     viewModel: MainViewModel,
     mapController: AppMapController?,

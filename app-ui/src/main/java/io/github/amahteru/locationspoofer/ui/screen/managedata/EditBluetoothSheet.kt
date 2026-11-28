@@ -16,16 +16,10 @@ import java.util.Locale
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
-fun EditBluetoothDialog(
+fun EditBluetoothSheet(
     initialItem: EditableBluetoothItem?,
     onDismiss: () -> Unit,
-    onSave: (
-        address: String,
-        name: String,
-        scanRecordHex: String,
-        rssi: Int,
-        isDesignated: Boolean
-    ) -> Unit
+    onSave: (EditableBluetoothItem) -> Unit
 ) {
     val isEdit = initialItem != null
     var name by remember { mutableStateOf(initialItem?.name ?: "") }
@@ -107,11 +101,13 @@ fun EditBluetoothDialog(
                 }
                 val finalName = name.ifBlank { "Mock_BLE" }
                 onSave(
-                    finalAddress,
-                    finalName,
-                    scanRecordHex,
-                    rssi,
-                    isDesignated
+                    EditableBluetoothItem(
+                        address = finalAddress,
+                        name = finalName,
+                        scanRecordHex = scanRecordHex,
+                        rssi = rssi,
+                        isDesignated = isDesignated
+                    )
                 )
             },
             modifier = Modifier

@@ -15,13 +15,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.amap.api.maps.model.LatLng
 import com.amap.api.services.core.PoiItem
 import com.amap.api.services.poisearch.PoiSearch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import androidx.compose.runtime.Composable
 import com.amap.api.services.poisearch.PoiResult
 import com.baidu.mapapi.search.poi.OnGetPoiSearchResultListener
@@ -97,7 +97,7 @@ fun PlaceSearchBar(
         state = searchBarState,
         inputField = inputField,
         modifier = modifier,
-        shadowElevation = 3.dp
+        shadowElevation = AppElevation.floating
     )
     ExpandedFullScreenSearchBar(state = searchBarState, inputField = inputField) {
         LazyColumn {

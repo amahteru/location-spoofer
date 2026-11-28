@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.RawRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,7 +25,6 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun LicensesScreen(@RawRes librariesRes: Int, onClose: () -> Unit) {
-    BackHandler(onBack = onClose)
     val uriHandler = LocalUriHandler.current
     val libraries by produceLibraries(librariesRes)
 

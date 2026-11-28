@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.ui.screen.settings
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -25,7 +24,7 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.components.AppCard
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
-import io.github.amahteru.locationspoofer.ui.components.ModernSettingsInput
+import io.github.amahteru.locationspoofer.ui.components.SettingsTextField
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
@@ -48,7 +47,6 @@ fun MapEngineSettingsScreen(
     var localBaiduApiKey by remember(uiState.baiduApiKey) { mutableStateOf(uiState.baiduApiKey) }
     var localGoogleApiKey by remember(uiState.googleApiKey) { mutableStateOf(uiState.googleApiKey) }
 
-    BackHandler(onBack = onClose)
 
     SubPageScaffold(
         title = stringResource(R.string.map_config),
@@ -86,7 +84,7 @@ fun MapEngineSettingsScreen(
                     MapEngine.GOOGLE -> R.string.custom_google_key to R.string.custom_google_key_hint
                     else -> R.string.custom_amap_key to R.string.custom_amap_key_hint
                 }
-                ModernSettingsInput(
+                SettingsTextField(
                     modifier = Modifier.padding(top = AppSpacing.lg),
                     visualTransformation = PasswordVisualTransformation(),
                     label = stringResource(label),

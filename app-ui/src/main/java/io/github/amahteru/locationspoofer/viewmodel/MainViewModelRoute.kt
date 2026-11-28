@@ -1,23 +1,28 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
-import io.github.amahteru.locationspoofer.data.model.simulatedWifi
-import io.github.amahteru.locationspoofer.data.model.simulatedCell
-import io.github.amahteru.locationspoofer.data.model.simulatedBluetooth
-import io.github.amahteru.locationspoofer.data.model.isAt
-import io.github.amahteru.locationspoofer.data.db.displayName
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.data.motion.MotionController
-import java.util.Locale
 import androidx.lifecycle.viewModelScope
-import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
+import io.github.amahteru.locationspoofer.data.db.displayName
 import io.github.amahteru.locationspoofer.data.model.AppState
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
+import io.github.amahteru.locationspoofer.data.model.CollectionRouteMatcher
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
+import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.model.RouteRunMode
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
+import io.github.amahteru.locationspoofer.data.model.SavedRoute
 import io.github.amahteru.locationspoofer.data.model.SimMode
+import io.github.amahteru.locationspoofer.data.model.isAt
 import io.github.amahteru.locationspoofer.data.model.routePoints
+import io.github.amahteru.locationspoofer.data.model.simulatedBluetooth
+import io.github.amahteru.locationspoofer.data.model.simulatedCell
+import io.github.amahteru.locationspoofer.data.model.simulatedWifi
+import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.state.SpoofingState
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
+import io.github.amahteru.locationspoofer.utils.GeoMath
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -64,14 +69,14 @@ internal fun MainViewModel.saveRoute(name: String, points: List<RoutePoint>) {
     AppSnackbar.show(context.getString(R.string.favorite_added, name))
 }
 
-internal fun MainViewModel.toggleCollectedRouteFavorite(route: io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord) {
+internal fun MainViewModel.toggleCollectedRouteFavorite(route: CollectionRouteRecord) {
     val points = route.routePoints()
     val existing = _uiState.value.savedRoutes.firstOrNull { it.points == points }
     if (existing != null) deleteSavedRoute(existing)
     else saveRoute(route.name.ifBlank { context.getString(R.string.collection_route_unnamed) }, points)
 }
 
-internal fun MainViewModel.deleteSavedRoute(route: io.github.amahteru.locationspoofer.data.model.SavedRoute) {
+internal fun MainViewModel.deleteSavedRoute(route: SavedRoute) {
     viewModelScope.launch(Dispatchers.IO) {
         val entity = locationRepository.getSavedRoute(route.id) ?: return@launch
         locationRepository.deleteSavedRoute(route.id)
@@ -83,7 +88,7 @@ internal fun MainViewModel.deleteSavedRoute(route: io.github.amahteru.locationsp
     }
 }
 
-internal fun MainViewModel.renameSavedRoute(route: io.github.amahteru.locationspoofer.data.model.SavedRoute, name: String) {
+internal fun MainViewModel.renameSavedRoute(route: SavedRoute, name: String) {
     viewModelScope.launch(Dispatchers.IO) {
         locationRepository.renameSavedRoute(route.id, name)
     }
@@ -113,13 +118,13 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
     val currentLat = (if (before.isSpoofingActive) settingsRepository.lastSpoofedLat else before.latitudeInput).toDoubleOrNull()
     val currentLng = (if (before.isSpoofingActive) settingsRepository.lastSpoofedLng else before.longitudeInput).toDoubleOrNull()
     val unchanged = currentLat != null && currentLng != null &&
-        io.github.amahteru.locationspoofer.utils.GeoMath.distance(io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng(currentLat, currentLng), io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng(lat, lng)) < 1.0
+        GeoMath.distance(CoordinateUtils.LatLng(currentLat, currentLng), CoordinateUtils.LatLng(lat, lng)) < 1.0
     if (unchanged && (isDragging || !mapDragPending)) return
     mapDragPending = isDragging
     _uiState.update {
         it.copy(
-            latitudeInput = String.format(java.util.Locale.US, "%.6f", lat),
-            longitudeInput = String.format(java.util.Locale.US, "%.6f", lng),
+            latitudeInput = String.format(Locale.US, "%.6f", lat),
+            longitudeInput = String.format(Locale.US, "%.6f", lng),
             showCoordinateError = false
         )
     }
@@ -165,7 +170,7 @@ internal fun MainViewModel.startRoutePlanning() {
     val state = _uiState.value
     if (state.isFetchingRoute) return
     if (state.isContinuousScanning || state.isStoppingCollection) {
-        AppSnackbar.show(context.getString(io.github.amahteru.locationspoofer.ui.R.string.disable_continuous_scan_route_first))
+        AppSnackbar.show(context.getString(R.string.disable_continuous_scan_route_first))
         return
     }
     if (state.routePoints.size < 2) return
@@ -273,8 +278,8 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
 
     _uiState.update {
         it.copy(
-            latitudeInput = String.format(java.util.Locale.US, "%.6f", startPoint.lat),
-            longitudeInput = String.format(java.util.Locale.US, "%.6f", startPoint.lng),
+            latitudeInput = String.format(Locale.US, "%.6f", startPoint.lat),
+            longitudeInput = String.format(Locale.US, "%.6f", startPoint.lng),
             routePlanStage = RoutePlanStage.RUNNING,
             routePoints = pointsToRun
         )
@@ -430,8 +435,8 @@ internal fun MainViewModel.syncFavoriteCoordinateIfExists(oldLat: Double, oldLng
 internal fun MainViewModel.loadSavedLocation(loc: SavedLocation) {
     _uiState.update {
         it.copy(
-            latitudeInput = String.format(java.util.Locale.US, "%.6f", loc.lat),
-            longitudeInput = String.format(java.util.Locale.US, "%.6f", loc.lng),
+            latitudeInput = String.format(Locale.US, "%.6f", loc.lat),
+            longitudeInput = String.format(Locale.US, "%.6f", loc.lng),
         )
     }
     evaluateMockCapabilities()
@@ -463,11 +468,11 @@ internal fun MainViewModel.renameSavedLocation(location: SavedLocation, name: St
     AppSnackbar.show(context.getString(R.string.save_success))
 }
 
-internal fun MainViewModel.loadSavedRoute(route: io.github.amahteru.locationspoofer.data.model.SavedRoute) {
+internal fun MainViewModel.loadSavedRoute(route: SavedRoute) {
     _uiState.update {
         it.copy(
             routePoints = route.points,
-            routePlanStage = io.github.amahteru.locationspoofer.data.model.RoutePlanStage.READY
+            routePlanStage = RoutePlanStage.READY
         )
     }
 }
@@ -499,8 +504,8 @@ internal fun MainViewModel.observeMotionController() {
 private fun MainViewModel.updatePosition(lat: Double, lng: Double, bearing: Float) {
     _uiState.update {
         it.copy(
-            latitudeInput = String.format(java.util.Locale.US, "%.6f", lat),
-            longitudeInput = String.format(java.util.Locale.US, "%.6f", lng),
+            latitudeInput = String.format(Locale.US, "%.6f", lat),
+            longitudeInput = String.format(Locale.US, "%.6f", lng),
             simBearing = bearing,
             showCoordinateError = false
         )
@@ -509,14 +514,14 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double, bearing: Floa
     SpoofingState.longitude = lng
     SpoofingState.simBearing = bearing
 
-    val distance = io.github.amahteru.locationspoofer.utils.GeoMath.distance(
-        io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng(lastDbQueryLat, lastDbQueryLng),
-        io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng(lat, lng)
+    val distance = GeoMath.distance(
+        CoordinateUtils.LatLng(lastDbQueryLat, lastDbQueryLng),
+        CoordinateUtils.LatLng(lat, lng)
     )
 
-    val coveredRouteId = io.github.amahteru.locationspoofer.data.model.CollectionRouteMatcher.routeAt(
+    val coveredRouteId = CollectionRouteMatcher.routeAt(
         collectionRoutes.value,
-        io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng(lat, lng),
+        CoordinateUtils.LatLng(lat, lng),
         _uiState.value.selectedCollectionRouteId
     )?.route?.id
     if (distance > 20.0 || coveredRouteId != lastEnvironmentRouteId) {

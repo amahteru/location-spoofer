@@ -1,8 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.AppRootTopBar
-import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -18,26 +15,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage
 import io.github.amahteru.locationspoofer.data.model.AppState
-import io.github.amahteru.locationspoofer.ui.screen.ImportExportDataCard
-import io.github.amahteru.locationspoofer.ui.screen.LocalDataGroupCard
-import io.github.amahteru.locationspoofer.ui.components.ImportExportSelectionDialog
 import io.github.amahteru.locationspoofer.data.model.ImportExportCounts
 import io.github.amahteru.locationspoofer.data.model.ImportExportSelection
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppTopBar
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.ui.components.ImportExportSelectionDialog
+import io.github.amahteru.locationspoofer.ui.components.SectionTitle
+import io.github.amahteru.locationspoofer.ui.screen.ImportExportDataCard
+import io.github.amahteru.locationspoofer.ui.screen.LocalDataGroupCard
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.applyImportPackage
 import io.github.amahteru.locationspoofer.viewmodel.collectExportCounts
 import io.github.amahteru.locationspoofer.viewmodel.exportEnvironmentData
 import io.github.amahteru.locationspoofer.viewmodel.parseImportPackage
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun FeaturesTab(
     viewModel: MainViewModel,
     uiState: AppState,
-    tabBarHeight: Dp = 90.dp,
+    bottomBarHeight: Dp,
     onNavigateToScanner: () -> Unit,
     onNavigateToManageData: () -> Unit
 ) {
@@ -46,7 +49,7 @@ fun FeaturesTab(
     var exportCounts by remember { mutableStateOf<ImportExportCounts?>(null) }
     var exportSelection by remember { mutableStateOf(ImportExportSelection()) }
     var pendingImportPackage by remember {
-        mutableStateOf<io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage?>(null)
+        mutableStateOf<LocationSpooferDataPackage?>(null)
     }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -79,8 +82,8 @@ fun FeaturesTab(
             onConfirm = { selection ->
                 exportSelection = selection
                 exportCounts = null
-                val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US)
-                    .format(java.util.Date())
+                val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
+                    .format(Date())
                 exportLauncher.launch("environment_data_$stamp.json")
             },
             onDismiss = { exportCounts = null }
@@ -113,7 +116,7 @@ fun FeaturesTab(
             .background(MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            AppRootTopBar(
+            AppTopBar(
                 title = stringResource(R.string.features_tab_title)
             )
 
@@ -121,7 +124,7 @@ fun FeaturesTab(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = AppSpacing.lg),
-                contentPadding = PaddingValues(bottom = tabBarHeight + AppSpacing.xl),
+                contentPadding = PaddingValues(bottom = bottomBarHeight + AppSpacing.xl),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
             ) {
                 item {

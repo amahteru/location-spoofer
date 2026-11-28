@@ -2,15 +2,22 @@ package io.github.amahteru.locationspoofer.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.amahteru.locationspoofer.data.db.BluetoothDevice
+import io.github.amahteru.locationspoofer.data.db.CellDevice
 import io.github.amahteru.locationspoofer.data.db.EnvironmentDao
+import io.github.amahteru.locationspoofer.data.db.LocationBluetooth
+import io.github.amahteru.locationspoofer.data.db.LocationCell
+import io.github.amahteru.locationspoofer.data.db.LocationConnectedWifi
+import io.github.amahteru.locationspoofer.data.db.LocationWifi
+import io.github.amahteru.locationspoofer.data.db.WifiDevice
 import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDataUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -82,7 +89,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
         isDesignatedSimulation: Boolean = false
     ) {
         viewModelScope.launch(Dispatchers.IO) {
-            val device = io.github.amahteru.locationspoofer.data.db.WifiDevice(
+            val device = WifiDevice(
                 bssid = bssid.uppercase().trim(),
                 ssid = ssid.trim(),
                 frequency = frequency,
@@ -91,7 +98,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
             )
             environmentDao.insertWifiDevice(device)
             environmentDao.insertLocationWifi(
-                io.github.amahteru.locationspoofer.data.db.LocationWifi(
+                LocationWifi(
                     locationId = locationId,
                     bssid = bssid.uppercase().trim(),
                     level = level
@@ -99,7 +106,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
             )
 
             if (isConnected) {
-                val conn = io.github.amahteru.locationspoofer.data.db.LocationConnectedWifi(
+                val conn = LocationConnectedWifi(
                     locationId = locationId,
                     bssid = bssid.uppercase().trim(),
                     ssid = ssid.trim(),
@@ -155,7 +162,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
         isDesignated: Boolean = false
     ) {
         viewModelScope.launch(Dispatchers.IO) {
-            val device = io.github.amahteru.locationspoofer.data.db.CellDevice(
+            val device = CellDevice(
                 cellKey = cellKey.trim(),
                 type = type.uppercase().trim(),
                 mcc = mcc,
@@ -173,7 +180,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
             )
             environmentDao.insertCellDevice(device)
             environmentDao.insertLocationCell(
-                io.github.amahteru.locationspoofer.data.db.LocationCell(
+                LocationCell(
                     locationId = locationId,
                     cellKey = cellKey.trim(),
                     dbm = dbm,
@@ -205,14 +212,14 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
         isDesignated: Boolean = false
     ) {
         viewModelScope.launch(Dispatchers.IO) {
-            val device = io.github.amahteru.locationspoofer.data.db.BluetoothDevice(
+            val device = BluetoothDevice(
                 address = address.uppercase().trim(),
                 name = name.trim(),
                 scanRecordHex = scanRecordHex.trim()
             )
             environmentDao.insertBluetoothDevice(device)
             environmentDao.insertLocationBluetooth(
-                io.github.amahteru.locationspoofer.data.db.LocationBluetooth(
+                LocationBluetooth(
                     locationId = locationId,
                     address = address.uppercase().trim(),
                     rssi = rssi

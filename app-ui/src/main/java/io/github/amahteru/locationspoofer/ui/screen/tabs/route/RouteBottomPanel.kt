@@ -31,11 +31,11 @@ import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.model.RouteRunMode
 import io.github.amahteru.locationspoofer.data.model.SimMode
 import java.util.Locale
+import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun RouteBottomPanel(
-    modifier: Modifier,
     stage: RoutePlanStage,
     routePoints: List<RoutePoint>,
     uiState: AppState,
@@ -50,6 +50,7 @@ fun RouteBottomPanel(
     onResumeRoute: () -> Unit,
     onHoldPosition: () -> Unit,
     onReplanRoute: () -> Unit,
+    modifier: Modifier = Modifier,
     searchBar: @Composable (Modifier) -> Unit
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -65,7 +66,7 @@ fun RouteBottomPanel(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerLow,
-            shadowElevation = 3.dp
+            shadowElevation = AppElevation.floating
         ) {
             AnimatedContent(
                 targetState = if (uiState.isFetchingRoute) null else stage,
@@ -123,7 +124,7 @@ fun RouteBottomPanel(
                             ) {
                                 Icon(
                                     Icons.Rounded.AddLocation,
-                                    null,
+                                    contentDescription = null,
                                     modifier = Modifier.size(ButtonDefaults.IconSize)
                                 )
                                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
@@ -141,7 +142,7 @@ fun RouteBottomPanel(
                             ) {
                                 Icon(
                                     Icons.Rounded.CheckCircle,
-                                    null,
+                                    contentDescription = null,
                                     modifier = Modifier.size(ButtonDefaults.IconSize)
                                 )
                                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
@@ -167,7 +168,7 @@ fun RouteBottomPanel(
                             ) {
                                 Icon(
                                     Icons.Rounded.Refresh,
-                                    null,
+                                    contentDescription = null,
                                     modifier = Modifier.size(ButtonDefaults.IconSize)
                                 )
                                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
@@ -186,7 +187,7 @@ fun RouteBottomPanel(
                             ) {
                                 Icon(
                                     Icons.Rounded.StarBorder,
-                                    null,
+                                    contentDescription = null,
                                     modifier = Modifier.size(ButtonDefaults.IconSize)
                                 )
                                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
@@ -205,7 +206,7 @@ fun RouteBottomPanel(
                             ) {
                                 Icon(
                                     Icons.Rounded.PlayArrow,
-                                    null,
+                                    contentDescription = null,
                                     modifier = Modifier.size(ButtonDefaults.IconSize)
                                 )
                                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
@@ -310,7 +311,7 @@ private fun RouteRunningControls(
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.route_hold_here)) },
-                    leadingIcon = { Icon(Icons.Rounded.PinDrop, null) },
+                    leadingIcon = { Icon(Icons.Rounded.PinDrop, contentDescription = null) },
                     onClick = {
                         showEndMenu = false
                         onHoldPosition()
@@ -318,7 +319,7 @@ private fun RouteRunningControls(
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.route_replan_from_here)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.AltRoute, null) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.AltRoute, contentDescription = null) },
                     onClick = {
                         showEndMenu = false
                         onReplanRoute()
@@ -327,7 +328,7 @@ private fun RouteRunningControls(
                 HorizontalDivider(modifier = Modifier.padding(vertical = AppSpacing.xs))
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.route_stop_restore_real)) },
-                    leadingIcon = { Icon(Icons.Rounded.StopCircle, null) },
+                    leadingIcon = { Icon(Icons.Rounded.StopCircle, contentDescription = null) },
                     colors = MenuDefaults.itemColors(
                         textColor = MaterialTheme.colorScheme.error,
                         leadingIconColor = MaterialTheme.colorScheme.error

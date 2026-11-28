@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.viewmodel.saveRoute
 import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog
@@ -28,7 +29,7 @@ import io.github.amahteru.locationspoofer.ui.components.MapControlButton
 import io.github.amahteru.locationspoofer.ui.components.MapControlColumn
 import io.github.amahteru.locationspoofer.ui.components.MapControlGroup
 import io.github.amahteru.locationspoofer.ui.components.MapControlGroupItem
-import io.github.amahteru.locationspoofer.ui.components.MapTypeDialog
+import io.github.amahteru.locationspoofer.ui.components.MapTypeSheet
 import io.github.amahteru.locationspoofer.ui.components.CollectionRouteMapHelper
 import io.github.amahteru.locationspoofer.ui.components.MAP_LINE_WIDTH_DP
 import io.github.amahteru.locationspoofer.ui.components.MapMarkerLayer
@@ -69,6 +70,7 @@ import io.github.amahteru.locationspoofer.viewmodel.toggleMockCell
 import io.github.amahteru.locationspoofer.viewmodel.toggleMockWifi
 import io.github.amahteru.locationspoofer.viewmodel.undoLastRoutePoint
 import org.koin.androidx.compose.koinViewModel
+import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -77,12 +79,11 @@ fun RouteTab(
     uiState: AppState,
     mapController: AppMapController?,
     isActive: Boolean = true,
-    bottomBarHeight: Dp = 90.dp,
+    bottomBarHeight: Dp,
     onNavigateToLocation: () -> Unit,
     manageDataViewModel: ManageDataViewModel = koinViewModel()
 ) {
-    val motion = AppMotion
-    val collectionRoutes by viewModel.collectionRoutes.collectAsState()
+    val collectionRoutes by viewModel.collectionRoutes.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showMapTypeDialog by remember { mutableStateOf(false) }
     var showConfigDialog by remember { mutableStateOf(false) }
@@ -105,7 +106,7 @@ fun RouteTab(
         mapController?.setMapType(uiState.mapType)
     }
 
-    val manageDataList = manageDataViewModel.uiState.collectAsState().value.dataList
+    val manageDataList = manageDataViewModel.uiState.collectAsStateWithLifecycle().value.dataList
     val palette = rememberMapPalette()
     val markerLayer = remember { MapMarkerLayer() }
     var routeLine by remember { mutableStateOf<AppMapOverlay?>(null) }
@@ -193,18 +194,18 @@ fun RouteTab(
             contentKey = { it != null },
             contentAlignment = Alignment.Center,
             transitionSpec = {
-                (fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), initialScale = 0.8f)) togetherWith
-                    (fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec(), targetScale = 0.8f)) using
+                (fadeIn(AppMotion.defaultEffectsSpec()) + scaleIn(AppMotion.defaultSpatialSpec(), initialScale = 0.8f)) togetherWith
+                    (fadeOut(AppMotion.fastEffectsSpec()) + scaleOut(AppMotion.fastSpatialSpec(), targetScale = 0.8f)) using
                     SizeTransform(clip = false)
             },
             label = "waypoint_count"
         ) { count ->
             if (count == null) return@AnimatedContent
             Surface(
-                modifier = Modifier.animateContentSize(motion.defaultSpatialSpec()),
+                modifier = Modifier.animateContentSize(AppMotion.defaultSpatialSpec()),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = 3.dp
+                shadowElevation = AppElevation.floating
             ) {
                 Row(
                     modifier = Modifier.padding(start = AppSpacing.lg, end = AppSpacing.xs, top = AppSpacing.xs, bottom = AppSpacing.xs),
@@ -308,7 +309,7 @@ fun RouteTab(
     }
 
     if (showConfigDialog) {
-        RouteConfigDialog(
+        RouteConfigSheet(
             uiState = uiState,
             onDismiss = {
                 showConfigDialog = false
@@ -334,7 +335,7 @@ fun RouteTab(
     }
 
     if (showMapTypeDialog) {
-        MapTypeDialog(
+        MapTypeSheet(
             currentMapType = uiState.mapType,
             onMapTypeSelected = { viewModel.setMapType(it) },
             currentMapEngine = uiState.mapEngine,
@@ -357,7 +358,7 @@ fun RouteTab(
     }
 
     if (showSavedRoutesDialog) {
-        SavedRoutesDialog(
+        SavedRoutesSheet(
             uiState = uiState,
             viewModel = viewModel,
             mapController = mapController,

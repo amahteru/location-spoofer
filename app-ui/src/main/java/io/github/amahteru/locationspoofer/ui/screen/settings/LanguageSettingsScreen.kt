@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +31,6 @@ fun LanguageSettingsScreen(
     uiState: AppState,
     onClose: () -> Unit
 ) {
-    BackHandler(onBack = onClose)
 
     SubPageScaffold(
         title = stringResource(R.string.select_language),

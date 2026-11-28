@@ -1,12 +1,13 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedContent
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.ModernSettingsInput
+import io.github.amahteru.locationspoofer.ui.components.SettingsTextField
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.VpnKey
 import io.github.amahteru.locationspoofer.ui.components.NavigationCard
@@ -16,7 +17,6 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.Icons
 import android.app.DownloadManager
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,13 +38,12 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 @Composable
 fun UpdateScreen(
     updateViewModel: UpdateViewModel,
-    onBack: () -> Unit
+    onClose: () -> Unit
 ) {
     val resources = LocalResources.current
-    val uiState by updateViewModel.uiState.collectAsState()
+    val uiState by updateViewModel.uiState.collectAsStateWithLifecycle()
     var showTokenDialog by remember { mutableStateOf(false) }
 
-    BackHandler(onBack = onBack)
 
     LaunchedEffect(Unit) {
         if (uiState.latestBuild == null) {
@@ -56,7 +55,7 @@ fun UpdateScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.software_update),
-        onBack = onBack
+        onBack = onClose
     ) {
         CurrentVersionHeroCard(
             uiState = uiState,
@@ -67,7 +66,7 @@ fun UpdateScreen(
             onCancelDownload = { updateViewModel.cancelDownload() },
             onIgnore = { sha ->
                 updateViewModel.ignoreBuild(sha)
-                onBack()
+                onClose()
             }
         )
 
@@ -114,7 +113,7 @@ private fun GithubTokenDialog(
         icon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) },
         title = { Text(stringResource(R.string.github_token_title)) },
         text = {
-            ModernSettingsInput(
+            SettingsTextField(
                 label = stringResource(R.string.github_token_title),
                 value = token,
                 onValueChange = { token = it },

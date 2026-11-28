@@ -1,5 +1,7 @@
 package io.github.amahteru.locationspoofer.data.model
 
+import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
+import io.github.amahteru.locationspoofer.data.db.LocationRecord
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 
@@ -76,12 +78,12 @@ data class AppState(
     val appSha1: String = "",
     val isContinuousScanning: Boolean = false,
     val isStoppingCollection: Boolean = false,
-    val pendingCollectionLocations: List<io.github.amahteru.locationspoofer.data.db.LocationRecord> = emptyList(),
+    val pendingCollectionLocations: List<LocationRecord> = emptyList(),
     val isSavingCollectionInfo: Boolean = false,
     val isRouteCollection: Boolean = false,
     val isDrawingCollectionRoute: Boolean = false,
     val collectionRoutePoints: List<RoutePoint> = emptyList(),
-    val pendingCollectionRoute: io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord? = null,
+    val pendingCollectionRoute: CollectionRouteRecord? = null,
     val selectedCollectionRouteId: Long? = null,
     val scannedPointCount: Int = 0,
     val collectionIssue: CollectionIssue? = null,

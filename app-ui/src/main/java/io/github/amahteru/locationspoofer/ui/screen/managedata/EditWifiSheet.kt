@@ -16,19 +16,10 @@ import java.util.Locale
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
-fun EditWifiDialog(
+fun EditWifiSheet(
     initialItem: EditableWifiItem?,
     onDismiss: () -> Unit,
-    onSave: (
-        bssid: String,
-        ssid: String,
-        frequency: Int,
-        level: Int,
-        capabilities: String,
-        vendor: String,
-        isConnected: Boolean,
-        isDesignated: Boolean
-    ) -> Unit
+    onSave: (EditableWifiItem) -> Unit
 ) {
     val isEdit = initialItem != null
     var ssid by remember { mutableStateOf(initialItem?.ssid ?: "") }
@@ -144,14 +135,16 @@ fun EditWifiDialog(
                 }
                 val finalSsid = ssid.ifBlank { "Mock_WiFi" }
                 onSave(
-                    finalBssid,
-                    finalSsid,
-                    frequency,
-                    level,
-                    capabilities,
-                    vendor,
-                    isConnected,
-                    isDesignated
+                    EditableWifiItem(
+                        bssid = finalBssid,
+                        ssid = finalSsid,
+                        frequency = frequency,
+                        level = level,
+                        capabilities = capabilities,
+                        vendor = vendor,
+                        isConnected = isConnected,
+                        isDesignated = isDesignated
+                    )
                 )
             },
             modifier = Modifier

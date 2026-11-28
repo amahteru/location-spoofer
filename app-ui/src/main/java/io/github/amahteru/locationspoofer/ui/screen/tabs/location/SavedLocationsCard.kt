@@ -25,24 +25,25 @@ import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.ui.screen.SectionHeader
 import java.util.Locale
 import androidx.compose.foundation.clickable
+import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun SavedLocationsCard(
-    modifier: Modifier = Modifier,
     savedLocations: List<SavedLocation>,
     panelState: LocationPanelState,
     onSelect: (SavedLocation) -> Unit,
     onRename: (SavedLocation) -> Unit,
     onDelete: (SavedLocation) -> Unit,
     onToggleExpand: () -> Unit,
+    modifier: Modifier = Modifier,
     dragGestureModifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shadowElevation = 3.dp
+        shadowElevation = AppElevation.floating
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(

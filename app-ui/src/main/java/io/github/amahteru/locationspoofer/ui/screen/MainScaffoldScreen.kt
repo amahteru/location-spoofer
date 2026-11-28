@@ -1,16 +1,14 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import io.github.amahteru.locationspoofer.ui.components.MapCenterPin
-import androidx.annotation.RawRes
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationPanelState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
+import androidx.annotation.RawRes
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddLocationAlt
-import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Settings
@@ -24,15 +22,31 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
+import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.ui.components.MapCamera
-import io.github.amahteru.locationspoofer.ui.components.SubPageOverlay
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.AppMapView
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.ui.components.MapCamera
+import io.github.amahteru.locationspoofer.ui.components.MapCenterPin
+import io.github.amahteru.locationspoofer.ui.components.SubPageOverlay
+import io.github.amahteru.locationspoofer.ui.screen.settings.AboutScreen
+import io.github.amahteru.locationspoofer.ui.screen.settings.BackgroundKeepAliveScreen
+import io.github.amahteru.locationspoofer.ui.screen.settings.EnvTokensScreen
+import io.github.amahteru.locationspoofer.ui.screen.settings.LanguageSettingsScreen
+import io.github.amahteru.locationspoofer.ui.screen.settings.LicensesScreen
+import io.github.amahteru.locationspoofer.ui.screen.settings.MapEngineSettingsScreen
+import io.github.amahteru.locationspoofer.ui.screen.settings.MotionRealismScreen
+import io.github.amahteru.locationspoofer.ui.screen.settings.RootDiagnosticsScreen
+import io.github.amahteru.locationspoofer.ui.screen.settings.SignatureAuthScreen
 import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
+import io.github.amahteru.locationspoofer.ui.screen.tabs.FeaturesTab
+import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
+import io.github.amahteru.locationspoofer.ui.screen.tabs.LocationTab
+import io.github.amahteru.locationspoofer.ui.screen.tabs.RouteTab
+import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationPanelState
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.handleSpoofingIntent
@@ -42,7 +56,7 @@ enum class BottomTab(val icon: ImageVector) {
     Location(Icons.Rounded.MyLocation),
     Route(Icons.Rounded.Route),
     Features(Icons.Rounded.Extension),
-    Info(Icons.Rounded.Settings);
+    Settings(Icons.Rounded.Settings);
 
     @Composable
     fun getLabel(): String {
@@ -50,7 +64,7 @@ enum class BottomTab(val icon: ImageVector) {
             Location -> stringResource(R.string.tab_location)
             Route -> stringResource(R.string.tab_route)
             Features -> stringResource(R.string.tab_features)
-            Info -> stringResource(R.string.tab_info)
+            Settings -> stringResource(R.string.tab_info)
         }
     }
 }
@@ -85,7 +99,7 @@ fun MainScaffoldScreen(
     val currentSelectedTab by rememberUpdatedState(selectedTab)
     val updateViewModel: UpdateViewModel = koinViewModel()
 
-    val updateUiState by updateViewModel.uiState.collectAsState()
+    val updateUiState by updateViewModel.uiState.collectAsStateWithLifecycle()
     var hasAutoCheckedUpdates by remember { mutableStateOf(false) }
     var showStartupUpdateDialog by remember { mutableStateOf(false) }
     val latestBuild = updateUiState.latestBuild
@@ -119,7 +133,7 @@ fun MainScaffoldScreen(
     }
 
     LaunchedEffect(selectedTab, mapController, uiState.mapType) {
-        if (selectedTab == 0) {
+        if (selectedTab == BottomTab.Location.ordinal) {
             mapController?.clear()
             mapController?.setMapType(uiState.mapType)
         }
@@ -146,7 +160,6 @@ fun MainScaffoldScreen(
         if (uiState.isSpoofingActive) locationPanelState = LocationPanelState.COLLAPSED
     }
 
-    val motion = AppMotion
 
     val selectPage: (Int) -> Unit = { index ->
         selectedTab = index.coerceIn(0, pageCount - 1)
@@ -232,22 +245,22 @@ fun MainScaffoldScreen(
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
-                        motion.pageSlideTransition(if (targetState > initialState) 1 else -1)
+                        AppMotion.pageSlideTransition(if (targetState > initialState) 1 else -1)
                     },
                     label = "main_tabs_transition"
                 ) { targetTab ->
                     when (targetTab) {
-                        BottomTab.Location.ordinal -> io.github.amahteru.locationspoofer.ui.screen.tabs.LocationTab(
+                        BottomTab.Location.ordinal -> LocationTab(
                             viewModel = viewModel,
                             uiState = uiState,
                             mapController = mapController,
                             onCollectionRouteSelected = { selectedTab = BottomTab.Route.ordinal },
-                            tabBarHeight = paddingValues.calculateBottomPadding(),
+                            bottomBarHeight = paddingValues.calculateBottomPadding(),
                             panelState = locationPanelState,
                             onPanelStateChange = { locationPanelState = it }
                         )
 
-                        BottomTab.Route.ordinal -> io.github.amahteru.locationspoofer.ui.screen.tabs.RouteTab(
+                        BottomTab.Route.ordinal -> RouteTab(
                             viewModel = viewModel,
                             uiState = uiState,
                             mapController = mapController,
@@ -256,19 +269,19 @@ fun MainScaffoldScreen(
                             onNavigateToLocation = { selectedTab = BottomTab.Location.ordinal }
                         )
 
-                        BottomTab.Features.ordinal -> io.github.amahteru.locationspoofer.ui.screen.tabs.FeaturesTab(
+                        BottomTab.Features.ordinal -> FeaturesTab(
                             viewModel = viewModel,
                             uiState = uiState,
-                            tabBarHeight = paddingValues.calculateBottomPadding(),
+                            bottomBarHeight = paddingValues.calculateBottomPadding(),
                             onNavigateToScanner = { currentSubScreen = MainSubScreen.ScannerMap },
                             onNavigateToManageData = { currentSubScreen = MainSubScreen.ManageData }
                         )
 
-                        BottomTab.Info.ordinal -> io.github.amahteru.locationspoofer.ui.screen.tabs.InfoTab(
+                        BottomTab.Settings.ordinal -> SettingsTab(
                             viewModel = viewModel,
                             uiState = uiState,
                             updateUiState = updateUiState,
-                            tabBarHeight = paddingValues.calculateBottomPadding(),
+                            bottomBarHeight = paddingValues.calculateBottomPadding(),
                             onNavigateToUpdate = { currentSubScreen = MainSubScreen.Update },
                             onNavigateToLanguage = { currentSubScreen = MainSubScreen.LanguageSettings },
                             onNavigateToMapEngine = { currentSubScreen = MainSubScreen.MapEngineSettings },
@@ -291,8 +304,8 @@ fun MainScaffoldScreen(
                 targetState = subScreenToRender,
                 transitionSpec = {
                     when (MainSubScreen.Licenses) {
-                        targetState -> motion.pageSlideTransition(1)
-                        initialState -> motion.pageSlideTransition(-1)
+                        targetState -> AppMotion.pageSlideTransition(1)
+                        initialState -> AppMotion.pageSlideTransition(-1)
                         else -> EnterTransition.None togetherWith ExitTransition.None
                     }
                 },
@@ -314,57 +327,57 @@ fun MainScaffoldScreen(
 
                         MainSubScreen.Update -> UpdateScreen(
                             updateViewModel = updateViewModel,
-                            onBack = { currentSubScreen = MainSubScreen.None }
+                            onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.LanguageSettings -> io.github.amahteru.locationspoofer.ui.screen.settings.LanguageSettingsScreen(
+                        MainSubScreen.LanguageSettings -> LanguageSettingsScreen(
                             viewModel = viewModel,
                             uiState = uiState,
                             onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.MapEngineSettings -> io.github.amahteru.locationspoofer.ui.screen.settings.MapEngineSettingsScreen(
+                        MainSubScreen.MapEngineSettings -> MapEngineSettingsScreen(
                             viewModel = viewModel,
                             uiState = uiState,
                             onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.SignatureAuth -> io.github.amahteru.locationspoofer.ui.screen.settings.SignatureAuthScreen(
+                        MainSubScreen.SignatureAuth -> SignatureAuthScreen(
                             viewModel = viewModel,
                             uiState = uiState,
                             onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.RootDiagnostics -> io.github.amahteru.locationspoofer.ui.screen.settings.RootDiagnosticsScreen(
+                        MainSubScreen.RootDiagnostics -> RootDiagnosticsScreen(
                             viewModel = viewModel,
                             uiState = uiState,
                             onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.MotionRealism -> io.github.amahteru.locationspoofer.ui.screen.settings.MotionRealismScreen(
+                        MainSubScreen.MotionRealism -> MotionRealismScreen(
                             viewModel = viewModel,
                             uiState = uiState,
                             onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.BackgroundKeepAlive -> io.github.amahteru.locationspoofer.ui.screen.settings.BackgroundKeepAliveScreen(
+                        MainSubScreen.BackgroundKeepAlive -> BackgroundKeepAliveScreen(
                             viewModel = viewModel,
                             uiState = uiState,
                             onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.EnvTokens -> io.github.amahteru.locationspoofer.ui.screen.settings.EnvTokensScreen(
+                        MainSubScreen.EnvTokens -> EnvTokensScreen(
                             viewModel = viewModel,
                             uiState = uiState,
                             onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.About -> io.github.amahteru.locationspoofer.ui.screen.settings.AboutScreen(
+                        MainSubScreen.About -> AboutScreen(
                             onOpenLicenses = { currentSubScreen = MainSubScreen.Licenses },
                             onClose = { currentSubScreen = MainSubScreen.None }
                         )
 
-                        MainSubScreen.Licenses -> io.github.amahteru.locationspoofer.ui.screen.settings.LicensesScreen(
+                        MainSubScreen.Licenses -> LicensesScreen(
                             librariesRes = librariesRes,
                             onClose = { currentSubScreen = MainSubScreen.About }
                         )

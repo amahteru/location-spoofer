@@ -7,7 +7,6 @@ import androidx.compose.material.icons.rounded.AppSettingsAlt
 import androidx.compose.material3.Card
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryChargingFull
@@ -30,7 +29,6 @@ fun BackgroundKeepAliveScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
 
-    BackHandler(onBack = onClose)
 
     SubPageScaffold(
         title = stringResource(R.string.background_keep_alive_title),

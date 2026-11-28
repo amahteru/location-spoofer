@@ -17,28 +17,10 @@ import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
-fun EditCellDialog(
+fun EditCellSheet(
     initialItem: EditableCellItem?,
     onDismiss: () -> Unit,
-    onSave: (
-        cellKey: String,
-        type: String,
-        mcc: Int,
-        mnc: Int,
-        tac: Int,
-        ci: Int,
-        pci: Int,
-        lac: Int,
-        cid: Int,
-        psc: Int,
-        nci: Long,
-        networkId: Int,
-        systemId: Int,
-        basestationId: Int,
-        dbm: Int,
-        isRegistered: Boolean,
-        isDesignated: Boolean
-    ) -> Unit
+    onSave: (EditableCellItem) -> Unit
 ) {
     val isEdit = initialItem != null
     var type by remember { mutableStateOf(initialItem?.type?.uppercase() ?: "LTE") }
@@ -176,23 +158,25 @@ fun EditCellDialog(
                 val nci = if (type == "NR") ci.toLong() else 0L
 
                 onSave(
-                    cellKey,
-                    type,
-                    mcc,
-                    mnc,
-                    tac,
-                    ci,
-                    pci,
-                    lac,
-                    cid,
-                    psc,
-                    nci,
-                    0,
-                    0,
-                    0,
-                    dbm,
-                    isRegistered,
-                    isDesignated
+                    EditableCellItem(
+                        cellKey = cellKey,
+                        type = type,
+                        mcc = mcc,
+                        mnc = mnc,
+                        tac = tac,
+                        ci = ci,
+                        pci = pci,
+                        lac = lac,
+                        cid = cid,
+                        psc = psc,
+                        nci = nci,
+                        networkId = 0,
+                        systemId = 0,
+                        basestationId = 0,
+                        dbm = dbm,
+                        isRegistered = isRegistered,
+                        isDesignated = isDesignated
+                    )
                 )
             },
             modifier = Modifier

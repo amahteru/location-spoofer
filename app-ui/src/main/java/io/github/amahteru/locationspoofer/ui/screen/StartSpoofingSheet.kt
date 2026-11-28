@@ -19,7 +19,7 @@ import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
-fun StartSpoofingDialog(
+fun StartSpoofingSheet(
     uiState: AppState,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,

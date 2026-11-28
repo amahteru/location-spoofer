@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +18,7 @@ fun SubPageLayout(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit
 ) {
+    BackHandler(onBack = onBack)
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { AppSnackbar.Host() },

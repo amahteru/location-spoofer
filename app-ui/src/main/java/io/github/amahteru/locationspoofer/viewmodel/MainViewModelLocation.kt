@@ -1,24 +1,26 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
-import io.github.amahteru.locationspoofer.data.db.displayName
-import io.github.amahteru.locationspoofer.data.db.CompleteLocation
-import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import android.content.Context
-import java.util.Locale
 import androidx.lifecycle.viewModelScope
 import com.amap.api.location.AMapLocationClient
 import com.amap.api.location.AMapLocationClientOption
+import io.github.amahteru.locationspoofer.data.db.CompleteLocation
+import io.github.amahteru.locationspoofer.data.db.displayName
+import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
+import io.github.amahteru.locationspoofer.utils.MacVendorHelper
+import java.util.Locale
+import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 private fun oneShotLocationOption() = AMapLocationClientOption().apply {
@@ -42,8 +44,8 @@ internal fun MainViewModel.fetchCurrentLocation(ctx: Context, forceCallback: ((D
                 if (_uiState.value.longitudeInput.isEmpty() || _uiState.value.latitudeInput.isEmpty()) {
                     _uiState.update {
                         it.copy(
-                            latitudeInput = String.format(java.util.Locale.US, "%.6f", loc.latitude),
-                            longitudeInput = String.format(java.util.Locale.US, "%.6f", loc.longitude),
+                            latitudeInput = String.format(Locale.US, "%.6f", loc.latitude),
+                            longitudeInput = String.format(Locale.US, "%.6f", loc.longitude),
                             showCoordinateError = false
                         )
                     }
@@ -77,11 +79,11 @@ private fun MainViewModel.fallbackToNativeLocation(
 
         locationManager.getCurrentLocation(provider, null, ctx.mainExecutor) { location ->
             if (location != null) applyNativeLocation(ctx, location, forceCallback, convertToGcj)
-            else if (forceCallback != null) AppSnackbar.show(ctx.getString(io.github.amahteru.locationspoofer.ui.R.string.location_unavailable), long = true)
+            else if (forceCallback != null) AppSnackbar.show(ctx.getString(R.string.location_unavailable), long = true)
         }
     } catch (e: SecurityException) {
         if (forceCallback != null) {
-            AppSnackbar.show(ctx.getString(io.github.amahteru.locationspoofer.ui.R.string.location_permission_denied), long = true)
+            AppSnackbar.show(ctx.getString(R.string.location_permission_denied), long = true)
         }
     } catch (e: Exception) {
         e.printStackTrace()
@@ -110,8 +112,8 @@ private fun MainViewModel.applyNativeLocation(
     if (_uiState.value.longitudeInput.isEmpty() || _uiState.value.latitudeInput.isEmpty()) {
         _uiState.update {
             it.copy(
-                latitudeInput = String.format(java.util.Locale.US, "%.6f", finalLat),
-                longitudeInput = String.format(java.util.Locale.US, "%.6f", finalLng),
+                latitudeInput = String.format(Locale.US, "%.6f", finalLat),
+                longitudeInput = String.format(Locale.US, "%.6f", finalLng),
                 showCoordinateError = false
             )
         }
@@ -364,7 +366,7 @@ internal suspend fun MainViewModel.fetchMissingEnvironment(lat: Double, lng: Dou
 }
 
 private fun MainViewModel.importRemark(lat: Double, lng: Double): String =
-    String.format(java.util.Locale.US, "%s (%.6f, %.6f)", context.getString(R.string.lat_lng_format_prefix), lat, lng)
+    String.format(Locale.US, "%s (%.6f, %.6f)", context.getString(R.string.lat_lng_format_prefix), lat, lng)
 
 private fun wifiChannelFrequency(channel: Int): Int =
     if (channel <= 14) 2407 + channel * 5 else 5000 + channel * 5
@@ -373,7 +375,7 @@ private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Doubl
     val token = settingsRepository.getWigleApiToken()
     if (token.isBlank()) return false
 
-    val wgs84 = io.github.amahteru.locationspoofer.utils.CoordinateUtils.gcj02ToWgs84(lat, lng)
+    val wgs84 = CoordinateUtils.gcj02ToWgs84(lat, lng)
     return try {
         val nearbyArr = org.json.JSONArray(wifiRepository.fetchWifiData(wgs84.lat, wgs84.lng, token))
         if (nearbyArr.length() == 0) return false
@@ -386,7 +388,7 @@ private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Doubl
             formattedNearby.put(org.json.JSONObject().apply {
                 put("bssid", bssid)
                 put("ssid", ap.getString("ssid"))
-                put("vendor", io.github.amahteru.locationspoofer.utils.MacVendorHelper.getVendor(bssid))
+                put("vendor", MacVendorHelper.getVendor(bssid))
                 put("level", -50 - (i * 2))
                 put("capabilities", "[WPA2-PSK-CCMP][ESS]")
                 put("frequency", wifiChannelFrequency(channel))
@@ -418,7 +420,7 @@ private suspend fun MainViewModel.fetchCellFromOpenCellIdSync(lat: Double, lng: 
     val token = settingsRepository.getOpencellidApiToken()
     if (token.isBlank()) return false
 
-    val wgs84 = io.github.amahteru.locationspoofer.utils.CoordinateUtils.gcj02ToWgs84(lat, lng)
+    val wgs84 = CoordinateUtils.gcj02ToWgs84(lat, lng)
     return try {
         val cellsArray = org.json.JSONArray(opencellidClient.fetchCellData(wgs84.lat, wgs84.lng, token))
         val formattedCells = normalizeCellArrayForStorage(cellsArray)

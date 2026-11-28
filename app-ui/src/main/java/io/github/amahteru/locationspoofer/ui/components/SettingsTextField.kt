@@ -23,7 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.ui.R
 
 @Composable
-fun ModernSettingsInput(
+fun SettingsTextField(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,

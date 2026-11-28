@@ -22,11 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.AppRootTopBar
+import io.github.amahteru.locationspoofer.ui.components.AppTopBar
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
@@ -38,11 +37,11 @@ import io.github.amahteru.locationspoofer.viewmodel.UpdateUiState
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
 
 @Composable
-fun InfoTab(
+fun SettingsTab(
     viewModel: MainViewModel,
     uiState: AppState,
     updateUiState: UpdateUiState? = null,
-    tabBarHeight: Dp = 90.dp,
+    bottomBarHeight: Dp,
     onNavigateToUpdate: () -> Unit = {},
     onNavigateToLanguage: () -> Unit = {},
     onNavigateToMapEngine: () -> Unit = {},
@@ -129,13 +128,13 @@ fun InfoTab(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
     ) {
-        AppRootTopBar(title = stringResource(R.string.tab_info))
+        AppTopBar(title = stringResource(R.string.tab_info))
 
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = AppSpacing.lg),
-            contentPadding = PaddingValues(bottom = tabBarHeight + AppSpacing.xl),
+            contentPadding = PaddingValues(bottom = bottomBarHeight + AppSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
         ) {
             if (newVersionName != null) {

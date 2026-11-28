@@ -1,17 +1,28 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
 import androidx.lifecycle.viewModelScope
+import io.github.amahteru.locationspoofer.data.db.BluetoothDevice
+import io.github.amahteru.locationspoofer.data.db.CellDevice
+import io.github.amahteru.locationspoofer.data.db.ExportedApiKeys
+import io.github.amahteru.locationspoofer.data.db.ExportedSettings
+import io.github.amahteru.locationspoofer.data.db.LocationBluetooth
+import io.github.amahteru.locationspoofer.data.db.LocationCell
+import io.github.amahteru.locationspoofer.data.db.LocationConnectedWifi
 import io.github.amahteru.locationspoofer.data.db.LocationRecord
+import io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage
+import io.github.amahteru.locationspoofer.data.db.LocationWifi
+import io.github.amahteru.locationspoofer.data.db.WifiDevice
+import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.data.model.ImportExportCounts
 import io.github.amahteru.locationspoofer.data.model.ImportExportSelection
-import io.github.amahteru.locationspoofer.data.model.AppMapType
-import io.github.amahteru.locationspoofer.data.model.isAt
 import io.github.amahteru.locationspoofer.data.model.MapEngine
+import io.github.amahteru.locationspoofer.data.model.isAt
+import io.github.amahteru.locationspoofer.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 
 internal suspend fun MainViewModel.saveEnvironmentData(
     lat: Double,
@@ -32,7 +43,7 @@ internal suspend fun MainViewModel.saveEnvironmentData(
             existingLocation.id
         } else {
             environmentDao.insertLocation(
-                io.github.amahteru.locationspoofer.data.db.LocationRecord(
+                LocationRecord(
                     lat = lat,
                     lng = lng,
                     placeName = placeName,
@@ -45,7 +56,7 @@ internal suspend fun MainViewModel.saveEnvironmentData(
             val wifiObj = org.json.JSONObject(wifiJson)
             val conn = wifiObj.optJSONObject("connectedWifi")
             if (wifiObj.optBoolean("isConnected", false) && conn != null) {
-                val connWifi = io.github.amahteru.locationspoofer.data.db.LocationConnectedWifi(
+                val connWifi = LocationConnectedWifi(
                     locationId = locId,
                     bssid = conn.optString("bssid"),
                     ssid = conn.optString("ssid"),
@@ -68,7 +79,7 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                     val bssid = obj.optString("bssid")
                     if (bssid.isEmpty()) continue
                     environmentDao.insertWifiDevice(
-                        io.github.amahteru.locationspoofer.data.db.WifiDevice(
+                        WifiDevice(
                             bssid = bssid,
                             ssid = obj.optString("ssid", ""),
                             frequency = obj.optInt("frequency", 0),
@@ -77,7 +88,7 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                         )
                     )
                     environmentDao.insertLocationWifi(
-                        io.github.amahteru.locationspoofer.data.db.LocationWifi(
+                        LocationWifi(
                             locationId = locId,
                             bssid = bssid,
                             level = obj.optInt("level", 0)
@@ -137,7 +148,7 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                         default = 0
                     )
                 }_${tac}_${ci}_${cid}_${basestationId}_${nci}_${pci}"
-                val device = io.github.amahteru.locationspoofer.data.db.CellDevice(
+                val device = CellDevice(
                     cellKey = cellKey, type = type,
                     mcc = positiveCellInt(obj, "mcc", default = 460),
                     mnc = positiveCellInt(obj, "mnc", "net", default = 0),
@@ -152,7 +163,7 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                 )
                 environmentDao.insertCellDevice(device)
                 environmentDao.insertLocationCell(
-                    io.github.amahteru.locationspoofer.data.db.LocationCell(
+                    LocationCell(
                         locId,
                         cellKey,
                         cellSignalDbm(obj, i),
@@ -170,14 +181,14 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                 val address = obj.optString("address")
                 if (address.isEmpty()) continue
                 environmentDao.insertBluetoothDevice(
-                    io.github.amahteru.locationspoofer.data.db.BluetoothDevice(
+                    BluetoothDevice(
                         address,
                         obj.optString("name", ""),
                         obj.optString("scanRecordHex", "")
                     )
                 )
                 environmentDao.insertLocationBluetooth(
-                    io.github.amahteru.locationspoofer.data.db.LocationBluetooth(
+                    LocationBluetooth(
                         locId,
                         address,
                         obj.optInt("rssi", -60)
@@ -225,7 +236,7 @@ internal fun MainViewModel.exportEnvironmentData(
             val savedLocations = if (selection.savedLocations) settingsRepository.getSavedLocations() else emptyList()
             val savedRoutes = if (selection.savedRoutes) locationRepository.getAllSavedRoutesList() else emptyList()
             val settings = if (selection.settings) {
-                io.github.amahteru.locationspoofer.data.db.ExportedSettings(
+                ExportedSettings(
                     mockWifi = settingsRepository.mockWifi,
                     mockCell = settingsRepository.mockCell,
                     mockBluetooth = settingsRepository.mockBluetooth,
@@ -238,7 +249,7 @@ internal fun MainViewModel.exportEnvironmentData(
                 )
             } else null
             val apiKeys = if (selection.apiKeys) {
-                io.github.amahteru.locationspoofer.data.db.ExportedApiKeys(
+                ExportedApiKeys(
                     amapApiKey = settingsRepository.getAmapApiKey(),
                     baiduApiKey = settingsRepository.getBaiduApiKey(),
                     googleApiKey = settingsRepository.getGoogleApiKey(),
@@ -247,7 +258,7 @@ internal fun MainViewModel.exportEnvironmentData(
                 )
             } else null
 
-            val dataPackage = io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage(
+            val dataPackage = LocationSpooferDataPackage(
                 exportTimestamp = System.currentTimeMillis(),
                 locations = locations,
                 collectionRoutes = collectionRoutes,
@@ -286,14 +297,14 @@ internal fun MainViewModel.exportEnvironmentData(
 
 internal fun MainViewModel.importEnvironmentData(uri: android.net.Uri, onComplete: (Int) -> Unit) {
     parseImportPackage(uri) { pkg ->
-        if (pkg == null) onComplete(io.github.amahteru.locationspoofer.ui.R.string.import_parse_failed)
+        if (pkg == null) onComplete(R.string.import_parse_failed)
         else applyImportPackage(pkg, ImportExportSelection(), onComplete)
     }
 }
 
 internal fun MainViewModel.parseImportPackage(
     uri: android.net.Uri,
-    onParsed: (io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage?) -> Unit
+    onParsed: (LocationSpooferDataPackage?) -> Unit
 ) {
     viewModelScope.launch(Dispatchers.IO) {
         val parsed = try {
@@ -308,7 +319,7 @@ internal fun MainViewModel.parseImportPackage(
 
 private fun MainViewModel.parseImportPackageInternal(
     uri: android.net.Uri
-): io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage? {
+): LocationSpooferDataPackage? {
     val jsonStr = context.contentResolver.openInputStream(uri)?.use { inputStream ->
         inputStream.bufferedReader().use { it.readText() }
     } ?: return null
@@ -320,11 +331,11 @@ private fun MainViewModel.parseImportPackageInternal(
         encodeDefaults = true
     }
 
-    return json.decodeFromString<io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage>(jsonStr)
+    return json.decodeFromString<LocationSpooferDataPackage>(jsonStr)
 }
 
 internal fun MainViewModel.applyImportPackage(
-    pkg: io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage,
+    pkg: LocationSpooferDataPackage,
     selection: ImportExportSelection,
     onComplete: (Int) -> Unit
 ) {
@@ -416,11 +427,11 @@ internal fun MainViewModel.applyImportPackage(
             }
 
             launch(Dispatchers.Main) {
-                onComplete(io.github.amahteru.locationspoofer.ui.R.string.import_merge_success)
+                onComplete(R.string.import_merge_success)
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            launch(Dispatchers.Main) { onComplete(io.github.amahteru.locationspoofer.ui.R.string.import_failed) }
+            launch(Dispatchers.Main) { onComplete(R.string.import_failed) }
         }
     }
 }

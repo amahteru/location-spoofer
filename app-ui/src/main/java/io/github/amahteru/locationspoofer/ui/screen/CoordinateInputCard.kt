@@ -14,18 +14,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
+import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
-import io.github.amahteru.locationspoofer.viewmodel.clearPinnedCollectedLocation
-import io.github.amahteru.locationspoofer.viewmodel.removeSavedLocation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun CoordinateInputCard(
-    viewModel: MainViewModel,
     uiState: AppState,
     onSaveClick: () -> Unit,
-    onCustomClick: () -> Unit
+    onCustomClick: () -> Unit,
+    onRemoveSavedLocation: (SavedLocation) -> Unit,
+    onClearPinnedLocation: () -> Unit
 ) {
     val favorite = remember(uiState.savedLocations, uiState.latitudeInput, uiState.longitudeInput) {
         val lat = uiState.latitudeInput.toDoubleOrNull()
@@ -53,7 +52,7 @@ fun CoordinateInputCard(
                 )
             }
             IconButton(
-                onClick = { if (favorite != null) viewModel.removeSavedLocation(favorite) else onSaveClick() }
+                onClick = { if (favorite != null) onRemoveSavedLocation(favorite) else onSaveClick() }
             ) {
                 Icon(
                     if (favorite != null) Icons.Rounded.Star else Icons.Rounded.StarBorder,
@@ -86,7 +85,7 @@ fun CoordinateInputCard(
                 Spacer(Modifier.height(AppSpacing.md))
                 InputChip(
                     selected = true,
-                    onClick = { viewModel.clearPinnedCollectedLocation() },
+                    onClick = onClearPinnedLocation,
                     label = {
                         Text(
                             text = stringResource(
@@ -115,7 +114,7 @@ fun CoordinateInputCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Rounded.ErrorOutline,
-                        null,
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(14.dp)
                     )

@@ -20,7 +20,7 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MapTypeDialog(
+fun MapTypeSheet(
     currentMapType: AppMapType,
     onMapTypeSelected: (AppMapType) -> Unit,
     currentMapEngine: MapEngine,
@@ -54,7 +54,7 @@ fun MapTypeDialog(
                     selected = currentMapType == type,
                     onClick = { onMapTypeSelected(type) },
                     shape = SegmentedButtonDefaults.itemShape(index, mapTypes.size),
-                    icon = { SegmentedButtonDefaults.Icon(active = currentMapType == type) { Icon(icon, null, Modifier.size(18.dp)) } }
+                    icon = { SegmentedButtonDefaults.Icon(active = currentMapType == type) { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) } }
                 ) {
                     Text(stringResource(label), maxLines = 1)
                 }

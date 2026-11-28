@@ -31,15 +31,15 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModernEditDataDialog(
+fun EditLocationDataDialog(
     item: CompleteLocation,
     onDismiss: () -> Unit,
     onSave: (lat: Double, lng: Double, placeName: String, remark: String, selectedWifiBssid: String?, selectedBluetoothAddress: String?, selectedCellKey: String?) -> Unit,
-    onSaveWifi: (bssid: String, ssid: String, frequency: Int, level: Int, capabilities: String, vendor: String, isConnected: Boolean, isDesignated: Boolean) -> Unit,
+    onSaveWifi: (EditableWifiItem) -> Unit,
     onDeleteWifi: (bssid: String) -> Unit,
-    onSaveCell: (cellKey: String, type: String, mcc: Int, mnc: Int, tac: Int, ci: Int, pci: Int, lac: Int, cid: Int, psc: Int, nci: Long, networkId: Int, systemId: Int, basestationId: Int, dbm: Int, isRegistered: Boolean, isDesignated: Boolean) -> Unit,
+    onSaveCell: (EditableCellItem) -> Unit,
     onDeleteCell: (cellKey: String) -> Unit,
-    onSaveBluetooth: (address: String, name: String, scanRecordHex: String, rssi: Int, isDesignated: Boolean) -> Unit,
+    onSaveBluetooth: (EditableBluetoothItem) -> Unit,
     onDeleteBluetooth: (address: String) -> Unit
 ) {
     var latText by remember(item.location.id) {
@@ -371,16 +371,16 @@ fun ModernEditDataDialog(
     }
 
     if (wifiBeingEdited != null || isNewWifiDialog) {
-        EditWifiDialog(
+        EditWifiSheet(
             initialItem = wifiBeingEdited,
             onDismiss = {
                 wifiBeingEdited = null
                 isNewWifiDialog = false
             },
-            onSave = { bssid, ssid, frequency, level, capabilities, vendor, isConnected, isDesignated ->
-                onSaveWifi(bssid, ssid, frequency, level, capabilities, vendor, isConnected, isDesignated)
-                if (isDesignated) {
-                    selectedWifiBssid = bssid
+            onSave = { wifi ->
+                onSaveWifi(wifi)
+                if (wifi.isDesignated) {
+                    selectedWifiBssid = wifi.bssid
                 }
                 wifiBeingEdited = null
                 isNewWifiDialog = false
@@ -388,8 +388,7 @@ fun ModernEditDataDialog(
         )
     }
 
-    if (wifiToDelete != null) {
-        val targetBssid = wifiToDelete!!
+    wifiToDelete?.let { targetBssid ->
         ManageDeleteConfirmDialog(
             message = stringResource(R.string.delete_wifi_confirm, targetBssid),
             onDismiss = { wifiToDelete = null },
@@ -404,16 +403,16 @@ fun ModernEditDataDialog(
     }
 
     if (cellBeingEdited != null || isNewCellDialog) {
-        EditCellDialog(
+        EditCellSheet(
             initialItem = cellBeingEdited,
             onDismiss = {
                 cellBeingEdited = null
                 isNewCellDialog = false
             },
-            onSave = { cellKey, type, mcc, mnc, tac, ci, pci, lac, cid, psc, nci, networkId, systemId, basestationId, dbm, isRegistered, isDesignated ->
-                onSaveCell(cellKey, type, mcc, mnc, tac, ci, pci, lac, cid, psc, nci, networkId, systemId, basestationId, dbm, isRegistered, isDesignated)
-                if (isDesignated) {
-                    selectedCellKey = cellKey
+            onSave = { cell ->
+                onSaveCell(cell)
+                if (cell.isDesignated) {
+                    selectedCellKey = cell.cellKey
                 }
                 cellBeingEdited = null
                 isNewCellDialog = false
@@ -421,8 +420,7 @@ fun ModernEditDataDialog(
         )
     }
 
-    if (cellToDelete != null) {
-        val targetCellKey = cellToDelete!!
+    cellToDelete?.let { targetCellKey ->
         ManageDeleteConfirmDialog(
             message = stringResource(R.string.delete_cell_confirm, targetCellKey),
             onDismiss = { cellToDelete = null },
@@ -437,16 +435,16 @@ fun ModernEditDataDialog(
     }
 
     if (btBeingEdited != null || isNewBtDialog) {
-        EditBluetoothDialog(
+        EditBluetoothSheet(
             initialItem = btBeingEdited,
             onDismiss = {
                 btBeingEdited = null
                 isNewBtDialog = false
             },
-            onSave = { address, name, scanRecordHex, rssi, isDesignated ->
-                onSaveBluetooth(address, name, scanRecordHex, rssi, isDesignated)
-                if (isDesignated) {
-                    selectedBluetoothAddress = address
+            onSave = { bt ->
+                onSaveBluetooth(bt)
+                if (bt.isDesignated) {
+                    selectedBluetoothAddress = bt.address
                 }
                 btBeingEdited = null
                 isNewBtDialog = false
@@ -454,8 +452,7 @@ fun ModernEditDataDialog(
         )
     }
 
-    if (btToDelete != null) {
-        val targetAddress = btToDelete!!
+    btToDelete?.let { targetAddress ->
         ManageDeleteConfirmDialog(
             message = stringResource(R.string.delete_bt_confirm, targetAddress),
             onDismiss = { btToDelete = null },

@@ -30,7 +30,7 @@ import java.util.Locale
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
-fun RouteConfigDialog(
+fun RouteConfigSheet(
     uiState: AppState,
     onDismiss: () -> Unit,
     onStartRoute: () -> Unit,
@@ -71,7 +71,7 @@ fun RouteConfigDialog(
                         selected = uiState.routeRunMode == mode,
                         onClick = { onRunModeChange(mode) },
                         shape = SegmentedButtonDefaults.itemShape(index, runModes.size),
-                        icon = { SegmentedButtonDefaults.Icon(active = uiState.routeRunMode == mode) { Icon(icon, null, Modifier.size(18.dp)) } }
+                        icon = { SegmentedButtonDefaults.Icon(active = uiState.routeRunMode == mode) { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) } }
                     ) {
                         Text(stringResource(label), maxLines = 1)
                     }
@@ -238,7 +238,7 @@ fun RouteConfigDialog(
                 .padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = AppSpacing.lg)
                 .height(AppSpacing.actionButtonHeight)
         ) {
-            Icon(Icons.Rounded.PlayArrow, null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
             Text(stringResource(R.string.start_route_simulation))
         }

@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.MapControlButton
@@ -31,12 +32,13 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
 import io.github.amahteru.locationspoofer.ui.components.MapCamera
 import io.github.amahteru.locationspoofer.ui.components.AppMapView
-import io.github.amahteru.locationspoofer.ui.components.MapTypeDialog
+import io.github.amahteru.locationspoofer.ui.components.MapTypeSheet
 import io.github.amahteru.locationspoofer.ui.components.MapCoverageHelper
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.fetchCurrentLocation
 import io.github.amahteru.locationspoofer.viewmodel.setMapEngine
 import io.github.amahteru.locationspoofer.viewmodel.setMapType
+import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -50,8 +52,8 @@ fun ScannerMapScreen(
     val context = LocalContext.current
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
     var showMapTypeDialog by remember { mutableStateOf(false) }
-    val environmentLocations by viewModel.environmentLocations.collectAsState()
-    val collectionRoutes by viewModel.collectionRoutes.collectAsState()
+    val environmentLocations by viewModel.environmentLocations.collectAsStateWithLifecycle()
+    val collectionRoutes by viewModel.collectionRoutes.collectAsStateWithLifecycle()
     val locations = remember(environmentLocations) { environmentLocations.map { it.location }.filter { it.collectionRouteId == null } }
 
     LaunchedEffect(Unit) {
@@ -118,7 +120,7 @@ fun ScannerMapScreen(
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = 3.dp
+                shadowElevation = AppElevation.floating
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm),
@@ -161,7 +163,7 @@ fun ScannerMapScreen(
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = 3.dp
+                shadowElevation = AppElevation.floating
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.md),
@@ -225,7 +227,7 @@ fun ScannerMapScreen(
     }
 
     if (showMapTypeDialog) {
-        MapTypeDialog(
+        MapTypeSheet(
             currentMapType = uiState.mapType,
             onMapTypeSelected = { viewModel.setMapType(it) },
             currentMapEngine = uiState.mapEngine,

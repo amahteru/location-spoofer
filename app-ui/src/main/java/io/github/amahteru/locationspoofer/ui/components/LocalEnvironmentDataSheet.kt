@@ -1,12 +1,9 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import io.github.amahteru.locationspoofer.data.model.isAt
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedContent
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import io.github.amahteru.locationspoofer.ui.theme.animateListItem
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,15 +15,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.data.db.CompleteCollectionRoute
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.data.model.SavedRoute
+import io.github.amahteru.locationspoofer.data.model.isAt
 import io.github.amahteru.locationspoofer.data.model.routePoints
+import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 
 @Composable
-fun LocalEnvironmentDataDialog(
+fun LocalEnvironmentDataSheet(
     dataList: List<CompleteLocation>,
     isLoading: Boolean,
     savedLocations: List<SavedLocation>,
@@ -34,10 +35,10 @@ fun LocalEnvironmentDataDialog(
     onFavorite: (item: CompleteLocation) -> Unit,
     onImportClick: () -> Unit,
     onDismiss: () -> Unit,
-    collectionRoutes: List<io.github.amahteru.locationspoofer.data.db.CompleteCollectionRoute> = emptyList(),
-    onSelectRoute: (io.github.amahteru.locationspoofer.data.db.CompleteCollectionRoute) -> Unit = {},
+    collectionRoutes: List<CompleteCollectionRoute> = emptyList(),
+    onSelectRoute: (CompleteCollectionRoute) -> Unit = {},
     savedRoutes: List<SavedRoute> = emptyList(),
-    onFavoriteRoute: (io.github.amahteru.locationspoofer.data.db.CompleteCollectionRoute) -> Unit = {}
+    onFavoriteRoute: (CompleteCollectionRoute) -> Unit = {}
 ) {
     var searchQuery by remember { mutableStateOf("") }
 
@@ -117,7 +118,7 @@ fun LocalEnvironmentDataDialog(
                             onClick = onImportClick,
                             contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                         ) {
-                            Icon(Icons.Rounded.FolderOpen, null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                            Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                             Text(stringResource(R.string.import_external_data_json))
                         }

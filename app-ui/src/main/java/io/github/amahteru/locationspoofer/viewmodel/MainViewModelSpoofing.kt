@@ -1,28 +1,37 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
-import io.github.amahteru.locationspoofer.data.model.simulatedWifi
-import io.github.amahteru.locationspoofer.data.model.simulatedCell
-import io.github.amahteru.locationspoofer.data.model.simulatedBluetooth
-import io.github.amahteru.locationspoofer.data.model.CollectionIssue
-import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
+import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
+import io.github.amahteru.locationspoofer.data.db.CompleteLocation
+import io.github.amahteru.locationspoofer.data.model.CollectionIssue
+import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
+import io.github.amahteru.locationspoofer.data.model.RoutePoint
+import io.github.amahteru.locationspoofer.data.model.simulatedBluetooth
+import io.github.amahteru.locationspoofer.data.model.simulatedCell
+import io.github.amahteru.locationspoofer.data.model.simulatedWifi
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
+import io.github.amahteru.locationspoofer.utils.PolylineCoverage
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
 
 internal fun MainViewModel.startSpoofing() {
     val state = _uiState.value
 
     if (state.isContinuousScanning || state.isStoppingCollection) {
-        AppSnackbar.show(context.getString(io.github.amahteru.locationspoofer.ui.R.string.disable_continuous_scan_first))
+        AppSnackbar.show(context.getString(R.string.disable_continuous_scan_first))
         return
     }
 
@@ -185,7 +194,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
     }
     locationRepository.startCollectionService(context)
     continuousScanJob = viewModelScope.launch(Dispatchers.IO) {
-        val saved = linkedMapOf<Long, io.github.amahteru.locationspoofer.data.db.CompleteLocation>()
+        val saved = linkedMapOf<Long, CompleteLocation>()
         var routeId: Long? = null
         var cycleStart = android.os.SystemClock.elapsedRealtime()
         try {
@@ -197,9 +206,9 @@ internal fun MainViewModel.toggleContinuousScanning() {
                 cycleStart = now
                 val realLoc = fetchRealLocationSilent(context)
                 val insideRoute = !state.isRouteCollection || (realLoc != null &&
-                    io.github.amahteru.locationspoofer.utils.PolylineCoverage.distanceMeters(
-                        io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng(realLoc.first, realLoc.second),
-                        state.collectionRoutePoints.map { io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng(it.lat, it.lng) }
+                    PolylineCoverage.distanceMeters(
+                        CoordinateUtils.LatLng(realLoc.first, realLoc.second),
+                        state.collectionRoutePoints.map { CoordinateUtils.LatLng(it.lat, it.lng) }
                     ) <= EnvironmentResolver.COVERAGE_RADIUS_M)
                 _uiState.update {
                     it.copy(collectionIssue = when {
@@ -214,11 +223,11 @@ internal fun MainViewModel.toggleContinuousScanning() {
                     withContext(NonCancellable) {
                         if (state.isRouteCollection && routeId == null) {
                             routeId = environmentDao.insertCollectionRoute(
-                                io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord(
+                                CollectionRouteRecord(
                                     name = context.getString(R.string.collection_route_default_name,
-                                        java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date())),
+                                        SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())),
                                     pointsJson = kotlinx.serialization.json.Json.encodeToString(
-                                        kotlinx.serialization.builtins.ListSerializer(io.github.amahteru.locationspoofer.data.model.RoutePoint.serializer()),
+                                        ListSerializer(RoutePoint.serializer()),
                                         state.collectionRoutePoints),
                                     halfWidthM = EnvironmentResolver.COVERAGE_RADIUS_M
                                 )
