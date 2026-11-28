@@ -373,8 +373,6 @@
 
     <string name="collection_point_mode">点位采集</string>
     <string name="collection_route_mode">路线采集</string>
-    <string name="collection_route_draw_hint">移动地图对准路线并添加路点，两侧各覆盖 50 米</string>
-    <string name="collection_route_collect_hint">沿路线移动采集，仅保存距路线 50 米内的样本</string>
     <string name="collection_route_add_point">添加路点</string>
     <string name="collection_route_done">完成</string>
     <string name="collection_route_edit_drawing">编辑路线</string>

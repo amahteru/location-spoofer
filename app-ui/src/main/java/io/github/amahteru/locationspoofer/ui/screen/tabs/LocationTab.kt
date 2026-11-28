@@ -107,32 +107,31 @@ fun LocationTab(
             }
         )
 
-        MapControlColumn(anchorTop = panelSearchTop, containerBottom = tabBottom) {
-            MapControlGroup {
-                MapControlGroupItem(
-                    icon = Icons.Rounded.Layers,
-                    contentDescription = stringResource(R.string.map_layers),
-                    onClick = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(true)) }
-                )
-                MapControlGroupItem(
-                    icon = Icons.Rounded.Star,
-                    contentDescription = stringResource(R.string.saved_locations),
-                    onClick = { onIntent(SpoofingIntent.SetSavedLocationsVisible(true)) }
-                )
-                MapControlGroupItem(
-                    icon = Icons.Rounded.Storage,
-                    contentDescription = stringResource(R.string.local_collected_datasource),
-                    onClick = { showLocalDataDialog = true }
-                )
-            }
-            MapControlButton(
-                icon = Icons.Rounded.MyLocation,
-                contentDescription = stringResource(R.string.current_location),
-                onClick = {
-                    viewModel.fetchCurrentLocation(context) { lat, lng ->
-                        mapController?.focusOn(lat, lng)
-                    }
+        MapControlToolbar(
+            anchorTop = panelSearchTop,
+            containerBottom = tabBottom,
+            fabIcon = Icons.Rounded.MyLocation,
+            fabContentDescription = stringResource(R.string.current_location),
+            onFabClick = {
+                viewModel.fetchCurrentLocation(context) { lat, lng ->
+                    mapController?.focusOn(lat, lng)
                 }
+            }
+        ) {
+            MapControlGroupItem(
+                icon = Icons.Rounded.Layers,
+                contentDescription = stringResource(R.string.map_layers),
+                onClick = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(true)) }
+            )
+            MapControlGroupItem(
+                icon = Icons.Rounded.Star,
+                contentDescription = stringResource(R.string.saved_locations),
+                onClick = { onIntent(SpoofingIntent.SetSavedLocationsVisible(true)) }
+            )
+            MapControlGroupItem(
+                icon = Icons.Rounded.Storage,
+                contentDescription = stringResource(R.string.local_collected_datasource),
+                onClick = { showLocalDataDialog = true }
             )
         }
     }

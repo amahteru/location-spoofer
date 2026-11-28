@@ -18,7 +18,6 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.SectionHeader
-import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.util.*
 
@@ -34,12 +33,7 @@ fun SavedLocationsCard(
     dragGestureModifier: Modifier = Modifier
 ) {
     val motionScheme = MaterialTheme.motionScheme
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shadowElevation = AppElevation.floating
-    ) {
+    ElevatedCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier

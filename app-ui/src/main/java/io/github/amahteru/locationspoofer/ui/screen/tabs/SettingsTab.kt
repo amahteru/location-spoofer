@@ -21,7 +21,6 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppTopBar
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
 import io.github.amahteru.locationspoofer.ui.screen.UpdateCheckCard
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -144,7 +143,7 @@ fun SettingsTab(
                     SectionTitle(group.title)
                 }
                 item {
-                    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+                    Card(modifier = Modifier.fillMaxWidth()) {
                         group.entries.forEach { entry ->
                             NavigationListItem(
                                 icon = entry.icon,

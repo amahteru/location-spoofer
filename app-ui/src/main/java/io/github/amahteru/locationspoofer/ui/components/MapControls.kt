@@ -11,32 +11,6 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import kotlin.math.roundToInt
 
 @Composable
-fun MapControlButton(
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit
-) {
-    SmallFloatingActionButton(
-        onClick = onClick,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        contentColor = MaterialTheme.colorScheme.primary,
-        elevation = FloatingActionButtonDefaults.loweredElevation()
-    ) {
-        Icon(icon, contentDescription = contentDescription)
-    }
-}
-
-@Composable
-fun MapControlGroup(
-    content: @Composable ColumnScope.() -> Unit
-) {
-    VerticalFloatingToolbar(
-        expanded = true,
-        content = content
-    )
-}
-
-@Composable
 fun MapControlGroupItem(
     icon: ImageVector,
     contentDescription: String,
@@ -51,18 +25,26 @@ fun MapControlGroupItem(
 }
 
 @Composable
-fun BoxScope.MapControlColumn(
+fun BoxScope.MapControlToolbar(
     anchorTop: Float,
     containerBottom: Float,
+    fabIcon: ImageVector,
+    fabContentDescription: String,
+    onFabClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Column(
+    VerticalFloatingToolbar(
+        expanded = true,
+        floatingActionButton = {
+            FloatingToolbarDefaults.StandardFloatingActionButton(onClick = onFabClick) {
+                Icon(fabIcon, contentDescription = fabContentDescription)
+            }
+        },
+        floatingActionButtonPosition = FloatingToolbarVerticalFabPosition.Bottom,
         modifier = Modifier
             .align(Alignment.BottomEnd)
             .padding(end = AppSpacing.lg, bottom = AppSpacing.lg)
             .offset { IntOffset(0, (anchorTop - containerBottom).roundToInt()) },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
         content = content
     )
 }

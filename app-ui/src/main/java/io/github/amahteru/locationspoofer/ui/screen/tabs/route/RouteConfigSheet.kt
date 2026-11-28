@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.route
 
+import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,6 +50,7 @@ fun RouteConfigSheet(
     onAltitudeVariationChange: (Int) -> Unit = {},
     onSatelliteCountChange: (String) -> Unit = {}
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     AppBottomSheet(
         title = stringResource(R.string.route_sim_settings),
         onDismiss = onDismiss,
@@ -129,49 +131,62 @@ fun RouteConfigSheet(
                 )
             }
 
-            if (uiState.routeSimMode == SimMode.CUSTOM) {
-                val paceSec = if (speedSliderState.value > 0.2f) (1000.0 / speedSliderState.value).toInt() else 0
-                val paceStr = if (paceSec in 60..3599) "${paceSec / 60}'${String.format(Locale.US, "%02d", paceSec % 60)}\"/km" else "--"
+            AnimatedVisibility(
+                visible = uiState.routeSimMode == SimMode.CUSTOM,
+                enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec())
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+                    val paceSec = if (speedSliderState.value > 0.2f) (1000.0 / speedSliderState.value).toInt() else 0
+                    val paceStr = if (paceSec in 60..3599) "${paceSec / 60}'${String.format(Locale.US, "%02d", paceSec % 60)}\"/km" else "--"
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        stringResource(R.string.pace_format, paceStr),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        "${String.format(Locale.US, "%.1f", speedSliderState.value * 3.6)} km/h",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Slider(
-                    state = speedSliderState,
-                    onValueChange = {
-                        speedSliderState.value = it
-                        onCustomSpeedChange(it.toDouble())
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            stringResource(R.string.pace_format, paceStr),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            "${String.format(Locale.US, "%.1f", speedSliderState.value * 3.6)} km/h",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
-                ) {
-                    listOf(-1.0f, -0.2f, 0.2f, 1.0f).forEach { step ->
-                        OutlinedButton(
-                            onClick = {
-                                val newVal = (speedSliderState.value + step).coerceIn(0.2f, 45.0f)
-                                speedSliderState.value = newVal
-                                onCustomSpeedChange(newVal.toDouble())
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                            contentPadding = PaddingValues(horizontal = AppSpacing.xs),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(if (step > 0) "+$step" else "$step", maxLines = 1)
+                    Slider(
+                        state = speedSliderState,
+                        onValueChange = {
+                            speedSliderState.value = it
+                            onCustomSpeedChange(it.toDouble())
+                        }
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                    ) {
+                        val stepSize = ButtonDefaults.ExtraSmallContainerHeight
+                        listOf(-1.0f, -0.2f, 0.2f, 1.0f).forEach { step ->
+                            OutlinedButton(
+                                onClick = {
+                                    val newVal = (speedSliderState.value + step).coerceIn(0.2f, 45.0f)
+                                    speedSliderState.value = newVal
+                                    onCustomSpeedChange(newVal.toDouble())
+                                },
+                                shapes = ButtonDefaults.shapesFor(stepSize),
+                                contentPadding = ButtonDefaults.contentPaddingFor(stepSize),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(stepSize)
+                            ) {
+                                Text(
+                                    if (step > 0) "+$step" else "$step",
+                                    style = ButtonDefaults.textStyleFor(stepSize),
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }

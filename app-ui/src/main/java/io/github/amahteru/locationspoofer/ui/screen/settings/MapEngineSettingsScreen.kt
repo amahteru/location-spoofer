@@ -34,7 +34,7 @@ fun MapEngineSettingsScreen(
         onBack = onClose
     ) {
         SectionTitle(stringResource(R.string.current_engine))
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(AppSpacing.lg)) {
                 val engines = listOf(
                     MapEngine.AUTO to stringResource(R.string.engine_auto_short),
@@ -97,7 +97,7 @@ fun MapEngineSettingsScreen(
             Text(stringResource(R.string.save))
         }
 
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             SwitchListItem(
                 title = stringResource(R.string.keep_last_map_position_title),
                 summary = stringResource(R.string.keep_last_map_position_desc),

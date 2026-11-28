@@ -25,7 +25,6 @@ import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -40,7 +39,7 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
         title = stringResource(R.string.about_title),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -66,7 +65,7 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
             }
         }
 
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             NavigationListItem(
                 icon = ImageVector.vectorResource(R.drawable.ic_github),
                 title = stringResource(R.string.brand_github),

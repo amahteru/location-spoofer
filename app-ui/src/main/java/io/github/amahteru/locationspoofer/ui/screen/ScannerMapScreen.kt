@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -12,10 +14,7 @@ import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.Radar
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -29,7 +28,6 @@ import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
-import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.fetchCurrentLocation
@@ -108,17 +106,17 @@ fun ScannerMapScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            MapControlButton(
-                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+            FilledTonalIconButton(
                 onClick = onClose,
-                contentDescription = stringResource(R.string.back)
-            )
-
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = AppElevation.floating
+                shapes = IconButtonDefaults.shapes()
             ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.back)
+                )
+            }
+
+            ElevatedCard {
                 Row(
                     modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically
@@ -157,11 +155,7 @@ fun ScannerMapScreen(
                 .statusBarsPadding()
                 .padding(top = 64.dp, end = AppSpacing.lg)
         ) {
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = AppElevation.floating
-            ) {
+            ElevatedCard {
                 Column(
                     modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.md),
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
@@ -200,16 +194,26 @@ fun ScannerMapScreen(
                 .align(Alignment.CenterEnd)
                 .padding(end = AppSpacing.lg)
         ) {
-            MapControlButton(
-                icon = Icons.Rounded.Layers,
-                onClick = { showMapTypeDialog = true },
-                contentDescription = stringResource(R.string.map_layers)
-            )
+            FloatingActionButton(onClick = { showMapTypeDialog = true }) {
+                Icon(
+                    Icons.Rounded.Layers,
+                    contentDescription = stringResource(R.string.map_layers)
+                )
+            }
         }
 
-        if (uiState.isDrawingCollectionRoute) {
-            Icon(Icons.Rounded.MyLocation, contentDescription = stringResource(R.string.collection_route_center),
-                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.Center).size(32.dp))
+        AnimatedVisibility(
+            visible = uiState.isDrawingCollectionRoute,
+            modifier = Modifier.align(Alignment.Center),
+            enter = fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(motionScheme.defaultSpatialSpec(), initialScale = 0.8f),
+            exit = fadeOut(motionScheme.fastEffectsSpec()) + scaleOut(motionScheme.fastSpatialSpec(), targetScale = 0.8f)
+        ) {
+            Icon(
+                Icons.Rounded.MyLocation,
+                contentDescription = stringResource(R.string.collection_route_center),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp)
+            )
         }
         Column(
             modifier = Modifier

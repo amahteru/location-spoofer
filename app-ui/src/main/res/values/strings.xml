@@ -374,8 +374,6 @@
 
     <string name="collection_point_mode">Point collection</string>
     <string name="collection_route_mode">Route collection</string>
-    <string name="collection_route_draw_hint">Add waypoints along the route (±50 m)</string>
-    <string name="collection_route_collect_hint">Walk the route to collect data within 50 m</string>
     <string name="collection_route_add_point">Add waypoint</string>
     <string name="collection_route_done">Done</string>
     <string name="collection_route_edit_drawing">Edit route</string>

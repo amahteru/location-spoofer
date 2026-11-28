@@ -31,7 +31,6 @@ import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.PlaceSearchBar
 import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog
 import io.github.amahteru.locationspoofer.ui.screen.tabs.route.*
-import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 import org.koin.androidx.compose.koinViewModel
@@ -165,11 +164,8 @@ fun RouteTab(
             label = "waypoint_count"
         ) { count ->
             if (count == null) return@AnimatedContent
-            Surface(
-                modifier = Modifier.animateContentSize(motionScheme.defaultSpatialSpec()),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = AppElevation.floating
+            ElevatedCard(
+                modifier = Modifier.animateContentSize(motionScheme.defaultSpatialSpec())
             ) {
                 Row(
                     modifier = Modifier.padding(start = AppSpacing.lg, end = AppSpacing.xs, top = AppSpacing.xs, bottom = AppSpacing.xs),
@@ -195,27 +191,26 @@ fun RouteTab(
             }
         }
 
-        MapControlColumn(anchorTop = panelTop, containerBottom = tabBottom) {
-            MapControlGroup {
-                MapControlGroupItem(
-                    icon = Icons.Rounded.Layers,
-                    contentDescription = stringResource(R.string.map_layers),
-                    onClick = { showMapTypeDialog = true }
-                )
-                MapControlGroupItem(
-                    icon = Icons.Rounded.Star,
-                    contentDescription = stringResource(R.string.route_library),
-                    onClick = { showSavedRoutesDialog = true }
-                )
-            }
-            MapControlButton(
-                icon = Icons.Rounded.MyLocation,
-                contentDescription = stringResource(R.string.current_location),
-                onClick = {
-                    viewModel.fetchCurrentLocation(context) { lat, lng ->
-                        mapController?.focusOn(lat, lng)
-                    }
+        MapControlToolbar(
+            anchorTop = panelTop,
+            containerBottom = tabBottom,
+            fabIcon = Icons.Rounded.MyLocation,
+            fabContentDescription = stringResource(R.string.current_location),
+            onFabClick = {
+                viewModel.fetchCurrentLocation(context) { lat, lng ->
+                    mapController?.focusOn(lat, lng)
                 }
+            }
+        ) {
+            MapControlGroupItem(
+                icon = Icons.Rounded.Layers,
+                contentDescription = stringResource(R.string.map_layers),
+                onClick = { showMapTypeDialog = true }
+            )
+            MapControlGroupItem(
+                icon = Icons.Rounded.Star,
+                contentDescription = stringResource(R.string.route_library),
+                onClick = { showSavedRoutesDialog = true }
             )
         }
 

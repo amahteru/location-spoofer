@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.selectLanguage
@@ -79,7 +78,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
                 textAlign = TextAlign.Center
             )
 
-            Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+            Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.selectableGroup()) {
                     LANGUAGES.forEach { lang ->
                         LanguageItem(

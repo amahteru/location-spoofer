@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -41,7 +40,7 @@ fun LocalDataGroupCard(
     val scanStatus = if (uiState.isContinuousScanning) {
         stringResource(R.string.scanning_reference_points, uiState.scannedPointCount)
     } else null
-    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         NavigationListItem(
             icon = Icons.Rounded.Map,
             title = stringResource(R.string.env_map_scan),
@@ -61,7 +60,7 @@ fun LocalDataGroupCard(
 
 @Composable
 fun ImportExportDataCard(onImportClick: () -> Unit, onExportClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         ListItem(
             leadingContent = {
                 Icon(Icons.Rounded.ImportExport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

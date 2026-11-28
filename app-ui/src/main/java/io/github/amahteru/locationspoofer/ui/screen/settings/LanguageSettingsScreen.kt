@@ -13,7 +13,6 @@ import androidx.compose.ui.semantics.Role
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
@@ -29,7 +28,7 @@ fun LanguageSettingsScreen(
         title = stringResource(R.string.select_language),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.selectableGroup()) {
                 LANGUAGES.forEach { lang ->
                     val isSelected = viewModel.getSavedLanguage() == lang.code

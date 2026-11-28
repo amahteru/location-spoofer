@@ -16,7 +16,6 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.SecretTextField
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.setOpencellidApiToken
@@ -37,7 +36,7 @@ fun EnvTokensScreen(
         title = stringResource(R.string.env_datasource_tokens_title),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(AppSpacing.lg)) {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                     SecretTextField(

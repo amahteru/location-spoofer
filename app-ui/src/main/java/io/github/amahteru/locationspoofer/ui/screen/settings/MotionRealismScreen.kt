@@ -20,7 +20,6 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
@@ -43,7 +42,7 @@ fun MotionRealismScreen(
         RealismLevelCard(uiState) { viewModel.setRealismLevel(it) }
         SpeedFluctuationCard(uiState) { viewModel.setSpeedFluctuationPct(it) }
         HintRow(stringResource(R.string.realism_next_session_hint))
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             SwitchListItem(
                 title = stringResource(R.string.step_simulation_title),
                 summary = stringResource(R.string.step_simulation_desc),
@@ -77,7 +76,7 @@ private fun CardHeader(icon: ImageVector, title: String, desc: String) {
 
 @Composable
 private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             CardHeader(
                 Icons.Rounded.Shuffle,
@@ -104,7 +103,7 @@ private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
 
 @Composable
 private fun SpeedFluctuationCard(uiState: AppState, onChange: (Int) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             CardHeader(
                 Icons.Rounded.Speed,

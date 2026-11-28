@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 import androidx.activity.compose.BackHandler
 import androidx.annotation.RawRes
 import androidx.compose.animation.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -218,6 +219,19 @@ fun MainScaffoldScreen(
                             (routeStage == RoutePlanStage.IDLE || routeStage == RoutePlanStage.SELECTING),
                         icon = Icons.Rounded.AddLocationAlt,
                         tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                val isNonMapTab = selectedTab != BottomTab.Location.ordinal && selectedTab != BottomTab.Route.ordinal
+                AnimatedVisibility(
+                    visible = isNonMapTab,
+                    enter = fadeIn(motionScheme.defaultEffectsSpec()),
+                    exit = fadeOut(motionScheme.fastEffectsSpec())
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.surface)
                     )
                 }
 

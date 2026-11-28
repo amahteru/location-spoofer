@@ -17,7 +17,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
@@ -35,7 +34,7 @@ fun SignatureAuthScreen(
         title = stringResource(R.string.env_and_signature),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             CopyableListItem(
                 label = stringResource(R.string.app_package_name),
                 value = context.packageName,

@@ -29,7 +29,6 @@ import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.screen.ActionButtons
 import io.github.amahteru.locationspoofer.ui.screen.CoordinateInputCard
-import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import kotlin.math.roundToInt
 
@@ -175,13 +174,10 @@ fun LocationControlPanel(
                 }
             }
 
-            Surface(
+            ElevatedCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .then(dragGestureModifier),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shadowElevation = AppElevation.floating
+                    .then(dragGestureModifier)
             ) {
                 Column(
                     modifier = Modifier

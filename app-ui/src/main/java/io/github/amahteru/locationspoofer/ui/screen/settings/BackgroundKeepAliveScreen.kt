@@ -16,7 +16,6 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 
 @android.annotation.SuppressLint("BatteryLife")
@@ -34,7 +33,7 @@ fun BackgroundKeepAliveScreen(
         title = stringResource(R.string.background_keep_alive_title),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             NavigationListItem(
                 icon = Icons.Rounded.BatteryChargingFull,
                 title = stringResource(R.string.ignore_battery_optimizations_title),

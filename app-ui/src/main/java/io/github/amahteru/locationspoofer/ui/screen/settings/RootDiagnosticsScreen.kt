@@ -19,7 +19,6 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
@@ -35,7 +34,7 @@ fun RootDiagnosticsScreen(
         title = stringResource(R.string.root_solution_title),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Card(modifier = Modifier.fillMaxWidth()) {
             NavigationListItem(
                 icon = Icons.Rounded.VerifiedUser,
                 title = stringResource(R.string.test_root_setup_title),

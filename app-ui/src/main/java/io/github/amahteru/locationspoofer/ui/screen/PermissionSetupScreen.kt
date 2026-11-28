@@ -37,7 +37,6 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
-import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.completePermissionSetup
@@ -298,7 +297,7 @@ private fun EnvironmentGroup(
 private fun GroupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
         SectionTitle(title)
-        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors(), content = content)
+        Card(modifier = Modifier.fillMaxWidth(), content = content)
     }
 }
 

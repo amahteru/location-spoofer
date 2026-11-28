@@ -144,7 +144,7 @@ private fun CurrentVersionHeroCard(
     onIgnore: (String) -> Unit
 ) {
     val motionScheme = MaterialTheme.motionScheme
-    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),

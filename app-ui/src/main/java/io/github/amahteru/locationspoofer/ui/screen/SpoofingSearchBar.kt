@@ -35,7 +35,6 @@ import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRe
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -95,8 +94,7 @@ fun PlaceSearchBar(
     SearchBar(
         state = searchBarState,
         inputField = inputField,
-        modifier = modifier,
-        shadowElevation = AppElevation.floating
+        modifier = modifier
     )
     ExpandedFullScreenSearchBar(state = searchBarState, inputField = inputField) {
         LazyColumn {
