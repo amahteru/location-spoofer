@@ -24,9 +24,7 @@ import io.github.amahteru.locationspoofer.data.model.SavedRoute
 import io.github.amahteru.locationspoofer.data.model.isAt
 import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 
 @Composable
 fun LocalEnvironmentDataSheet(
@@ -95,7 +93,7 @@ fun LocalEnvironmentDataSheet(
     }
     AnimatedContent(
         targetState = listState,
-        transitionSpec = { fadeIn(AppMotion.defaultEffectsSpec()) togetherWith fadeOut(AppMotion.fastEffectsSpec()) },
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
         modifier = Modifier.weight(1f, fill = false),
         label = "local_data_list_state"
     ) { state ->
@@ -140,14 +138,14 @@ fun LocalEnvironmentDataSheet(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
                 ) {
                     items(filteredRoutes, key = { "collection-route-${it.route.id}" }) { route ->
-                        Box(Modifier.animateListItem(this)) {
+                        Box(Modifier.animateItem()) {
                             CollectedRouteCard(route, onClick = { onSelectRoute(route) }) {
                                 FavoriteToggle(route.route.routePoints() in favoritedRoutes) { onFavoriteRoute(route) }
                             }
                         }
                     }
                     items(filteredList, key = { it.location.id }) { item ->
-                        Box(Modifier.animateListItem(this)) {
+                        Box(Modifier.animateItem()) {
                             CollectedLocationCard(
                                 item,
                                 onClick = {

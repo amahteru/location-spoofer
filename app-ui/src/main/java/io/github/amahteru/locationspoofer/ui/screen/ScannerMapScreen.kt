@@ -30,7 +30,6 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.fetchCurrentLocation
@@ -150,8 +149,8 @@ fun ScannerMapScreen(
 
         AnimatedVisibility(
             visible = uiState.isContinuousScanning,
-            enter = fadeIn(AppMotion.defaultEffectsSpec()),
-            exit = fadeOut(AppMotion.fastEffectsSpec()),
+            enter = fadeIn(),
+            exit = fadeOut(),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()

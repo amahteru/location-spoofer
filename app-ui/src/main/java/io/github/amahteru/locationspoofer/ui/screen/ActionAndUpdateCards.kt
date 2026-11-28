@@ -16,8 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun ActionButtons(
@@ -27,19 +25,15 @@ fun ActionButtons(
 ) {
     val spoofing = uiState.isSpoofingActive
     val containerColor by animateColorAsState(
-        if (spoofing) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary,
-        AppMotion.defaultEffectsSpec()
+        if (spoofing) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary
     )
     val contentColor by animateColorAsState(
-        if (spoofing) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary,
-        AppMotion.defaultEffectsSpec()
+        if (spoofing) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary
     )
     Button(
         onClick = { if (spoofing) onStopSpoofing() else onStartFixedSpoofing() },
         enabled = spoofing || !uiState.isSavingConfig,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(AppSpacing.actionButtonHeight),
+        modifier = Modifier.fillMaxWidth(),
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
         colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor)
     ) {

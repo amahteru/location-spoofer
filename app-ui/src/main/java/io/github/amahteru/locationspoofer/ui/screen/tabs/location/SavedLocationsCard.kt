@@ -21,7 +21,6 @@ import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.SectionHeader
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 import java.util.*
 
 @Composable
@@ -99,7 +98,7 @@ fun SavedLocationsCard(
                         items = savedLocations,
                         key = { "${it.lat}_${it.lng}" }
                     ) { loc ->
-                        Box(Modifier.animateListItem(this)) {
+                        Box(Modifier.animateItem()) {
                             SavedLocationItemRow(
                                 location = loc,
                                 onSelect = { onSelect(loc) },

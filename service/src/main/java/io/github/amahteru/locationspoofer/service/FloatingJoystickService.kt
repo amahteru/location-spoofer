@@ -109,8 +109,7 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
             setViewTreeSavedStateRegistryOwner(this@FloatingJoystickService)
             setContent {
                 MaterialTheme(
-                    colorScheme = appColorScheme(this@FloatingJoystickService, isSystemInDarkTheme()),
-                    typography = AppTypography
+                    colorScheme = appColorScheme(this@FloatingJoystickService, isSystemInDarkTheme())
                 ) {
                     val state by motionController.state.collectAsState()
                     FloatingJoystickOverlay(
@@ -212,8 +211,8 @@ private fun FloatingJoystickOverlay(
     AnimatedContent(
         targetState = collapsed,
         transitionSpec = {
-            (fadeIn(AppMotion.defaultEffectsSpec()) + scaleIn(AppMotion.defaultSpatialSpec(), initialScale = 0.8f, transformOrigin = TransformOrigin(0f, 0f))) togetherWith
-                (fadeOut(AppMotion.fastEffectsSpec()) + scaleOut(AppMotion.fastSpatialSpec(), targetScale = 0.8f, transformOrigin = TransformOrigin(0f, 0f))) using null
+            (fadeIn() + scaleIn(initialScale = 0.8f, transformOrigin = TransformOrigin(0f, 0f))) togetherWith
+                (fadeOut() + scaleOut(targetScale = 0.8f, transformOrigin = TransformOrigin(0f, 0f))) using null
         },
         label = "joystick_collapse"
     ) { isCollapsed ->
@@ -316,7 +315,6 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
             dragging -> 6.dp
             else -> 3.dp
         },
-        animationSpec = AppMotion.fastEffectsSpec(),
         label = "joystick_thumb_elevation"
     )
 

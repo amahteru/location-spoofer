@@ -11,6 +11,4 @@ object AppSpacing {
     val xxl = 32.dp
 
     val screenMargin = lg
-
-    val actionButtonHeight = 48.dp
 }

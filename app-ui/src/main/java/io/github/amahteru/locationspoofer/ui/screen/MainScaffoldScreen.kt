@@ -5,6 +5,8 @@ import androidx.annotation.RawRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -28,7 +30,6 @@ import io.github.amahteru.locationspoofer.ui.screen.tabs.LocationTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.RouteTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationPanelState
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.handleSpoofingIntent
@@ -227,7 +228,9 @@ fun MainScaffoldScreen(
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
-                        AppMotion.pageSlideTransition(if (targetState > initialState) 1 else -1)
+                        val direction = if (targetState > initialState) 1 else -1
+                        slideInHorizontally { width -> width * direction } togetherWith
+                            slideOutHorizontally { width -> -width * direction }
                     },
                     label = "main_tabs_transition"
                 ) { targetTab ->
@@ -286,8 +289,8 @@ fun MainScaffoldScreen(
                 targetState = subScreenToRender,
                 transitionSpec = {
                     when (MainSubScreen.Licenses) {
-                        targetState -> AppMotion.pageSlideTransition(1)
-                        initialState -> AppMotion.pageSlideTransition(-1)
+                        targetState -> slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
+                        initialState -> slideInHorizontally { -it } togetherWith slideOutHorizontally { it }
                         else -> EnterTransition.None togetherWith ExitTransition.None
                     }
                 },

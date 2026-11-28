@@ -26,7 +26,6 @@ import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.managedata.EditLocationDataDialog
 import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDeleteConfirmDialog
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 import io.github.amahteru.locationspoofer.viewmodel.*
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
@@ -155,7 +154,7 @@ fun ManageDataScreen(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
                 ) {
                     items(collectionRoutes, key = { "collection-route-${it.route.id}" }) { route ->
-                        Box(Modifier.animateListItem(this)) {
+                        Box(Modifier.animateItem()) {
                             CollectedRouteCard(
                                 route,
                                 onClick = {
@@ -173,7 +172,7 @@ fun ManageDataScreen(
                         }
                     }
                     items(dataList, key = { it.location.id }) { item ->
-                        Box(Modifier.animateListItem(this)) {
+                        Box(Modifier.animateItem()) {
                             CollectedLocationCard(
                                 item,
                                 onClick = {

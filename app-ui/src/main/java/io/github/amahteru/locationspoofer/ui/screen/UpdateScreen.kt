@@ -26,7 +26,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.ui.theme.success
 import io.github.amahteru.locationspoofer.viewmodel.LatestBuild
@@ -176,7 +175,7 @@ private fun CurrentVersionHeroCard(
                 }
                 AnimatedContent(
                     targetState = buildStatus,
-                    transitionSpec = { fadeIn(AppMotion.defaultEffectsSpec()) togetherWith fadeOut(AppMotion.fastEffectsSpec()) },
+                    transitionSpec = { fadeIn() togetherWith fadeOut() },
                     label = "build_status"
                 ) { status ->
                     Row(

@@ -237,7 +237,6 @@ fun RouteConfigSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = AppSpacing.lg)
-                .height(AppSpacing.actionButtonHeight)
         ) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))

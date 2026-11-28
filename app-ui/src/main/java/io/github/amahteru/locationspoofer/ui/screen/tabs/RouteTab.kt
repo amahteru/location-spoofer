@@ -32,7 +32,6 @@ import io.github.amahteru.locationspoofer.ui.screen.PlaceSearchBar
 import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog
 import io.github.amahteru.locationspoofer.ui.screen.tabs.route.*
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 import org.koin.androidx.compose.koinViewModel
@@ -158,15 +157,15 @@ fun RouteTab(
             contentKey = { it != null },
             contentAlignment = Alignment.Center,
             transitionSpec = {
-                (fadeIn(AppMotion.defaultEffectsSpec()) + scaleIn(AppMotion.defaultSpatialSpec(), initialScale = 0.8f)) togetherWith
-                    (fadeOut(AppMotion.fastEffectsSpec()) + scaleOut(AppMotion.fastSpatialSpec(), targetScale = 0.8f)) using
+                (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith
+                    (fadeOut() + scaleOut(targetScale = 0.8f)) using
                     SizeTransform(clip = false)
             },
             label = "waypoint_count"
         ) { count ->
             if (count == null) return@AnimatedContent
             Surface(
-                modifier = Modifier.animateContentSize(AppMotion.defaultSpatialSpec()),
+                modifier = Modifier.animateContentSize(),
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shadowElevation = AppElevation.floating

@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.components.MediumButtonDefaults
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
@@ -96,13 +95,9 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
             onClick = {
                 viewModel.selectLanguage(selectedLang)
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(MediumButtonDefaults.Height),
-            contentPadding = MediumButtonDefaults.ContentPadding
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                style = MediumButtonDefaults.TextStyle,
                 text = when (selectedLang) {
                     "zh" -> "继续"
                     else -> "Continue"

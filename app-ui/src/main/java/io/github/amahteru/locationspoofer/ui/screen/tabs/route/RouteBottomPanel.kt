@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.util.*
 
@@ -43,8 +42,8 @@ fun RouteBottomPanel(
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
             visible = stage == RoutePlanStage.IDLE || stage == RoutePlanStage.SELECTING,
-            enter = fadeIn(AppMotion.defaultEffectsSpec()) + expandVertically(AppMotion.defaultSpatialSpec()),
-            exit = fadeOut(AppMotion.fastEffectsSpec()) + shrinkVertically(AppMotion.fastSpatialSpec())
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
         ) {
             searchBar(Modifier.fillMaxWidth().padding(bottom = AppSpacing.md))
         }
@@ -67,8 +66,7 @@ fun RouteBottomPanel(
                 },
                 contentAlignment = Alignment.BottomCenter,
                 transitionSpec = {
-                    fadeIn(AppMotion.defaultEffectsSpec()) togetherWith fadeOut(AppMotion.fastEffectsSpec()) using
-                        SizeTransform { _, _ -> AppMotion.defaultSpatialSpec() }
+                    fadeIn() togetherWith fadeOut() using SizeTransform()
                 },
                 label = "route_panel_stage"
             ) { panelStage ->
@@ -105,9 +103,8 @@ fun RouteBottomPanel(
                         ) {
                             Button(
                                 onClick = onConfirmPoint,
-                                modifier = Modifier
-                                    .weight(1.2f)
-                                    .height(AppSpacing.actionButtonHeight)
+                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                                modifier = Modifier.weight(1.2f)
                             ) {
                                 Icon(
                                     Icons.Rounded.AddLocation,
@@ -123,9 +120,8 @@ fun RouteBottomPanel(
                             FilledTonalButton(
                                 onClick = onFinishSelecting,
                                 enabled = routePoints.size >= 2,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(AppSpacing.actionButtonHeight)
+                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Icon(
                                     Icons.Rounded.CheckCircle,
@@ -148,9 +144,7 @@ fun RouteBottomPanel(
                         ) {
                             OutlinedButton(
                                 onClick = onRestartSelecting,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(AppSpacing.actionButtonHeight),
+                                modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(horizontal = AppSpacing.xs)
                             ) {
                                 Icon(
@@ -167,9 +161,7 @@ fun RouteBottomPanel(
 
                             OutlinedButton(
                                 onClick = onSaveRoute,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(AppSpacing.actionButtonHeight),
+                                modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(horizontal = AppSpacing.xs)
                             ) {
                                 Icon(
@@ -186,9 +178,7 @@ fun RouteBottomPanel(
 
                             Button(
                                 onClick = onStartPlanning,
-                                modifier = Modifier
-                                    .weight(1.35f)
-                                    .height(AppSpacing.actionButtonHeight),
+                                modifier = Modifier.weight(1.35f),
                                 contentPadding = PaddingValues(horizontal = AppSpacing.sm)
                             ) {
                                 Icon(
@@ -275,8 +265,7 @@ private fun RouteRunningControls(
         }
 
         FilledTonalIconButton(
-            onClick = if (paused) onResumeRoute else onPauseRoute,
-            modifier = Modifier.size(AppSpacing.actionButtonHeight)
+            onClick = if (paused) onResumeRoute else onPauseRoute
         ) {
             Icon(
                 if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
@@ -286,8 +275,7 @@ private fun RouteRunningControls(
 
         Box {
             OutlinedButton(
-                onClick = { showEndMenu = true },
-                modifier = Modifier.height(AppSpacing.actionButtonHeight)
+                onClick = { showEndMenu = true }
             ) {
                 Text(stringResource(R.string.route_end))
             }

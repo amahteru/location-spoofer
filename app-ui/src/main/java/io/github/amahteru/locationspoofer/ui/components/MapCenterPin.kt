@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 
 private val PinSize = 32.dp
 
@@ -20,8 +19,8 @@ fun BoxScope.MapCenterPin(visible: Boolean, icon: ImageVector, tint: Color) {
     AnimatedVisibility(
         visible = visible,
         modifier = Modifier.align(Alignment.Center),
-        enter = fadeIn(AppMotion.defaultEffectsSpec()) + scaleIn(AppMotion.defaultSpatialSpec(), initialScale = 0.8f),
-        exit = fadeOut(AppMotion.fastEffectsSpec()) + scaleOut(AppMotion.fastSpatialSpec(), targetScale = 0.8f)
+        enter = fadeIn() + scaleIn(initialScale = 0.8f),
+        exit = fadeOut() + scaleOut(targetScale = 0.8f)
     ) {
         Icon(
             icon,

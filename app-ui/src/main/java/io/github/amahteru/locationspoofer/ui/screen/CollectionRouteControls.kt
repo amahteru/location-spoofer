@@ -48,7 +48,7 @@ fun CollectionRouteControls(viewModel: MainViewModel, state: AppState, map: AppM
                         TextButton(enabled = state.collectionRoutePoints.isNotEmpty(), onClick = viewModel::undoCollectionRoutePoint) {
                             Text(stringResource(R.string.undo))
                         }
-                        Button(modifier = Modifier.weight(1f).height(AppSpacing.actionButtonHeight), onClick = {
+                        Button(modifier = Modifier.weight(1f), onClick = {
                             val lat = map?.cameraTargetLat ?: state.latitudeInput.toDoubleOrNull()
                             val lng = map?.cameraTargetLng ?: state.longitudeInput.toDoubleOrNull()
                             if (lat != null && lng != null) viewModel.addCollectionRoutePoint(lat, lng)
@@ -77,7 +77,7 @@ fun CollectionRouteControls(viewModel: MainViewModel, state: AppState, map: AppM
                 Button(
                     enabled = !state.isStoppingCollection,
                     onClick = viewModel::toggleContinuousScanning,
-                    modifier = Modifier.fillMaxWidth().height(AppSpacing.actionButtonHeight),
+                    modifier = Modifier.fillMaxWidth(),
                     colors = if (state.isContinuousScanning) {
                         ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.error,

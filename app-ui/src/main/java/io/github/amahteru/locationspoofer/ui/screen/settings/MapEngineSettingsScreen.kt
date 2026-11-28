@@ -15,7 +15,6 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 
@@ -60,8 +59,8 @@ fun MapEngineSettingsScreen(
                 val keyEngine = lastKeyEngine[0]
                 AnimatedVisibility(
                     visible = uiState.mapEngine != MapEngine.AUTO,
-                    enter = fadeIn(AppMotion.defaultEffectsSpec()) + expandVertically(AppMotion.defaultSpatialSpec()),
-                    exit = fadeOut(AppMotion.fastEffectsSpec()) + shrinkVertically(AppMotion.defaultSpatialSpec())
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
                 ) {
                     val (label, hint) = when (keyEngine) {
                         MapEngine.BAIDU -> R.string.custom_baidu_key to R.string.custom_baidu_key_hint
@@ -97,9 +96,7 @@ fun MapEngineSettingsScreen(
                 viewModel.setGoogleApiKey(localGoogleApiKey)
                 AppSnackbar.show(resources.getString(R.string.restart_required_hint))
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(AppSpacing.actionButtonHeight)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.save))
         }

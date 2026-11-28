@@ -152,7 +152,6 @@ fun EditWifiSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = AppSpacing.lg)
-                .height(AppSpacing.actionButtonHeight)
         ) {
             Text(stringResource(R.string.save_wifi))
         }

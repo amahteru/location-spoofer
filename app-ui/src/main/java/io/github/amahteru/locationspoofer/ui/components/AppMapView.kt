@@ -16,7 +16,6 @@ import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.components.map.AMapViewContainer
 import io.github.amahteru.locationspoofer.ui.components.map.BaiduMapViewContainer
 import io.github.amahteru.locationspoofer.ui.components.map.GoogleMapViewContainer
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 
 interface AppMapOverlay {
     fun remove()
@@ -103,7 +102,6 @@ fun AppMapView(
             key(engine) {
                 val alpha = animateFloatAsState(
                     targetValue = if (engine == renderedEngine || engine != activeEngine) 1f else 0f,
-                    animationSpec = AppMotion.fadeThroughInSpec(),
                     label = "map_reveal",
                     finishedListener = { if (it == 1f && engine == activeEngine) settledEngine = engine }
                 )

@@ -1,6 +1,9 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,7 +29,6 @@ import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
 import io.github.amahteru.locationspoofer.ui.screen.isValidLongitude
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.text.SimpleDateFormat
 import java.util.*
@@ -322,7 +324,9 @@ fun EditLocationDataDialog(
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
-                        AppMotion.pageSlideTransition(if (targetState.ordinal > initialState.ordinal) 1 else -1)
+                        val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                        slideInHorizontally { width -> width * direction } togetherWith
+                            slideOutHorizontally { width -> -width * direction }
                     },
                     label = "edit_data_tab"
                 ) { tab ->

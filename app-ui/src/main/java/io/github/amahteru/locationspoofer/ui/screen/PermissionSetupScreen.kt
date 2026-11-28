@@ -36,7 +36,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.MediumButtonDefaults
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -169,10 +168,8 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md)
-                    .height(MediumButtonDefaults.Height),
-                contentPadding = MediumButtonDefaults.ContentPadding
             ) {
-                Text(stringResource(R.string.permission_continue), style = MediumButtonDefaults.TextStyle)
+                Text(stringResource(R.string.permission_continue))
             }
         }
     ) { innerPadding ->

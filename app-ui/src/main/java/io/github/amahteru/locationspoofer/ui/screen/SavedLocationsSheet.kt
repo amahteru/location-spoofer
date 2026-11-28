@@ -14,7 +14,6 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.EmptyState
 import io.github.amahteru.locationspoofer.ui.screen.tabs.location.SavedLocationItemRow
-import io.github.amahteru.locationspoofer.ui.theme.animateListItem
 
 @Composable
 fun SavedLocationsSheet(
@@ -37,7 +36,7 @@ fun SavedLocationsSheet(
         } else {
             LazyColumn {
                 items(savedLocations, key = { "${it.lat}_${it.lng}" }) { loc ->
-                    Box(Modifier.animateListItem(this)) {
+                    Box(Modifier.animateItem()) {
                         SavedLocationItemRow(
                             location = loc,
                             onSelect = { onSelect(loc) },

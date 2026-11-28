@@ -30,7 +30,6 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.screen.ActionButtons
 import io.github.amahteru.locationspoofer.ui.screen.CoordinateInputCard
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import kotlin.math.roundToInt
 
@@ -87,7 +86,6 @@ fun LocationControlPanel(
             LocationPanelState.DEFAULT -> 1f
             LocationPanelState.COLLAPSED -> 2f
         },
-        animationSpec = AppMotion.defaultSpatialSpec(),
         label = "drawer_progress"
     )
 
@@ -134,17 +132,15 @@ fun LocationControlPanel(
 
                 AnimatedVisibility(
                     visible = panelState == LocationPanelState.COLLAPSED,
-                    enter = expandHorizontally(AppMotion.defaultSpatialSpec()) + fadeIn(AppMotion.defaultEffectsSpec()),
-                    exit = shrinkHorizontally(AppMotion.fastSpatialSpec()) + fadeOut(AppMotion.fastEffectsSpec())
+                    enter = expandHorizontally() + fadeIn(),
+                    exit = shrinkHorizontally() + fadeOut()
                 ) {
                     val spoofing = uiState.isSpoofingActive
                     val containerColor by animateColorAsState(
-                        if (spoofing) MaterialTheme.colorScheme.errorContainer else FloatingActionButtonDefaults.containerColor,
-                        AppMotion.defaultEffectsSpec()
+                        if (spoofing) MaterialTheme.colorScheme.errorContainer else FloatingActionButtonDefaults.containerColor
                     )
                     val contentColor by animateColorAsState(
-                        if (spoofing) MaterialTheme.colorScheme.onErrorContainer else contentColorFor(FloatingActionButtonDefaults.containerColor),
-                        AppMotion.defaultEffectsSpec()
+                        if (spoofing) MaterialTheme.colorScheme.onErrorContainer else contentColorFor(FloatingActionButtonDefaults.containerColor)
                     )
                     ExtendedFloatingActionButton(
                         onClick = {
@@ -170,7 +166,7 @@ fun LocationControlPanel(
                         contentColor = contentColor,
                         modifier = Modifier
                             .padding(start = AppSpacing.sm)
-                            .animateContentSize(AppMotion.defaultSpatialSpec())
+                            .animateContentSize()
                     )
                 }
             }
