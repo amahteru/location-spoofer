@@ -14,7 +14,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.ui.R
 
 @Composable
@@ -38,7 +37,7 @@ fun SecretTextField(
 
     OutlinedSecureTextField(
         state = state,
-        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        label = { Text(label) },
         placeholder = { Text(placeholder) },
         textObfuscationMode = if (revealed) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
         trailingIcon = {

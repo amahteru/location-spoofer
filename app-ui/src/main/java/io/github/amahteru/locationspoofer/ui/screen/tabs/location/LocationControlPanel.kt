@@ -95,7 +95,7 @@ fun LocationControlPanel(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppSpacing.lg)
-            .padding(bottom = (bottomBarHeight + AppSpacing.sm).coerceAtLeast(0.dp)),
+            .padding(bottom = bottomBarHeight + AppSpacing.sm),
         content = {
             val handleDescription = stringResource(
                 if (panelState == LocationPanelState.EXPANDED) R.string.collapse else R.string.expand

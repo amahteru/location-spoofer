@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
@@ -97,7 +96,7 @@ private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
                         selected = uiState.realismLevel == level.id,
                         onClick = { onSelect(level.id) },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = levels.size),
-                        label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = { Text(text = label, maxLines = 1) }
                     )
                 }
             }

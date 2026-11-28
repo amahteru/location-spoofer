@@ -9,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
@@ -73,7 +72,7 @@ fun EditBluetoothSheet(
                         onClick = { rssi = lvl },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                         icon = {},
-                        label = { Text(text = lbl, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = { Text(text = lbl, maxLines = 1) }
                     )
                 }
             }

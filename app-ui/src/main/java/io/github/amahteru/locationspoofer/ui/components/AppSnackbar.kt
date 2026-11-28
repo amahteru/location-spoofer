@@ -35,10 +35,9 @@ object AppSnackbar {
 
     @Composable
     fun BottomInset(height: Dp) {
-        val coerced = height.coerceAtLeast(0.dp)
-        DisposableEffect(coerced) {
-            bottomInset = coerced
-            onDispose { if (bottomInset == coerced) bottomInset = 0.dp }
+        DisposableEffect(height) {
+            bottomInset = height
+            onDispose { if (bottomInset == height) bottomInset = 0.dp }
         }
     }
 

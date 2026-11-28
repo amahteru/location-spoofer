@@ -9,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
@@ -76,7 +75,7 @@ fun EditWifiSheet(
                         onClick = { level = v },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = levelOptions.size),
                         icon = {},
-                        label = { Text(text = lbl, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = { Text(text = lbl, maxLines = 1) }
                     )
                 }
             }
@@ -94,7 +93,7 @@ fun EditWifiSheet(
                         onClick = { frequency = v },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = freqOptions.size),
                         icon = {},
-                        label = { Text(text = lbl, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        label = { Text(text = lbl, maxLines = 1) }
                     )
                 }
             }

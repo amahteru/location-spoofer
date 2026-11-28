@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
@@ -87,7 +86,6 @@ fun RouteBottomPanel(
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
                             TextButton(onClick = onCancelPlanning, shapes = ButtonDefaults.shapes()) {
@@ -98,6 +96,10 @@ fun RouteBottomPanel(
 
                     RoutePlanStage.IDLE, RoutePlanStage.SELECTING -> {
                         val size = ButtonDefaults.MediumContainerHeight
+                        val iconButtonShapes = IconButtonDefaults.shapes(
+                            shape = IconButtonDefaults.mediumRoundShape,
+                            pressedShape = IconButtonDefaults.mediumPressedShape
+                        )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
@@ -108,7 +110,7 @@ fun RouteBottomPanel(
                                 shapes = ButtonDefaults.shapesFor(size),
                                 contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
                                 modifier = Modifier
-                                    .weight(1.15f)
+                                    .weight(1f)
                                     .heightIn(size)
                             ) {
                                 Icon(
@@ -124,25 +126,16 @@ fun RouteBottomPanel(
                                 )
                             }
 
-                            FilledTonalButton(
+                            FilledTonalIconButton(
                                 onClick = onFinishSelecting,
                                 enabled = routePoints.size >= 2,
-                                shapes = ButtonDefaults.shapesFor(size),
-                                contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(size)
+                                shapes = iconButtonShapes,
+                                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                             ) {
                                 Icon(
-                                    Icons.Rounded.CheckCircle,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size))
-                                )
-                                Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
-                                Text(
-                                    text = stringResource(R.string.finish_selecting),
-                                    style = ButtonDefaults.textStyleFor(size),
-                                    maxLines = 1
+                                    Icons.Rounded.Check,
+                                    contentDescription = stringResource(R.string.finish_selecting),
+                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
                                 )
                             }
                         }
@@ -260,8 +253,7 @@ private fun RouteRunningControls(
                     ),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 1
                 )
                 if (!isManual) {
                     val speedMs = if (uiState.routeSimMode == SimMode.CUSTOM) uiState.customSpeedMs else uiState.routeSimMode.speedMs

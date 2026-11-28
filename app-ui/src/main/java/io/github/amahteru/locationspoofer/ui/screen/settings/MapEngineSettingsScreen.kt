@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
@@ -49,7 +48,7 @@ fun MapEngineSettingsScreen(
                             selected = uiState.mapEngine == engine,
                             onClick = { viewModel.setMapEngine(engine) },
                             shape = SegmentedButtonDefaults.itemShape(index = index, count = engines.size),
-                            label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            label = { Text(text = label, maxLines = 1) }
                         )
                     }
                 }
