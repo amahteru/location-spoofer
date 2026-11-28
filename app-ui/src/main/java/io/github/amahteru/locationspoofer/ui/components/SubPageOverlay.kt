@@ -1,6 +1,8 @@
 package io.github.amahteru.locationspoofer.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
@@ -15,8 +17,8 @@ fun SubPageOverlay(visible: Boolean, content: @Composable () -> Unit) {
     val motionScheme = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = visible,
-        enter = slideInHorizontally(motionScheme.defaultSpatialSpec()) { width -> width },
-        exit = slideOutHorizontally(motionScheme.defaultSpatialSpec()) { width -> width }
+        enter = slideInHorizontally(motionScheme.slowEffectsSpec()) { width -> width / 5 } + fadeIn(motionScheme.defaultEffectsSpec()),
+        exit = slideOutHorizontally(motionScheme.defaultEffectsSpec()) { width -> width / 5 } + fadeOut(motionScheme.fastEffectsSpec())
     ) {
         Box(
             modifier = Modifier

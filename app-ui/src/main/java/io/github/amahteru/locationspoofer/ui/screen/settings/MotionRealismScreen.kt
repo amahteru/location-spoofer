@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
@@ -90,15 +91,12 @@ private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
                 MotionRealism.Level.MEDIUM to stringResource(R.string.realism_level_medium),
                 MotionRealism.Level.HIGH to stringResource(R.string.realism_level_high)
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                levels.forEachIndexed { index, (level, label) ->
-                    SegmentedButton(
-                        selected = uiState.realismLevel == level.id,
-                        onClick = { onSelect(level.id) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = levels.size),
-                        label = { Text(text = label, maxLines = 1) }
-                    )
-                }
+            SingleChoiceButtonGroup(
+                options = levels,
+                selected = { (level, _) -> uiState.realismLevel == level.id },
+                onSelect = { (level, _) -> onSelect(level.id) }
+            ) { (_, label) ->
+                Text(text = label, maxLines = 1)
             }
         }
     }

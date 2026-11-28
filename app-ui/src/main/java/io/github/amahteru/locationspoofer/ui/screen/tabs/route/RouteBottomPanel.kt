@@ -96,10 +96,7 @@ fun RouteBottomPanel(
 
                     RoutePlanStage.IDLE, RoutePlanStage.SELECTING -> {
                         val size = ButtonDefaults.MediumContainerHeight
-                        val iconButtonShapes = IconButtonDefaults.shapes(
-                            shape = IconButtonDefaults.mediumRoundShape,
-                            pressedShape = IconButtonDefaults.mediumPressedShape
-                        )
+                        val iconButtonShapes = mediumIconButtonShapes()
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
@@ -143,10 +140,7 @@ fun RouteBottomPanel(
 
                     RoutePlanStage.READY -> {
                         val size = ButtonDefaults.MediumContainerHeight
-                        val iconButtonShapes = IconButtonDefaults.shapes(
-                            shape = IconButtonDefaults.mediumRoundShape,
-                            pressedShape = IconButtonDefaults.mediumPressedShape
-                        )
+                        val iconButtonShapes = mediumIconButtonShapes()
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
@@ -227,6 +221,7 @@ private fun RouteRunningControls(
     var showEndMenu by remember { mutableStateOf(false) }
     val paused = uiState.isRoutePaused
     val isManual = uiState.routeRunMode == RouteRunMode.MANUAL
+    val iconButtonShapes = mediumIconButtonShapes()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
@@ -241,7 +236,7 @@ private fun RouteRunningControls(
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.width(AppSpacing.lg))
+            Spacer(Modifier.width(AppSpacing.md))
             Column {
                 Text(
                     text = stringResource(
@@ -269,20 +264,27 @@ private fun RouteRunningControls(
 
         FilledTonalIconButton(
             onClick = if (paused) onResumeRoute else onPauseRoute,
-            shapes = IconButtonDefaults.shapes()
+            shapes = iconButtonShapes,
+            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
         ) {
             Icon(
                 if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                contentDescription = stringResource(if (paused) R.string.route_resume else R.string.route_pause)
+                contentDescription = stringResource(if (paused) R.string.route_resume else R.string.route_pause),
+                modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
             )
         }
 
         Box {
-            OutlinedButton(
+            OutlinedIconButton(
                 onClick = { showEndMenu = true },
-                shapes = ButtonDefaults.shapes()
+                shapes = iconButtonShapes,
+                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
             ) {
-                Text(stringResource(R.string.route_end))
+                Icon(
+                    Icons.Rounded.Stop,
+                    contentDescription = stringResource(R.string.route_end),
+                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
+                )
             }
             DropdownMenu(
                 expanded = showEndMenu,
@@ -321,3 +323,9 @@ private fun RouteRunningControls(
         }
     }
 }
+
+@Composable
+private fun mediumIconButtonShapes(): IconButtonShapes = IconButtonDefaults.shapes(
+    shape = IconButtonDefaults.mediumRoundShape,
+    pressedShape = IconButtonDefaults.mediumPressedShape
+)

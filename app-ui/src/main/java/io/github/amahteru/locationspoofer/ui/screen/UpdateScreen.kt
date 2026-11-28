@@ -276,7 +276,7 @@ private fun CurrentVersionHeroCard(
                                     Text(stringResource(R.string.cancel))
                                 }
                             }
-                            LinearProgressIndicator(
+                            LinearWavyProgressIndicator(
                                 progress = { uiState.downloadProgress / 100f },
                                 modifier = Modifier.fillMaxWidth()
                             )

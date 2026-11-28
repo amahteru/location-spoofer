@@ -18,6 +18,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.*
@@ -392,6 +395,12 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
 
 @Composable
 private fun SpeedSegments(state: MotionController.State, onPreset: (MotionController.SpeedPreset) -> Unit) {
+    val icons = mapOf(
+        "WALKING" to Icons.AutoMirrored.Rounded.DirectionsWalk,
+        "RUNNING" to Icons.AutoMirrored.Rounded.DirectionsRun,
+        "CYCLING" to Icons.AutoMirrored.Rounded.DirectionsBike,
+        "DRIVING" to Icons.Rounded.DirectionsCar
+    )
     val labels = mapOf(
         "WALKING" to stringResource(R.string.fj_preset_walking),
         "RUNNING" to stringResource(R.string.fj_preset_running),
@@ -401,24 +410,23 @@ private fun SpeedSegments(state: MotionController.State, onPreset: (MotionContro
     val presets = MotionController.PRESETS +
         listOfNotNull(state.preset.takeIf { p -> MotionController.PRESETS.none { it.name == p.name } })
 
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        presets.forEachIndexed { index, preset ->
-            SegmentedButton(
-                selected = preset.name == state.preset.name,
-                onClick = { onPreset(preset) },
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+    ) {
+        presets.forEach { preset ->
+            FilledTonalIconToggleButton(
+                checked = preset.name == state.preset.name,
+                onCheckedChange = { onPreset(preset) },
                 enabled = state.active,
-                shape = SegmentedButtonDefaults.itemShape(index, presets.size),
-                icon = {},
-                contentPadding = PaddingValues(horizontal = 2.dp),
-                label = {
-                    Text(
-                        text = labels[preset.name] ?: stringResource(R.string.fj_preset_custom),
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            )
+                shapes = IconButtonDefaults.toggleableShapes(),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    imageVector = icons[preset.name] ?: Icons.Rounded.Tune,
+                    contentDescription = labels[preset.name] ?: stringResource(R.string.fj_preset_custom)
+                )
+            }
         }
     }
 }

@@ -23,6 +23,7 @@ import io.github.amahteru.locationspoofer.data.model.SimMode
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.screen.AltitudeSettingsCard
@@ -66,17 +67,15 @@ fun RouteConfigSheet(
                 Triple(RouteRunMode.LOOP, Icons.Rounded.Autorenew, R.string.loop_auto_cruise),
                 Triple(RouteRunMode.MANUAL, Icons.Rounded.SportsEsports, R.string.joystick_manual_control)
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                runModes.forEachIndexed { index, (mode, icon, label) ->
-                    SegmentedButton(
-                        selected = uiState.routeRunMode == mode,
-                        onClick = { onRunModeChange(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(index, runModes.size),
-                        icon = { SegmentedButtonDefaults.Icon(active = uiState.routeRunMode == mode) { Icon(icon, contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize)) } }
-                    ) {
-                        Text(stringResource(label), maxLines = 1)
-                    }
+            SingleChoiceButtonGroup(
+                options = runModes,
+                selected = { (mode, _, _) -> uiState.routeRunMode == mode },
+                onSelect = { (mode, _, _) -> onRunModeChange(mode) },
+                icon = { (_, icon, _) ->
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(ToggleButtonDefaults.IconSize))
                 }
+            ) { (_, _, label) ->
+                Text(stringResource(label), maxLines = 1)
             }
 
             val speedSliderState = remember(uiState.customSpeedMs) {
@@ -118,21 +117,16 @@ fun RouteConfigSheet(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                speedModes.forEachIndexed { index, (mode, icon, labelRes) ->
-                    SegmentedButton(
-                        selected = uiState.routeSimMode == mode,
-                        onClick = { onSpeedChange(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = speedModes.size),
-                        icon = {}
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = stringResource(labelRes),
-                            modifier = Modifier.size(SegmentedButtonDefaults.IconSize)
-                        )
-                    }
-                }
+            SingleChoiceButtonGroup(
+                options = speedModes,
+                selected = { (mode, _, _) -> uiState.routeSimMode == mode },
+                onSelect = { (mode, _, _) -> onSpeedChange(mode) }
+            ) { (_, icon, labelRes) ->
+                Icon(
+                    imageVector = icon,
+                    contentDescription = stringResource(labelRes),
+                    modifier = Modifier.size(ToggleButtonDefaults.IconSize)
+                )
             }
 
             if (uiState.routeSimMode == SimMode.CUSTOM) {

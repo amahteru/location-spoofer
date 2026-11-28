@@ -146,7 +146,7 @@ fun LocationControlPanel(
                         if (spoofing) MaterialTheme.colorScheme.onErrorContainer else contentColorFor(FloatingActionButtonDefaults.containerColor),
                         animationSpec = motionScheme.defaultEffectsSpec()
                     )
-                    ExtendedFloatingActionButton(
+                    SmallExtendedFloatingActionButton(
                         onClick = {
                             if (spoofing) onStopSpoofing() else if (!uiState.isSavingConfig) onStartFixedSpoofing()
                         },

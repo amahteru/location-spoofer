@@ -224,9 +224,8 @@ fun MainScaffoldScreen(
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
-                        val direction = if (targetState > initialState) 1 else -1
-                        slideInHorizontally(motionScheme.defaultSpatialSpec()) { width -> width * direction } togetherWith
-                            slideOutHorizontally(motionScheme.defaultSpatialSpec()) { width -> -width * direction }
+                        fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                            fadeOut(motionScheme.fastEffectsSpec())
                     },
                     label = "main_tabs_transition"
                 ) { targetTab ->
@@ -285,8 +284,10 @@ fun MainScaffoldScreen(
                 targetState = subScreenToRender,
                 transitionSpec = {
                     when (MainSubScreen.Licenses) {
-                        targetState -> slideInHorizontally(motionScheme.defaultSpatialSpec()) { it } togetherWith slideOutHorizontally(motionScheme.defaultSpatialSpec()) { -it }
-                        initialState -> slideInHorizontally(motionScheme.defaultSpatialSpec()) { -it } togetherWith slideOutHorizontally(motionScheme.defaultSpatialSpec()) { it }
+                        targetState -> (slideInHorizontally(motionScheme.slowEffectsSpec()) { it / 5 } + fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
+                            (slideOutHorizontally(motionScheme.defaultEffectsSpec()) { -it / 5 } + fadeOut(motionScheme.fastEffectsSpec()))
+                        initialState -> (slideInHorizontally(motionScheme.slowEffectsSpec()) { -it / 5 } + fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
+                            (slideOutHorizontally(motionScheme.defaultEffectsSpec()) { it / 5 } + fadeOut(motionScheme.fastEffectsSpec()))
                         else -> EnterTransition.None togetherWith ExitTransition.None
                     }
                 },

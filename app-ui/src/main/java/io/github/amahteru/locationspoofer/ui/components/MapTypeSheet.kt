@@ -1,9 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -29,9 +27,9 @@ fun MapTypeSheet(
     onDismiss: () -> Unit
 ) {
     val mapTypes = listOf(
-        Triple(AppMapType.NORMAL, Icons.Rounded.Map, R.string.map_type_standard),
-        Triple(AppMapType.SATELLITE, Icons.Rounded.SatelliteAlt, R.string.map_type_satellite),
-        Triple(AppMapType.MAP_3D, Icons.Rounded.ViewInAr, R.string.map_type_3d)
+        AppMapType.NORMAL to R.string.map_type_standard,
+        AppMapType.SATELLITE to R.string.map_type_satellite,
+        AppMapType.MAP_3D to R.string.map_type_3d
     )
     val engines = listOf(
         Triple(MapEngine.AUTO, Icons.Rounded.AutoMode, R.string.auto_match),
@@ -48,21 +46,13 @@ fun MapTypeSheet(
             text = stringResource(R.string.map_layers),
             modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.screenMargin, bottom = AppSpacing.sm)
         )
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = AppSpacing.screenMargin)
-        ) {
-            mapTypes.forEachIndexed { index, (type, icon, label) ->
-                SegmentedButton(
-                    selected = currentMapType == type,
-                    onClick = { onMapTypeChange(type) },
-                    shape = SegmentedButtonDefaults.itemShape(index, mapTypes.size),
-                    icon = { SegmentedButtonDefaults.Icon(active = currentMapType == type) { Icon(icon, contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize)) } }
-                ) {
-                    Text(stringResource(label), maxLines = 1)
-                }
-            }
+        SingleChoiceButtonGroup(
+            options = mapTypes,
+            selected = { (type, _) -> currentMapType == type },
+            onSelect = { (type, _) -> onMapTypeChange(type) },
+            modifier = Modifier.padding(horizontal = AppSpacing.screenMargin)
+        ) { (_, label) ->
+            Text(stringResource(label), maxLines = 1)
         }
 
         SectionTitle(

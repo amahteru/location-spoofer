@@ -1,6 +1,8 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -327,8 +329,8 @@ fun EditLocationDataDialog(
                     targetState = selectedTab,
                     transitionSpec = {
                         val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                        slideInHorizontally(motionScheme.defaultSpatialSpec()) { width -> width * direction } togetherWith
-                            slideOutHorizontally(motionScheme.defaultSpatialSpec()) { width -> -width * direction }
+                        (slideInHorizontally(motionScheme.slowEffectsSpec()) { width -> width / 6 * direction } + fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
+                            (slideOutHorizontally(motionScheme.defaultEffectsSpec()) { width -> -width / 6 * direction } + fadeOut(motionScheme.fastEffectsSpec()))
                     },
                     label = "edit_data_tab"
                 ) { tab ->

@@ -16,6 +16,7 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.CollectionIssue
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
@@ -41,16 +42,12 @@ fun CollectionRouteControls(
         Column(Modifier.padding(AppSpacing.lg), verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
             if (!busy) {
                 val modes = listOf(false to R.string.collection_point_mode, true to R.string.collection_route_mode)
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    modes.forEachIndexed { index, (route, label) ->
-                        SegmentedButton(
-                            selected = state.isRouteCollection == route,
-                            onClick = { viewModel.setRouteCollection(route) },
-                            shape = SegmentedButtonDefaults.itemShape(index, modes.size)
-                        ) {
-                            Text(stringResource(label), maxLines = 1)
-                        }
-                    }
+                SingleChoiceButtonGroup(
+                    options = modes,
+                    selected = { (route, _) -> state.isRouteCollection == route },
+                    onSelect = { (route, _) -> viewModel.setRouteCollection(route) }
+                ) { (_, label) ->
+                    Text(stringResource(label), maxLines = 1)
                 }
             }
             if (state.isRouteCollection) {

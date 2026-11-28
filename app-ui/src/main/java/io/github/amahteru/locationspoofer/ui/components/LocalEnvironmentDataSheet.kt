@@ -27,6 +27,7 @@ import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LocalEnvironmentDataSheet(
     dataList: List<CompleteLocation>,
@@ -107,7 +108,7 @@ fun LocalEnvironmentDataSheet(
                         .height(180.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    LoadingIndicator()
                 }
             }
             1 -> {

@@ -42,15 +42,12 @@ fun MapEngineSettingsScreen(
                     MapEngine.BAIDU to stringResource(R.string.engine_baidu_short),
                     MapEngine.GOOGLE to stringResource(R.string.engine_google_short)
                 )
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    engines.forEachIndexed { index, (engine, label) ->
-                        SegmentedButton(
-                            selected = uiState.mapEngine == engine,
-                            onClick = { viewModel.setMapEngine(engine) },
-                            shape = SegmentedButtonDefaults.itemShape(index = index, count = engines.size),
-                            label = { Text(text = label, maxLines = 1) }
-                        )
-                    }
+                SingleChoiceButtonGroup(
+                    options = engines,
+                    selected = { (engine, _) -> uiState.mapEngine == engine },
+                    onSelect = { (engine, _) -> viewModel.setMapEngine(engine) }
+                ) { (_, label) ->
+                    Text(text = label, maxLines = 1)
                 }
 
                 val lastKeyEngine = remember { arrayOf(uiState.mapEngine) }

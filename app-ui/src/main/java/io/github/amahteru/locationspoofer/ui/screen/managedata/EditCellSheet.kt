@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -55,16 +56,12 @@ fun EditCellSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val types = listOf("LTE", "NR", "GSM", "WCDMA") + listOfNotNull("CDMA".takeIf { initialItem?.type.equals("CDMA", ignoreCase = true) })
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                types.forEachIndexed { index, t ->
-                    SegmentedButton(
-                        selected = type.equals(t, ignoreCase = true),
-                        onClick = { type = t },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = types.size),
-                        icon = {},
-                        label = { Text(text = t, maxLines = 1) }
-                    )
-                }
+            SingleChoiceButtonGroup(
+                options = types,
+                selected = { t -> type.equals(t, ignoreCase = true) },
+                onSelect = { t -> type = t }
+            ) { t ->
+                Text(text = t, maxLines = 1)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
@@ -118,16 +115,12 @@ fun EditCellSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val options = listOf(-65 to "-65", -80 to "-80", -95 to "-95", -110 to "-110")
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                options.forEachIndexed { index, (lvl, lbl) ->
-                    SegmentedButton(
-                        selected = dbm == lvl,
-                        onClick = { dbm = lvl },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                        icon = {},
-                        label = { Text(text = lbl, maxLines = 1) }
-                    )
-                }
+            SingleChoiceButtonGroup(
+                options = options,
+                selected = { (lvl, _) -> dbm == lvl },
+                onSelect = { (lvl, _) -> dbm = lvl }
+            ) { (_, lbl) ->
+                Text(text = lbl, maxLines = 1)
             }
 
             SwitchListItem(
