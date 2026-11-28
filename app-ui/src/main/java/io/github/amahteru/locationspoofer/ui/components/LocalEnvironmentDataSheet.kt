@@ -7,6 +7,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -40,7 +41,8 @@ fun LocalEnvironmentDataSheet(
     savedRoutes: List<SavedRoute> = emptyList(),
     onFavoriteRoute: (CompleteCollectionRoute) -> Unit = {}
 ) {
-    var searchQuery by remember { mutableStateOf("") }
+    val searchState = rememberTextFieldState()
+    val searchQuery = searchState.text.toString()
 
     val favoritedRoutes = remember(savedRoutes) { savedRoutes.mapTo(HashSet()) { it.points } }
 
@@ -78,8 +80,7 @@ fun LocalEnvironmentDataSheet(
     ) {
         if (dataList.isNotEmpty() || collectionRoutes.isNotEmpty()) {
             AppSearchField(
-                query = searchQuery,
-                onQueryChange = { searchQuery = it },
+                state = searchState,
                 placeholder = stringResource(R.string.search_remark_coord_hint),
                 modifier = Modifier.padding(start = AppSpacing.lg, end = AppSpacing.lg, bottom = AppSpacing.md)
             )

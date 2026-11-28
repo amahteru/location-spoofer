@@ -11,6 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.lang.reflect.Proxy
+import java.util.*
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -36,7 +37,7 @@ class FrameworkConfigReceiverTest {
         publishedAt: Long = 123L
     ): String = JSONObject().apply {
         put("version", FrameworkConfigChannel.VERSION)
-        put("id", java.util.UUID.randomUUID().toString())
+        put("id", UUID.randomUUID().toString())
         put("published_at", publishedAt)
         if (file == null) put("payload", payload) else put("file", file)
     }.toString()

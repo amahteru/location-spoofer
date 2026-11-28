@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.data.db
 
+import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,7 +25,7 @@ class LocationSpooferDataPackageTest {
     fun `未勾选密钥时导出的 JSON 不包含任何密钥内容`() {
         val pkg = LocationSpooferDataPackage(
             savedLocations = listOf(
-                io.github.amahteru.locationspoofer.data.model.SavedLocation("家", 31.0, 121.0)
+                SavedLocation("家", 31.0, 121.0)
             ),
             settings = ExportedSettings(altitude = "25.0", satelliteCount = "20"),
             apiKeys = null
@@ -55,7 +56,7 @@ class LocationSpooferDataPackageTest {
     fun `新格式可以完整往返序列化`() {
         val original = LocationSpooferDataPackage(
             savedLocations = listOf(
-                io.github.amahteru.locationspoofer.data.model.SavedLocation("家", 31.0, 121.0)
+                SavedLocation("家", 31.0, 121.0)
             ),
             settings = ExportedSettings(
                 mockWifi = false,

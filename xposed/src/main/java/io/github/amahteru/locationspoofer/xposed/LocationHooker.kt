@@ -10,6 +10,7 @@ import io.github.libxposed.api.XposedModuleInterface
 import org.json.JSONObject
 import java.io.File
 import java.lang.reflect.Proxy
+import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -20,7 +21,7 @@ class LocationHooker : XposedModule() {
     }
 
     internal val nmeaListenerProxies = ConcurrentHashMap<Any, Any>()
-    internal val bleScanTimers = ConcurrentHashMap<Any, java.util.Timer>()
+    internal val bleScanTimers = ConcurrentHashMap<Any, Timer>()
     internal val hookedCallbackClasses = ConcurrentHashMap<Class<*>, Boolean>()
 
     @Volatile
@@ -461,7 +462,7 @@ class LocationHooker : XposedModule() {
                                                         false,
                                                         callbackCl
                                                     )
-                                                    val locationsList = java.util.Collections.singletonList(mockLoc)
+                                                    val locationsList = Collections.singletonList(mockLoc)
                                                     val result = XposedHelpers.callStaticMethod(
                                                         locationResultClass,
                                                         "create",
@@ -593,7 +594,7 @@ class LocationHooker : XposedModule() {
                                                     XposedHelpers.callMethod(mockBDLoc, "setSatelliteNumber", newConfig.optInt("satellite_count", 20))
                                                     XposedHelpers.callMethod(mockBDLoc, "setGpsCheckStatus", 1)
                                                     try { XposedHelpers.callMethod(mockBDLoc, "setMockGps", 0) } catch (_: Throwable) {}
-                                                    try { XposedHelpers.callMethod(mockBDLoc, "setTime", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())) } catch (_: Throwable) {}
+                                                    try { XposedHelpers.callMethod(mockBDLoc, "setTime", SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())) } catch (_: Throwable) {}
                                                     XposedHelpers.callMethod(
                                                         listener,
                                                         "onReceiveLocation",

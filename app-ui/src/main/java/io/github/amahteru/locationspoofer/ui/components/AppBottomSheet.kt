@@ -21,7 +21,14 @@ fun AppBottomSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = if (skipPartiallyExpanded) {
+                setOf(SheetValue.Hidden, SheetValue.Expanded)
+            } else {
+                SheetValue.entries.toSet()
+            }
+        )
     ) {
         Box {
             Column(

@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
@@ -67,9 +66,8 @@ fun MapEngineSettingsScreen(
                         MapEngine.GOOGLE -> R.string.custom_google_key to R.string.custom_google_key_hint
                         else -> R.string.custom_amap_key to R.string.custom_amap_key_hint
                     }
-                    SettingsTextField(
+                    SecretTextField(
                         modifier = Modifier.padding(top = AppSpacing.lg),
-                        visualTransformation = PasswordVisualTransformation(),
                         label = stringResource(label),
                         value = when (keyEngine) {
                             MapEngine.BAIDU -> localBaiduApiKey

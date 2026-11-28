@@ -79,11 +79,15 @@ fun RouteConfigSheet(
                 }
             }
 
-            var sliderValue by remember(uiState.customSpeedMs) {
-                mutableFloatStateOf(uiState.customSpeedMs.toFloat())
+            val speedSliderState = remember(uiState.customSpeedMs) {
+                SliderState(
+                    value = uiState.customSpeedMs.toFloat(),
+                    steps = 447,
+                    trackRange = 0.2f..45.0f
+                )
             }
             val activeSpeedMs = if (uiState.routeSimMode == SimMode.CUSTOM) {
-                sliderValue.toDouble()
+                speedSliderState.value.toDouble()
             } else {
                 uiState.routeSimMode.speedMs
             }
@@ -132,7 +136,7 @@ fun RouteConfigSheet(
             }
 
             if (uiState.routeSimMode == SimMode.CUSTOM) {
-                val paceSec = if (sliderValue > 0.2f) (1000.0 / sliderValue).toInt() else 0
+                val paceSec = if (speedSliderState.value > 0.2f) (1000.0 / speedSliderState.value).toInt() else 0
                 val paceStr = if (paceSec in 60..3599) "${paceSec / 60}'${String.format(Locale.US, "%02d", paceSec % 60)}\"/km" else "--"
 
                 Row(
@@ -146,19 +150,17 @@ fun RouteConfigSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "${String.format(Locale.US, "%.1f", sliderValue * 3.6)} km/h",
+                        "${String.format(Locale.US, "%.1f", speedSliderState.value * 3.6)} km/h",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Slider(
-                    value = sliderValue,
+                    state = speedSliderState,
                     onValueChange = {
-                        sliderValue = it
+                        speedSliderState.value = it
                         onCustomSpeedChange(it.toDouble())
-                    },
-                    valueRange = 0.2f..45.0f,
-                    steps = 447
+                    }
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -167,8 +169,8 @@ fun RouteConfigSheet(
                     listOf(-1.0f, -0.2f, 0.2f, 1.0f).forEach { step ->
                         OutlinedButton(
                             onClick = {
-                                val newVal = (sliderValue + step).coerceIn(0.2f, 45.0f)
-                                sliderValue = newVal
+                                val newVal = (speedSliderState.value + step).coerceIn(0.2f, 45.0f)
+                                speedSliderState.value = newVal
                                 onCustomSpeedChange(newVal.toDouble())
                             },
                             shapes = ButtonDefaults.shapes(),

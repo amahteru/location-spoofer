@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.xposed.utils
 
+import io.github.amahteru.locationspoofer.xposed.BuildConfig
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.reflect.*
@@ -249,7 +250,7 @@ object XposedHelpers {
 object XposedBridge {
     private val openCellLogLastTimes = ConcurrentHashMap<String, Long>()
 
-    private val loggingEnabled = io.github.amahteru.locationspoofer.xposed.BuildConfig.DEBUG
+    private val loggingEnabled = BuildConfig.DEBUG
 
     private fun logcat(priority: Int, msg: String, t: Throwable? = null) {
         try {

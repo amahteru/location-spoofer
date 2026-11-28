@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.xposed.hooks.network
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import java.util.*
 import kotlin.math.log
 
 internal fun LocationHooker.hookConnectivityLayer(
@@ -458,8 +459,8 @@ internal fun LocationHooker.hookConnectivityLayer(
             val result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig() ?: return@hookMethod result
             if (!config.optBoolean("active", false)) return@hookMethod result
-            val enumResult = result as? java.util.Enumeration<*> ?: return@hookMethod result
-            val filtered = java.util.Collections.list(enumResult).filter { iface ->
+            val enumResult = result as? Enumeration<*> ?: return@hookMethod result
+            val filtered = Collections.list(enumResult).filter { iface ->
                 val name = try {
                     (iface as java.net.NetworkInterface).name
                 } catch (e: Throwable) {
@@ -469,7 +470,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                     "swlan"
                 )
             }
-            return@hookMethod java.util.Collections.enumeration(filtered)
+            return@hookMethod Collections.enumeration(filtered)
         }
     } catch (e: Throwable) {
     }

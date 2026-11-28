@@ -115,19 +115,23 @@ private fun SpeedFluctuationCard(uiState: AppState, onChange: (Int) -> Unit) {
                 stringResource(R.string.speed_fluctuation_desc)
             )
             Spacer(Modifier.height(AppSpacing.sm))
-            var local by remember(uiState.speedFluctuationPct) { mutableFloatStateOf(uiState.speedFluctuationPct.toFloat()) }
+            val sliderState = remember(uiState.speedFluctuationPct) {
+                SliderState(
+                    value = uiState.speedFluctuationPct.toFloat(),
+                    steps = MotionRealism.MAX_SPEED_FLUCTUATION_PCT / 5 - 1,
+                    trackRange = 0f..MotionRealism.MAX_SPEED_FLUCTUATION_PCT.toFloat()
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Slider(
-                    value = local,
-                    onValueChange = { local = it },
-                    onValueChangeFinished = { onChange(local.roundToInt()) },
-                    valueRange = 0f..MotionRealism.MAX_SPEED_FLUCTUATION_PCT.toFloat(),
-                    steps = MotionRealism.MAX_SPEED_FLUCTUATION_PCT / 5 - 1,
+                    state = sliderState,
+                    onValueChange = { sliderState.value = it },
+                    onValueChangeFinished = { onChange(sliderState.value.roundToInt()) },
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(Modifier.width(AppSpacing.md))
                 Text(
-                    text = stringResource(R.string.speed_fluctuation_value, local.roundToInt()),
+                    text = stringResource(R.string.speed_fluctuation_value, sliderState.value.roundToInt()),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.widthIn(min = 48.dp)

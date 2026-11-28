@@ -12,6 +12,7 @@ import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import org.json.JSONObject
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
+import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -30,7 +31,7 @@ object SensorStepHooker {
     @Volatile private var lastStepsFloat: Double = INITIAL_BOOT_STEPS
     @Volatile private var lastStepInitTime: Long = 0L
 
-    private val noiseRng = java.util.Random()
+    private val noiseRng = Random()
 
     private var mockStepCounterSensor: Sensor? = null
     private var mockStepDetectorSensor: Sensor? = null

@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.xposed.hooks
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import java.util.concurrent.Executor
 import kotlin.math.log
 
 internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, currentPkg: String) {
@@ -163,9 +164,9 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                     val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOfProvider(provider))
                     if (motion != null) {
                         var consumerArg: Any? = null
-                        var executorArg: java.util.concurrent.Executor? = null
+                        var executorArg: Executor? = null
                         for (arg in chain.args) {
-                            if (arg is java.util.concurrent.Executor) {
+                            if (arg is Executor) {
                                 executorArg = arg
                             } else if (arg != null && (arg.javaClass.name.contains("Consumer") || LocationHooker.hasTypeByName(arg.javaClass, "java.util.function.Consumer") || LocationHooker.hasTypeByName(arg.javaClass, "androidx.core.util.Consumer"))) {
                                 consumerArg = arg

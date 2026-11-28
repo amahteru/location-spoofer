@@ -7,6 +7,7 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import org.json.JSONObject
+import java.util.*
 import kotlin.random.Random
 
 internal fun LocationHooker.hookBluetoothLE(
@@ -194,7 +195,7 @@ internal fun LocationHooker.hookBluetoothLE(
                 if (bluetoothArray == null || bluetoothArray.length() == 0) {
                     return@hookAllMethods chain.proceed(chain.args.toTypedArray())
                 }
-                val bondedSet = java.util.HashSet<Any>()
+                val bondedSet = HashSet<Any>()
                 try {
                     for (i in 0 until bluetoothArray.length()) {
                         val obj = bluetoothArray.optJSONObject(i) ?: continue
@@ -539,7 +540,7 @@ internal fun LocationHooker.hookBluetoothLE(
                 if (config != null && config.optBoolean("active", false) && config.optBoolean("mock_bluetooth", true)) {
                     val bluetoothArray = config.optJSONArray("bluetooth_json")
                     if (bluetoothArray != null && bluetoothArray.length() > 0) {
-                        val list = java.util.ArrayList<Any>()
+                        val list = ArrayList<Any>()
                         for (i in 0 until bluetoothArray.length()) {
                             val obj = bluetoothArray.getJSONObject(i)
                             if (obj.optBoolean("isConnected", false) || obj.optBoolean("isDesignated", false)) {
@@ -561,7 +562,7 @@ internal fun LocationHooker.hookBluetoothLE(
                 if (config != null && config.optBoolean("active", false) && config.optBoolean("mock_bluetooth", true)) {
                     val bluetoothArray = config.optJSONArray("bluetooth_json")
                     if (bluetoothArray != null && bluetoothArray.length() > 0) {
-                        val list = java.util.ArrayList<Any>()
+                        val list = ArrayList<Any>()
                         for (i in 0 until bluetoothArray.length()) {
                             val obj = bluetoothArray.getJSONObject(i)
                             if (obj.optBoolean("isConnected", false) || obj.optBoolean("isDesignated", false)) {
@@ -664,7 +665,7 @@ internal fun LocationHooker.deliverBleScanResults(config: JSONObject, callback: 
         val bluetoothArray = config.optJSONArray("bluetooth_json") ?: return
         if (bluetoothArray.length() == 0) return
 
-        val results = java.util.ArrayList<Any>()
+        val results = ArrayList<Any>()
         val targetScanRecordClass = XposedHelpers.findClassIfExists("android.bluetooth.le.ScanRecord", cl) ?: scanRecordClass
         val timestampNanos = SystemClock.elapsedRealtimeNanos()
 
@@ -722,7 +723,7 @@ internal fun LocationHooker.deliverBleScanResults(config: JSONObject, callback: 
 
 internal fun LocationHooker.startBleTimer(callback: Any, cl: ClassLoader) {
         bleScanTimers.remove(callback)?.cancel()
-        val timer = java.util.Timer("LocationSpoofer-BleTimer", true)
+        val timer = Timer("LocationSpoofer-BleTimer", true)
         bleScanTimers[callback] = timer
 
         val config = readConfig()
@@ -730,7 +731,7 @@ internal fun LocationHooker.startBleTimer(callback: Any, cl: ClassLoader) {
             deliverBleScanResults(config, callback, cl)
         }
 
-        timer.schedule(object : java.util.TimerTask() {
+        timer.schedule(object : TimerTask() {
             override fun run() {
                 val cfg = readConfig()
                 if (cfg == null || !cfg.optBoolean("active", false) || !cfg.optBoolean("mock_bluetooth", true)) {
@@ -777,7 +778,7 @@ internal fun LocationHooker.deliverOldLeScanResults(config: JSONObject, callback
 
 internal fun LocationHooker.startOldLeScanTimer(callback: Any, cl: ClassLoader) {
         bleScanTimers.remove(callback)?.cancel()
-        val timer = java.util.Timer("LocationSpoofer-OldBleTimer", true)
+        val timer = Timer("LocationSpoofer-OldBleTimer", true)
         bleScanTimers[callback] = timer
 
         val config = readConfig()
@@ -785,7 +786,7 @@ internal fun LocationHooker.startOldLeScanTimer(callback: Any, cl: ClassLoader) 
             deliverOldLeScanResults(config, callback, cl)
         }
 
-        timer.schedule(object : java.util.TimerTask() {
+        timer.schedule(object : TimerTask() {
             override fun run() {
                 val cfg = readConfig()
                 if (cfg == null || !cfg.optBoolean("active", false) || !cfg.optBoolean("mock_bluetooth", true)) {

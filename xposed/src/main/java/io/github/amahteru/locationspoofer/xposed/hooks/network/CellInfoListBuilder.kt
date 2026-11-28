@@ -4,11 +4,12 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import org.json.JSONObject
+import java.util.*
 
 internal fun LocationHooker.buildFakeCellInfoList(
     classLoader: ClassLoader, config: org.json.JSONObject?
-): java.util.ArrayList<Any> {
-    val result = java.util.ArrayList<Any>()
+): ArrayList<Any> {
+    val result = ArrayList<Any>()
 
     val cellArray = config?.optJSONArray("cell_json")
     XposedBridge.logOpenCellIdEvery(
@@ -317,7 +318,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
 }
 
 internal fun LocationHooker.normalizeCellType(rawType: String): String {
-    return when (rawType.uppercase(java.util.Locale.US)) {
+    return when (rawType.uppercase(Locale.US)) {
         "GSM" -> "GSM"
         "UMTS", "WCDMA" -> "WCDMA"
         "NR", "NR5G", "5G" -> "NR"

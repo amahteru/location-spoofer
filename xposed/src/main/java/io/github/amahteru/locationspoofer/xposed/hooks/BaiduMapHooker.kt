@@ -2,6 +2,8 @@ package io.github.amahteru.locationspoofer.xposed.hooks
 
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.*
+import java.text.SimpleDateFormat
+import java.util.*
 import kotlin.math.log
 
 private fun resolveBaiduCoordSystem(coorType: String?): Pair<String, Boolean> {
@@ -173,7 +175,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(baiduClazz, "getTime") { chain, _ ->
                 val config = readConfig()
                 if (config != null && config.optBoolean("active", false)) {
-                    java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+                    SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
                 } else chain.proceed(chain.args.toTypedArray())
             }
         } catch (e: Throwable) {
@@ -389,5 +391,5 @@ internal fun LocationHooker.spoofBdLocation(bdLoc: Any) {
     try { XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", config.optInt("satellite_count", 20)) } catch (_: Throwable) {}
     try { XposedHelpers.callMethod(bdLoc, "setGpsCheckStatus", 1) } catch (_: Throwable) {}
     try { XposedHelpers.callMethod(bdLoc, "setMockGps", 0) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setTime", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())) } catch (_: Throwable) {}
+    try { XposedHelpers.callMethod(bdLoc, "setTime", SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())) } catch (_: Throwable) {}
 }

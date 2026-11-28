@@ -7,6 +7,7 @@ import io.github.amahteru.locationspoofer.xposed.utils.getAppTargetCoordinate
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
+import java.util.*
 import kotlin.math.E
 import kotlin.math.log
 
@@ -108,10 +109,10 @@ internal fun LocationHooker.spoofNmeaMessage(sentence: String): String? {
             fields[6] = lngDir
             if (fields.size > 7) {
                 val knots = motion.speed * 1.943844f
-                fields[7] = String.format(java.util.Locale.US, "%.2f", knots)
+                fields[7] = String.format(Locale.US, "%.2f", knots)
             }
             if (fields.size > 8) {
-                fields[8] = String.format(java.util.Locale.US, "%.1f", motion.bearing)
+                fields[8] = String.format(Locale.US, "%.1f", motion.bearing)
             }
             modified = true
         } else if (type.endsWith("GGA") && fields.size >= 6) {
@@ -124,7 +125,7 @@ internal fun LocationHooker.spoofNmeaMessage(sentence: String): String? {
             if (fields.size > 6) fields[6] = "1"
             if (fields.size > 7) fields[7] = config.optInt("satellite_count", 18).toString()
             if (fields.size > 8) fields[8] = "0.8"
-            if (fields.size > 9) fields[9] = String.format(java.util.Locale.US, "%.1f", RouteEngine.realisticAltitude(config))
+            if (fields.size > 9) fields[9] = String.format(Locale.US, "%.1f", RouteEngine.realisticAltitude(config))
             modified = true
         } else if (type.endsWith("GLL") && fields.size >= 5) {
             val (latStr, latDir) = convertToNmeaLatitude(targetLat)
@@ -160,7 +161,7 @@ internal fun LocationHooker.convertToNmeaLatitude(lat: Double): Pair<String, Str
     val absLat = Math.abs(lat)
     val degrees = absLat.toInt()
     val minutes = (absLat - degrees) * 60.0
-    val latStr = String.format(java.util.Locale.US, "%02d%08.5f", degrees, minutes)
+    val latStr = String.format(Locale.US, "%02d%08.5f", degrees, minutes)
     val dir = if (lat >= 0) "N" else "S"
     return Pair(latStr, dir)
 }
@@ -169,7 +170,7 @@ internal fun LocationHooker.convertToNmeaLongitude(lng: Double): Pair<String, St
     val absLng = Math.abs(lng)
     val degrees = absLng.toInt()
     val minutes = (absLng - degrees) * 60.0
-    val lngStr = String.format(java.util.Locale.US, "%03d%08.5f", degrees, minutes)
+    val lngStr = String.format(Locale.US, "%03d%08.5f", degrees, minutes)
     val dir = if (lng >= 0) "E" else "W"
     return Pair(lngStr, dir)
 }
@@ -182,5 +183,5 @@ internal fun LocationHooker.calculateNmeaChecksum(sentence: String): String {
     for (i in startIndex until limit) {
         checksum = checksum xor sentence[i].code
     }
-    return String.format(java.util.Locale.US, "%02X", checksum)
+    return String.format(Locale.US, "%02X", checksum)
 }

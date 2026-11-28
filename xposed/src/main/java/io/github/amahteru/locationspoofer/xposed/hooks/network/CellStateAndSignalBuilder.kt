@@ -4,6 +4,7 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import org.json.JSONObject
+import java.util.*
 import kotlin.math.log
 
 internal fun LocationHooker.buildFakeServiceState(
@@ -21,7 +22,7 @@ internal fun LocationHooker.buildFakeServiceState(
         val operator = if (cell != null) {
             val mcc = positiveJsonInt(cell, "mcc", default = 460)
             val mnc = positiveJsonInt(cell, "mnc", "net", default = 0)
-            String.format(java.util.Locale.US, "%d%02d", mcc, mnc)
+            String.format(Locale.US, "%d%02d", mcc, mnc)
         } else {
             "46000"
         }
@@ -248,10 +249,10 @@ internal fun LocationHooker.constructCellIdentityByType(
         try {
             XposedHelpers.newInstance(arraySetClass)
         } catch (_: Throwable) {
-            java.util.Collections.emptySet<String>()
+            Collections.emptySet<String>()
         }
     } else {
-        java.util.Collections.emptySet<String>()
+        Collections.emptySet<String>()
     }
 
     fun sanitizeCellIdentity(target: Any) {
@@ -404,7 +405,7 @@ internal fun LocationHooker.constructCellIdentityByType(
             t == Float::class.javaPrimitiveType -> 0f
             t == Double::class.javaPrimitiveType -> 0.0
             t == IntArray::class.java -> IntArray(0)
-            t == Collection::class.java || t.isAssignableFrom(java.util.ArrayList::class.java) -> emptyList<Any>()
+            t == Collection::class.java || t.isAssignableFrom(ArrayList::class.java) -> emptyList<Any>()
             else -> null
         }
     }.toTypedArray()

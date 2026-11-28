@@ -24,8 +24,14 @@ fun AltitudeSettingsCard(
     onVariationChange: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var slider by remember(variationM) { mutableFloatStateOf(variationM.toFloat()) }
-    val range = slider.toInt()
+    val sliderState = remember(variationM) {
+        SliderState(
+            value = variationM.toFloat(),
+            steps = AltitudeModel.MAX_VARIATION_M - 1,
+            trackRange = 0f..AltitudeModel.MAX_VARIATION_M.toFloat()
+        )
+    }
+    val range = sliderState.value.toInt()
     val base = altitudeInput.toDoubleOrNull()
 
     OutlinedCard(
@@ -91,13 +97,11 @@ fun AltitudeSettingsCard(
                 )
             }
             Slider(
-                value = slider,
+                state = sliderState,
                 onValueChange = {
-                    slider = it
+                    sliderState.value = it
                     onVariationChange(it.toInt())
-                },
-                valueRange = 0f..AltitudeModel.MAX_VARIATION_M.toFloat(),
-                steps = AltitudeModel.MAX_VARIATION_M - 1
+                }
             )
         }
     }

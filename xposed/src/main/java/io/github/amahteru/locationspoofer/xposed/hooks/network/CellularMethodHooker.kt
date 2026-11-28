@@ -4,6 +4,8 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import io.github.libxposed.api.XposedInterface
+import java.util.*
+import java.util.concurrent.Executor
 
 internal fun LocationHooker.hookCellEnvironment(
     classLoader: ClassLoader,
@@ -69,13 +71,13 @@ internal fun LocationHooker.hookCellEnvironment(
                     return fakeCells
                 } catch (e: Throwable) {
                     XposedBridge.logOpenCellId("getAllCellInfo build failed: $e")
-                    return java.util.ArrayList<Any>()
+                    return ArrayList<Any>()
                 }
             }
 
             "getNeighboringCellInfo" -> {
                 XposedBridge.logOpenCellId("getNeighboringCellInfo returning empty list")
-                return java.util.ArrayList<Any>()
+                return ArrayList<Any>()
             }
         }
         return chain.proceed(chain.args.toTypedArray())
@@ -141,7 +143,7 @@ internal fun LocationHooker.hookCellEnvironment(
                 if (cell != null) {
                     val mcc = positiveJsonInt(cell, "mcc", default = 460)
                     val mnc = positiveJsonInt(cell, "mnc", "net", default = 0)
-                    val operator = String.format(java.util.Locale.US, "%d%02d", mcc, mnc)
+                    val operator = String.format(Locale.US, "%d%02d", mcc, mnc)
                     XposedBridge.logOpenCellIdEvery(
                         "getNetworkOperator:return:$operator",
                         "getNetworkOperator returning $operator"
@@ -273,7 +275,7 @@ internal fun LocationHooker.hookCellEnvironment(
                 if (mockCell) {
                     buildFakeCellInfoList(classLoader, config)
                 } else {
-                    java.util.ArrayList<Any>()
+                    ArrayList<Any>()
                 }
             }
             if ((originalEvents and 0x10) != 0) {
@@ -397,7 +399,7 @@ internal fun LocationHooker.hookCellEnvironment(
             }
 
             val executor =
-                chain.args[0] as? java.util.concurrent.Executor ?: return@hookAllMethods null
+                chain.args[0] as? Executor ?: return@hookAllMethods null
             val callback = chain.args[1] ?: return@hookAllMethods null
             XposedBridge.logOpenCellIdEvery(
                 "requestCellInfoUpdate:called:${callback.javaClass.name}",
@@ -409,7 +411,7 @@ internal fun LocationHooker.hookCellEnvironment(
             val fakeCells = if (mockCell) {
                 buildFakeCellInfoList(classLoader, config)
             } else {
-                java.util.ArrayList<Any>()
+                ArrayList<Any>()
             }
 
             executor.execute {

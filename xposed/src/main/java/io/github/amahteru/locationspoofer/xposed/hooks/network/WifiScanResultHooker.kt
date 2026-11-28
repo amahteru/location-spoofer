@@ -4,6 +4,7 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import org.json.JSONObject
+import java.util.*
 import kotlin.math.log
 import java.lang.reflect.Array as ReflectArray
 
@@ -38,7 +39,7 @@ internal fun LocationHooker.hookWifiScanResults(classLoader: ClassLoader) {
             if (!config.optBoolean("active", false) || !config.optBoolean("mock_wifi", true)) {
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }
-            val fakeList = java.util.ArrayList<Any>()
+            val fakeList = ArrayList<Any>()
             val wifiObj = config.optJSONObject("wifi_json")
             try {
                     val scanResultClass =
@@ -120,7 +121,7 @@ internal fun LocationHooker.hookWifiScanResults(classLoader: ClassLoader) {
                         val lat = config.optDouble("lat", 0.0)
                         val lng = config.optDouble("lng", 0.0)
                         val seed = ((lat * 100000).toLong() xor (lng * 100000).toLong())
-                        val random = java.util.Random(seed)
+                        val random = Random(seed)
                         for (i in 0 until 5) {
                             val fakeWifi = org.json.JSONObject()
                             fakeWifi.put("ssid", "WIFI_${random.nextInt(9000) + 1000}")

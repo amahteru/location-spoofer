@@ -6,12 +6,14 @@ import com.amap.api.maps.MapsInitializer
 import com.amap.api.services.core.ServiceSettings
 import com.google.android.libraries.places.api.Places
 import io.github.amahteru.locationspoofer.di.appModules
+import io.github.amahteru.locationspoofer.utils.ConfigManager
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
+import org.koin.java.KoinJavaComponent
 
 class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
 
@@ -61,8 +63,8 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
             modules(appModules)
         }
 
-        org.koin.java.KoinJavaComponent.get<io.github.amahteru.locationspoofer.utils.ConfigManager>(
-            io.github.amahteru.locationspoofer.utils.ConfigManager::class.java
+        KoinJavaComponent.get<ConfigManager>(
+            ConfigManager::class.java
         )
         Thread {
             try {

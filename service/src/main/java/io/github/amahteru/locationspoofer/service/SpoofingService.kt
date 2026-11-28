@@ -12,6 +12,7 @@ import io.github.amahteru.locationspoofer.data.motion.MotionController
 import kotlinx.coroutines.*
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import java.util.*
 
 class SpoofingService : Service(), KoinComponent {
 
@@ -94,7 +95,7 @@ class SpoofingService : Service(), KoinComponent {
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(title))
-            .setContentText(String.format(java.util.Locale.US, "%.6f, %.6f", state.lng, state.lat))
+            .setContentText(String.format(Locale.US, "%.6f, %.6f", state.lng, state.lat))
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentIntent(contentIntent)
             .setOngoing(true)

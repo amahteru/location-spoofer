@@ -4,6 +4,7 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import org.json.JSONObject
+import java.util.*
 import kotlin.math.log
 import java.lang.reflect.Array as ReflectArray
 
@@ -49,7 +50,7 @@ internal fun LocationHooker.hookWifiState(
                     false
                 )
             ) return@hookMethod chain.proceed(chain.args.toTypedArray())
-            return@hookMethod java.util.ArrayList<Any>()
+            return@hookMethod ArrayList<Any>()
         }
     } catch (e: Throwable) {
         XposedBridge.log(e)
@@ -132,7 +133,7 @@ internal fun LocationHooker.hookWifiState(
             } catch (e: Throwable) {
                 null
             }
-            return@hookMethod result ?: java.util.Collections.emptyList<Any>()
+            return@hookMethod result ?: Collections.emptyList<Any>()
         }
     } catch (e: Throwable) {
     }
@@ -161,7 +162,7 @@ internal fun LocationHooker.hookWifiState(
                                 classLoader
                             )
                             val baseTimestamp = android.os.SystemClock.elapsedRealtimeNanos()
-                            val fakeList = java.util.ArrayList<Any>()
+                            val fakeList = ArrayList<Any>()
 
                             fun addFakeScanResult(wifi: org.json.JSONObject) {
                                 val fakeScanResult = XposedHelpers.newInstance(scanResultClass)
@@ -242,7 +243,7 @@ internal fun LocationHooker.hookWifiState(
                             val lat = config.optDouble("lat", 0.0)
                             val lng = config.optDouble("lng", 0.0)
                             val seed = ((lat * 100000).toLong() xor (lng * 100000).toLong())
-                            val random = java.util.Random(seed)
+                            val random = Random(seed)
                             for (i in 0 until 5) {
                                 val fakeWifi = org.json.JSONObject()
                                 fakeWifi.put("ssid", "WIFI_${random.nextInt(9000) + 1000}")

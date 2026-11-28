@@ -14,6 +14,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.*
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class ConfigManager(private val context: Context) {
     private val settingsManager = SettingsManager(context)
@@ -137,7 +140,7 @@ class ConfigManager(private val context: Context) {
         lat: Double,
         lng: Double
     ): List<android.location.Address>? {
-        val latch = java.util.concurrent.CountDownLatch(1)
+        val latch = CountDownLatch(1)
         var result: List<android.location.Address>? = null
         geocoder.getFromLocation(lat, lng, 1, object : android.location.Geocoder.GeocodeListener {
             override fun onGeocode(addresses: MutableList<android.location.Address>) {
@@ -149,7 +152,7 @@ class ConfigManager(private val context: Context) {
                 latch.countDown()
             }
         })
-        latch.await(5, java.util.concurrent.TimeUnit.SECONDS)
+        latch.await(5, TimeUnit.SECONDS)
         return result
     }
 
@@ -162,7 +165,7 @@ class ConfigManager(private val context: Context) {
         lastGeocodedLat = lat
         lastGeocodedLng = lng
         try {
-            val geocoder = android.location.Geocoder(context, java.util.Locale.CHINA)
+            val geocoder = android.location.Geocoder(context, Locale.CHINA)
             val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
 
             val addresses = geocodeBlocking(geocoder, wgs.lat, wgs.lng)

@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.ui.BuildConfig
@@ -110,12 +109,11 @@ private fun GithubTokenDialog(
         icon = { Icon(Icons.Rounded.VpnKey, contentDescription = null) },
         title = { Text(stringResource(R.string.github_token_title)) },
         text = {
-            SettingsTextField(
+            SecretTextField(
                 label = stringResource(R.string.github_token_title),
                 value = token,
                 onValueChange = { token = it },
-                placeholder = stringResource(R.string.github_token_hint),
-                visualTransformation = PasswordVisualTransformation()
+                placeholder = stringResource(R.string.github_token_hint)
             )
         },
         confirmButton = {

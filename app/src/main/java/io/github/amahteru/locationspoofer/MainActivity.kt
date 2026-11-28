@@ -7,14 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.amahteru.locationspoofer.data.model.AppState
+import io.github.amahteru.locationspoofer.ui.screen.CollectionInfoDialogHost
 import io.github.amahteru.locationspoofer.ui.screen.LanguageSelectionScreen
+import io.github.amahteru.locationspoofer.ui.screen.MainScaffoldScreen
 import io.github.amahteru.locationspoofer.ui.screen.PermissionSetupScreen
 import io.github.amahteru.locationspoofer.ui.theme.AppTheme
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
@@ -77,7 +73,7 @@ private enum class AppStage { Initializing, Language, PermissionSetup, Main }
 @Composable
 fun MainScreen(
     viewModel: MainViewModel,
-    uiState: io.github.amahteru.locationspoofer.data.model.AppState
+    uiState: AppState
 ) {
     val stage = when {
         uiState.isInitializing -> AppStage.Initializing
@@ -104,12 +100,12 @@ fun MainScreen(
             AppStage.Initializing -> Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars))
             AppStage.Language -> LanguageSelectionScreen(viewModel)
             AppStage.PermissionSetup -> PermissionSetupScreen(viewModel, uiState)
-            AppStage.Main -> io.github.amahteru.locationspoofer.ui.screen.MainScaffoldScreen(
+            AppStage.Main -> MainScaffoldScreen(
                 viewModel = viewModel,
                 uiState = uiState,
                 librariesRes = R.raw.aboutlibraries
             )
         }
     }
-    io.github.amahteru.locationspoofer.ui.screen.CollectionInfoDialogHost(viewModel, uiState)
+    CollectionInfoDialogHost(viewModel, uiState)
 }
