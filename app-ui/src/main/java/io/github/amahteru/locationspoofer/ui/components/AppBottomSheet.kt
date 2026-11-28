@@ -27,7 +27,6 @@ fun AppBottomSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
                     .padding(bottom = AppSpacing.lg)
             ) {
                 Row(
@@ -45,7 +44,7 @@ fun AppBottomSheet(
                 }
                 content()
             }
-            AppSnackbar.Host(Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+            AppSnackbar.Host(Modifier.align(Alignment.BottomCenter))
         }
     }
 }

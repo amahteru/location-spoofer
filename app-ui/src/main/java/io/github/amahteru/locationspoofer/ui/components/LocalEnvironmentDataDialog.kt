@@ -108,57 +108,27 @@ fun LocalEnvironmentDataDialog(
                 }
             }
             1 -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = AppSpacing.xl),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        Icons.Rounded.FolderOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.outline,
-                        modifier = Modifier.size(48.dp)
-                    )
-                    Spacer(Modifier.height(AppSpacing.md))
-                    Text(
-                        text = stringResource(R.string.no_local_env_data),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(AppSpacing.xs))
-                    Text(
-                        text = stringResource(R.string.scan_or_import_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = AppSpacing.lg)
-                    )
-                    Spacer(Modifier.height(AppSpacing.lg))
-                    FilledTonalButton(
-                        onClick = onImportClick,
-                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding
-                    ) {
-                        Icon(Icons.Rounded.FolderOpen, null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text(stringResource(R.string.import_external_data_json))
+                EmptyState(
+                    icon = Icons.Rounded.FolderOff,
+                    title = stringResource(R.string.no_local_env_data),
+                    description = stringResource(R.string.scan_or_import_hint),
+                    action = {
+                        FilledTonalButton(
+                            onClick = onImportClick,
+                            contentPadding = ButtonDefaults.ButtonWithIconContentPadding
+                        ) {
+                            Icon(Icons.Rounded.FolderOpen, null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                            Text(stringResource(R.string.import_external_data_json))
+                        }
                     }
-                }
+                )
             }
             2 -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(140.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.no_matching_collected_points),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                EmptyState(
+                    icon = Icons.Rounded.SearchOff,
+                    title = stringResource(R.string.no_matching_collected_points)
+                )
             }
             else -> {
                 LazyColumn(
