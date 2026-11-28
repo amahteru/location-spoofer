@@ -293,8 +293,7 @@ private fun RouteRunningControls(
             }
             DropdownMenu(
                 expanded = showEndMenu,
-                onDismissRequest = { showEndMenu = false },
-                shape = MaterialTheme.shapes.large
+                onDismissRequest = { showEndMenu = false }
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.route_hold_here)) },

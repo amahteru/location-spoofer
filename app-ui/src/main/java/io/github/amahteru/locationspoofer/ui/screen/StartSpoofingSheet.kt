@@ -14,6 +14,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
+import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -37,8 +38,6 @@ fun StartSpoofingSheet(
         onDismiss = onDismiss,
         skipPartiallyExpanded = true
     ) {
-        val hasEnvSection = uiState.hasEnvMockOptions()
-
         Column(
             modifier = Modifier
                 .weight(1f, fill = false)
@@ -49,16 +48,12 @@ fun StartSpoofingSheet(
         ) {
             EnvSimulationSection(
                 uiState = uiState,
-                isFirst = true,
                 onToggleWifi = onToggleWifi,
                 onToggleCell = onToggleCell,
                 onToggleBluetooth = onToggleBluetooth
             )
 
-            SpoofingSectionLabel(
-                text = stringResource(R.string.location_params_section),
-                isFirst = !hasEnvSection
-            )
+            SectionTitle(stringResource(R.string.location_params_section))
             Column {
                 SwitchListItem(
                     modifier = Modifier.listItemBleed(),
@@ -107,26 +102,12 @@ fun StartSpoofingSheet(
     }
 }
 
-internal fun AppState.hasEnvMockOptions(): Boolean =
-    canMockWifi || wigleToken.isNotBlank() || canMockCell || opencellidToken.isNotBlank() || canMockBluetooth
-
-@Composable
-internal fun SpoofingSectionLabel(text: String, isFirst: Boolean = false) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = if (isFirst) Modifier else Modifier.padding(top = AppSpacing.sm)
-    )
-}
-
 @Composable
 internal fun EnvSimulationSection(
     uiState: AppState,
     onToggleWifi: () -> Unit,
     onToggleCell: () -> Unit,
-    onToggleBluetooth: () -> Unit,
-    isFirst: Boolean = false
+    onToggleBluetooth: () -> Unit
 ) {
     val showWifi = uiState.canMockWifi || uiState.wigleToken.isNotBlank()
     val showCell = uiState.canMockCell || uiState.opencellidToken.isNotBlank()
@@ -134,7 +115,7 @@ internal fun EnvSimulationSection(
     if (!showWifi && !showCell && !showBluetooth) return
 
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-        SpoofingSectionLabel(stringResource(R.string.env_simulation_section), isFirst = isFirst)
+        SectionTitle(stringResource(R.string.env_simulation_section))
         Column {
             if (showWifi) {
                 SwitchListItem(

@@ -14,8 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
@@ -46,7 +44,10 @@ fun MapTypeSheet(
         title = stringResource(R.string.layers_and_engine_title),
         onDismiss = onDismiss
     ) {
-        SheetSectionHeader(stringResource(R.string.map_layers), topPadding = AppSpacing.xs)
+        SectionTitle(
+            text = stringResource(R.string.map_layers),
+            modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.screenMargin, bottom = AppSpacing.sm)
+        )
         SingleChoiceSegmentedButtonRow(
             modifier = Modifier
                 .fillMaxWidth()
@@ -57,14 +58,17 @@ fun MapTypeSheet(
                     selected = currentMapType == type,
                     onClick = { onMapTypeChange(type) },
                     shape = SegmentedButtonDefaults.itemShape(index, mapTypes.size),
-                    icon = { SegmentedButtonDefaults.Icon(active = currentMapType == type) { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) } }
+                    icon = { SegmentedButtonDefaults.Icon(active = currentMapType == type) { Icon(icon, contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize)) } }
                 ) {
                     Text(stringResource(label), maxLines = 1)
                 }
             }
         }
 
-        SheetSectionHeader(stringResource(R.string.map_engine_service))
+        SectionTitle(
+            text = stringResource(R.string.map_engine_service),
+            modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.screenMargin, top = AppSpacing.xl - AppSpacing.sm, bottom = AppSpacing.sm)
+        )
         Column(modifier = Modifier.selectableGroup()) {
             engines.forEach { (engine, icon, label) ->
                 val selected = currentMapEngine == engine
@@ -84,14 +88,4 @@ fun MapTypeSheet(
             }
         }
     }
-}
-
-@Composable
-private fun SheetSectionHeader(text: String, topPadding: Dp = AppSpacing.xl) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = topPadding, bottom = AppSpacing.sm)
-    )
 }

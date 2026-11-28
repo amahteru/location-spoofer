@@ -18,7 +18,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.AppCard
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
@@ -78,27 +77,29 @@ private fun CardHeader(icon: ImageVector, title: String, desc: String) {
 
 @Composable
 private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
-    AppCard(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(AppSpacing.lg)) {
-        CardHeader(
-            Icons.Rounded.Shuffle,
-            stringResource(R.string.realism_level_title),
-            stringResource(R.string.realism_level_desc)
-        )
-        Spacer(Modifier.height(AppSpacing.lg))
-        val levels = listOf(
-            MotionRealism.Level.OFF to stringResource(R.string.realism_level_off),
-            MotionRealism.Level.LOW to stringResource(R.string.realism_level_low),
-            MotionRealism.Level.MEDIUM to stringResource(R.string.realism_level_medium),
-            MotionRealism.Level.HIGH to stringResource(R.string.realism_level_high)
-        )
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            levels.forEachIndexed { index, (level, label) ->
-                SegmentedButton(
-                    selected = uiState.realismLevel == level.id,
-                    onClick = { onSelect(level.id) },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = levels.size),
-                    label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                )
+    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Column(modifier = Modifier.padding(AppSpacing.lg)) {
+            CardHeader(
+                Icons.Rounded.Shuffle,
+                stringResource(R.string.realism_level_title),
+                stringResource(R.string.realism_level_desc)
+            )
+            Spacer(Modifier.height(AppSpacing.lg))
+            val levels = listOf(
+                MotionRealism.Level.OFF to stringResource(R.string.realism_level_off),
+                MotionRealism.Level.LOW to stringResource(R.string.realism_level_low),
+                MotionRealism.Level.MEDIUM to stringResource(R.string.realism_level_medium),
+                MotionRealism.Level.HIGH to stringResource(R.string.realism_level_high)
+            )
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                levels.forEachIndexed { index, (level, label) ->
+                    SegmentedButton(
+                        selected = uiState.realismLevel == level.id,
+                        onClick = { onSelect(level.id) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = levels.size),
+                        label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    )
+                }
             }
         }
     }
@@ -106,30 +107,32 @@ private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
 
 @Composable
 private fun SpeedFluctuationCard(uiState: AppState, onChange: (Int) -> Unit) {
-    AppCard(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(AppSpacing.lg)) {
-        CardHeader(
-            Icons.Rounded.Speed,
-            stringResource(R.string.speed_fluctuation_title),
-            stringResource(R.string.speed_fluctuation_desc)
-        )
-        Spacer(Modifier.height(AppSpacing.sm))
-        var local by remember(uiState.speedFluctuationPct) { mutableFloatStateOf(uiState.speedFluctuationPct.toFloat()) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Slider(
-                value = local,
-                onValueChange = { local = it },
-                onValueChangeFinished = { onChange(local.roundToInt()) },
-                valueRange = 0f..MotionRealism.MAX_SPEED_FLUCTUATION_PCT.toFloat(),
-                steps = MotionRealism.MAX_SPEED_FLUCTUATION_PCT / 5 - 1,
-                modifier = Modifier.weight(1f)
+    Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+        Column(modifier = Modifier.padding(AppSpacing.lg)) {
+            CardHeader(
+                Icons.Rounded.Speed,
+                stringResource(R.string.speed_fluctuation_title),
+                stringResource(R.string.speed_fluctuation_desc)
             )
-            Spacer(Modifier.width(AppSpacing.md))
-            Text(
-                text = stringResource(R.string.speed_fluctuation_value, local.roundToInt()),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.widthIn(min = 48.dp)
-            )
+            Spacer(Modifier.height(AppSpacing.sm))
+            var local by remember(uiState.speedFluctuationPct) { mutableFloatStateOf(uiState.speedFluctuationPct.toFloat()) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Slider(
+                    value = local,
+                    onValueChange = { local = it },
+                    onValueChangeFinished = { onChange(local.roundToInt()) },
+                    valueRange = 0f..MotionRealism.MAX_SPEED_FLUCTUATION_PCT.toFloat(),
+                    steps = MotionRealism.MAX_SPEED_FLUCTUATION_PCT / 5 - 1,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(AppSpacing.md))
+                Text(
+                    text = stringResource(R.string.speed_fluctuation_value, local.roundToInt()),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.widthIn(min = 48.dp)
+                )
+            }
         }
     }
 }
@@ -146,7 +149,7 @@ private fun HintRow(text: String) {
             Icons.Rounded.Info,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(20.dp)
         )
         Spacer(Modifier.width(AppSpacing.sm))
         Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

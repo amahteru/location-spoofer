@@ -17,17 +17,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RouteRunMode
 import io.github.amahteru.locationspoofer.data.model.SimMode
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
+import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.screen.AltitudeSettingsCard
 import io.github.amahteru.locationspoofer.ui.screen.EnvSimulationSection
-import io.github.amahteru.locationspoofer.ui.screen.SpoofingSectionLabel
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.util.*
 
@@ -62,7 +61,7 @@ fun RouteConfigSheet(
                 .padding(horizontal = AppSpacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
         ) {
-            SpoofingSectionLabel(stringResource(R.string.run_mode), isFirst = true)
+            SectionTitle(stringResource(R.string.run_mode))
             val runModes = listOf(
                 Triple(RouteRunMode.LOOP, Icons.Rounded.Autorenew, R.string.loop_auto_cruise),
                 Triple(RouteRunMode.MANUAL, Icons.Rounded.SportsEsports, R.string.joystick_manual_control)
@@ -73,7 +72,7 @@ fun RouteConfigSheet(
                         selected = uiState.routeRunMode == mode,
                         onClick = { onRunModeChange(mode) },
                         shape = SegmentedButtonDefaults.itemShape(index, runModes.size),
-                        icon = { SegmentedButtonDefaults.Icon(active = uiState.routeRunMode == mode) { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) } }
+                        icon = { SegmentedButtonDefaults.Icon(active = uiState.routeRunMode == mode) { Icon(icon, contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize)) } }
                     ) {
                         Text(stringResource(label), maxLines = 1)
                     }
@@ -126,7 +125,7 @@ fun RouteConfigSheet(
                         Icon(
                             imageVector = icon,
                             contentDescription = stringResource(labelRes),
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(SegmentedButtonDefaults.IconSize)
                         )
                     }
                 }
@@ -181,7 +180,7 @@ fun RouteConfigSheet(
                 }
             }
 
-            SpoofingSectionLabel(stringResource(R.string.route_options_section))
+            SectionTitle(stringResource(R.string.route_options_section))
             Column {
                 SwitchListItem(
                     modifier = Modifier.listItemBleed(),
@@ -206,7 +205,7 @@ fun RouteConfigSheet(
                 onToggleBluetooth = onToggleBluetooth
             )
 
-            SpoofingSectionLabel(stringResource(R.string.location_params_section))
+            SectionTitle(stringResource(R.string.location_params_section))
             SwitchListItem(
                 modifier = Modifier.listItemBleed(),
                 title = stringResource(R.string.enable_slight_jitter),

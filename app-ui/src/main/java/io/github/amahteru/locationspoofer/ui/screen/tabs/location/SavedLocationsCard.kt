@@ -16,6 +16,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.LabelTone
+import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.SectionHeader
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -52,12 +54,7 @@ fun SavedLocationsCard(
                     title = stringResource(R.string.saved_locations)
                 )
                 Spacer(Modifier.width(AppSpacing.sm))
-                Badge(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                ) {
-                    Text("${savedLocations.size}")
-                }
+                StatusLabel(text = "${savedLocations.size}", tone = LabelTone.Secondary)
 
                 Spacer(Modifier.weight(1f))
 

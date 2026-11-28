@@ -55,19 +55,20 @@ fun LocationControlPanel(
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
 
     val dragGestureModifier = Modifier.pointerInput(panelState) {
+        val threshold = viewConfiguration.touchSlop
         detectVerticalDragGestures(
             onDragStart = { dragAccumulator = 0f },
             onVerticalDrag = { _, dragAmount ->
                 dragAccumulator += dragAmount
             },
             onDragEnd = {
-                if (dragAccumulator > 28f) {
+                if (dragAccumulator > threshold) {
                     when (panelState) {
                         LocationPanelState.EXPANDED -> onPanelStateChange(LocationPanelState.DEFAULT)
                         LocationPanelState.DEFAULT -> onPanelStateChange(LocationPanelState.COLLAPSED)
                         LocationPanelState.COLLAPSED -> {}
                     }
-                } else if (dragAccumulator < -28f) {
+                } else if (dragAccumulator < -threshold) {
                     when (panelState) {
                         LocationPanelState.COLLAPSED -> onPanelStateChange(LocationPanelState.DEFAULT)
                         LocationPanelState.DEFAULT -> onPanelStateChange(LocationPanelState.EXPANDED)

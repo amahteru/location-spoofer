@@ -193,7 +193,6 @@ fun EditLocationDataDialog(
                     title = {
                         Text(
                             stringResource(R.string.edit_location_data),
-                            style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -207,10 +206,7 @@ fun EditLocationDataDialog(
                         ) {
                             Text(stringResource(R.string.save_changes))
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    )
+                    }
                 )
             }
         ) { innerPadding ->

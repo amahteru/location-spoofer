@@ -36,55 +36,57 @@ fun MapEngineSettingsScreen(
         onBack = onClose
     ) {
         SectionTitle(stringResource(R.string.current_engine))
-        AppCard(modifier = Modifier.fillMaxWidth()) {
-            val engines = listOf(
-                MapEngine.AUTO to stringResource(R.string.engine_auto_short),
-                MapEngine.AMAP to stringResource(R.string.engine_amap_short),
-                MapEngine.BAIDU to stringResource(R.string.engine_baidu_short),
-                MapEngine.GOOGLE to stringResource(R.string.engine_google_short)
-            )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                engines.forEachIndexed { index, (engine, label) ->
-                    SegmentedButton(
-                        selected = uiState.mapEngine == engine,
-                        onClick = { viewModel.setMapEngine(engine) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = engines.size),
-                        label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        Card(modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
+            Column(modifier = Modifier.padding(AppSpacing.lg)) {
+                val engines = listOf(
+                    MapEngine.AUTO to stringResource(R.string.engine_auto_short),
+                    MapEngine.AMAP to stringResource(R.string.engine_amap_short),
+                    MapEngine.BAIDU to stringResource(R.string.engine_baidu_short),
+                    MapEngine.GOOGLE to stringResource(R.string.engine_google_short)
+                )
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    engines.forEachIndexed { index, (engine, label) ->
+                        SegmentedButton(
+                            selected = uiState.mapEngine == engine,
+                            onClick = { viewModel.setMapEngine(engine) },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = engines.size),
+                            label = { Text(text = label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        )
+                    }
+                }
+
+                val lastKeyEngine = remember { arrayOf(uiState.mapEngine) }
+                if (uiState.mapEngine != MapEngine.AUTO) lastKeyEngine[0] = uiState.mapEngine
+                val keyEngine = lastKeyEngine[0]
+                AnimatedVisibility(
+                    visible = uiState.mapEngine != MapEngine.AUTO,
+                    enter = fadeIn(AppMotion.defaultEffectsSpec()) + expandVertically(AppMotion.defaultSpatialSpec()),
+                    exit = fadeOut(AppMotion.fastEffectsSpec()) + shrinkVertically(AppMotion.defaultSpatialSpec())
+                ) {
+                    val (label, hint) = when (keyEngine) {
+                        MapEngine.BAIDU -> R.string.custom_baidu_key to R.string.custom_baidu_key_hint
+                        MapEngine.GOOGLE -> R.string.custom_google_key to R.string.custom_google_key_hint
+                        else -> R.string.custom_amap_key to R.string.custom_amap_key_hint
+                    }
+                    SettingsTextField(
+                        modifier = Modifier.padding(top = AppSpacing.lg),
+                        visualTransformation = PasswordVisualTransformation(),
+                        label = stringResource(label),
+                        value = when (keyEngine) {
+                            MapEngine.BAIDU -> localBaiduApiKey
+                            MapEngine.GOOGLE -> localGoogleApiKey
+                            else -> localAmapApiKey
+                        },
+                        onValueChange = { value ->
+                            when (keyEngine) {
+                                MapEngine.BAIDU -> localBaiduApiKey = value
+                                MapEngine.GOOGLE -> localGoogleApiKey = value
+                                else -> localAmapApiKey = value
+                            }
+                        },
+                        placeholder = stringResource(hint)
                     )
                 }
-            }
-
-            val lastKeyEngine = remember { arrayOf(uiState.mapEngine) }
-            if (uiState.mapEngine != MapEngine.AUTO) lastKeyEngine[0] = uiState.mapEngine
-            val keyEngine = lastKeyEngine[0]
-            AnimatedVisibility(
-                visible = uiState.mapEngine != MapEngine.AUTO,
-                enter = fadeIn(AppMotion.defaultEffectsSpec()) + expandVertically(AppMotion.defaultSpatialSpec()),
-                exit = fadeOut(AppMotion.fastEffectsSpec()) + shrinkVertically(AppMotion.defaultSpatialSpec())
-            ) {
-                val (label, hint) = when (keyEngine) {
-                    MapEngine.BAIDU -> R.string.custom_baidu_key to R.string.custom_baidu_key_hint
-                    MapEngine.GOOGLE -> R.string.custom_google_key to R.string.custom_google_key_hint
-                    else -> R.string.custom_amap_key to R.string.custom_amap_key_hint
-                }
-                SettingsTextField(
-                    modifier = Modifier.padding(top = AppSpacing.lg),
-                    visualTransformation = PasswordVisualTransformation(),
-                    label = stringResource(label),
-                    value = when (keyEngine) {
-                        MapEngine.BAIDU -> localBaiduApiKey
-                        MapEngine.GOOGLE -> localGoogleApiKey
-                        else -> localAmapApiKey
-                    },
-                    onValueChange = { value ->
-                        when (keyEngine) {
-                            MapEngine.BAIDU -> localBaiduApiKey = value
-                            MapEngine.GOOGLE -> localGoogleApiKey = value
-                            else -> localAmapApiKey = value
-                        }
-                    },
-                    placeholder = stringResource(hint)
-                )
             }
         }
 

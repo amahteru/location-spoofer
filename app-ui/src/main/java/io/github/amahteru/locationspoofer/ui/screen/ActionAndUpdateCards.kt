@@ -27,11 +27,11 @@ fun ActionButtons(
 ) {
     val spoofing = uiState.isSpoofingActive
     val containerColor by animateColorAsState(
-        if (spoofing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        if (spoofing) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary,
         AppMotion.defaultEffectsSpec()
     )
     val contentColor by animateColorAsState(
-        if (spoofing) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
+        if (spoofing) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary,
         AppMotion.defaultEffectsSpec()
     )
     Button(
