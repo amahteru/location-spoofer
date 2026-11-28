@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -19,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.core.os.LocaleListCompat
 import io.github.amahteru.locationspoofer.ui.components.MediumButtonDefaults
 import io.github.amahteru.locationspoofer.ui.components.appCardColors
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -97,11 +95,6 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
         Button(
             onClick = {
                 viewModel.selectLanguage(selectedLang)
-                AppCompatDelegate.setApplicationLocales(
-                    LocaleListCompat.forLanguageTags(
-                        selectedLang
-                    )
-                )
             },
             modifier = Modifier
                 .fillMaxWidth()

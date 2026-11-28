@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectable
@@ -11,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.core.os.LocaleListCompat
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
@@ -40,12 +38,7 @@ fun LanguageSettingsScreen(
                         modifier = Modifier.selectable(
                             selected = isSelected,
                             role = Role.RadioButton,
-                            onClick = {
-                                viewModel.selectLanguage(lang.code)
-                                AppCompatDelegate.setApplicationLocales(
-                                    LocaleListCompat.forLanguageTags(lang.code)
-                                )
-                            }
+                            onClick = { viewModel.selectLanguage(lang.code) }
                         ),
                         headlineContent = { Text(lang.nativeName) },
                         leadingContent = { RadioButton(selected = isSelected, onClick = null) },

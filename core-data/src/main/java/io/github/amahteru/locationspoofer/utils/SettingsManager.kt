@@ -12,10 +12,6 @@ class SettingsManager(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
-    var language: String
-        get() = LocaleUtils.normalizeLanguage(prefs.getString("language", "") ?: "")
-        set(value) = prefs.edit { putString("language", value) }
-
     var isLanguageSet: Boolean
         get() = prefs.getBoolean("is_language_set", false)
         set(value) = prefs.edit { putBoolean("is_language_set", value) }

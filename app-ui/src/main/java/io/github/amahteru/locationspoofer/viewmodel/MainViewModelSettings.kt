@@ -1,5 +1,7 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
+import android.app.LocaleManager
+import android.os.LocaleList
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
@@ -147,9 +149,9 @@ internal fun MainViewModel.confirmRestartHookedApps(onDone: (Int) -> Unit = {}) 
 }
 
 internal fun MainViewModel.selectLanguage(languageCode: String) {
-    settingsRepository.setLanguage(languageCode)
+    context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(languageCode)
     settingsRepository.setLanguageSet(true)
-    mutableUiState.update { it.copy(isLanguageSet = true, currentLanguage = languageCode) }
+    mutableUiState.update { it.copy(isLanguageSet = true) }
 }
 
 internal fun MainViewModel.recheckRootAccess(onResult: (Boolean) -> Unit) {
@@ -169,7 +171,8 @@ internal fun MainViewModel.completePermissionSetup() {
     mutableUiState.update { it.copy(isPermissionSetupDone = true) }
 }
 
-fun MainViewModel.getSavedLanguage(): String = settingsRepository.getLanguage()
+fun MainViewModel.getSavedLanguage(): String =
+    context.getSystemService(LocaleManager::class.java).applicationLocales.get(0)?.language.orEmpty()
 
 internal fun MainViewModel.setAltitude(altitude: String) {
     settingsRepository.altitude = altitude

@@ -42,7 +42,6 @@ data class AppState(
     val isInitializing: Boolean = true,
     val isLanguageSet: Boolean = true,
     val isPermissionSetupDone: Boolean = true,
-    val currentLanguage: String = "",
     val hasRootAccess: Boolean = false,
     val realismLevel: Int = MotionRealism.DEFAULT_LEVEL_ID,
     val speedFluctuationPct: Int = MotionRealism.DEFAULT_SPEED_FLUCTUATION_PCT,

@@ -125,13 +125,11 @@ fun SavedLocationItemRow(
     onDelete: () -> Unit
 ) {
     val coordinates = String.format(Locale.US, "%.5f, %.5f", location.lng, location.lat)
-    val legacyAutoName = String.format(Locale.US, "(%.5f, %.5f)", location.lat, location.lng)
-    val title = if (location.name == legacyAutoName) "($coordinates)" else location.name
     ListItem(
         modifier = Modifier.clickable(onClick = onSelect),
         leadingContent = { Icon(Icons.Rounded.Place, contentDescription = null) },
-        headlineContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        supportingContent = if (title == "($coordinates)") null else {
+        headlineContent = { Text(location.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = if (location.name == "($coordinates)") null else {
             { Text(coordinates) }
         },
         trailingContent = {

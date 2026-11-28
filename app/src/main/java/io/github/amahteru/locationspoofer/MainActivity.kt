@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer
 
-import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.view.ViewTreeObserver
@@ -19,8 +18,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,39 +25,16 @@ import io.github.amahteru.locationspoofer.ui.screen.LanguageSelectionScreen
 import io.github.amahteru.locationspoofer.ui.screen.PermissionSetupScreen
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppTheme
-import io.github.amahteru.locationspoofer.utils.LocaleUtils
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
-import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModel()
     private var isContentReady = false
 
-    override fun attachBaseContext(newBase: Context) {
-        val prefs = newBase.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-        val isLangSet = prefs.getBoolean("is_language_set", false)
-        val lang = if (isLangSet) LocaleUtils.normalizeLanguage(prefs.getString("language", "") ?: "") else ""
-
-        val context = if (lang.isNotEmpty()) {
-            LocaleUtils.wrap(newBase, lang)
-        } else {
-            newBase
-        }
-        super.attachBaseContext(context)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-
-        val savedLang = viewModel.getSavedLanguage()
-        val currentLocales = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
-        if (savedLang.isNotEmpty() && (currentLocales.isEmpty || currentLocales.toLanguageTags() != savedLang)) {
-            androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
-                androidx.core.os.LocaleListCompat.forLanguageTags(savedLang)
-            )
-        }
 
         val content = findViewById<View>(android.R.id.content)
         content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
@@ -79,32 +53,15 @@ class MainActivity : ComponentActivity() {
                 if (!uiState.isInitializing) SideEffect { isContentReady = true }
                 val isDark = isSystemInDarkTheme()
 
-                val context = LocalContext.current
-                val wrappedContext = remember(uiState.currentLanguage) {
-                    if (uiState.currentLanguage.isNotEmpty()) {
-                        android.view.ContextThemeWrapper(context, context.theme).apply {
-                            applyOverrideConfiguration(LocaleUtils.wrap(context, uiState.currentLanguage).resources.configuration)
-                        }
-                    } else {
-                        context
-                    }
-                }
-                val configuration = wrappedContext.resources.configuration
-
-                CompositionLocalProvider(
-                    LocalContext provides wrappedContext,
-                    LocalConfiguration provides configuration
-                ) {
-                    AppTheme(isDark = isDark) {
-                        Surface(
-                            modifier = Modifier.fillMaxSize(),
-                            color = MaterialTheme.colorScheme.surface
-                        ) {
-                            MainScreen(
-                                viewModel = viewModel,
-                                uiState = uiState
-                            )
-                        }
+                AppTheme(isDark = isDark) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.surface
+                    ) {
+                        MainScreen(
+                            viewModel = viewModel,
+                            uiState = uiState
+                        )
                     }
                 }
             }

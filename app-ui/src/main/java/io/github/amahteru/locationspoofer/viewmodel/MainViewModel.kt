@@ -65,7 +65,6 @@ class MainViewModel(
             keepLastMapPosition = settingsRepository.keepLastMapPosition,
             savedLocations = settingsRepository.getSavedLocations(),
             savedRoutes = emptyList(),
-            currentLanguage = settingsRepository.getLanguage(),
             isLanguageSet = settingsRepository.isLanguageSet(),
             isPermissionSetupDone = settingsRepository.isPermissionSetupDone(),
             mockWifi = settingsRepository.mockWifi,
