@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -18,15 +17,17 @@ fun NavigationListItem(
     trailing: (@Composable () -> Unit)? = null
 ) {
     ListItem(
-        modifier = modifier.clickable(onClick = onClick),
+        onClick = onClick,
+        modifier = modifier,
         leadingContent = {
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         },
-        headlineContent = { Text(title) },
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = trailing,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    )
+    ) {
+        Text(title)
+    }
 }
 
 @Composable

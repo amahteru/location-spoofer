@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -65,6 +66,7 @@ fun EnvTokensScreen(
                 viewModel.setOpencellidApiToken(localOpencellidToken)
                 AppSnackbar.show(resources.getString(R.string.save_success))
             },
+            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.save))

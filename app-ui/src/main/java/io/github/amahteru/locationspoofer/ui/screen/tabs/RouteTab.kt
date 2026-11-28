@@ -183,11 +183,11 @@ fun RouteTab(
 
                     VerticalDivider(modifier = Modifier.height(24.dp))
 
-                    IconButton(onClick = { viewModel.undoLastRoutePoint() }) {
+                    IconButton(onClick = { viewModel.undoLastRoutePoint() }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = stringResource(R.string.undo))
                     }
 
-                    IconButton(onClick = { viewModel.restartSelectingPoints() }) {
+                    IconButton(onClick = { viewModel.restartSelectingPoints() }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.reselect))
                     }
                 }

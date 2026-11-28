@@ -95,6 +95,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
             onClick = {
                 viewModel.selectLanguage(selectedLang)
             },
+            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
@@ -116,8 +117,9 @@ fun LanguageItem(
     ListItem(
         modifier = Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         leadingContent = { RadioButton(selected = isSelected, onClick = null) },
-        headlineContent = { Text(option.nativeName) },
         supportingContent = { Text(option.name) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    )
+    ) {
+        Text(option.nativeName)
+    }
 }

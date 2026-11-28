@@ -73,7 +73,6 @@ fun MapTypeSheet(
             engines.forEach { (engine, icon, label) ->
                 val selected = currentMapEngine == engine
                 ListItem(
-                    headlineContent = { Text(stringResource(label)) },
                     leadingContent = { Icon(icon, contentDescription = null) },
                     trailingContent = { RadioButton(selected = selected, onClick = null) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -84,7 +83,9 @@ fun MapTypeSheet(
                             role = Role.RadioButton,
                             onClick = { onMapEngineChange(engine) }
                         )
-                )
+                ) {
+                    Text(stringResource(label))
+                }
             }
         }
     }

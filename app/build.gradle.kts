@@ -11,7 +11,9 @@ plugins {
 
 android {
     namespace = "io.github.amahteru.locationspoofer"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     bundle {
         language {

@@ -108,7 +108,7 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
             setViewTreeViewModelStoreOwner(this@FloatingJoystickService)
             setViewTreeSavedStateRegistryOwner(this@FloatingJoystickService)
             setContent {
-                MaterialTheme(
+                MaterialExpressiveTheme(
                     colorScheme = appColorScheme(this@FloatingJoystickService, isSystemInDarkTheme())
                 ) {
                     val state by motionController.state.collectAsState()
@@ -474,20 +474,17 @@ private fun RowScope.TabButton(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    Button(
+    FilledIconButton(
         onClick = onClick,
         enabled = enabled,
-        shape = MaterialTheme.shapes.medium,
-        colors = ButtonDefaults.buttonColors(
+        shapes = IconButtonDefaults.shapes(),
+        colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = container,
             contentColor = content
         ),
-        contentPadding = PaddingValues(0.dp),
-        modifier = Modifier
-            .weight(1f)
-            .height(40.dp)
+        modifier = Modifier.weight(1f)
     ) {
-        Icon(icon, description, modifier = Modifier.size(20.dp))
+        Icon(icon, description)
     }
 }
 

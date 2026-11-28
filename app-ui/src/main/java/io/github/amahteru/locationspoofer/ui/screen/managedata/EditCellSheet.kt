@@ -181,6 +181,7 @@ fun EditCellSheet(
                     )
                 )
             },
+            shapes = ButtonDefaults.shapes(),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = AppSpacing.lg)

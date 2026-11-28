@@ -188,7 +188,7 @@ fun EditLocationDataDialog(
             topBar = {
                 TopAppBar(
                     navigationIcon = {
-                        IconButton(onClick = onDismiss) {
+                        IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
                             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.close))
                         }
                     },
@@ -204,7 +204,8 @@ fun EditLocationDataDialog(
                             onClick = {
                                 onSave(latText.trim().toDouble(), lngText.trim().toDouble(), placeName, remark, selectedWifiBssid, selectedBluetoothAddress, selectedCellKey)
                             },
-                            enabled = latText.isValidLatitude() && lngText.isValidLongitude()
+                            enabled = latText.isValidLatitude() && lngText.isValidLongitude(),
+                            shapes = ButtonDefaults.shapes()
                         ) {
                             Text(stringResource(R.string.save_changes))
                         }
@@ -283,7 +284,7 @@ fun EditLocationDataDialog(
                     placeholder = { Text(stringResource(R.string.set_place_name_hint)) },
                     leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
                     trailingIcon = if (placeName.isNotEmpty()) {
-                        { IconButton(onClick = { placeName = "" }) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text)) } }
+                        { IconButton(onClick = { placeName = "" }, shapes = IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text)) } }
                     } else null,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -295,7 +296,7 @@ fun EditLocationDataDialog(
                     placeholder = { Text(stringResource(R.string.add_remark_hint)) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null) },
                     trailingIcon = if (remark.isNotEmpty()) {
-                        { IconButton(onClick = { remark = "" }) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text)) } }
+                        { IconButton(onClick = { remark = "" }, shapes = IconButtonDefaults.shapes()) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text)) } }
                     } else null,
                     minLines = 2,
                     maxLines = 3,

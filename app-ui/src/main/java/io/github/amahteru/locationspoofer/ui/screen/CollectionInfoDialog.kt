@@ -120,14 +120,15 @@ private fun CollectionDetailsDialog(
             }
         },
         dismissButton = {
-            TextButton(enabled = !saving, onClick = onDismiss) {
+            TextButton(enabled = !saving, onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                 Text(dismissLabel)
             }
         },
         confirmButton = {
             TextButton(
                 enabled = !saving && (!nameRequired || name.isNotBlank()),
-                onClick = { onSave(name, remark) }
+                onClick = { onSave(name, remark) },
+                shapes = ButtonDefaults.shapes()
             ) {
                 Text(stringResource(if (saving) R.string.collection_info_saving else R.string.save))
             }

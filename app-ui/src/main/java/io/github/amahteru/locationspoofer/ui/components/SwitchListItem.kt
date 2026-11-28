@@ -28,12 +28,13 @@ fun SwitchListItem(
             role = Role.Switch,
             onValueChange = onCheckedChange
         ),
-        headlineContent = { Text(title) },
         supportingContent = summary?.let { { Text(it) } },
         leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.primary) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    )
+    ) {
+        Text(title)
+    }
 }
 
 fun Modifier.listItemBleed(bleed: Dp = 16.dp): Modifier = layout { measurable, constraints ->

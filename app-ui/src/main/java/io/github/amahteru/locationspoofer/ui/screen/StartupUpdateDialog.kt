@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,18 +41,24 @@ fun StartupUpdateDialog(
         title = { Text(stringResource(R.string.new_version_found)) },
         text = { Text(lines.joinToString("\n")) },
         confirmButton = {
-            TextButton(onClick = {
-                onDismiss()
-                onNavigateToUpdate()
-            }) {
+            TextButton(
+                onClick = {
+                    onDismiss()
+                    onNavigateToUpdate()
+                },
+                shapes = ButtonDefaults.shapes()
+            ) {
                 Text(stringResource(R.string.view))
             }
         },
         dismissButton = {
-            TextButton(onClick = {
-                onIgnore(latestBuild.sha)
-                onDismiss()
-            }) {
+            TextButton(
+                onClick = {
+                    onIgnore(latestBuild.sha)
+                    onDismiss()
+                },
+                shapes = ButtonDefaults.shapes()
+            ) {
                 Text(stringResource(R.string.ignore))
             }
         }

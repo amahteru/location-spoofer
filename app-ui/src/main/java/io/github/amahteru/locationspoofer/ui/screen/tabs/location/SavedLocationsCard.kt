@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.location
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,7 +56,7 @@ fun SavedLocationsCard(
 
                 Spacer(Modifier.weight(1f))
 
-                IconButton(onClick = onToggleExpand) {
+                IconButton(onClick = onToggleExpand, shapes = IconButtonDefaults.shapes()) {
                     Icon(
                         if (panelState == LocationPanelState.EXPANDED) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
                         contentDescription = stringResource(
@@ -122,22 +121,23 @@ fun SavedLocationItemRow(
 ) {
     val coordinates = String.format(Locale.US, "%.5f, %.5f", location.lng, location.lat)
     ListItem(
-        modifier = Modifier.clickable(onClick = onSelect),
+        onClick = onSelect,
         leadingContent = { Icon(Icons.Rounded.Place, contentDescription = null) },
-        headlineContent = { Text(location.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = if (location.name == "($coordinates)") null else {
             { Text(coordinates) }
         },
         trailingContent = {
             Row {
-                IconButton(onClick = onRename) {
+                IconButton(onClick = onRename, shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.rename))
                 }
-                IconButton(onClick = onDelete) {
+                IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.delete))
                 }
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    )
+    ) {
+        Text(location.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }

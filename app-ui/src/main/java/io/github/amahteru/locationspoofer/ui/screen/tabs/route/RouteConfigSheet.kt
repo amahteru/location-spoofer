@@ -171,6 +171,7 @@ fun RouteConfigSheet(
                                 sliderValue = newVal
                                 onCustomSpeedChange(newVal.toDouble())
                             },
+                            shapes = ButtonDefaults.shapes(),
                             contentPadding = PaddingValues(horizontal = AppSpacing.xs),
                             modifier = Modifier.weight(1f)
                         ) {
@@ -233,6 +234,7 @@ fun RouteConfigSheet(
 
         Button(
             onClick = onStartRoute,
+            shapes = ButtonDefaults.shapes(),
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             modifier = Modifier
                 .fillMaxWidth()

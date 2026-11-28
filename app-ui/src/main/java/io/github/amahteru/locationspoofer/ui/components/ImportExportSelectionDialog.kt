@@ -77,12 +77,12 @@ fun ImportExportSelectionDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(selection) }, enabled = selection.hasAny) {
+            TextButton(onClick = { onConfirm(selection) }, enabled = selection.hasAny, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(if (isExport) R.string.export_action else R.string.import_action))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.cancel))
             }
         }

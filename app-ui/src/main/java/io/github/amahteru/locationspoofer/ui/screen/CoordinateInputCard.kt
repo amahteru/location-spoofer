@@ -45,20 +45,21 @@ fun CoordinateInputCard(
                 stringResource(R.string.target_coordinates),
                 modifier = Modifier.weight(1f)
             )
-            IconButton(onClick = onCustomClick) {
+            IconButton(onClick = onCustomClick, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     Icons.Rounded.Edit,
                     contentDescription = stringResource(R.string.custom_coordinate_btn),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(
-                onClick = { if (favorite != null) onRemoveSavedLocation(favorite) else onSaveClick() }
+            IconToggleButton(
+                checked = favorite != null,
+                onCheckedChange = { if (favorite != null) onRemoveSavedLocation(favorite) else onSaveClick() },
+                shapes = IconButtonDefaults.toggleableShapes()
             ) {
                 Icon(
-                    if (favorite != null) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                    contentDescription = stringResource(if (favorite != null) R.string.favorited else R.string.bookmark),
-                    tint = if (favorite != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    if (favorite != null) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                    contentDescription = stringResource(if (favorite != null) R.string.favorited else R.string.bookmark)
                 )
             }
         }

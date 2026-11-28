@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import android.content.Context
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -76,7 +75,7 @@ fun PlaceSearchBar(
             placeholder = { Text(stringResource(R.string.search_place_building_coord_hint), maxLines = 1) },
             leadingIcon = {
                 if (searchBarState.targetValue == SearchBarValue.Expanded) {
-                    IconButton(onClick = collapse) {
+                    IconButton(onClick = collapse, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 } else {
@@ -85,7 +84,7 @@ fun PlaceSearchBar(
             },
             trailingIcon = if (textFieldState.text.isNotEmpty()) {
                 {
-                    IconButton(onClick = { textFieldState.clearText() }) {
+                    IconButton(onClick = { textFieldState.clearText() }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text))
                     }
                 }
@@ -104,24 +103,26 @@ fun PlaceSearchBar(
             if (results?.isEmpty() == true) {
                 item {
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.no_search_results)) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                    )
+                    ) {
+                        Text(stringResource(R.string.no_search_results))
+                    }
                 }
             }
             items(results.orEmpty()) { poi ->
                 ListItem(
-                    headlineContent = { Text(poi.title) },
+                    onClick = {
+                        onResultClick(poi)
+                        collapse()
+                    },
                     supportingContent = if (poi.snippet.isNotBlank()) {
                         { Text(poi.snippet) }
                     } else null,
                     leadingContent = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable {
-                        onResultClick(poi)
-                        collapse()
-                    }
-                )
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                ) {
+                    Text(poi.title)
+                }
             }
         }
     }

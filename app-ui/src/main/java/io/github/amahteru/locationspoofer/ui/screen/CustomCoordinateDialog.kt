@@ -71,12 +71,16 @@ fun CustomCoordinateDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(lat, lng) }, enabled = lat.isValidLatitude() && lng.isValidLongitude()) {
+            TextButton(
+                onClick = { onConfirm(lat, lng) },
+                enabled = lat.isValidLatitude() && lng.isValidLongitude(),
+                shapes = ButtonDefaults.shapes()
+            ) {
                 Text(stringResource(R.string.confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.cancel))
             }
         }

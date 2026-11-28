@@ -8,7 +8,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.theme.AppElevation
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import kotlin.math.roundToInt
@@ -21,8 +20,6 @@ fun MapControlButton(
 ) {
     SmallFloatingActionButton(
         onClick = onClick,
-        modifier = Modifier.size(48.dp),
-        shape = MaterialTheme.shapes.large,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.primary,
         elevation = FloatingActionButtonDefaults.loweredElevation()
@@ -54,7 +51,7 @@ fun MapControlGroupItem(
     contentDescription: String,
     onClick: () -> Unit
 ) {
-    IconButton(onClick = onClick) {
+    IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,

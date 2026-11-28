@@ -89,13 +89,14 @@ fun RouteBottomPanel(
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
-                            TextButton(onClick = onCancelPlanning) {
+                            TextButton(onClick = onCancelPlanning, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.cancel))
                             }
                         }
                     }
 
                     RoutePlanStage.IDLE, RoutePlanStage.SELECTING -> {
+                        val size = ButtonDefaults.MediumContainerHeight
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
@@ -103,92 +104,101 @@ fun RouteBottomPanel(
                         ) {
                             Button(
                                 onClick = onConfirmPoint,
-                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                                modifier = Modifier.weight(1.2f)
+                                shapes = ButtonDefaults.shapesFor(size),
+                                contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
+                                modifier = Modifier
+                                    .weight(1.15f)
+                                    .heightIn(size)
                             ) {
                                 Icon(
                                     Icons.Rounded.AddLocation,
                                     contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size))
                                 )
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                                Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
                                 Text(
-                                    if (routePoints.isEmpty()) stringResource(R.string.add_start_point) else stringResource(R.string.add_nth_point, routePoints.size + 1)
+                                    text = if (routePoints.isEmpty()) stringResource(R.string.add_start_point) else stringResource(R.string.add_nth_point, routePoints.size + 1),
+                                    style = ButtonDefaults.textStyleFor(size),
+                                    maxLines = 1
                                 )
                             }
 
                             FilledTonalButton(
                                 onClick = onFinishSelecting,
                                 enabled = routePoints.size >= 2,
-                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                                modifier = Modifier.weight(1f)
+                                shapes = ButtonDefaults.shapesFor(size),
+                                contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(size)
                             ) {
                                 Icon(
                                     Icons.Rounded.CheckCircle,
                                     contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size))
                                 )
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                                Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
                                 Text(
-                                    stringResource(R.string.finish_selecting)
+                                    text = stringResource(R.string.finish_selecting),
+                                    style = ButtonDefaults.textStyleFor(size),
+                                    maxLines = 1
                                 )
                             }
                         }
                     }
 
                     RoutePlanStage.READY -> {
+                        val size = ButtonDefaults.MediumContainerHeight
+                        val iconButtonShapes = IconButtonDefaults.shapes(
+                            shape = IconButtonDefaults.mediumRoundShape,
+                            pressedShape = IconButtonDefaults.mediumPressedShape
+                        )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            OutlinedButton(
+                            OutlinedIconButton(
                                 onClick = onRestartSelecting,
-                                modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(horizontal = AppSpacing.xs)
+                                shapes = iconButtonShapes,
+                                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                             ) {
                                 Icon(
                                     Icons.Rounded.Refresh,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize)
-                                )
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                                Text(
-                                    stringResource(R.string.reselect),
-                                    maxLines = 1
+                                    contentDescription = stringResource(R.string.reselect),
+                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
                                 )
                             }
 
-                            OutlinedButton(
+                            OutlinedIconButton(
                                 onClick = onSaveRoute,
-                                modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(horizontal = AppSpacing.xs)
+                                shapes = iconButtonShapes,
+                                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                             ) {
                                 Icon(
                                     Icons.Rounded.StarBorder,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize)
-                                )
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                                Text(
-                                    stringResource(R.string.bookmark),
-                                    maxLines = 1
+                                    contentDescription = stringResource(R.string.bookmark),
+                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
                                 )
                             }
 
                             Button(
                                 onClick = onStartPlanning,
-                                modifier = Modifier.weight(1.35f),
-                                contentPadding = PaddingValues(horizontal = AppSpacing.sm)
+                                shapes = ButtonDefaults.shapesFor(size),
+                                contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(size)
                             ) {
                                 Icon(
                                     Icons.Rounded.PlayArrow,
                                     contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize)
+                                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size))
                                 )
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                                Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
                                 Text(
-                                    stringResource(R.string.start_simulation),
+                                    text = stringResource(R.string.start_simulation),
+                                    style = ButtonDefaults.textStyleFor(size),
                                     maxLines = 1
                                 )
                             }
@@ -265,7 +275,8 @@ private fun RouteRunningControls(
         }
 
         FilledTonalIconButton(
-            onClick = if (paused) onResumeRoute else onPauseRoute
+            onClick = if (paused) onResumeRoute else onPauseRoute,
+            shapes = IconButtonDefaults.shapes()
         ) {
             Icon(
                 if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
@@ -275,7 +286,8 @@ private fun RouteRunningControls(
 
         Box {
             OutlinedButton(
-                onClick = { showEndMenu = true }
+                onClick = { showEndMenu = true },
+                shapes = ButtonDefaults.shapes()
             ) {
                 Text(stringResource(R.string.route_end))
             }

@@ -69,19 +69,20 @@ fun ImportExportDataCard(onImportClick: () -> Unit, onExportClick: () -> Unit) {
             leadingContent = {
                 Icon(Icons.Rounded.ImportExport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             },
-            headlineContent = { Text(stringResource(R.string.env_data_sharing)) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
+        ) {
+            Text(stringResource(R.string.env_data_sharing))
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = AppSpacing.lg, end = AppSpacing.lg, bottom = AppSpacing.md),
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.End)
         ) {
-            OutlinedButton(onClick = onImportClick) {
+            OutlinedButton(onClick = onImportClick, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.import_data))
             }
-            FilledTonalButton(onClick = onExportClick) {
+            FilledTonalButton(onClick = onExportClick, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.export_data))
             }
         }

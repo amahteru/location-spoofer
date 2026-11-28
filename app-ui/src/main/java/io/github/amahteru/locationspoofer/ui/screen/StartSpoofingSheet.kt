@@ -89,6 +89,7 @@ fun StartSpoofingSheet(
 
         Button(
             onClick = onConfirm,
+            shapes = ButtonDefaults.shapes(),
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             modifier = Modifier
                 .fillMaxWidth()

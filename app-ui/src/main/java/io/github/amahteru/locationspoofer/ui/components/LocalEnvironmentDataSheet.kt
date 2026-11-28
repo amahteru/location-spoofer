@@ -70,7 +70,7 @@ fun LocalEnvironmentDataSheet(
         skipPartiallyExpanded = true,
         actions = {
             if (dataList.isNotEmpty() || collectionRoutes.isNotEmpty()) {
-                IconButton(onClick = onImportClick) {
+                IconButton(onClick = onImportClick, shapes = IconButtonDefaults.shapes()) {
                     Icon(Icons.Rounded.FolderOpen, contentDescription = stringResource(R.string.import_external_data_json))
                 }
             }
@@ -116,6 +116,7 @@ fun LocalEnvironmentDataSheet(
                     action = {
                         FilledTonalButton(
                             onClick = onImportClick,
+                            shapes = ButtonDefaults.shapes(),
                             contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                         ) {
                             Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
@@ -166,7 +167,7 @@ fun LocalEnvironmentDataSheet(
 
 @Composable
 private fun FavoriteToggle(favorited: Boolean, onToggle: () -> Unit) {
-    IconToggleButton(checked = favorited, onCheckedChange = { onToggle() }) {
+    IconToggleButton(checked = favorited, onCheckedChange = { onToggle() }, shapes = IconButtonDefaults.toggleableShapes()) {
         Icon(
             imageVector = if (favorited) Icons.Rounded.Star else Icons.Rounded.StarOutline,
             contentDescription = stringResource(

@@ -51,7 +51,11 @@ fun <T> DesignatedDeviceList(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = onAdd, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
+            TextButton(
+                onClick = onAdd,
+                shapes = ButtonDefaults.shapes(),
+                contentPadding = ButtonDefaults.TextButtonWithIconContentPadding
+            ) {
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                 Text(addLabel)
@@ -97,10 +101,10 @@ fun <T> DesignatedDeviceList(
                     },
                     trailing = {
                         Row {
-                            IconButton(onClick = { onEdit(item) }) {
+                            IconButton(onClick = { onEdit(item) }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit))
                             }
-                            IconButton(onClick = { onDelete(item) }) {
+                            IconButton(onClick = { onDelete(item) }, shapes = IconButtonDefaults.shapes()) {
                                 Icon(
                                     Icons.Rounded.DeleteOutline,
                                     contentDescription = stringResource(R.string.delete),
@@ -126,9 +130,9 @@ private fun DeviceRow(
     ListItem(
         modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
         leadingContent = { RadioButton(selected = selected, onClick = null) },
-        headlineContent = headline,
         supportingContent = supporting,
         trailingContent = trailing,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        content = headline
     )
 }

@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.route
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -56,7 +55,7 @@ fun SavedRoutesSheet(
             LazyColumn {
                 items(uiState.savedRoutes) { route ->
                     ListItem(
-                        modifier = Modifier.clickable {
+                        onClick = {
                             viewModel.loadSavedRoute(route)
                             if (route.points.size >= 2) {
                                 mapController?.fitRoute(route.points, density, bottomActionHeightDp, bottomBarHeight)
@@ -72,20 +71,21 @@ fun SavedRoutesSheet(
                             onDismiss()
                         },
                         leadingContent = { Icon(Icons.Rounded.Route, contentDescription = null) },
-                        headlineContent = { Text(route.name) },
                         supportingContent = { Text(stringResource(R.string.route_nodes_count, route.points.size)) },
                         trailingContent = {
                             Row {
-                                IconButton(onClick = { renaming = route }) {
+                                IconButton(onClick = { renaming = route }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.rename))
                                 }
-                                IconButton(onClick = { viewModel.deleteSavedRoute(route) }) {
+                                IconButton(onClick = { viewModel.deleteSavedRoute(route) }, shapes = IconButtonDefaults.shapes()) {
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.delete))
                                 }
                             }
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                    )
+                    ) {
+                        Text(route.name)
+                    }
                 }
             }
         }

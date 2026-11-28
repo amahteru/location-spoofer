@@ -121,13 +121,14 @@ private fun GithubTokenDialog(
         confirmButton = {
             TextButton(
                 onClick = { onSave(token) },
-                enabled = token.trim() != initialToken
+                enabled = token.trim() != initialToken,
+                shapes = ButtonDefaults.shapes()
             ) {
                 Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.cancel))
             }
         }
@@ -254,7 +255,7 @@ private fun CurrentVersionHeroCard(
                 val isDownloading = uiState.activeDownloadId != null
                 if (isDownloading) {
                     if (uiState.downloadStatus == DownloadManager.STATUS_SUCCESSFUL) {
-                        Button(onClick = onInstall) {
+                        Button(onClick = onInstall, shapes = ButtonDefaults.shapes()) {
                             Text(stringResource(R.string.install_new_version))
                         }
                     } else {
@@ -272,7 +273,7 @@ private fun CurrentVersionHeroCard(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                TextButton(onClick = onCancelDownload) {
+                                TextButton(onClick = onCancelDownload, shapes = ButtonDefaults.shapes()) {
                                     Text(stringResource(R.string.cancel))
                                 }
                             }
@@ -288,19 +289,21 @@ private fun CurrentVersionHeroCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.End)
                     ) {
-                        TextButton(onClick = { onIgnore(latestBuild.sha) }) {
+                        TextButton(onClick = { onIgnore(latestBuild.sha) }, shapes = ButtonDefaults.shapes()) {
                             Text(stringResource(R.string.ignore))
                         }
                         Button(
                             onClick = onUpdate,
-                            enabled = !uiState.isResolvingDownload
+                            enabled = !uiState.isResolvingDownload,
+                            shapes = ButtonDefaults.shapes()
                         ) {
                             Text(stringResource(R.string.download))
                         }
                     }
                 } else {
                     OutlinedButton(
-                        onClick = onCheckAgain
+                        onClick = onCheckAgain,
+                        shapes = ButtonDefaults.shapes()
                     ) {
                         Text(stringResource(R.string.recheck))
                     }

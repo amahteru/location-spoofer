@@ -68,7 +68,7 @@ fun CollectedDataMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }) {
+        IconButton(onClick = { expanded = true }, shapes = IconButtonDefaults.shapes()) {
             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -120,7 +120,6 @@ private fun CollectedDataCard(
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = appCardColors()) {
         ListItem(
             leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            headlineContent = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             supportingContent = {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                     if (subtitle != null) Text(subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -137,7 +136,9 @@ private fun CollectedDataCard(
             },
             trailingContent = trailing,
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
+        ) {
+            Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

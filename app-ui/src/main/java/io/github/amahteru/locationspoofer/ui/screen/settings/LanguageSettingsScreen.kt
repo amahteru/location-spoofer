@@ -25,7 +25,6 @@ fun LanguageSettingsScreen(
     uiState: AppState,
     onClose: () -> Unit
 ) {
-
     SubPageScaffold(
         title = stringResource(R.string.select_language),
         onBack = onClose
@@ -40,10 +39,11 @@ fun LanguageSettingsScreen(
                             role = Role.RadioButton,
                             onClick = { viewModel.selectLanguage(lang.code) }
                         ),
-                        headlineContent = { Text(lang.nativeName) },
                         leadingContent = { RadioButton(selected = isSelected, onClick = null) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-                    )
+                    ) {
+                        Text(lang.nativeName)
+                    }
                 }
             }
         }

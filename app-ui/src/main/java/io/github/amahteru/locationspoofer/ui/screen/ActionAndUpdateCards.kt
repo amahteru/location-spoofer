@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -24,6 +23,7 @@ fun ActionButtons(
     onStopSpoofing: () -> Unit
 ) {
     val spoofing = uiState.isSpoofingActive
+    val size = ButtonDefaults.MediumContainerHeight
     val containerColor by animateColorAsState(
         if (spoofing) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary
     )
@@ -33,21 +33,27 @@ fun ActionButtons(
     Button(
         onClick = { if (spoofing) onStopSpoofing() else onStartFixedSpoofing() },
         enabled = spoofing || !uiState.isSavingConfig,
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor)
+        shapes = ButtonDefaults.shapesFor(size),
+        contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
+        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(size)
     ) {
         when {
-            spoofing -> Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            spoofing -> Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)))
             uiState.isSavingConfig -> CircularProgressIndicator(
-                modifier = Modifier.size(ButtonDefaults.IconSize),
+                modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
                 color = LocalContentColor.current,
                 strokeWidth = 2.dp
             )
-            else -> Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            else -> Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)))
         }
-        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-        Text(stringResource(if (spoofing) R.string.stop_simulation else R.string.fixed_simulation))
+        Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
+        Text(
+            text = stringResource(if (spoofing) R.string.stop_simulation else R.string.fixed_simulation),
+            style = ButtonDefaults.textStyleFor(size)
+        )
     }
 }
 
@@ -64,16 +70,17 @@ fun UpdateCheckCard(
         )
     ) {
         ListItem(
-            modifier = Modifier.clickable(onClick = onCheckClick),
+            onClick = onCheckClick,
             leadingContent = { Icon(Icons.Rounded.SystemUpdateAlt, contentDescription = null) },
-            headlineContent = { Text(stringResource(R.string.new_version_found)) },
             supportingContent = { Text(stringResource(R.string.build_ready_format, newVersionName)) },
             colors = ListItemDefaults.colors(
                 containerColor = Color.Transparent,
-                headlineColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                supportingColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                leadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                supportingContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                leadingContentColor = MaterialTheme.colorScheme.onPrimaryContainer
             )
-        )
+        ) {
+            Text(stringResource(R.string.new_version_found))
+        }
     }
 }

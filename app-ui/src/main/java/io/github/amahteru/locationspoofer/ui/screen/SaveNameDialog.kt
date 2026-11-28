@@ -57,7 +57,7 @@ fun SaveNameDialog(
                 singleLine = true,
                 trailingIcon = if (field.text.isNotEmpty()) {
                     {
-                        IconButton(onClick = { field = TextFieldValue() }) {
+                        IconButton(onClick = { field = TextFieldValue() }, shapes = IconButtonDefaults.shapes()) {
                             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text))
                         }
                     }
@@ -72,12 +72,12 @@ fun SaveNameDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(name) }, enabled = name.isNotEmpty()) {
+            TextButton(onClick = { onConfirm(name) }, enabled = name.isNotEmpty(), shapes = ButtonDefaults.shapes()) {
                 Text(confirmLabel)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.cancel))
             }
         }

@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
 import android.content.ClipData
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -32,7 +31,6 @@ fun SignatureAuthScreen(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
 
-
     SubPageScaffold(
         title = stringResource(R.string.env_and_signature),
         onBack = onClose
@@ -59,10 +57,11 @@ fun SignatureAuthScreen(
 @Composable
 private fun CopyableListItem(label: String, value: String, onCopy: () -> Unit) {
     ListItem(
-        modifier = Modifier.clickable(onClick = onCopy),
+        onClick = onCopy,
         overlineContent = { Text(label) },
-        headlineContent = { Text(value, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         trailingContent = { Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.copy)) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    )
+    ) {
+        Text(value, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }

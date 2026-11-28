@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -43,12 +44,12 @@ fun SettingsTextField(
             {
                 Row {
                     if (value.isNotEmpty()) {
-                        IconButton(onClick = { onValueChange("") }) {
+                        IconButton(onClick = { onValueChange("") }, shapes = IconButtonDefaults.shapes()) {
                             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text))
                         }
                     }
                     if (isSecret) {
-                        IconButton(onClick = { revealed = !revealed }) {
+                        IconButton(onClick = { revealed = !revealed }, shapes = IconButtonDefaults.shapes()) {
                             Icon(
                                 imageVector = if (revealed) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                 contentDescription = stringResource(if (revealed) R.string.hide_secret else R.string.show_secret)

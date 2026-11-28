@@ -96,6 +96,7 @@ fun MapEngineSettingsScreen(
                 viewModel.setGoogleApiKey(localGoogleApiKey)
                 AppSnackbar.show(resources.getString(R.string.restart_required_hint))
             },
+            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.save))

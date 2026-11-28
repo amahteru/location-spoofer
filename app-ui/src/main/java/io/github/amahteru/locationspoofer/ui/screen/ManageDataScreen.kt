@@ -80,7 +80,8 @@ fun ManageDataScreen(
         actions = {
             IconButton(
                 onClick = { manageDataViewModel.loadManageData() },
-                enabled = !manageDataUiState.isLoading
+                enabled = !manageDataUiState.isLoading,
+                shapes = IconButtonDefaults.shapes()
             ) {
                 Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.refresh_data))
             }

@@ -164,6 +164,7 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
             Button(
                 onClick = { viewModel.completePermissionSetup() },
                 enabled = environmentReady,
+                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
@@ -260,34 +261,36 @@ private fun EnvironmentGroup(
     GroupCard(title = stringResource(R.string.permission_group_environment)) {
         ListItem(
             leadingContent = { Icon(Icons.Rounded.Tag, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            headlineContent = { Text(stringResource(R.string.env_root_title)) },
             supportingContent = { Text(stringResource(R.string.env_root_desc)) },
             trailingContent = {
                 if (hasRoot) {
                     GrantedIcon()
                 } else {
-                    FilledTonalButton(onClick = { if (!checkingRoot) onCheckRoot() }) {
+                    FilledTonalButton(onClick = { if (!checkingRoot) onCheckRoot() }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.env_check))
                     }
                 }
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
+        ) {
+            Text(stringResource(R.string.env_root_title))
+        }
         ListItem(
             leadingContent = { Icon(Icons.Rounded.Extension, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            headlineContent = { Text(stringResource(R.string.env_lsposed_title)) },
             supportingContent = { Text(stringResource(R.string.env_lsposed_desc)) },
             trailingContent = {
                 if (isLSPosedActive) {
                     GrantedIcon()
                 } else {
-                    FilledTonalButton(onClick = onRestart) {
+                    FilledTonalButton(onClick = onRestart, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.env_restart))
                     }
                 }
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-        )
+        ) {
+            Text(stringResource(R.string.env_lsposed_title))
+        }
     }
 }
 
@@ -341,7 +344,6 @@ private fun PermissionItem(
 ) {
     ListItem(
         leadingContent = { Icon(permission.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        headlineContent = { Text(stringResource(permission.titleRes)) },
         supportingContent = {
             Text(stringResource(if (enabled) permission.descRes else R.string.perm_background_location_requires))
         },
@@ -349,7 +351,7 @@ private fun PermissionItem(
             if (isGranted) {
                 GrantedIcon()
             } else {
-                FilledTonalButton(onClick = onRequest, enabled = enabled) {
+                FilledTonalButton(onClick = onRequest, enabled = enabled, shapes = ButtonDefaults.shapes()) {
                     Text(
                         stringResource(if (isBlocked) R.string.go_to_settings else R.string.permission_allow)
                     )
@@ -357,5 +359,7 @@ private fun PermissionItem(
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent)
-    )
+    ) {
+        Text(stringResource(permission.titleRes))
+    }
 }
