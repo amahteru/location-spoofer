@@ -131,13 +131,10 @@ fun MainScaffoldScreen(
         }
     }
 
-    var locationPanelState by remember {
-        mutableStateOf(LocationPanelState.COLLAPSED)
-    }
+    var locationPanelState by remember { mutableStateOf(LocationPanelState.COLLAPSED) }
     LaunchedEffect(uiState.isSpoofingActive) {
         if (uiState.isSpoofingActive) locationPanelState = LocationPanelState.COLLAPSED
     }
-
 
     val selectPage: (Int) -> Unit = { index ->
         selectedTab = index.coerceIn(0, pageCount - 1)

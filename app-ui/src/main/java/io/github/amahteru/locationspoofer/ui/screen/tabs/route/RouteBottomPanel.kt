@@ -40,7 +40,7 @@ fun RouteBottomPanel(
         AnimatedVisibility(
             visible = stage == RoutePlanStage.IDLE || stage == RoutePlanStage.SELECTING,
         ) {
-            searchBar(Modifier.fillMaxWidth().padding(bottom = AppSpacing.md))
+            searchBar(Modifier.fillMaxWidth().padding(bottom = AppSpacing.sm))
         }
 
         ElevatedCard(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.mapPanelColors(), shape = AppDefaults.mapPanelShape) {

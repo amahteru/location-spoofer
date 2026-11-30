@@ -118,7 +118,6 @@ fun LocationControlPanel(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = AppSpacing.xs)
                     .then(dragGestureModifier),
                 verticalAlignment = Alignment.CenterVertically
             ) {
