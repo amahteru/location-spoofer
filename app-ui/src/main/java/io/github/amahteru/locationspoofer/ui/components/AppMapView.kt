@@ -5,8 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -46,9 +44,6 @@ interface AppMapController {
 
     fun addMarker(lat: Double, lng: Double, style: MapMarkerStyle, animate: Boolean = false): AppMapMarker
     fun animateCamera(lat: Double, lng: Double, zoom: Float? = null)
-    fun fitBounds(points: List<Pair<Double, Double>>, padding: Int) {
-        fitBounds(points, padding, padding, padding, padding)
-    }
 
     fun fitBounds(
         points: List<Pair<Double, Double>>,

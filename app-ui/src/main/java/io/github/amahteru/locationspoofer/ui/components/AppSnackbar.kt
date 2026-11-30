@@ -5,8 +5,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,9 +33,10 @@ object AppSnackbar {
 
     @Composable
     fun BottomInset(height: Dp) {
-        DisposableEffect(height) {
-            bottomInset = height
-            onDispose { if (bottomInset == height) bottomInset = 0.dp }
+        val inset = height.coerceAtLeast(0.dp)
+        DisposableEffect(inset) {
+            bottomInset = inset
+            onDispose { if (bottomInset == inset) bottomInset = 0.dp }
         }
     }
 

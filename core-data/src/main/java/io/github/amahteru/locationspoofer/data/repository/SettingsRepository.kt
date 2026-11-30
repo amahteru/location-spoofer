@@ -25,12 +25,6 @@ class SettingsRepository(private val settingsManager: SettingsManager) {
         settingsManager.isPermissionSetupDone = value
     }
 
-    fun getBlockedPermissions(): Set<String> = settingsManager.blockedPermissions
-
-    fun setBlockedPermissions(value: Set<String>) {
-        settingsManager.blockedPermissions = value
-    }
-
     fun getAmapApiKey(): String = settingsManager.amapApiKey
 
     fun setAmapApiKey(value: String) {

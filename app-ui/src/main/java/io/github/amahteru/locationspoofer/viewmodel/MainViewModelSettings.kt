@@ -162,10 +162,6 @@ internal fun MainViewModel.recheckRootAccess(onResult: (Boolean) -> Unit) {
     }
 }
 
-internal fun MainViewModel.getBlockedPermissions(): Set<String> = settingsRepository.getBlockedPermissions()
-
-internal fun MainViewModel.setBlockedPermissions(value: Set<String>) = settingsRepository.setBlockedPermissions(value)
-
 internal fun MainViewModel.completePermissionSetup() {
     settingsRepository.setPermissionSetupDone(true)
     mutableUiState.update { it.copy(isPermissionSetupDone = true) }

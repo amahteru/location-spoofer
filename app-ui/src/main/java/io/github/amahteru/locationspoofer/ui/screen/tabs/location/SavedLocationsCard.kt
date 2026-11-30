@@ -20,7 +20,7 @@ import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.SectionHeader
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import java.util.*
+import java.util.Locale
 
 @Composable
 fun SavedLocationsCard(

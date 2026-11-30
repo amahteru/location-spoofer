@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.ui.components.map
 import android.content.Context
 import android.graphics.Point
 import androidx.compose.runtime.*
-import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver

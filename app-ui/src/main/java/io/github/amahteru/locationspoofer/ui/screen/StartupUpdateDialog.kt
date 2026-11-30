@@ -14,7 +14,7 @@ import io.github.amahteru.locationspoofer.viewmodel.LatestBuild
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.*
+import java.util.Locale
 
 @Composable
 fun StartupUpdateDialog(

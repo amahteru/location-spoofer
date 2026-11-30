@@ -12,8 +12,6 @@ import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,7 +28,7 @@ import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.screen.AltitudeSettingsCard
 import io.github.amahteru.locationspoofer.ui.screen.EnvSimulationSection
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import java.util.*
+import java.util.Locale
 
 @Composable
 fun RouteConfigSheet(
