@@ -24,7 +24,7 @@ fun <T> SingleChoiceSegmentedRow(
                 onClick = { onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                 icon = if (icon != null) {
-                    { icon(option) }
+                    { SegmentedButtonDefaults.Icon(active = active, inactiveContent = { icon(option) }) }
                 } else {
                     { SegmentedButtonDefaults.Icon(active) }
                 }

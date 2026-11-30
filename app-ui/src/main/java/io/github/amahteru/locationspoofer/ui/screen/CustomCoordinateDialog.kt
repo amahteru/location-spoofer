@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.East
+import androidx.compose.material.icons.rounded.EditLocationAlt
 import androidx.compose.material.icons.rounded.North
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,6 +34,7 @@ fun CustomCoordinateDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
+        icon = { Icon(Icons.Rounded.EditLocationAlt, contentDescription = null) },
         title = { Text(stringResource(R.string.custom_coordinate_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {

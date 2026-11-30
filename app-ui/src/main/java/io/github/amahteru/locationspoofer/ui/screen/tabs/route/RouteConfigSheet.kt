@@ -171,6 +171,7 @@ fun RouteConfigSheet(
                                     speedSliderState.value = newVal
                                     onCustomSpeedChange(newVal.toDouble())
                                 },
+                                contentPadding = ButtonDefaults.TextButtonContentPadding,
                                 modifier = Modifier
                                     .weight(1f)
                             ) {
