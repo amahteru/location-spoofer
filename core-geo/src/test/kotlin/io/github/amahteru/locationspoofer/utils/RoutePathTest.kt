@@ -39,6 +39,26 @@ class RoutePathTest {
     }
 
     @Test
+    fun `near-closed loop walks the closing gap instead of jumping`() {
+        val c = GeoMath.destination(b, 0.0, 1000.0)
+        val nearA = GeoMath.destination(a, 0.0, 12.0)
+        val path = RoutePath(listOf(a, b, c, nearA))
+        assertTrue(path.isClosedLoop)
+        val inGap = path.positionAt(path.totalDistance + 6.0, stopAtDestination = false)
+        assertEquals(6.0, GeoMath.distance(a, LatLng(inGap.lat, inGap.lng)), 0.5)
+        assertEquals(180.0, inGap.bearing.toDouble(), 0.5)
+        val lap = path.positionAt(path.totalDistance + 12.0 + 300.0, stopAtDestination = false)
+        assertEquals(300.0, GeoMath.distance(a, LatLng(lap.lat, lap.lng)), 0.5)
+    }
+
+    @Test
+    fun `gap beyond the threshold is not a loop`() {
+        val c = GeoMath.destination(b, 0.0, 1000.0)
+        val farFromA = GeoMath.destination(a, 0.0, RoutePath.CLOSED_LOOP_MAX_GAP_M + 1.0)
+        assertFalse(RoutePath(listOf(a, b, c, farFromA)).isClosedLoop)
+    }
+
+    @Test
     fun `stops at the destination when requested`() {
         val path = RoutePath(listOf(a, b))
         val end = path.positionAt(5000.0, stopAtDestination = true)

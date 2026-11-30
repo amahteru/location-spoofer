@@ -37,12 +37,16 @@ class RoutePath(val points: List<LatLng>) {
 
     data class Position(val lat: Double, val lng: Double, val bearing: Float, val arrived: Boolean)
 
-    private val cumulative: DoubleArray = DoubleArray(points.size).also { cum ->
-        for (i in 1 until points.size) cum[i] = cum[i - 1] + GeoMath.distance(points[i - 1], points[i])
+    private val closingGap: Double = if (points.size >= 2) GeoMath.distance(points.first(), points.last()) else 0.0
+    val isClosedLoop: Boolean = points.size >= 2 && closingGap <= CLOSED_LOOP_MAX_GAP_M
+    private val track: List<LatLng> = if (isClosedLoop && closingGap > 0.0) points + points.first() else points
+
+    private val cumulative: DoubleArray = DoubleArray(track.size).also { cum ->
+        for (i in 1 until track.size) cum[i] = cum[i - 1] + GeoMath.distance(track[i - 1], track[i])
     }
 
-    val totalDistance: Double = if (points.isEmpty()) 0.0 else cumulative.last()
-    val isClosedLoop: Boolean = points.size >= 2 && GeoMath.distance(points.first(), points.last()) <= 5.0
+    val totalDistance: Double = if (points.isEmpty()) 0.0 else cumulative[points.lastIndex]
+    private val loopDistance: Double = if (track.isEmpty()) 0.0 else cumulative.last()
     val isValid: Boolean get() = points.size >= 2 && totalDistance > 0.0
 
     fun positionAt(distanceTraveled: Double, stopAtDestination: Boolean): Position {
@@ -58,7 +62,7 @@ class RoutePath(val points: List<LatLng>) {
         val along: Double
         if (isClosedLoop) {
             forward = true
-            along = traveled % totalDistance
+            along = traveled % loopDistance
         } else {
             val cycle = totalDistance * 2
             val inCycle = traveled % cycle
@@ -67,9 +71,9 @@ class RoutePath(val points: List<LatLng>) {
         }
 
         var seg = 0
-        while (seg < points.size - 2 && cumulative[seg + 1] < along) seg++
-        val from = points[seg]
-        val to = points[seg + 1]
+        while (seg < track.size - 2 && cumulative[seg + 1] < along) seg++
+        val from = track[seg]
+        val to = track[seg + 1]
         val segLen = (cumulative[seg + 1] - cumulative[seg]).coerceAtLeast(0.0001)
         val ratio = ((along - cumulative[seg]) / segLen).coerceIn(0.0, 1.0)
         val bearing = if (forward) GeoMath.bearing(from, to) else GeoMath.bearing(to, from)
@@ -79,5 +83,9 @@ class RoutePath(val points: List<LatLng>) {
             bearing,
             arrived = false
         )
+    }
+
+    companion object {
+        const val CLOSED_LOOP_MAX_GAP_M = 15.0
     }
 }
