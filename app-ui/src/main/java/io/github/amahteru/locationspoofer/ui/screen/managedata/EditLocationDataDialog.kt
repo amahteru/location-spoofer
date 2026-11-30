@@ -294,7 +294,7 @@ fun EditLocationDataDialog(
                     trailingIcon = if (remark.isNotEmpty()) {
                         { IconButton(onClick = { remark = "" }) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text)) } }
                     } else null,
-                    minLines = 2,
+                    minLines = 1,
                     maxLines = 3,
                     modifier = Modifier.fillMaxWidth()
                 )
