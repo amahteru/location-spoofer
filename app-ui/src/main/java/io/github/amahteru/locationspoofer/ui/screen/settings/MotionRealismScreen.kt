@@ -42,7 +42,7 @@ fun MotionRealismScreen(
         RealismLevelCard(uiState) { viewModel.setRealismLevel(it) }
         SpeedFluctuationCard(uiState) { viewModel.setSpeedFluctuationPct(it) }
         HintRow(stringResource(R.string.realism_next_session_hint))
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
             SwitchListItem(
                 title = stringResource(R.string.step_simulation_title),
                 summary = stringResource(R.string.step_simulation_desc),
@@ -76,7 +76,7 @@ private fun CardHeader(icon: ImageVector, title: String, desc: String) {
 
 @Composable
 private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             CardHeader(
                 Icons.Rounded.Shuffle,
@@ -103,7 +103,7 @@ private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
 
 @Composable
 private fun SpeedFluctuationCard(uiState: AppState, onChange: (Int) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             CardHeader(
                 Icons.Rounded.Speed,

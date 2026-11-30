@@ -37,17 +37,14 @@ fun RouteBottomPanel(
     modifier: Modifier = Modifier,
     searchBar: @Composable (Modifier) -> Unit
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
             visible = stage == RoutePlanStage.IDLE || stage == RoutePlanStage.SELECTING,
-            enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
-            exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec())
         ) {
             searchBar(Modifier.fillMaxWidth().padding(bottom = AppSpacing.md))
         }
 
-        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+        ElevatedCard(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
             AnimatedContent(
                 targetState = if (uiState.isFetchingRoute) null else stage,
                 modifier = Modifier.padding(AppSpacing.lg),
@@ -59,9 +56,6 @@ fun RouteBottomPanel(
                     }
                 },
                 contentAlignment = Alignment.BottomCenter,
-                transitionSpec = {
-                    fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) using SizeTransform { _, _ -> motionScheme.defaultSpatialSpec() }
-                },
                 label = "route_panel_stage"
             ) { panelStage ->
                 when (panelStage) {

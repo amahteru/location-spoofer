@@ -117,7 +117,7 @@ private fun CollectedDataCard(
     trailing: (@Composable () -> Unit)?
 ) {
     val counts = remember(records) { EnvironmentResolver.signalCounts(records) }
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         ListItem(
             leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             supportingContent = {

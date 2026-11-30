@@ -34,7 +34,7 @@ fun SignatureAuthScreen(
         title = stringResource(R.string.env_and_signature),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
             CopyableListItem(
                 label = stringResource(R.string.app_package_name),
                 value = context.packageName,

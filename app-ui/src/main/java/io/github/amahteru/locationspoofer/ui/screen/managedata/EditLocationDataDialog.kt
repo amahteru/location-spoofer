@@ -1,11 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -48,7 +43,6 @@ fun EditLocationDataDialog(
     onSaveBluetooth: (EditableBluetoothItem) -> Unit,
     onDeleteBluetooth: (address: String) -> Unit
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     var latText by remember(item.location.id) {
         mutableStateOf(String.format(Locale.US, "%.6f", item.location.lat))
     }
@@ -327,11 +321,6 @@ fun EditLocationDataDialog(
 
                 AnimatedContent(
                     targetState = selectedTab,
-                    transitionSpec = {
-                        val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                        (slideInHorizontally(motionScheme.slowEffectsSpec()) { width -> width / 6 * direction } + fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
-                            (slideOutHorizontally(motionScheme.defaultEffectsSpec()) { width -> -width / 6 * direction } + fadeOut(motionScheme.fastEffectsSpec()))
-                    },
                     label = "edit_data_tab"
                 ) { tab ->
                     when (tab) {

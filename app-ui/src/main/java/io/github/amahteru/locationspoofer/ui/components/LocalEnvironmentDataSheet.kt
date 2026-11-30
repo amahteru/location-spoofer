@@ -1,9 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.components
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,7 +39,6 @@ fun LocalEnvironmentDataSheet(
     savedRoutes: List<SavedRoute> = emptyList(),
     onFavoriteRoute: (CompleteCollectionRoute) -> Unit = {}
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     val searchState = rememberTextFieldState()
     val searchQuery = searchState.text.toString()
 
@@ -96,7 +92,6 @@ fun LocalEnvironmentDataSheet(
     }
     AnimatedContent(
         targetState = listState,
-        transitionSpec = { fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) },
         modifier = Modifier.weight(1f, fill = false),
         label = "local_data_list_state"
     ) { state ->
@@ -142,14 +137,14 @@ fun LocalEnvironmentDataSheet(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
                 ) {
                     items(filteredRoutes, key = { "collection-route-${it.route.id}" }) { route ->
-                        Box(Modifier.animateItem(fadeInSpec = motionScheme.defaultEffectsSpec(), placementSpec = motionScheme.defaultSpatialSpec(), fadeOutSpec = motionScheme.fastEffectsSpec())) {
+                        Box(Modifier.animateItem()) {
                             CollectedRouteCard(route, onClick = { onSelectRoute(route) }) {
                                 FavoriteToggle(route.route.routePoints() in favoritedRoutes) { onFavoriteRoute(route) }
                             }
                         }
                     }
                     items(filteredList, key = { it.location.id }) { item ->
-                        Box(Modifier.animateItem(fadeInSpec = motionScheme.defaultEffectsSpec(), placementSpec = motionScheme.defaultSpatialSpec(), fadeOutSpec = motionScheme.fastEffectsSpec())) {
+                        Box(Modifier.animateItem()) {
                             CollectedLocationCard(
                                 item,
                                 onClick = {

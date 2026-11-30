@@ -38,7 +38,6 @@ fun ManageDataScreen(
     onClose: () -> Unit,
     manageDataViewModel: ManageDataViewModel = koinViewModel()
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
     var editingItem by remember { mutableStateOf<CompleteLocation?>(null) }
     var itemToDelete by remember { mutableStateOf<CompleteLocation?>(null) }
@@ -117,7 +116,8 @@ fun ManageDataScreen(
                     .fillMaxSize()
                     .padding(top = innerPadding.calculateTopPadding())
             ) {
-                OutlinedCard(
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(0.36f)
@@ -157,7 +157,7 @@ fun ManageDataScreen(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
                 ) {
                     items(collectionRoutes, key = { "collection-route-${it.route.id}" }) { route ->
-                        Box(Modifier.animateItem(fadeInSpec = motionScheme.defaultEffectsSpec(), placementSpec = motionScheme.defaultSpatialSpec(), fadeOutSpec = motionScheme.fastEffectsSpec())) {
+                        Box(Modifier.animateItem()) {
                             CollectedRouteCard(
                                 route,
                                 onClick = {
@@ -175,7 +175,7 @@ fun ManageDataScreen(
                         }
                     }
                     items(dataList, key = { it.location.id }) { item ->
-                        Box(Modifier.animateItem(fadeInSpec = motionScheme.defaultEffectsSpec(), placementSpec = motionScheme.defaultSpatialSpec(), fadeOutSpec = motionScheme.fastEffectsSpec())) {
+                        Box(Modifier.animateItem()) {
                             CollectedLocationCard(
                                 item,
                                 onClick = {

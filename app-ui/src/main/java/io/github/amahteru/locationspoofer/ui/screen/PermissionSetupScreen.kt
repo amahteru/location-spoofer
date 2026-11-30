@@ -297,7 +297,7 @@ private fun EnvironmentGroup(
 private fun GroupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
         SectionTitle(title)
-        Card(modifier = Modifier.fillMaxWidth(), content = content)
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), content = content)
     }
 }
 

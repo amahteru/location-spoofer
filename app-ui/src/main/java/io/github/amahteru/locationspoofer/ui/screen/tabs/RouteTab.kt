@@ -45,7 +45,6 @@ fun RouteTab(
     isActive: Boolean = true,
     manageDataViewModel: ManageDataViewModel = koinViewModel()
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     val collectionRoutes by viewModel.collectionRoutes.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showMapTypeDialog by remember { mutableStateOf(false) }
@@ -156,26 +155,23 @@ fun RouteTab(
                 .padding(top = AppSpacing.md),
             contentKey = { it != null },
             contentAlignment = Alignment.Center,
-            transitionSpec = {
-                (fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(motionScheme.defaultSpatialSpec(), initialScale = 0.8f)) togetherWith
-                    (fadeOut(motionScheme.fastEffectsSpec()) + scaleOut(motionScheme.fastSpatialSpec(), targetScale = 0.8f)) using
-                    SizeTransform(clip = false) { _, _ -> motionScheme.defaultSpatialSpec() }
-            },
+            transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
             label = "waypoint_count"
         ) { count ->
             if (count == null) return@AnimatedContent
-            ElevatedCard(
-                modifier = Modifier.animateContentSize(motionScheme.defaultSpatialSpec())
+            HorizontalFloatingToolbar(
+                expanded = true,
+                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                modifier = Modifier
+                    .height(FloatingToolbarDefaults.ContainerSize)
+                    .animateContentSize()
             ) {
-                Row(
-                    modifier = Modifier.padding(start = AppSpacing.lg, end = AppSpacing.xs, top = AppSpacing.xs, bottom = AppSpacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.selected_waypoints_count, count),
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.sm)
                     )
 
                     VerticalDivider(modifier = Modifier.height(24.dp))

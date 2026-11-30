@@ -50,7 +50,6 @@ fun RouteConfigSheet(
     onAltitudeVariationChange: (Int) -> Unit = {},
     onSatelliteCountChange: (String) -> Unit = {}
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     AppBottomSheet(
         title = stringResource(R.string.route_sim_settings),
         onDismiss = onDismiss,
@@ -133,8 +132,6 @@ fun RouteConfigSheet(
 
             AnimatedVisibility(
                 visible = uiState.routeSimMode == SimMode.CUSTOM,
-                enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
-                exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec())
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                     val paceSec = if (speedSliderState.value > 0.2f) (1000.0 / speedSliderState.value).toInt() else 0

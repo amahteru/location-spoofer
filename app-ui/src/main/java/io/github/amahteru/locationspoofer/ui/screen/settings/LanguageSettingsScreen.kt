@@ -28,7 +28,7 @@ fun LanguageSettingsScreen(
         title = stringResource(R.string.select_language),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
             Column(modifier = Modifier.selectableGroup()) {
                 LANGUAGES.forEach { lang ->
                     val isSelected = viewModel.getSavedLanguage() == lang.code

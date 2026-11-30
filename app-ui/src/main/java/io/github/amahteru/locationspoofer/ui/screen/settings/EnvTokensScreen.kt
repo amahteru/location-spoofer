@@ -1,5 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CardDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -36,7 +38,7 @@ fun EnvTokensScreen(
         title = stringResource(R.string.env_datasource_tokens_title),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
             Column(modifier = Modifier.padding(AppSpacing.lg)) {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                     SecretTextField(

@@ -78,7 +78,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
                 textAlign = TextAlign.Center
             )
 
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Column(modifier = Modifier.selectableGroup()) {
                     LANGUAGES.forEach { lang ->
                         LanguageItem(

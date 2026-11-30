@@ -26,7 +26,6 @@ fun CollectionRouteControls(
     map: AppMapController?,
     modifier: Modifier = Modifier
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     val busy = state.isContinuousScanning || state.isStoppingCollection
     val size = ButtonDefaults.MediumContainerHeight
     val iconButtonShapes = IconButtonDefaults.shapes(
@@ -34,6 +33,7 @@ fun CollectionRouteControls(
         pressedShape = IconButtonDefaults.mediumPressedShape
     )
     ElevatedCard(
+        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppSpacing.lg)
@@ -41,8 +41,6 @@ fun CollectionRouteControls(
         Column(Modifier.padding(AppSpacing.lg)) {
             AnimatedVisibility(
                 visible = !busy,
-                enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
-                exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec())
             ) {
                 val modes = listOf(false to R.string.collection_point_mode, true to R.string.collection_route_mode)
                 SingleChoiceButtonGroup(
@@ -59,8 +57,6 @@ fun CollectionRouteControls(
             if (state.collectionIssue != null) lastIssue = state.collectionIssue
             AnimatedVisibility(
                 visible = state.collectionIssue != null,
-                enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
-                exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec())
             ) {
                 lastIssue?.let { issue ->
                     Text(
@@ -74,11 +70,6 @@ fun CollectionRouteControls(
 
             AnimatedContent(
                 targetState = state.isRouteCollection && state.isDrawingCollectionRoute,
-                transitionSpec = {
-                    fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
-                        fadeOut(motionScheme.fastEffectsSpec()) using
-                        SizeTransform { _, _ -> motionScheme.defaultSpatialSpec() }
-                },
                 label = "collection_controls_mode"
             ) { isDrawing ->
                 if (isDrawing) {
@@ -124,19 +115,11 @@ fun CollectionRouteControls(
                     }
                 } else {
                     val scanning = state.isContinuousScanning
-                    val containerColor by animateColorAsState(
-                        if (scanning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary,
-                        animationSpec = motionScheme.defaultEffectsSpec()
-                    )
-                    val contentColor by animateColorAsState(
-                        if (scanning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary,
-                        animationSpec = motionScheme.defaultEffectsSpec()
-                    )
+                    val containerColor by animateColorAsState(if (scanning) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary, MaterialTheme.motionScheme.defaultEffectsSpec())
+                    val contentColor by animateColorAsState(if (scanning) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimary, MaterialTheme.motionScheme.defaultEffectsSpec())
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AnimatedVisibility(
                             visible = state.isRouteCollection && !busy,
-                            enter = expandHorizontally(motionScheme.defaultSpatialSpec()) + fadeIn(motionScheme.defaultEffectsSpec()),
-                            exit = shrinkHorizontally(motionScheme.fastSpatialSpec()) + fadeOut(motionScheme.fastEffectsSpec())
                         ) {
                             OutlinedIconButton(
                                 onClick = viewModel::drawCollectionRoute,

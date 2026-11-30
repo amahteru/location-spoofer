@@ -22,7 +22,6 @@ fun MapEngineSettingsScreen(
     uiState: AppState,
     onClose: () -> Unit
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     val resources = LocalResources.current
     var localAmapApiKey by remember(uiState.amapApiKey) { mutableStateOf(uiState.amapApiKey) }
     var localBaiduApiKey by remember(uiState.baiduApiKey) { mutableStateOf(uiState.baiduApiKey) }
@@ -34,7 +33,7 @@ fun MapEngineSettingsScreen(
         onBack = onClose
     ) {
         SectionTitle(stringResource(R.string.current_engine))
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
             Column(modifier = Modifier.padding(AppSpacing.lg)) {
                 val engines = listOf(
                     MapEngine.AUTO to stringResource(R.string.engine_auto_short),
@@ -55,8 +54,6 @@ fun MapEngineSettingsScreen(
                 val keyEngine = lastKeyEngine[0]
                 AnimatedVisibility(
                     visible = uiState.mapEngine != MapEngine.AUTO,
-                    enter = fadeIn(motionScheme.defaultEffectsSpec()) + expandVertically(motionScheme.defaultSpatialSpec()),
-                    exit = fadeOut(motionScheme.fastEffectsSpec()) + shrinkVertically(motionScheme.fastSpatialSpec())
                 ) {
                     val (label, hint) = when (keyEngine) {
                         MapEngine.BAIDU -> R.string.custom_baidu_key to R.string.custom_baidu_key_hint
@@ -97,7 +94,7 @@ fun MapEngineSettingsScreen(
             Text(stringResource(R.string.save))
         }
 
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
             SwitchListItem(
                 title = stringResource(R.string.keep_last_map_position_title),
                 summary = stringResource(R.string.keep_last_map_position_desc),

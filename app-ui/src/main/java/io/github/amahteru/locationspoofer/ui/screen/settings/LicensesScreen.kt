@@ -1,5 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CardDefaults
 import androidx.annotation.RawRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,7 +48,7 @@ fun LicensesScreen(@RawRes librariesRes: Int, onClose: () -> Unit) {
                     SectionTitle(stringResource(R.string.licenses_project_section))
                 }
                 item {
-                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.sm)) {
+                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.sm), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                         NavigationListItem(
                             icon = Icons.Rounded.Gavel,
                             title = stringResource(R.string.licenses_project_title),

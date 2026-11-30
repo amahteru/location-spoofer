@@ -38,7 +38,7 @@ fun NavigationCard(
     summary: String? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         NavigationListItem(
             icon = icon,
             title = title,

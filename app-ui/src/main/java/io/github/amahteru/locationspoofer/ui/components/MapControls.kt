@@ -35,6 +35,7 @@ fun BoxScope.MapControlToolbar(
 ) {
     VerticalFloatingToolbar(
         expanded = true,
+        colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         floatingActionButton = {
             FloatingToolbarDefaults.StandardFloatingActionButton(onClick = onFabClick) {
                 Icon(fabIcon, contentDescription = fabContentDescription)

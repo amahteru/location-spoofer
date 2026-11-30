@@ -39,7 +39,7 @@ fun <T> DesignatedDeviceList(
     onEdit: (T) -> Unit,
     onDelete: (T) -> Unit
 ) {
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

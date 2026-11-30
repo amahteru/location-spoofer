@@ -2,9 +2,6 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import android.app.DownloadManager
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
@@ -143,8 +140,7 @@ private fun CurrentVersionHeroCard(
     onCancelDownload: () -> Unit,
     onIgnore: (String) -> Unit
 ) {
-    val motionScheme = MaterialTheme.motionScheme
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -175,7 +171,6 @@ private fun CurrentVersionHeroCard(
                 }
                 AnimatedContent(
                     targetState = buildStatus,
-                    transitionSpec = { fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) },
                     label = "build_status"
                 ) { status ->
                     Row(

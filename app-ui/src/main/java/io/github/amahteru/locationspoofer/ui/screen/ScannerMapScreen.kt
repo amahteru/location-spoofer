@@ -4,8 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -41,7 +39,6 @@ fun ScannerMapScreen(
     uiState: AppState,
     onClose: () -> Unit
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     BackHandler(onBack = onClose)
 
     val context = LocalContext.current
@@ -148,8 +145,8 @@ fun ScannerMapScreen(
 
         AnimatedVisibility(
             visible = uiState.isContinuousScanning,
-            enter = fadeIn(motionScheme.defaultEffectsSpec()),
-            exit = fadeOut(motionScheme.fastEffectsSpec()),
+            enter = fadeIn(),
+            exit = fadeOut(),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
@@ -205,8 +202,8 @@ fun ScannerMapScreen(
         AnimatedVisibility(
             visible = uiState.isDrawingCollectionRoute,
             modifier = Modifier.align(Alignment.Center),
-            enter = fadeIn(motionScheme.defaultEffectsSpec()) + scaleIn(motionScheme.defaultSpatialSpec(), initialScale = 0.8f),
-            exit = fadeOut(motionScheme.fastEffectsSpec()) + scaleOut(motionScheme.fastSpatialSpec(), targetScale = 0.8f)
+            enter = fadeIn(),
+            exit = fadeOut()
         ) {
             Icon(
                 Icons.Rounded.MyLocation,

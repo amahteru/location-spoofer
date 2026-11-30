@@ -40,7 +40,7 @@ fun LocalDataGroupCard(
     val scanStatus = if (uiState.isContinuousScanning) {
         stringResource(R.string.scanning_reference_points, uiState.scannedPointCount)
     } else null
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         NavigationListItem(
             icon = Icons.Rounded.Map,
             title = stringResource(R.string.env_map_scan),
@@ -60,7 +60,7 @@ fun LocalDataGroupCard(
 
 @Composable
 fun ImportExportDataCard(onImportClick: () -> Unit, onExportClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         ListItem(
             leadingContent = {
                 Icon(Icons.Rounded.ImportExport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

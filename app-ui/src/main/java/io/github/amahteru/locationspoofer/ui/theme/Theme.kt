@@ -1,13 +1,13 @@
 package io.github.amahteru.locationspoofer.ui.theme
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun AppTheme(isDark: Boolean, content: @Composable () -> Unit) {
-    MaterialExpressiveTheme(
+    MaterialTheme(
         colorScheme = appColorScheme(isDark),
         content = content
     )

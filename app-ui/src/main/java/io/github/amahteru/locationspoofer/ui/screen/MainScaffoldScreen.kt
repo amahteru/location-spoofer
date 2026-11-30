@@ -70,8 +70,8 @@ fun MainScaffoldScreen(
     uiState: AppState,
     @RawRes librariesRes: Int
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     val pageCount = BottomTab.entries.size
+    val motionScheme = MaterialTheme.motionScheme
     var selectedTab by remember { mutableIntStateOf(BottomTab.Location.ordinal) }
     var currentSubScreen by remember { mutableStateOf(MainSubScreen.None) }
     var activeSubScreen by remember { mutableStateOf(MainSubScreen.None) }
@@ -222,70 +222,64 @@ fun MainScaffoldScreen(
                     )
                 }
 
-                val isNonMapTab = selectedTab != BottomTab.Location.ordinal && selectedTab != BottomTab.Route.ordinal
-                AnimatedVisibility(
-                    visible = isNonMapTab,
-                    enter = fadeIn(motionScheme.defaultEffectsSpec()),
-                    exit = fadeOut(motionScheme.fastEffectsSpec())
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.surface)
-                    )
-                }
-
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
-                        fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
-                            fadeOut(motionScheme.fastEffectsSpec())
+                        val towards = if (targetState > initialState) AnimatedContentTransitionScope.SlideDirection.Start else AnimatedContentTransitionScope.SlideDirection.End
+                        slideIntoContainer(towards, motionScheme.slowEffectsSpec()) togetherWith slideOutOfContainer(towards, motionScheme.slowEffectsSpec())
                     },
                     label = "main_tabs_transition"
                 ) { targetTab ->
-                    when (targetTab) {
-                        BottomTab.Location.ordinal -> LocationTab(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            mapController = mapController,
-                            onCollectionRouteSelect = { selectedTab = BottomTab.Route.ordinal },
-                            bottomBarHeight = paddingValues.calculateBottomPadding(),
-                            panelState = locationPanelState,
-                            onPanelStateChange = { locationPanelState = it }
-                        )
+                    val isNonMapTab = targetTab != BottomTab.Location.ordinal && targetTab != BottomTab.Route.ordinal
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(if (isNonMapTab) Modifier.background(MaterialTheme.colorScheme.surface) else Modifier)
+                    ) {
+                        when (targetTab) {
+                            BottomTab.Location.ordinal -> LocationTab(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                mapController = mapController,
+                                onCollectionRouteSelect = { selectedTab = BottomTab.Route.ordinal },
+                                bottomBarHeight = paddingValues.calculateBottomPadding(),
+                                panelState = locationPanelState,
+                                onPanelStateChange = { locationPanelState = it }
+                            )
 
-                        BottomTab.Route.ordinal -> RouteTab(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            mapController = mapController,
-                            isActive = selectedTab == BottomTab.Route.ordinal,
-                            bottomBarHeight = paddingValues.calculateBottomPadding(),
-                            onNavigateToLocation = { selectedTab = BottomTab.Location.ordinal }
-                        )
+                            BottomTab.Route.ordinal -> RouteTab(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                mapController = mapController,
+                                isActive = selectedTab == BottomTab.Route.ordinal,
+                                bottomBarHeight = paddingValues.calculateBottomPadding(),
+                                onNavigateToLocation = { selectedTab = BottomTab.Location.ordinal }
+                            )
 
-                        BottomTab.Features.ordinal -> FeaturesTab(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            bottomBarHeight = paddingValues.calculateBottomPadding(),
-                            onNavigateToScanner = { currentSubScreen = MainSubScreen.ScannerMap },
-                            onNavigateToManageData = { currentSubScreen = MainSubScreen.ManageData }
-                        )
+                            BottomTab.Features.ordinal -> FeaturesTab(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                bottomBarHeight = paddingValues.calculateBottomPadding(),
+                                onNavigateToScanner = { currentSubScreen = MainSubScreen.ScannerMap },
+                                onNavigateToManageData = { currentSubScreen = MainSubScreen.ManageData }
+                            )
 
-                        BottomTab.Settings.ordinal -> SettingsTab(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            updateUiState = updateUiState,
-                            bottomBarHeight = paddingValues.calculateBottomPadding(),
-                            onNavigateToUpdate = { currentSubScreen = MainSubScreen.Update },
-                            onNavigateToLanguage = { currentSubScreen = MainSubScreen.LanguageSettings },
-                            onNavigateToMapEngine = { currentSubScreen = MainSubScreen.MapEngineSettings },
-                            onNavigateToSignatureAuth = { currentSubScreen = MainSubScreen.SignatureAuth },
-                            onNavigateToRootDiagnostics = { currentSubScreen = MainSubScreen.RootDiagnostics },
-                            onNavigateToMotionRealism = { currentSubScreen = MainSubScreen.MotionRealism },
-                            onNavigateToBackgroundKeepAlive = { currentSubScreen = MainSubScreen.BackgroundKeepAlive },
-                            onNavigateToEnvTokens = { currentSubScreen = MainSubScreen.EnvTokens },
-                            onNavigateToAbout = { currentSubScreen = MainSubScreen.About }
-                        )
+                            BottomTab.Settings.ordinal -> SettingsTab(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                updateUiState = updateUiState,
+                                bottomBarHeight = paddingValues.calculateBottomPadding(),
+                                onNavigateToUpdate = { currentSubScreen = MainSubScreen.Update },
+                                onNavigateToLanguage = { currentSubScreen = MainSubScreen.LanguageSettings },
+                                onNavigateToMapEngine = { currentSubScreen = MainSubScreen.MapEngineSettings },
+                                onNavigateToSignatureAuth = { currentSubScreen = MainSubScreen.SignatureAuth },
+                                onNavigateToRootDiagnostics = { currentSubScreen = MainSubScreen.RootDiagnostics },
+                                onNavigateToMotionRealism = { currentSubScreen = MainSubScreen.MotionRealism },
+                                onNavigateToBackgroundKeepAlive = { currentSubScreen = MainSubScreen.BackgroundKeepAlive },
+                                onNavigateToEnvTokens = { currentSubScreen = MainSubScreen.EnvTokens },
+                                onNavigateToAbout = { currentSubScreen = MainSubScreen.About }
+                            )
+                        }
                     }
                 }
             }
@@ -298,10 +292,10 @@ fun MainScaffoldScreen(
                 targetState = subScreenToRender,
                 transitionSpec = {
                     when (MainSubScreen.Licenses) {
-                        targetState -> (slideInHorizontally(motionScheme.slowEffectsSpec()) { it / 5 } + fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
-                            (slideOutHorizontally(motionScheme.defaultEffectsSpec()) { -it / 5 } + fadeOut(motionScheme.fastEffectsSpec()))
-                        initialState -> (slideInHorizontally(motionScheme.slowEffectsSpec()) { -it / 5 } + fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
-                            (slideOutHorizontally(motionScheme.defaultEffectsSpec()) { it / 5 } + fadeOut(motionScheme.fastEffectsSpec()))
+                        targetState -> slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, motionScheme.slowEffectsSpec()) togetherWith
+                            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, motionScheme.slowEffectsSpec())
+                        initialState -> slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, motionScheme.slowEffectsSpec()) togetherWith
+                            slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, motionScheme.slowEffectsSpec())
                         else -> EnterTransition.None togetherWith ExitTransition.None
                     }
                 },

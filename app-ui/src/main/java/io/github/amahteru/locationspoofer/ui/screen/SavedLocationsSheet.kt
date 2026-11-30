@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.List
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -24,7 +23,6 @@ fun SavedLocationsSheet(
     onDelete: (SavedLocation) -> Unit,
     onRename: (SavedLocation) -> Unit
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     AppBottomSheet(
         title = stringResource(R.string.saved_locations),
         onDismiss = onDismiss
@@ -38,7 +36,7 @@ fun SavedLocationsSheet(
         } else {
             LazyColumn {
                 items(savedLocations, key = { "${it.lat}_${it.lng}" }) { loc ->
-                    Box(Modifier.animateItem(fadeInSpec = motionScheme.defaultEffectsSpec(), placementSpec = motionScheme.defaultSpatialSpec(), fadeOutSpec = motionScheme.fastEffectsSpec())) {
+                    Box(Modifier.animateItem()) {
                         SavedLocationItemRow(
                             location = loc,
                             onSelect = { onSelect(loc) },
