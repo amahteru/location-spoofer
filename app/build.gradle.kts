@@ -57,10 +57,6 @@ android {
         versionCode = rootProject.extra["appVersionCode"] as Int
         versionName = rootProject.extra["appVersionName"] as String
 
-        vectorDrawables {
-            useSupportLibrary = true
-        }
-
         manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey
         manifestPlaceholders["amapApiKey"] = amapApiKey
         manifestPlaceholders["baiduApiKey"] = baiduApiKey
@@ -134,9 +130,6 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
-        freeCompilerArgs.addAll(
-            "-Xskip-metadata-version-check"
-        )
     }
 }
 
@@ -154,7 +147,6 @@ dependencies {
     implementation(libs.baidu.map)
     implementation(libs.google.places)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)

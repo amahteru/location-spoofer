@@ -17,10 +17,6 @@ android {
 
         buildConfigField("String", "VERSION_NAME", "\"${rootProject.extra["appVersionName"]}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${rootProject.extra["appCommitSha"]}\"")
-
-        vectorDrawables {
-            useSupportLibrary = true
-        }
     }
 
     compileOptions {
@@ -37,7 +33,6 @@ kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
         freeCompilerArgs.addAll(
-            "-Xskip-metadata-version-check",
             "-opt-in=kotlinx.serialization.InternalSerializationApi"
         )
     }
@@ -59,7 +54,6 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.okhttp)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
