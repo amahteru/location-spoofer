@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -34,7 +35,7 @@ fun AltitudeSettingsCard(
     val base = altitudeInput.toDoubleOrNull()
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = AppDefaults.sheetCardColors(),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(

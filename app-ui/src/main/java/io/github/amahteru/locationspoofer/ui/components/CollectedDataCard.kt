@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.components
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -71,7 +72,7 @@ fun CollectedDataMenu(
         IconButton(onClick = { expanded = true }) {
             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, shape = MaterialTheme.shapes.large) {
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, shape = AppDefaults.menuShape) {
             if (favorited != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(if (favorited) R.string.remove_from_favorites else R.string.add_to_favorites)) },
@@ -117,7 +118,7 @@ private fun CollectedDataCard(
     trailing: (@Composable () -> Unit)?
 ) {
     val counts = remember(records) { EnvironmentResolver.signalCounts(records) }
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         ListItem(
             leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             supportingContent = {

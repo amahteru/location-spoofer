@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import android.content.ClipData
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -34,7 +35,7 @@ fun SignatureAuthScreen(
         title = stringResource(R.string.env_and_signature),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             CopyableListItem(
                 label = stringResource(R.string.app_package_name),
                 value = context.packageName,

@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -39,7 +40,7 @@ fun <T> DesignatedDeviceList(
     onEdit: (T) -> Unit,
     onDelete: (T) -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()

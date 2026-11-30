@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -116,7 +117,7 @@ fun ManageDataScreen(
                     .padding(top = innerPadding.calculateTopPadding())
             ) {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    colors = AppDefaults.cardColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(0.36f)
@@ -135,7 +136,7 @@ fun ManageDataScreen(
 
                         ElevatedCard(
                             shape = CircleShape,
-                            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                            colors = AppDefaults.mapOverlayColors(),
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(AppSpacing.md)

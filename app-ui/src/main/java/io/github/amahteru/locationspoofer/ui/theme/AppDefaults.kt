@@ -1,0 +1,43 @@
+package io.github.amahteru.locationspoofer.ui.theme
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.CardColors
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingToolbarColors
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
+
+object AppDefaults {
+    val MapControlSize = 56.dp
+    val MapToolbarPadding = PaddingValues(AppSpacing.xs)
+
+    val mapPanelShape: Shape
+        @Composable @ReadOnlyComposable get() = MaterialTheme.shapes.extraLarge
+
+    val menuShape: Shape
+        @Composable @ReadOnlyComposable get() = MaterialTheme.shapes.large
+
+    @Composable
+    fun cardColors(): CardColors =
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+
+    @Composable
+    fun sheetCardColors(): CardColors =
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+
+    @Composable
+    fun mapPanelColors(): CardColors =
+        CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+
+    @Composable
+    fun mapOverlayColors(): CardColors =
+        CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+
+    @Composable
+    fun mapToolbarColors(): FloatingToolbarColors =
+        FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+}

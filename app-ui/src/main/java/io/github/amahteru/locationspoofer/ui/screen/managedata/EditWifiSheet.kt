@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
-import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -69,7 +69,7 @@ fun EditWifiSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val levelOptions = listOf(-40 to "-40", -55 to "-55", -70 to "-70", -85 to "-85")
-            SingleChoiceButtonGroup(
+            SingleChoiceSegmentedRow(
                 options = levelOptions,
                 selected = { (v, _) -> level == v },
                 onSelect = { (v, _) -> level = v }
@@ -83,7 +83,7 @@ fun EditWifiSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val freqOptions = listOf(2412 to "2.4G", 5180 to "5G", 5745 to "5.8G")
-            SingleChoiceButtonGroup(
+            SingleChoiceSegmentedRow(
                 options = freqOptions,
                 selected = { (v, _) -> frequency == v },
                 onSelect = { (v, _) -> frequency = v }

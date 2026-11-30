@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -33,7 +34,7 @@ fun MapEngineSettingsScreen(
         onBack = onClose
     ) {
         SectionTitle(stringResource(R.string.current_engine))
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             Column(modifier = Modifier.padding(AppSpacing.lg)) {
                 val engines = listOf(
                     MapEngine.AUTO to stringResource(R.string.engine_auto_short),
@@ -41,7 +42,7 @@ fun MapEngineSettingsScreen(
                     MapEngine.BAIDU to stringResource(R.string.engine_baidu_short),
                     MapEngine.GOOGLE to stringResource(R.string.engine_google_short)
                 )
-                SingleChoiceButtonGroup(
+                SingleChoiceSegmentedRow(
                     options = engines,
                     selected = { (engine, _) -> uiState.mapEngine == engine },
                     onSelect = { (engine, _) -> viewModel.setMapEngine(engine) }
@@ -93,7 +94,7 @@ fun MapEngineSettingsScreen(
             Text(stringResource(R.string.save))
         }
 
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             SwitchListItem(
                 title = stringResource(R.string.keep_last_map_position_title),
                 summary = stringResource(R.string.keep_last_map_position_desc),

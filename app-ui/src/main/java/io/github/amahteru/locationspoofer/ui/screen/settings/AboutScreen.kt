@@ -1,6 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.compose.material3.CardDefaults
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -40,7 +40,7 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
         title = stringResource(R.string.about_title),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -66,7 +66,7 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
             }
         }
 
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             NavigationListItem(
                 icon = ImageVector.vectorResource(R.drawable.ic_github),
                 title = stringResource(R.string.brand_github),

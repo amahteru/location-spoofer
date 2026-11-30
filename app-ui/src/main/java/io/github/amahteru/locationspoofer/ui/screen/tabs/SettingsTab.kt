@@ -1,6 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import androidx.compose.material3.CardDefaults
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -144,7 +144,7 @@ fun SettingsTab(
                     SectionTitle(group.title)
                 }
                 item {
-                    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
                         group.entries.forEach { entry ->
                             NavigationListItem(
                                 icon = entry.icon,

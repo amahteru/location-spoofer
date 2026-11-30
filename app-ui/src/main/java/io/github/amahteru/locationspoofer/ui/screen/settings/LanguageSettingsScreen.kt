@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectable
@@ -28,7 +29,7 @@ fun LanguageSettingsScreen(
         title = stringResource(R.string.select_language),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             Column(modifier = Modifier.selectableGroup()) {
                 LANGUAGES.forEach { lang ->
                     val isSelected = viewModel.getSavedLanguage() == lang.code

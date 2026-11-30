@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.location
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -126,7 +127,7 @@ fun LocationControlPanel(
                 searchBar(
                     Modifier
                         .weight(1f)
-                        .height(56.dp)
+                        .height(SearchBarDefaults.InputFieldHeight)
                 )
 
                 AnimatedVisibility(
@@ -165,8 +166,8 @@ fun LocationControlPanel(
             }
 
             ElevatedCard(
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                shape = MaterialTheme.shapes.extraLarge,
+                colors = AppDefaults.mapPanelColors(),
+                shape = AppDefaults.mapPanelShape,
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(dragGestureModifier)

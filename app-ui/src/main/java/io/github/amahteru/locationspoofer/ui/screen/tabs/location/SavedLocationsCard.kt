@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.location
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,7 +33,7 @@ fun SavedLocationsCard(
     modifier: Modifier = Modifier,
     dragGestureModifier: Modifier = Modifier
 ) {
-    ElevatedCard(modifier = modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.extraLarge) {
+    ElevatedCard(modifier = modifier.fillMaxWidth(), colors = AppDefaults.mapPanelColors(), shape = AppDefaults.mapPanelShape) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier

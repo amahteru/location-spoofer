@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.CardDefaults
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -36,7 +35,7 @@ fun RootDiagnosticsScreen(
         title = stringResource(R.string.root_solution_title),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             NavigationListItem(
                 icon = Icons.Rounded.VerifiedUser,
                 title = stringResource(R.string.test_root_setup_title),

@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -296,7 +297,7 @@ private fun EnvironmentGroup(
 private fun GroupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
         SectionTitle(title)
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), content = content)
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors(), content = content)
     }
 }
 

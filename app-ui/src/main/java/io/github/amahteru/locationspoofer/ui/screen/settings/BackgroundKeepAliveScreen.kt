@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.CardDefaults
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AppSettingsAlt
@@ -35,7 +34,7 @@ fun BackgroundKeepAliveScreen(
         title = stringResource(R.string.background_keep_alive_title),
         onBack = onClose
     ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             NavigationListItem(
                 icon = Icons.Rounded.BatteryChargingFull,
                 title = stringResource(R.string.ignore_battery_optimizations_title),

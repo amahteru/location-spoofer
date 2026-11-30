@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
-import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -66,7 +66,7 @@ fun EditBluetoothSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val options = listOf(-45 to "-45", -60 to "-60", -75 to "-75", -90 to "-90")
-            SingleChoiceButtonGroup(
+            SingleChoiceSegmentedRow(
                 options = options,
                 selected = { (lvl, _) -> rssi == lvl },
                 onSelect = { (lvl, _) -> rssi = lvl }

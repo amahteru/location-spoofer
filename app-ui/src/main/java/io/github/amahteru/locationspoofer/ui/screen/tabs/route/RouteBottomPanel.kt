@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.route
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -44,7 +45,7 @@ fun RouteBottomPanel(
             searchBar(Modifier.fillMaxWidth().padding(bottom = AppSpacing.md))
         }
 
-        ElevatedCard(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.extraLarge) {
+        ElevatedCard(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.mapPanelColors(), shape = AppDefaults.mapPanelShape) {
             AnimatedContent(
                 targetState = if (uiState.isFetchingRoute) null else stage,
                 modifier = Modifier.padding(AppSpacing.lg),
@@ -267,7 +268,7 @@ private fun RouteRunningControls(
             DropdownMenu(
                 expanded = showEndMenu,
                 onDismissRequest = { showEndMenu = false },
-                shape = MaterialTheme.shapes.large
+                shape = AppDefaults.menuShape
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.route_hold_here)) },

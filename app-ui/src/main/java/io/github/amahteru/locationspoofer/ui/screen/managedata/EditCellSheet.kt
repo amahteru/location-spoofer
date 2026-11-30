@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
-import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -56,7 +56,7 @@ fun EditCellSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val types = listOf("LTE", "NR", "GSM", "WCDMA") + listOfNotNull("CDMA".takeIf { initialItem?.type.equals("CDMA", ignoreCase = true) })
-            SingleChoiceButtonGroup(
+            SingleChoiceSegmentedRow(
                 options = types,
                 selected = { t -> type.equals(t, ignoreCase = true) },
                 onSelect = { t -> type = t }
@@ -115,7 +115,7 @@ fun EditCellSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             val options = listOf(-65 to "-65", -80 to "-80", -95 to "-95", -110 to "-110")
-            SingleChoiceButtonGroup(
+            SingleChoiceSegmentedRow(
                 options = options,
                 selected = { (lvl, _) -> dbm == lvl },
                 onSelect = { (lvl, _) -> dbm = lvl }

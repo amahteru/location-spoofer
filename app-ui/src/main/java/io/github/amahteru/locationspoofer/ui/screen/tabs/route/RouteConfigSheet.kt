@@ -24,7 +24,7 @@ import io.github.amahteru.locationspoofer.data.model.SimMode
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
-import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.screen.AltitudeSettingsCard
@@ -68,7 +68,7 @@ fun RouteConfigSheet(
                 Triple(RouteRunMode.LOOP, Icons.Rounded.Autorenew, R.string.loop_auto_cruise),
                 Triple(RouteRunMode.MANUAL, Icons.Rounded.SportsEsports, R.string.joystick_manual_control)
             )
-            SingleChoiceButtonGroup(
+            SingleChoiceSegmentedRow(
                 options = runModes,
                 selected = { (mode, _, _) -> uiState.routeRunMode == mode },
                 onSelect = { (mode, _, _) -> onRunModeChange(mode) },
@@ -118,7 +118,7 @@ fun RouteConfigSheet(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            SingleChoiceButtonGroup(
+            SingleChoiceSegmentedRow(
                 options = speedModes,
                 selected = { (mode, _, _) -> uiState.routeSimMode == mode },
                 onSelect = { (mode, _, _) -> onSpeedChange(mode) }

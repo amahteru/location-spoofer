@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -15,7 +16,7 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.CollectionIssue
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 
@@ -29,8 +30,8 @@ fun CollectionRouteControls(
     val busy = state.isContinuousScanning || state.isStoppingCollection
     val size = ButtonDefaults.MediumContainerHeight
     ElevatedCard(
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = MaterialTheme.shapes.extraLarge,
+        colors = AppDefaults.mapPanelColors(),
+        shape = AppDefaults.mapPanelShape,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppSpacing.lg)
@@ -40,7 +41,7 @@ fun CollectionRouteControls(
                 visible = !busy,
             ) {
                 val modes = listOf(false to R.string.collection_point_mode, true to R.string.collection_route_mode)
-                SingleChoiceButtonGroup(
+                SingleChoiceSegmentedRow(
                     options = modes,
                     selected = { (route, _) -> state.isRouteCollection == route },
                     onSelect = { (route, _) -> viewModel.setRouteCollection(route) },

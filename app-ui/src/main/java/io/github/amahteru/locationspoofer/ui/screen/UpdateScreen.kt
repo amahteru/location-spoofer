@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import android.app.DownloadManager
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
@@ -139,7 +140,7 @@ private fun CurrentVersionHeroCard(
     onCancelDownload: () -> Unit,
     onIgnore: (String) -> Unit
 ) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),

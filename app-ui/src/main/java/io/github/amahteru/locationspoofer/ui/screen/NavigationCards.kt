@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FolderShared
@@ -40,7 +41,7 @@ fun LocalDataGroupCard(
     val scanStatus = if (uiState.isContinuousScanning) {
         stringResource(R.string.scanning_reference_points, uiState.scannedPointCount)
     } else null
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         NavigationListItem(
             icon = Icons.Rounded.Map,
             title = stringResource(R.string.env_map_scan),
@@ -60,7 +61,7 @@ fun LocalDataGroupCard(
 
 @Composable
 fun ImportExportDataCard(onImportClick: () -> Unit, onExportClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         ListItem(
             leadingContent = {
                 Icon(Icons.Rounded.ImportExport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

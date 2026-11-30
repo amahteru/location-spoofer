@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
@@ -17,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.SingleChoiceButtonGroup
+import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -42,7 +43,7 @@ fun MotionRealismScreen(
         RealismLevelCard(uiState) { viewModel.setRealismLevel(it) }
         SpeedFluctuationCard(uiState) { viewModel.setSpeedFluctuationPct(it) }
         HintRow(stringResource(R.string.realism_next_session_hint))
-        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             SwitchListItem(
                 title = stringResource(R.string.step_simulation_title),
                 summary = stringResource(R.string.step_simulation_desc),
@@ -76,7 +77,7 @@ private fun CardHeader(icon: ImageVector, title: String, desc: String) {
 
 @Composable
 private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             CardHeader(
                 Icons.Rounded.Shuffle,
@@ -90,7 +91,7 @@ private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
                 MotionRealism.Level.MEDIUM to stringResource(R.string.realism_level_medium),
                 MotionRealism.Level.HIGH to stringResource(R.string.realism_level_high)
             )
-            SingleChoiceButtonGroup(
+            SingleChoiceSegmentedRow(
                 options = levels,
                 selected = { (level, _) -> uiState.realismLevel == level.id },
                 onSelect = { (level, _) -> onSelect(level.id) }
@@ -103,7 +104,7 @@ private fun RealismLevelCard(uiState: AppState, onSelect: (Int) -> Unit) {
 
 @Composable
 private fun SpeedFluctuationCard(uiState: AppState, onChange: (Int) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             CardHeader(
                 Icons.Rounded.Speed,

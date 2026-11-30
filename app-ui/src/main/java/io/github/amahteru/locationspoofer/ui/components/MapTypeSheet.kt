@@ -46,7 +46,7 @@ fun MapTypeSheet(
             text = stringResource(R.string.map_layers),
             modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.screenMargin, bottom = AppSpacing.sm)
         )
-        SingleChoiceButtonGroup(
+        SingleChoiceSegmentedRow(
             options = mapTypes,
             selected = { (type, _) -> currentMapType == type },
             onSelect = { (type, _) -> onMapTypeChange(type) },

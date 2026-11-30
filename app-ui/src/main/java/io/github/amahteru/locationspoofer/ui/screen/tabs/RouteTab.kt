@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -161,10 +162,10 @@ fun RouteTab(
             if (count == null) return@AnimatedContent
             HorizontalFloatingToolbar(
                 expanded = true,
-                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentPadding = PaddingValues(AppSpacing.xs),
+                colors = AppDefaults.mapToolbarColors(),
+                contentPadding = AppDefaults.MapToolbarPadding,
                 modifier = Modifier
-                    .height(56.dp)
+                    .height(AppDefaults.MapControlSize)
                     .animateContentSize()
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

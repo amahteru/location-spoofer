@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -108,9 +109,9 @@ fun ScannerMapScreen(
         ) {
             HorizontalFloatingToolbar(
                 expanded = true,
-                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentPadding = PaddingValues(AppSpacing.xs),
-                modifier = Modifier.height(56.dp)
+                colors = AppDefaults.mapToolbarColors(),
+                contentPadding = AppDefaults.MapToolbarPadding,
+                modifier = Modifier.height(AppDefaults.MapControlSize)
             ) {
                 IconButton(onClick = onClose) {
                     Icon(
@@ -127,11 +128,11 @@ fun ScannerMapScreen(
             ) {
                 HorizontalFloatingToolbar(
                     expanded = true,
-                    colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    contentPadding = PaddingValues(AppSpacing.xs),
+                    colors = AppDefaults.mapToolbarColors(),
+                    contentPadding = AppDefaults.MapToolbarPadding,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .height(AppDefaults.MapControlSize)
                 ) {
                     Row(
                         modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.md),
@@ -167,7 +168,7 @@ fun ScannerMapScreen(
                 ) {
                     ElevatedCard(
                         shape = MaterialTheme.shapes.large,
-                        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                        colors = AppDefaults.mapOverlayColors(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(

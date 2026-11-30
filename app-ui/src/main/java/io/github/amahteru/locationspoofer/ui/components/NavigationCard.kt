@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.components
 
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -38,7 +39,7 @@ fun NavigationCard(
     summary: String? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         NavigationListItem(
             icon = icon,
             title = title,
