@@ -72,7 +72,7 @@ fun CollectionRouteControls(
             ) { isDrawing ->
                 if (isDrawing) {
                     Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedIconButton(
+                        FilledTonalIconButton(
                             enabled = state.collectionRoutePoints.isNotEmpty(),
                             onClick = viewModel::undoCollectionRoutePoint,
                             modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
@@ -116,7 +116,7 @@ fun CollectionRouteControls(
                         AnimatedVisibility(
                             visible = state.isRouteCollection && !busy,
                         ) {
-                            OutlinedIconButton(
+                            FilledTonalIconButton(
                                 onClick = viewModel::drawCollectionRoute,
                                 modifier = Modifier
                                     .padding(end = AppSpacing.sm)

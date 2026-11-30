@@ -131,7 +131,7 @@ fun RouteBottomPanel(
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            OutlinedIconButton(
+                            FilledTonalIconButton(
                                 onClick = onRestartSelecting,
                                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                             ) {
@@ -142,7 +142,7 @@ fun RouteBottomPanel(
                                 )
                             }
 
-                            OutlinedIconButton(
+                            FilledTonalIconButton(
                                 onClick = onSaveRoute,
                                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                             ) {
@@ -255,8 +255,12 @@ private fun RouteRunningControls(
         }
 
         Box {
-            OutlinedIconButton(
+            FilledIconButton(
                 onClick = { showEndMenu = true },
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                ),
                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
             ) {
                 Icon(
