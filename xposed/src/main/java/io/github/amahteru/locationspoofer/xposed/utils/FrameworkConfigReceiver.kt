@@ -29,7 +29,7 @@ internal class FrameworkConfigReceiver(
 
     fun start() {
         refresh()
-        executor.scheduleWithFixedDelay({ refresh() }, 1, 1, TimeUnit.SECONDS)
+        executor.scheduleWithFixedDelay({ refresh() }, 2, 2, TimeUnit.SECONDS)
     }
 
     @Synchronized
