@@ -30,6 +30,7 @@ internal fun MainViewModel.initialize() {
     }
     viewModelScope.launch(Dispatchers.IO) {
         val root = locationRepository.recoverAfterBoot(context)
+        val activeRoute = locationRepository.activeRoute()
         motionController.syncFromSpoofingStateIfIdle()
 
         val restoredPosition = when {
@@ -51,6 +52,7 @@ internal fun MainViewModel.initialize() {
                 appSha1 = getAppSignatureSHA1()
             )
         }
+        activeRoute?.let { restoreActiveRoute(it) }
         if (restoredPosition == null) {
             fetchCurrentLocation(context)
         }

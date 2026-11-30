@@ -18,6 +18,8 @@ import java.util.*
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
+private const val GEOCODE_RETRY_MS = 30_000L
+
 class ConfigManager(private val context: Context) {
     private val settingsManager = SettingsManager(context)
 
@@ -31,6 +33,7 @@ class ConfigManager(private val context: Context) {
     private var cachedAddressText = ""
     private var cachedCountry = ""
     private var cachedPoiName = ""
+    private var lastGeocodeFailureMs = 0L
 
     suspend fun saveConfig(
         lat: Double,
@@ -51,7 +54,8 @@ class ConfigManager(private val context: Context) {
         altitude: Double = 0.0,
         satelliteCount: Int = 20,
         speedMs: Double = 0.0,
-        stopAtDestination: Boolean = false
+        stopAtDestination: Boolean = false,
+        useRealRoute: Boolean = false
     ): Boolean = withContext(Dispatchers.IO) {
         val routeArray = JSONArray()
         routePoints.forEach { p ->
@@ -63,8 +67,9 @@ class ConfigManager(private val context: Context) {
 
 
         val json = JSONObject().apply {
-            putPosition(this, lat, lng)
+            if (active) putPosition(this, lat, lng) else put("lat", lat).put("lng", lng)
             put("active", active)
+            put("use_real_route", useRealRoute)
             put("sim_mode", simMode)
             put("sim_bearing", simBearing.toDouble())
             put("speed_m_s", speedMs)
@@ -162,26 +167,34 @@ class ConfigManager(private val context: Context) {
             android.location.Location.distanceBetween(lastGeocodedLat, lastGeocodedLng, lat, lng, dist)
         }
         if (lastGeocodedLat != -999.0 && dist[0] <= 500f) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (lastGeocodeFailureMs != 0L && now - lastGeocodeFailureMs < GEOCODE_RETRY_MS) return
+        val addr = try {
+            val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
+            geocodeBlocking(android.location.Geocoder(context, Locale.CHINA), wgs.lat, wgs.lng)?.firstOrNull()
+        } catch (e: Exception) {
+            null
+        }
+        if (addr == null) {
+            lastGeocodeFailureMs = now
+            setCachedAddress(null)
+            return
+        }
+        lastGeocodeFailureMs = 0L
         lastGeocodedLat = lat
         lastGeocodedLng = lng
-        try {
-            val geocoder = android.location.Geocoder(context, Locale.CHINA)
-            val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
+        setCachedAddress(addr)
+    }
 
-            val addresses = geocodeBlocking(geocoder, wgs.lat, wgs.lng)
-            if (!addresses.isNullOrEmpty()) {
-                val addr = addresses[0]
-                cachedProvince = addr.adminArea ?: ""
-                cachedCity = addr.locality ?: addr.subAdminArea ?: ""
-                cachedDistrict = addr.subLocality ?: ""
-                cachedStreet = addr.thoroughfare ?: ""
-                cachedStreetNum = addr.subThoroughfare ?: ""
-                cachedAddressText = addr.getAddressLine(0) ?: ""
-                cachedCountry = addr.countryName ?: "中国"
-                cachedPoiName = addr.featureName ?: ""
-            }
-        } catch (e: Exception) {
-        }
+    private fun setCachedAddress(addr: android.location.Address?) {
+        cachedProvince = addr?.adminArea ?: ""
+        cachedCity = addr?.locality ?: addr?.subAdminArea ?: ""
+        cachedDistrict = addr?.subLocality ?: ""
+        cachedStreet = addr?.thoroughfare ?: ""
+        cachedStreetNum = addr?.subThoroughfare ?: ""
+        cachedAddressText = addr?.getAddressLine(0) ?: ""
+        cachedCountry = addr?.let { it.countryName ?: "中国" } ?: ""
+        cachedPoiName = addr?.featureName ?: ""
     }
 
     private val writeMutex = Mutex()

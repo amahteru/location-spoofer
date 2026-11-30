@@ -13,6 +13,16 @@ import io.github.amahteru.locationspoofer.utils.SettingsManager
 import org.json.JSONArray
 import org.json.JSONObject
 
+data class ActiveRoute(
+    val points: List<RoutePoint>,
+    val simMode: String,
+    val speedMs: Double,
+    val startTimestamp: Long,
+    val distanceOffset: Double,
+    val stopAtDestination: Boolean,
+    val useRealRoute: Boolean
+)
+
 class LocationRepository(
     private val configManager: ConfigManager,
     private val rootManager: RootManager,
@@ -93,7 +103,8 @@ class LocationRepository(
         mockBluetooth: Boolean = true,
         enableJitter: Boolean = true,
         speedMs: Double = 0.0,
-        stopAtDestination: Boolean = false
+        stopAtDestination: Boolean = false,
+        useRealRoute: Boolean = false
     ) {
         SpoofingState.isActive = true
         SpoofingState.latitude = lat
@@ -134,10 +145,29 @@ class LocationRepository(
             alt,
             satCount,
             speedMs,
-            stopAtDestination
+            stopAtDestination,
+            useRealRoute
         )
 
         spoofingServiceController.startForeground(context, lat, lng)
+    }
+
+    fun activeRoute(): ActiveRoute? {
+        val config = configManager.desiredConfig() ?: return null
+        if (!config.optBoolean("active", false) || !config.optBoolean("is_route_mode", false)) return null
+        val array = config.optJSONArray("route_points") ?: return null
+        val points = (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+            .map { RoutePoint(it.optDouble("lat", 0.0), it.optDouble("lng", 0.0)) }
+        if (points.size < 2) return null
+        return ActiveRoute(
+            points = points,
+            simMode = config.optString("sim_mode", "WALKING"),
+            speedMs = config.optDouble("speed_m_s", 0.0),
+            startTimestamp = config.optLong("start_timestamp", 0L),
+            distanceOffset = config.optDouble("route_distance_offset", 0.0),
+            stopAtDestination = config.optBoolean("stop_at_destination", false),
+            useRealRoute = config.optBoolean("use_real_route", false)
+        )
     }
 
     suspend fun stopSpoofing(context: Context) {

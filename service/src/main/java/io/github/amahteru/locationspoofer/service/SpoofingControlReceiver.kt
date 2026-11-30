@@ -65,6 +65,7 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
             settingsRepository.mockBluetooth && EnvironmentResolver.hasBluetooth(records),
             settingsRepository.enableJitter
         )
+        motionController.onStaticStarted(loc.lat, loc.lng)
     }
 
     private suspend fun handleStop(context: Context) {

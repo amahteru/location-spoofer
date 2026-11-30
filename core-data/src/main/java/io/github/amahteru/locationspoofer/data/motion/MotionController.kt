@@ -115,14 +115,15 @@ class MotionController(
         preset: SpeedPreset,
         stopAtDestination: Boolean,
         startTimestamp: Long,
-        startPaused: Boolean = false
+        startPaused: Boolean = false,
+        distanceOffset: Double = 0.0
     ) {
         val routePath = RoutePath(points.map { LatLng(it.lat, it.lng) })
         if (!routePath.isValid) return
         path = routePath
         this.stopAtDestination = stopAtDestination
         routeStartTs = startTimestamp
-        routeOffset = 0.0
+        routeOffset = distanceOffset
         joyIntensity = 0f
         val start = routePath.points.first()
         if (startPaused) {
