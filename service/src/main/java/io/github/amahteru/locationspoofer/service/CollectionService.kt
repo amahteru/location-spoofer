@@ -17,6 +17,7 @@ class CollectionService : Service() {
     @SuppressLint("WakelockTimeout")
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
@@ -56,14 +57,19 @@ class CollectionService : Service() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         wakeLock?.release()
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private companion object {
-        const val NOTIFICATION_ID = 1002
-        const val CHANNEL_ID = "CollectionServiceChannel"
+    companion object {
+        private const val NOTIFICATION_ID = 1002
+        private const val CHANNEL_ID = "CollectionServiceChannel"
+
+        @Volatile
+        var isRunning = false
+            private set
     }
 }

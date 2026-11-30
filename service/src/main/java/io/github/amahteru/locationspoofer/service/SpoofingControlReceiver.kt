@@ -41,6 +41,7 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
     }
 
     private suspend fun handleStart(context: Context, intent: Intent) {
+        if (CollectionService.isRunning) return
         val index = intent.getIntExtra(EXTRA_FAVORITE, -1)
         val loc = settingsRepository.getSavedLocations().getOrNull(index) ?: return
 

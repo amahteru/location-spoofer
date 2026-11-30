@@ -494,7 +494,13 @@ internal fun MainViewModel.observeMotionController() {
     viewModelScope.launch {
         var hadRoute = false
         var lastStaticPosition: Pair<Double, Double>? = null
+        var wasActive: Boolean? = null
         motionController.state.collect { st ->
+            if (wasActive != null && st.active != wasActive) {
+                if (mutableUiState.value.isFetchingRoute) cancelRoutePlanning()
+                if (st.active != mutableUiState.value.isSpoofingActive) mutableUiState.update { it.copy(isSpoofingActive = st.active) }
+            }
+            wasActive = st.active
             val routeEnded = hadRoute && !st.hasRoute
             hadRoute = st.hasRoute
             if (routeEnded && mutableUiState.value.routePlanStage == RoutePlanStage.RUNNING) {
@@ -525,6 +531,7 @@ private fun MainViewModel.syncStaticPosition(lat: Double, lng: Double) {
     if (currentLat != null && currentLng != null &&
         GeoMath.distance(CoordinateUtils.LatLng(currentLat, currentLng), CoordinateUtils.LatLng(lat, lng)) < 1.0
     ) return
+    if (state.isFetchingRoute) cancelRoutePlanning()
     mutableUiState.update {
         it.copy(
             latitudeInput = CoordinateUtils.format(lat),
