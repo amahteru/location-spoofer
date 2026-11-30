@@ -46,7 +46,7 @@ class AMapControllerImpl(
 
     private val density = context.resources.displayMetrics.density
 
-    override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapOverlay {
+    override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapPolyline {
         val polyline = map.addPolyline(
             AMapPolylineOptions()
                 .width(widthDp * density * MapMarkerIcons.lineTextureScale)
@@ -56,7 +56,11 @@ class AMapControllerImpl(
                 .setCustomTexture(BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.line(colorInt)))
                 .apply { points.forEach { add(AMapLatLng(it.first, it.second)) } }
         )
-        return object : AppMapOverlay {
+        return object : AppMapPolyline {
+            override fun setPoints(points: List<Pair<Double, Double>>) {
+                polyline?.points = points.map { AMapLatLng(it.first, it.second) }
+            }
+
             override fun remove() {
                 polyline?.remove()
             }

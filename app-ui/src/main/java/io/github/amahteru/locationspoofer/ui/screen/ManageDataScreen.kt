@@ -62,7 +62,7 @@ fun ManageDataScreen(
         val last = locations.lastOrNull()
         MapCoverageHelper.drawCoverage(controller, locations, palette, last?.lat, last?.lng)
         collectionRoutes.take(20).forEach { route ->
-            CollectionRouteMapHelper.draw(controller, route.route, palette, maxOf(8, 160 / maxOf(1, collectionRoutes.size)))
+            CollectionRouteMapHelper.draw(controller, route.route, palette)
         }
         if (collectionRoutes.isNotEmpty()) {
             val geometry = collectionRoutes.first().route.geometry()

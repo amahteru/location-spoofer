@@ -69,15 +69,13 @@ fun RouteTab(
 
     val manageDataList = manageDataViewModel.uiState.collectAsStateWithLifecycle().value.dataList
     val palette = rememberMapPalette()
-    val markerLayer = remember { MapMarkerLayer() }
-    var routeLine by remember { mutableStateOf<AppMapOverlay?>(null) }
+    val routeLayer = remember { MapRouteLayer() }
     var baseLayerVersion by remember { mutableIntStateOf(0) }
     LaunchedEffect(mapController, manageDataList, isActive, collectionRoutes, uiState.selectedCollectionRouteId, palette) {
         if (!isActive) return@LaunchedEffect
         val map = mapController ?: return@LaunchedEffect
         map.clear()
-        markerLayer.reset()
-        routeLine = null
+        routeLayer.reset()
         collectionRoutes.firstOrNull { it.route.id == uiState.selectedCollectionRouteId }?.let {
             CollectionRouteMapHelper.draw(map, it.route, palette)
         }
@@ -85,31 +83,20 @@ fun RouteTab(
         baseLayerVersion++
     }
 
-    LaunchedEffect(routePoints, baseLayerVersion) {
-        if (!isActive) return@LaunchedEffect
-        val map = mapController ?: return@LaunchedEffect
-        routeLine?.remove()
-        routeLine = if (routePoints.size >= 2) map.addPolyline(routePoints.map { it.lat to it.lng }, palette.route, MAP_LINE_WIDTH_DP) else null
-    }
-
     val lat = uiState.latitudeInput.toDoubleOrNull()
     val lng = uiState.longitudeInput.toDoubleOrNull()
     LaunchedEffect(routePoints, baseLayerVersion, stage, uiState.useRealRoute, uiState.isSpoofingActive, lat, lng) {
         if (!isActive) return@LaunchedEffect
         val map = mapController ?: return@LaunchedEffect
-        val hideWaypoints = uiState.useRealRoute && stage == RoutePlanStage.RUNNING
-        markerLayer.update(map, buildMap {
-            routePoints.forEachIndexed { index, point ->
-                val style = when {
-                    index == 0 -> palette.start
-                    index == routePoints.lastIndex -> palette.end
-                    hideWaypoints -> return@forEachIndexed
-                    else -> palette.waypoint(index + 1)
-                }
-                put(index, MapMarkerSpec(point.lat, point.lng, style))
-            }
-            if (uiState.isSpoofingActive && lat != null && lng != null) put(CURRENT_MARKER, MapMarkerSpec(lat, lng, palette.current))
-        })
+        routeLayer.update(
+            map,
+            routePoints,
+            palette,
+            showWaypoints = !(uiState.useRealRoute && stage == RoutePlanStage.RUNNING),
+            extraMarkers = if (uiState.isSpoofingActive && lat != null && lng != null) {
+                mapOf(CURRENT_MARKER to MapMarkerSpec(lat, lng, palette.current))
+            } else emptyMap()
+        )
     }
 
     LaunchedEffect(uiState.routePlanStage, routePoints, isActive, mapController, uiState.selectedCollectionRouteId) {

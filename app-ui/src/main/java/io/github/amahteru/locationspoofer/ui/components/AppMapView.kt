@@ -19,6 +19,10 @@ interface AppMapOverlay {
     fun remove()
 }
 
+interface AppMapPolyline : AppMapOverlay {
+    fun setPoints(points: List<Pair<Double, Double>>)
+}
+
 interface AppMapMarker : AppMapOverlay {
     fun setPosition(lat: Double, lng: Double)
     fun setStyle(style: MapMarkerStyle)
@@ -32,7 +36,7 @@ const val STREET_ZOOM = 17f
 
 interface AppMapController {
     fun clear()
-    fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapOverlay
+    fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapPolyline
     fun addCircle(
         lat: Double,
         lng: Double,

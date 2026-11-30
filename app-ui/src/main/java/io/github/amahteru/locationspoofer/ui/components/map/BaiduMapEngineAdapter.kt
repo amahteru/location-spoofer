@@ -69,10 +69,7 @@ class BaiduMapControllerImpl(
 
     private val density = context.resources.displayMetrics.density
 
-    override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapOverlay {
-        if (points.size < 2) return object : AppMapOverlay {
-            override fun remove() {}
-        }
+    override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapPolyline {
         val polyline = map.addOverlay(
             com.baidu.mapapi.map.PolylineOptions()
                 .width(widthDp * density / TEXTURED_LINE_SCALE)
@@ -80,8 +77,12 @@ class BaiduMapControllerImpl(
                 .lineJoinType(com.baidu.mapapi.map.PolylineOptions.LineJoinType.LineJoinRound)
                 .customTexture(com.baidu.mapapi.map.BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.line(colorInt)))
                 .points(points.map { LatLng(it.first, it.second) })
-        )
-        return object : AppMapOverlay {
+        ) as? com.baidu.mapapi.map.Polyline
+        return object : AppMapPolyline {
+            override fun setPoints(points: List<Pair<Double, Double>>) {
+                polyline?.points = points.map { LatLng(it.first, it.second) }
+            }
+
             override fun remove() {
                 polyline?.remove()
             }

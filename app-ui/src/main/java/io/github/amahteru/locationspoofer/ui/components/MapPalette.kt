@@ -15,7 +15,6 @@ const val MAP_LINE_WIDTH_DP = 4f
 
 class MapPalette(
     val route: Int,
-    val routeArea: Int,
     val coverageFill: Int,
     val coverageStroke: Int,
     val start: MapMarkerStyle,
@@ -35,7 +34,6 @@ fun rememberMapPalette(): MapPalette {
     return remember(scheme, startLabel, endLabel, currentLabel) {
         MapPalette(
             route = scheme.primary.toArgb(),
-            routeArea = scheme.primary.copy(alpha = 0.12f).toArgb(),
             coverageFill = scheme.success.copy(alpha = 0.2f).toArgb(),
             coverageStroke = scheme.success.copy(alpha = 0.4f).toArgb(),
             start = MapMarkerStyle(startLabel, scheme.success.toArgb(), scheme.onSuccess.toArgb()),

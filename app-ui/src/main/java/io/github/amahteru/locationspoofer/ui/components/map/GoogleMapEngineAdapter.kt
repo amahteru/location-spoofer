@@ -62,13 +62,17 @@ class GMapControllerImpl(
 
     private val density = context.resources.displayMetrics.density
 
-    override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapOverlay {
+    override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapPolyline {
         val polyline = map.addPolyline(
             GPolylineOptions().color(colorInt).width(widthDp * density).startCap(RoundCap()).endCap(RoundCap()).jointType(JointType.ROUND).apply {
                 points.forEach { add(GLatLng(it.first, it.second)) }
             }
         )
-        return object : AppMapOverlay {
+        return object : AppMapPolyline {
+            override fun setPoints(points: List<Pair<Double, Double>>) {
+                polyline.points = points.map { GLatLng(it.first, it.second) }
+            }
+
             override fun remove() {
                 polyline.remove()
             }
