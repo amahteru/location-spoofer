@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
 fun SwitchListItem(
@@ -37,7 +37,7 @@ fun SwitchListItem(
     }
 }
 
-fun Modifier.listItemBleed(bleed: Dp = 16.dp): Modifier = layout { measurable, constraints ->
+fun Modifier.listItemBleed(bleed: Dp = AppSpacing.lg): Modifier = layout { measurable, constraints ->
     val extra = bleed.roundToPx() * 2
     val placeable = measurable.measure(
         constraints.copy(

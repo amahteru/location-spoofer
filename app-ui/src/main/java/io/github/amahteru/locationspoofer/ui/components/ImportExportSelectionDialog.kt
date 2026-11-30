@@ -99,7 +99,7 @@ private fun SelectionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = LocalMinimumInteractiveComponentSize.current)
             .clip(MaterialTheme.shapes.small)
             .toggleable(
                 value = checked && enabled,

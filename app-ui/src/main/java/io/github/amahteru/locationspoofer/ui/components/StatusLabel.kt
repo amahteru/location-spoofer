@@ -10,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.theme.*
 
 enum class LabelTone { Primary, Secondary, Tertiary, Success, Warning, Error, Neutral }
@@ -55,7 +54,7 @@ fun StatusLabel(
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
         ) {
             if (icon != null) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
             }
             Text(text = text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
