@@ -9,7 +9,6 @@ import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -96,21 +95,7 @@ fun SettingsTab(
         SettingsGroup(
             title = stringResource(R.string.settings_group_app),
             entries = listOf(
-                SettingsEntry(
-                    icon = Icons.Rounded.SystemUpdateAlt,
-                    title = stringResource(R.string.check_updates),
-                    onClick = onNavigateToUpdate,
-                    summary = newVersionName?.let { stringResource(R.string.new_version_found) },
-                    trailing = newVersionName?.let { version ->
-                        {
-                            Text(
-                                text = version,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                ),
+                SettingsEntry(Icons.Rounded.SystemUpdateAlt, stringResource(R.string.check_updates), onNavigateToUpdate),
                 SettingsEntry(Icons.Rounded.Info, stringResource(R.string.about_title), onNavigateToAbout)
             )
         )
