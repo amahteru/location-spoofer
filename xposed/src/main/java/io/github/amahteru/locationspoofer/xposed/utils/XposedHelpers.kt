@@ -1,11 +1,11 @@
 package io.github.amahteru.locationspoofer.xposed.utils
 
+import android.util.Log
 import io.github.amahteru.locationspoofer.xposed.BuildConfig
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.reflect.*
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.math.log
 
 interface HookReporter {
     fun methodHooked(className: String, methodName: String, count: Int)
@@ -242,17 +242,17 @@ object XposedBridge {
 
     private fun logcat(priority: Int, msg: String, t: Throwable? = null) {
         try {
-            if (t != null) android.util.Log.println(priority, "LocationSpoofer", msg + "\n" + android.util.Log.getStackTraceString(t))
-            else android.util.Log.println(priority, "LocationSpoofer", msg)
+            if (t != null) Log.println(priority, "LocationSpoofer", msg + "\n" + Log.getStackTraceString(t))
+            else Log.println(priority, "LocationSpoofer", msg)
         } catch (_: Throwable) {}
     }
 
     fun log(msg: String) {
         if (!loggingEnabled) return
-        logcat(android.util.Log.INFO, msg)
+        logcat(Log.INFO, msg)
         try {
             if (XposedHelpers.isModuleInitialized()) {
-                XposedHelpers.module.log(android.util.Log.INFO, "LocationSpoofer", msg)
+                XposedHelpers.module.log(Log.INFO, "LocationSpoofer", msg)
             }
         } catch (_: Throwable) {}
     }
@@ -261,7 +261,7 @@ object XposedBridge {
     }
     fun logOpenCellId(msg: String, t: Throwable) {
         if (!loggingEnabled) return
-        logcat(android.util.Log.ERROR, msg, t)
+        logcat(Log.ERROR, msg, t)
     }
     fun logOpenCellIdEvery(key: String, msg: String, intervalMs: Long = 5_000L) {
         if (!loggingEnabled) return
@@ -269,15 +269,15 @@ object XposedBridge {
         val last = openCellLogLastTimes[key] ?: 0L
         if (now - last > intervalMs) {
             openCellLogLastTimes[key] = now
-            logcat(android.util.Log.INFO, "[$key] $msg")
+            logcat(Log.INFO, "[$key] $msg")
         }
     }
     fun log(t: Throwable) {
         if (!loggingEnabled) return
-        logcat(android.util.Log.ERROR, "Exception", t)
+        logcat(Log.ERROR, "Exception", t)
         try {
             if (XposedHelpers.isModuleInitialized()) {
-                XposedHelpers.module.log(android.util.Log.ERROR, "LocationSpoofer", t.message ?: "Exception", t)
+                XposedHelpers.module.log(Log.ERROR, "LocationSpoofer", t.message ?: "Exception", t)
             }
         } catch (_: Throwable) {}
     }

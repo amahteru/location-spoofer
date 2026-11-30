@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Point
 import android.os.Bundle
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
@@ -29,7 +30,7 @@ import com.google.android.gms.maps.model.PolylineOptions as GPolylineOptions
 
 class GMapControllerImpl(
     private val map: GoogleMap,
-    private val mapView: android.view.View,
+    private val mapView: View,
     private val context: Context
 ) : AppMapController {
     private var currentMapType: AppMapType = AppMapType.NORMAL
@@ -175,7 +176,7 @@ class GMapControllerImpl(
 
     private fun clearPaddingKeepingView() {
         val center = map.projection.fromScreenLocation(
-            android.graphics.Point(mapView.width / 2, mapView.height / 2)
+            Point(mapView.width / 2, mapView.height / 2)
         )
         map.setPadding(0, 0, 0, 0)
         map.moveCamera(GCameraUpdateFactory.newLatLng(center))

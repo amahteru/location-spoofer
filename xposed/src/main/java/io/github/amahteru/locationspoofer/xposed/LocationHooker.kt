@@ -1,6 +1,14 @@
 package io.github.amahteru.locationspoofer.xposed
 
+import android.app.Application
+import android.content.Context
+import android.location.Location
+import android.location.LocationManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
 import io.github.amahteru.locationspoofer.xposed.hooks.*
@@ -186,10 +194,10 @@ class LocationHooker : XposedModule() {
                 "android.app.Application",
                 classLoader,
                 "attachBaseContext",
-                android.content.Context::class.java
+                Context::class.java
             ) { chain, method ->
                 val result = chain.proceed(chain.args.toTypedArray())
-                val app = chain.thisObject as? android.app.Application
+                val app = chain.thisObject as? Application
                 val appCl = app?.classLoader
                 XposedBridge.log("[LocationSpoofer] attachBaseContext fired, appClassLoader=$appCl sameAsInitial=${appCl === classLoader}")
                 if (appCl != null) {
@@ -206,7 +214,7 @@ class LocationHooker : XposedModule() {
                 "onCreate"
             ) { chain, method ->
                 val result = chain.proceed(chain.args.toTypedArray())
-                val app = chain.thisObject as? android.app.Application
+                val app = chain.thisObject as? Application
                 val appCl = app?.classLoader
                 XposedBridge.log("[LocationSpoofer] Application.onCreate fired, appClassLoader=$appCl sameAsInitial=${appCl === classLoader}")
                 if (appCl != null) {
@@ -259,7 +267,7 @@ class LocationHooker : XposedModule() {
     private val configLock = ReentrantLock()
     private val configChanged = configLock.newCondition()
     private var configVersion = 0L
-    private val mainHandler by lazy { runCatching { android.os.Handler(android.os.Looper.getMainLooper()) }.getOrNull() }
+    private val mainHandler by lazy { runCatching { Handler(Looper.getMainLooper()) }.getOrNull() }
 
     private fun startFrameworkConfigReceiver() {
         if (configReceiver != null) return
@@ -330,13 +338,13 @@ class LocationHooker : XposedModule() {
                                 val stepping = cl != null && SensorStepHooker.hasStepWork(config)
                                 if (stepping) SensorStepHooker.dispatchStepEvents(config, cl)
 
-                                val now = android.os.SystemClock.elapsedRealtime()
+                                val now = SystemClock.elapsedRealtime()
                                 if (now >= nextLocationPushAt) {
                                     pushSpoofedLocation(config, workerThread)
                                     nextLocationPushAt = now + LOCATION_PUSH_INTERVAL_MS
                                 }
 
-                                val untilPush = nextLocationPushAt - android.os.SystemClock.elapsedRealtime()
+                                val untilPush = nextLocationPushAt - SystemClock.elapsedRealtime()
                                 val delay = if (stepping) minOf(STEP_DISPATCH_INTERVAL_MS, untilPush) else untilPush
                                 awaitConfigChange(seenVersion, delay.coerceAtLeast(1L))
                             } catch (_: InterruptedException) {
@@ -365,7 +373,7 @@ class LocationHooker : XposedModule() {
 
     private fun pushSpoofedLocation(newConfig: SpoofConfig, workerThread: Thread) {
         val timeNow = System.currentTimeMillis()
-        val elapsedNanos = android.os.SystemClock.elapsedRealtimeNanos()
+        val elapsedNanos = SystemClock.elapsedRealtimeNanos()
         val motion = RouteEngine.calculateCurrentPosition(newConfig, timeNow)
 
         val basePkg = currentPackageName.substringBefore(":")
@@ -393,7 +401,7 @@ class LocationHooker : XposedModule() {
                 val listenersToNotify = capturedLocationListeners.toList()
                 for (listener in listenersToNotify) {
                     try {
-                        val mockLoc = android.location.Location(android.location.LocationManager.GPS_PROVIDER)
+                        val mockLoc = Location(LocationManager.GPS_PROVIDER)
                         applySpoofedFix(mockLoc, pushLat, pushLng, pushSpeed, pushBearing, pushAccuracy, newConfig, timeNow, elapsedNanos)
                         var called = false
                         try {
@@ -434,7 +442,7 @@ class LocationHooker : XposedModule() {
                 for (callback in callbacksToNotify) {
                     try {
                         val callbackCl = callback.javaClass.classLoader ?: cl
-                        val mockLoc = android.location.Location(android.location.LocationManager.GPS_PROVIDER)
+                        val mockLoc = Location(LocationManager.GPS_PROVIDER)
                         applySpoofedFix(mockLoc, pushLat, pushLng, pushSpeed, pushBearing, pushAccuracy, newConfig, timeNow, elapsedNanos)
 
                         val locationResultClass = Class.forName(
@@ -510,7 +518,7 @@ class LocationHooker : XposedModule() {
                             XposedHelpers.callMethod(mockAMapLoc, "setLocationType", 1)
                         } catch (_: Throwable) {}
                         try {
-                            val extras = android.os.Bundle().also { putSatelliteExtras(it, newConfig.satelliteCount) }
+                            val extras = Bundle().also { putSatelliteExtras(it, newConfig.satelliteCount) }
                             XposedHelpers.callMethod(mockAMapLoc, "setExtras", extras)
                         } catch (_: Throwable) {}
                         try {

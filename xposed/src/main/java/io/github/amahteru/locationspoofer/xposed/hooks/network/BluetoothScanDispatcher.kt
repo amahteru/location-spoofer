@@ -1,12 +1,17 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.os.Parcelable
 import android.os.SystemClock
+import android.util.SparseArray
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import java.lang.reflect.Method
 import java.util.*
 import kotlin.random.Random
 
@@ -48,7 +53,7 @@ internal fun LocationHooker.hookBluetoothLE(
                     } else {
                         XposedBridge.log("[LocationSpoofer] $scanName 未找到匹配的 ScanCallback, args=${chain.args.map { it?.javaClass?.name }}")
                     }
-                    if (method is java.lang.reflect.Method && method.returnType == Int::class.javaPrimitiveType) {
+                    if (method is Method && method.returnType == Int::class.javaPrimitiveType) {
                         return@hookAllMethods 0
                     }
                     return@hookAllMethods null
@@ -222,13 +227,13 @@ internal fun LocationHooker.hookBluetoothLE(
                     try {
                         val activityThreadClass = XposedHelpers.findClassIfExists("android.app.ActivityThread", classLoader)
                         val app = if (activityThreadClass != null) {
-                            XposedHelpers.callStaticMethod(activityThreadClass, "currentApplication") as? android.content.Context
+                            XposedHelpers.callStaticMethod(activityThreadClass, "currentApplication") as? Context
                         } else null
 
                         if (app != null) {
                             mainHandler.postDelayed({
                                 try {
-                                    app.sendBroadcast(android.content.Intent("android.bluetooth.adapter.action.DISCOVERY_STARTED"))
+                                    app.sendBroadcast(Intent("android.bluetooth.adapter.action.DISCOVERY_STARTED"))
                                 } catch (_: Throwable) {}
                             }, 50)
                             for (i in 0 until bluetoothArray.size) {
@@ -240,8 +245,8 @@ internal fun LocationHooker.hookBluetoothLE(
                                 val dev = createBluetoothDevice(classLoader, address) ?: continue
                                 mainHandler.postDelayed({
                                     try {
-                                        val foundIntent = android.content.Intent("android.bluetooth.device.action.FOUND").apply {
-                                            putExtra("android.bluetooth.device.extra.DEVICE", dev as android.os.Parcelable)
+                                        val foundIntent = Intent("android.bluetooth.device.action.FOUND").apply {
+                                            putExtra("android.bluetooth.device.extra.DEVICE", dev as Parcelable)
                                             putExtra("android.bluetooth.device.extra.NAME", name)
                                             putExtra("android.bluetooth.device.extra.RSSI", rssi.toShort())
                                         }
@@ -468,7 +473,7 @@ internal fun LocationHooker.hookBluetoothLE(
                         val rawBytes = if (hex.isNotEmpty()) hexStringToByteArray(hex) else ByteArray(0)
                         if (rawBytes.isNotEmpty()) {
                             if (chain.args.isEmpty()) {
-                                val sparseArray = android.util.SparseArray<ByteArray>()
+                                val sparseArray = SparseArray<ByteArray>()
                                 sparseArray.put(0x0100, rawBytes)
                                 sparseArray.put(0x0001, rawBytes)
                                 sparseArray.put(256, rawBytes)

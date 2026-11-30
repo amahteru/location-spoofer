@@ -1,5 +1,8 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.provider.Settings
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -19,7 +22,7 @@ import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 
-@android.annotation.SuppressLint("BatteryLife")
+@SuppressLint("BatteryLife")
 @Composable
 fun BackgroundKeepAliveScreen(
     viewModel: MainViewModel,
@@ -41,7 +44,7 @@ fun BackgroundKeepAliveScreen(
                 onClick = {
                     try {
                         val intent =
-                            android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                                 .apply {
                                     data =
                                         "package:${context.packageName}".toUri()
@@ -50,7 +53,7 @@ fun BackgroundKeepAliveScreen(
                     } catch (_: Exception) {
                         try {
                             val intent =
-                                android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                             context.startActivity(intent)
                         } catch (_: Exception) {
                             AppSnackbar.show(resources.getString(R.string.open_battery_opt_failed), long = true)
@@ -65,7 +68,7 @@ fun BackgroundKeepAliveScreen(
                 onClick = {
                     try {
                         val intent =
-                            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                                 .apply {
                                     data =
                                         "package:${context.packageName}".toUri()

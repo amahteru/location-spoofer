@@ -10,6 +10,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -54,7 +55,7 @@ internal fun MainViewModel.saveCollectionRouteInfo(id: Long, name: String, remar
                 it.copy(isSavingCollectionInfo = false, pendingCollectionRoute = if (closePending) null else it.pendingCollectionRoute)
             }
             onSaved()
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
             mutableUiState.update { it.copy(isSavingCollectionInfo = false) }

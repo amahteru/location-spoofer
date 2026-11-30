@@ -4,7 +4,6 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.*
 import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.math.log
 
 private fun resolveBaiduCoordSystem(coorType: String?): Pair<String, Boolean> {
     XposedBridge.logOpenCellIdEvery(

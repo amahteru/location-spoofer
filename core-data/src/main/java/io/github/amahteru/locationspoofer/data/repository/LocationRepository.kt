@@ -11,6 +11,7 @@ import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.ConfigManager
 import io.github.amahteru.locationspoofer.utils.RootManager
 import io.github.amahteru.locationspoofer.utils.SettingsManager
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 
 data class ActiveRoute(
@@ -233,7 +234,7 @@ class LocationRepository(
         )
     }
 
-    fun getSavedRoutes(): kotlinx.coroutines.flow.Flow<List<SavedRouteEntity>> {
+    fun getSavedRoutes(): Flow<List<SavedRouteEntity>> {
         return savedRouteDao.getAllSavedRoutes()
     }
 

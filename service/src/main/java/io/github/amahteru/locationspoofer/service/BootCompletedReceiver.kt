@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,12 +32,12 @@ class BootCompletedReceiver : BroadcastReceiver(), KoinComponent {
                         val hasRoot = withTimeoutOrNull(RECOVERY_TIMEOUT_MS) {
                             locationRepository.recoverAfterBoot(appContext)
                         }
-                        android.util.Log.i(
+                        Log.i(
                             TAG,
                             "BootCompletedReceiver: action=${intent.action}, recoverAfterBoot 结果 hasRoot=${hasRoot ?: "TIMEOUT"}"
                         )
                     } catch (e: Throwable) {
-                        android.util.Log.w(TAG, "BootCompletedReceiver: 恢复流程异常", e)
+                        Log.w(TAG, "BootCompletedReceiver: 恢复流程异常", e)
                     } finally {
                         pendingResult.finish()
                     }

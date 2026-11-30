@@ -3,8 +3,8 @@ package io.github.amahteru.locationspoofer.xposed.hooks.network
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import java.net.NetworkInterface
 import java.util.*
-import kotlin.math.log
 
 internal fun LocationHooker.hookConnectivityLayer(
     classLoader: ClassLoader,
@@ -463,7 +463,7 @@ internal fun LocationHooker.hookConnectivityLayer(
             val enumResult = result as? Enumeration<*> ?: return@hookMethod result
             val filtered = Collections.list(enumResult).filter { iface ->
                 val name = try {
-                    (iface as java.net.NetworkInterface).name
+                    (iface as NetworkInterface).name
                 } catch (e: Throwable) {
                     ""
                 }

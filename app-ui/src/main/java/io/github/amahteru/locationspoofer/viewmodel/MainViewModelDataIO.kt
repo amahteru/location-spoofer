@@ -1,8 +1,10 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.data.model.*
+import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.ui.R
 import kotlinx.coroutines.Dispatchers
@@ -70,7 +72,7 @@ internal suspend fun MainViewModel.saveEnvironmentData(
         }
 
         environment.cells.forEachIndexed { i, cell ->
-            val type = normalizeCellType(cell.type)
+            val type = CellTower.normalizeType(cell.type)
             val area = firstPositive(cell.tac, cell.lac)
             val identity = firstPositive(cell.ci, cell.cid)
             val tac = if (type == "LTE" || type == "NR") area else firstPositive(cell.tac)
@@ -138,7 +140,7 @@ internal fun MainViewModel.collectExportCounts(onResult: (ImportExportCounts) ->
 }
 
 internal fun MainViewModel.exportEnvironmentData(
-    uri: android.net.Uri,
+    uri: Uri,
     selection: ImportExportSelection,
     onResult: (Boolean) -> Unit
 ) {
@@ -203,14 +205,14 @@ internal fun MainViewModel.exportEnvironmentData(
     }
 }
 
-internal fun MainViewModel.importEnvironmentData(uri: android.net.Uri, onComplete: (Int) -> Unit) {
+internal fun MainViewModel.importEnvironmentData(uri: Uri, onComplete: (Int) -> Unit) {
     parseImportPackage(uri, onError = onComplete) { pkg ->
         applyImportPackage(pkg, ImportExportSelection(), onComplete)
     }
 }
 
 internal fun MainViewModel.parseImportPackage(
-    uri: android.net.Uri,
+    uri: Uri,
     onError: (Int) -> Unit,
     onParsed: (LocationSpooferDataPackage) -> Unit
 ) {
@@ -234,7 +236,7 @@ internal fun MainViewModel.parseImportPackage(
 }
 
 private fun MainViewModel.parseImportPackageInternal(
-    uri: android.net.Uri
+    uri: Uri
 ): LocationSpooferDataPackage? {
     val jsonStr = context.contentResolver.openInputStream(uri)?.use { inputStream ->
         inputStream.bufferedReader().use { it.readText() }

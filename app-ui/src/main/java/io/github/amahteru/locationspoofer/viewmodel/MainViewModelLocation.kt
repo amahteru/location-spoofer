@@ -1,6 +1,10 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.location.Location
+import android.location.LocationManager
+import android.os.CancellationSignal
 import androidx.lifecycle.viewModelScope
 import com.amap.api.location.AMapLocationClient
 import com.amap.api.location.AMapLocationClientOption
@@ -59,7 +63,7 @@ internal fun MainViewModel.fetchCurrentLocation(ctx: Context, forceCallback: ((D
     }
 }
 
-@android.annotation.SuppressLint("MissingPermission")
+@SuppressLint("MissingPermission")
 private fun MainViewModel.fallbackToNativeLocation(
     ctx: Context,
     forceCallback: ((Double, Double) -> Unit)?,
@@ -67,12 +71,12 @@ private fun MainViewModel.fallbackToNativeLocation(
 ) {
     try {
         val locationManager =
-            ctx.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+            ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         val provider =
-            if (locationManager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)) {
-                android.location.LocationManager.NETWORK_PROVIDER
+            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                LocationManager.NETWORK_PROVIDER
             } else {
-                android.location.LocationManager.GPS_PROVIDER
+                LocationManager.GPS_PROVIDER
             }
 
         locationManager.getCurrentLocation(provider, null, ctx.mainExecutor) { location ->
@@ -90,7 +94,7 @@ private fun MainViewModel.fallbackToNativeLocation(
 
 private fun MainViewModel.applyNativeLocation(
     ctx: Context,
-    location: android.location.Location,
+    location: Location,
     forceCallback: ((Double, Double) -> Unit)?,
     convertToGcj: Boolean
 ) {
@@ -147,19 +151,19 @@ internal suspend fun MainViewModel.fetchRealLocationSilent(ctx: Context): Pair<D
     return amapResult ?: fallbackToNativeLocationSilent(ctx, true)
 }
 
-@android.annotation.SuppressLint("MissingPermission")
+@SuppressLint("MissingPermission")
 private suspend fun MainViewModel.fallbackToNativeLocationSilent(
     ctx: Context,
     convertToGcj: Boolean
 ): Pair<Double, Double>? = withTimeoutOrNull(5_000) {
     suspendCancellableCoroutine { cont ->
-        val locationManager = ctx.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
-        val cancellation = android.os.CancellationSignal()
+        val locationManager = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val cancellation = CancellationSignal()
         cont.invokeOnCancellation { cancellation.cancel() }
         try {
             val provider = when {
-                locationManager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER) -> android.location.LocationManager.NETWORK_PROVIDER
-                locationManager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) -> android.location.LocationManager.GPS_PROVIDER
+                locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+                locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
                 else -> {
                     cont.resume(null)
                     return@suspendCancellableCoroutine
@@ -182,7 +186,7 @@ private suspend fun MainViewModel.fallbackToNativeLocationSilent(
 
 private fun MainViewModel.getNativeConverted(
     ctx: Context,
-    location: android.location.Location,
+    location: Location,
     convertToGcj: Boolean
 ): Pair<Double, Double> {
     var finalLat = location.latitude
@@ -362,9 +366,6 @@ internal suspend fun MainViewModel.fetchMissingEnvironment(lat: Double, lng: Dou
 private fun MainViewModel.importRemark(lat: Double, lng: Double): String =
     String.format(Locale.US, "%s (%.6f, %.6f)", context.getString(R.string.lat_lng_format_prefix), lng, lat)
 
-private fun wifiChannelFrequency(channel: Int): Int =
-    if (channel <= 14) 2407 + channel * 5 else 5000 + channel * 5
-
 private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Double): Boolean {
     val token = settingsRepository.getWigleApiToken()
     if (token.isBlank()) return false
@@ -381,7 +382,7 @@ private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Doubl
                 vendor = MacVendorHelper.getVendor(ap.bssid),
                 level = -50 - (i * 2),
                 capabilities = "[WPA2-PSK-CCMP][ESS]",
-                frequency = wifiChannelFrequency(ap.channel),
+                frequency = MacVendorHelper.channelToFrequency(ap.channel),
                 channel = ap.channel
             )
         }

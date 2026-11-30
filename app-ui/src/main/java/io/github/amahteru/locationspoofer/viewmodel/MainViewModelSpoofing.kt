@@ -1,5 +1,9 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
+import android.content.Intent
+import android.os.SystemClock
+import android.provider.Settings
+import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
@@ -11,6 +15,7 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.PolylineCoverage
 import kotlinx.coroutines.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
@@ -90,17 +95,17 @@ internal fun MainViewModel.stopSpoofing() {
 }
 
 internal fun MainViewModel.ensureOverlayPermission(): Boolean {
-    if (android.provider.Settings.canDrawOverlays(context)) return true
-    android.widget.Toast.makeText(
+    if (Settings.canDrawOverlays(context)) return true
+    Toast.makeText(
         context,
         context.getString(R.string.overlay_permission_required),
-        android.widget.Toast.LENGTH_LONG
+        Toast.LENGTH_LONG
     ).show()
     context.startActivity(
-        android.content.Intent(
-            android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+        Intent(
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             "package:${context.packageName}".toUri()
-        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
     return false
 }
@@ -186,10 +191,10 @@ internal fun MainViewModel.toggleContinuousScanning() {
     continuousScanJob = viewModelScope.launch(Dispatchers.IO) {
         val saved = linkedMapOf<Long, CompleteLocation>()
         var routeId: Long? = null
-        var cycleStart = android.os.SystemClock.elapsedRealtime()
+        var cycleStart = SystemClock.elapsedRealtime()
         try {
             while (isActive) {
-                val now = android.os.SystemClock.elapsedRealtime()
+                val now = SystemClock.elapsedRealtime()
                 if (now - cycleStart > COLLECTION_PAUSE_MS) {
                     AppSnackbar.show(context.getString(R.string.collection_paused_by_system), long = true)
                 }
@@ -241,7 +246,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
                 }
                 delay(10_000)
             }
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
             error.printStackTrace()
@@ -303,7 +308,7 @@ internal fun MainViewModel.saveCollectionInfo(locationId: Long, placeName: Strin
                     } else it.pinnedLocationName
                 )
             }
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
             mutableUiState.update { it.copy(isSavingCollectionInfo = false) }

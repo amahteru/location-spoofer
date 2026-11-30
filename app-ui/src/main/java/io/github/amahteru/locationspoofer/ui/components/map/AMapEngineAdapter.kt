@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.ui.components.map
 import android.content.Context
 import android.graphics.Point
 import android.os.Bundle
+import android.view.MotionEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
@@ -200,8 +201,8 @@ class AMapControllerImpl(
     init {
         map.setOnMarkerClickListener { true }
         map.setOnMapTouchListener { event ->
-            isTouching = event.actionMasked != android.view.MotionEvent.ACTION_UP &&
-                event.actionMasked != android.view.MotionEvent.ACTION_CANCEL
+            isTouching = event.actionMasked != MotionEvent.ACTION_UP &&
+                event.actionMasked != MotionEvent.ACTION_CANCEL
         }
         map.setOnCameraChangeListener(object : AMap.OnCameraChangeListener {
             override fun onCameraChange(p0: CameraPosition?) {

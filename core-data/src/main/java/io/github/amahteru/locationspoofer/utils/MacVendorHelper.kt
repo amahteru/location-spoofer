@@ -190,4 +190,7 @@ object MacVendorHelper {
             else -> 0
         }
     }
+
+    fun channelToFrequency(channel: Int): Int =
+        if (channel <= 14) 2407 + channel * 5 else 5000 + channel * 5
 }

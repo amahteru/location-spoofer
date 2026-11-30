@@ -19,6 +19,7 @@ import io.github.amahteru.locationspoofer.utils.LSPosedManager
 import io.github.amahteru.locationspoofer.utils.OpenCellIdClient
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
 
 class MainViewModel(
     internal val locationRepository: LocationRepository,
@@ -95,7 +96,7 @@ class MainViewModel(
 
     internal var pinnedLocationRecordId: Long? = null
 
-    internal val favoriteToggleMutex = kotlinx.coroutines.sync.Mutex()
+    internal val favoriteToggleMutex = Mutex()
 
     internal var lastEnvironmentRouteId: Long? = null
     internal var lastDbQueryLat: Double = 0.0

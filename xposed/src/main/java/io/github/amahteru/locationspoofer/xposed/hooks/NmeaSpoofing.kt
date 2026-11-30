@@ -9,7 +9,6 @@ import java.lang.reflect.Method
 import java.lang.reflect.Proxy
 import java.util.*
 import kotlin.math.E
-import kotlin.math.log
 
 internal fun LocationHooker.createOnNmeaMessageListenerProxy(
     original: Any,

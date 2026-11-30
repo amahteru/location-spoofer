@@ -4,6 +4,7 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import io.github.libxposed.api.XposedInterface
+import java.lang.reflect.Executable
 import java.util.*
 import java.util.concurrent.Executor
 
@@ -13,7 +14,7 @@ internal fun LocationHooker.hookCellEnvironment(
 ) {
     XposedBridge.logOpenCellId("Installing cell hooks classLoader=$classLoader")
 
-    fun handleCellMethod(chain: XposedInterface.Chain, method: java.lang.reflect.Executable): Any? {
+    fun handleCellMethod(chain: XposedInterface.Chain, method: Executable): Any? {
         val methodName = method.name
         val config = readConfig()
         if (config == null) {
@@ -108,7 +109,7 @@ internal fun LocationHooker.hookCellEnvironment(
 
     fun handleTelephonyMeta(
         chain: XposedInterface.Chain,
-        method: java.lang.reflect.Executable
+        method: Executable
     ): Any? {
         val methodName = method.name
         val config = readConfig()

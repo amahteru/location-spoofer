@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.components.map
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Point
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -55,8 +56,8 @@ class BaiduMapControllerImpl(
         context.packageManager
             .getApplicationInfo(
                 context.packageName,
-                android.content.pm.PackageManager.ApplicationInfoFlags.of(
-                    android.content.pm.PackageManager.GET_META_DATA.toLong()
+                PackageManager.ApplicationInfoFlags.of(
+                    PackageManager.GET_META_DATA.toLong()
                 )
             ).metaData?.getString("io.github.amahteru.locationspoofer.BAIDU_DARK_STYLE_ID").orEmpty().trim()
     } catch (e: Exception) {

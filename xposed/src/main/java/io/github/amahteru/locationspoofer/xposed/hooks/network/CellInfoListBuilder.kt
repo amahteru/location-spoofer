@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import android.os.SystemClock
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
@@ -98,7 +99,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
                     XposedHelpers.setLongField(
                         cellInfo,
                         "mTimeStamp",
-                        android.os.SystemClock.elapsedRealtimeNanos()
+                        SystemClock.elapsedRealtimeNanos()
                     )
                 } catch (e: Throwable) {
                 }
@@ -308,14 +309,8 @@ internal fun LocationHooker.buildFakeCellInfoList(
     return result
 }
 
-internal fun LocationHooker.normalizeCellType(rawType: String): String {
-    return when (rawType.uppercase(Locale.US)) {
-        "GSM" -> "GSM"
-        "UMTS", "WCDMA" -> "WCDMA"
-        "NR", "NR5G", "5G" -> "NR"
-        else -> "LTE"
-    }
-}
+internal fun LocationHooker.normalizeCellType(rawType: String): String =
+    CellTower.normalizeType(rawType).takeUnless { it == "CDMA" } ?: "LTE"
 
 internal fun LocationHooker.cellAreaCode(cell: CellTower, default: Int): Int =
     firstPositive(cell.tac, cell.lac, default = default)

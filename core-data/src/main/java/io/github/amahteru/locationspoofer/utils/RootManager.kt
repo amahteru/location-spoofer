@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.utils
 
+import android.util.Log
 import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -83,14 +84,14 @@ class RootManager {
                 val exitCode = process.waitFor()
                 if (exitCode == 0) output.ifEmpty { "SUCCESS" }
                 else {
-                    android.util.Log.e(TAG, "Root command failed ($exitCode): ${output.take(2000)}")
+                    Log.e(TAG, "Root command failed ($exitCode): ${output.take(2000)}")
                     "ERROR"
                 }
             } finally {
                 process.destroy()
             }
         } catch (e: Exception) {
-            android.util.Log.e(TAG, "Root command failed", e)
+            Log.e(TAG, "Root command failed", e)
             "ERROR"
         }
     }

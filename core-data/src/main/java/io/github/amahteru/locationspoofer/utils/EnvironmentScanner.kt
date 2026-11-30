@@ -16,15 +16,20 @@ import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.SystemClock
 import android.telephony.*
+import android.telephony.CellIdentityNr
+import android.telephony.CellSignalStrengthNr
+import android.telephony.cdma.CdmaCellLocation
+import android.telephony.gsm.GsmCellLocation
 import io.github.amahteru.locationspoofer.model.BluetoothBeacon
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.WifiAccessPoint
 import io.github.amahteru.locationspoofer.model.WifiEnvironment
 import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
-@android.annotation.SuppressLint("MissingPermission")
+@SuppressLint("MissingPermission")
 class EnvironmentScanner(private val context: Context) {
 
     @SuppressLint("MissingPermission")
@@ -191,7 +196,7 @@ class EnvironmentScanner(private val context: Context) {
                 } catch (e: Exception) {
                     null
                 }
-                if (cellLoc is android.telephony.gsm.GsmCellLocation) {
+                if (cellLoc is GsmCellLocation) {
                     cells += CellTower(
                         isRegistered = true,
                         type = "GSM",
@@ -202,7 +207,7 @@ class EnvironmentScanner(private val context: Context) {
                         mcc = 460,
                         mnc = 0
                     )
-                } else if (cellLoc is android.telephony.cdma.CdmaCellLocation) {
+                } else if (cellLoc is CdmaCellLocation) {
                     cells += CellTower(
                         isRegistered = true,
                         type = "CDMA",
@@ -259,9 +264,9 @@ class EnvironmentScanner(private val context: Context) {
                     }
 
                     is CellInfoNr -> {
-                        val id = cellInfo.cellIdentity as? android.telephony.CellIdentityNr
+                        val id = cellInfo.cellIdentity as? CellIdentityNr
                         val signal =
-                            cellInfo.cellSignalStrength as? android.telephony.CellSignalStrengthNr
+                            cellInfo.cellSignalStrength as? CellSignalStrengthNr
                         CellTower(
                             isRegistered = registered,
                             type = "NR",
@@ -329,7 +334,7 @@ class EnvironmentScanner(private val context: Context) {
 
                 scanner.startScan(callback)
 
-                kotlinx.coroutines.CoroutineScope(cont.context).launch {
+                CoroutineScope(cont.context).launch {
                     delay(2000)
                     try {
                         scanner.stopScan(callback)

@@ -1,8 +1,13 @@
 package io.github.amahteru.locationspoofer.utils
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.location.Address
 import android.location.Geocoder
+import android.location.Location
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.util.Log
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.state.SpoofingState
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
@@ -98,14 +103,14 @@ class ConfigManager(private val context: Context) {
     )
 
     private fun geocodeBlocking(
-        geocoder: android.location.Geocoder,
+        geocoder: Geocoder,
         lat: Double,
         lng: Double
-    ): List<android.location.Address>? {
+    ): List<Address>? {
         val latch = CountDownLatch(1)
-        var result: List<android.location.Address>? = null
-        geocoder.getFromLocation(lat, lng, 1, object : android.location.Geocoder.GeocodeListener {
-            override fun onGeocode(addresses: MutableList<android.location.Address>) {
+        var result: List<Address>? = null
+        geocoder.getFromLocation(lat, lng, 1, object : Geocoder.GeocodeListener {
+            override fun onGeocode(addresses: MutableList<Address>) {
                 result = addresses
                 latch.countDown()
             }
@@ -121,14 +126,14 @@ class ConfigManager(private val context: Context) {
     private fun refreshGeocodeIfMoved(lat: Double, lng: Double) {
         val dist = FloatArray(1)
         if (lastGeocodedLat != -999.0) {
-            android.location.Location.distanceBetween(lastGeocodedLat, lastGeocodedLng, lat, lng, dist)
+            Location.distanceBetween(lastGeocodedLat, lastGeocodedLng, lat, lng, dist)
         }
         if (lastGeocodedLat != -999.0 && dist[0] <= 500f) return
-        val now = android.os.SystemClock.elapsedRealtime()
+        val now = SystemClock.elapsedRealtime()
         if (lastGeocodeFailureMs != 0L && now - lastGeocodeFailureMs < GEOCODE_RETRY_MS) return
         val addr = try {
             val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
-            geocodeBlocking(android.location.Geocoder(context, Locale.CHINA), wgs.lat, wgs.lng)?.firstOrNull()
+            geocodeBlocking(Geocoder(context, Locale.CHINA), wgs.lat, wgs.lng)?.firstOrNull()
         } catch (e: Exception) {
             null
         }
@@ -143,7 +148,7 @@ class ConfigManager(private val context: Context) {
         setCachedAddress(addr)
     }
 
-    private fun setCachedAddress(addr: android.location.Address?) {
+    private fun setCachedAddress(addr: Address?) {
         cachedAddress = if (addr == null) SpoofAddress() else SpoofAddress(
             province = addr.adminArea ?: "",
             city = addr.locality ?: addr.subAdminArea ?: "",
@@ -194,7 +199,7 @@ class ConfigManager(private val context: Context) {
 
     private suspend fun write(config: SpoofConfig): Boolean = writeMutex.withLock { writeLocked(config) }
 
-    @android.annotation.SuppressLint("UseKtx")
+    @SuppressLint("UseKtx")
     private fun writeLocked(config: SpoofConfig): Boolean {
         if (!transportPrefs.edit().putString("desired_config", Json.encodeToString(config)).commit()) {
             _writeFailures.tryEmit(Unit)
@@ -204,7 +209,7 @@ class ConfigManager(private val context: Context) {
         publicationPending = true
         val service = XposedModuleStatus.mService
         if (service == null) {
-            android.util.Log.w("LocationSpoofer", "Framework disconnected; latest configuration queued")
+            Log.w("LocationSpoofer", "Framework disconnected; latest configuration queued")
             _writeFailures.tryEmit(Unit)
             return false
         }
@@ -219,7 +224,7 @@ class ConfigManager(private val context: Context) {
         return try {
             val prefs = service.getRemotePreferences(FrameworkConfigChannel.GROUP)
             publisher.publish(Json.encodeToString(config), object : FrameworkConfigStore {
-                @android.annotation.SuppressLint("UseKtx")
+                @SuppressLint("UseKtx")
                 override fun commit(snapshot: String): Boolean =
                     prefs.edit().putString(FrameworkConfigChannel.SNAPSHOT_KEY, snapshot).commit()
 
@@ -240,7 +245,7 @@ class ConfigManager(private val context: Context) {
             publicationPending = false
             true
         } catch (error: Exception) {
-            android.util.Log.e("LocationSpoofer", "Framework config publication failed", error)
+            Log.e("LocationSpoofer", "Framework config publication failed", error)
             publicationPending = true
             if (notifyFailure) _writeFailures.tryEmit(Unit)
             false

@@ -1,10 +1,13 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
+import android.location.Location
+import android.location.LocationManager
+import android.os.Handler
+import android.os.Looper
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import java.util.concurrent.Executor
-import kotlin.math.log
 
 internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, currentPkg: String) {
     try {
@@ -103,8 +106,8 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                                         val config = readConfig()
                                         if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                                             val locations = when (val firstArg = lChain.args.firstOrNull()) {
-                                                is android.location.Location -> listOf(firstArg)
-                                                is List<*> -> firstArg.filterIsInstance<android.location.Location>()
+                                                is Location -> listOf(firstArg)
+                                                is List<*> -> firstArg.filterIsInstance<Location>()
                                                 else -> emptyList()
                                             }
                                             for (loc in locations) {
@@ -121,7 +124,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                                         val config = readConfig()
                                         if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                                             val firstArg = lChain.args.firstOrNull()
-                                            if (firstArg is android.location.Location) {
+                                            if (firstArg is Location) {
                                                 val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOf(firstArg))
                                                 if (motion != null) {
                                                     applySpoofedFix(firstArg, motion, config)
@@ -183,7 +186,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                             if (executorArg != null) {
                                 executorArg.execute(runDispatch)
                             } else {
-                                android.os.Handler(android.os.Looper.getMainLooper()).post(runDispatch)
+                                Handler(Looper.getMainLooper()).post(runDispatch)
                             }
                             return@hookAllMethods null
                         }
@@ -254,8 +257,8 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                                 it.contains("test", ignoreCase = true) ||
                                 it.contains("fake", ignoreCase = true)
                     }.toMutableList()
-                    if (!cleaned.contains(android.location.LocationManager.GPS_PROVIDER)) {
-                        cleaned.add(android.location.LocationManager.GPS_PROVIDER)
+                    if (!cleaned.contains(LocationManager.GPS_PROVIDER)) {
+                        cleaned.add(LocationManager.GPS_PROVIDER)
                     }
                     return@hookAllMethods cleaned
                 }

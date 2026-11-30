@@ -1,5 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.components
 
+import android.content.Context
+import android.graphics.Point
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -58,7 +60,7 @@ interface AppMapController {
     )
 
     fun moveCamera(lat: Double, lng: Double, zoom: Float? = null)
-    fun screenLocation(lat: Double, lng: Double): android.graphics.Point?
+    fun screenLocation(lat: Double, lng: Double): Point?
     val cameraTargetLat: Double?
     val cameraTargetLng: Double?
     val cameraZoom: Float?
@@ -69,7 +71,7 @@ interface AppMapController {
     fun setOnCameraMoveListener(onMove: (lat: Double, lng: Double) -> Unit)
     fun disableUiControls()
     fun setMapType(type: AppMapType)
-    fun setDarkMode(isDark: Boolean, context: android.content.Context)
+    fun setDarkMode(isDark: Boolean, context: Context)
 }
 
 @Composable

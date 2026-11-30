@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.model
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 import kotlinx.serialization.Serializable
+import java.util.Locale
 
 @Serializable
 data class SpoofConfig(
@@ -90,7 +91,17 @@ data class CellTower(
     val basestationId: Int = 0,
     val dbm: Int = -80,
     val isRegistered: Boolean = false
-)
+) {
+    companion object {
+        fun normalizeType(raw: String): String = when (raw.uppercase(Locale.US)) {
+            "GSM" -> "GSM"
+            "UMTS", "WCDMA" -> "WCDMA"
+            "NR", "NR5G", "5G" -> "NR"
+            "CDMA" -> "CDMA"
+            else -> "LTE"
+        }
+    }
+}
 
 @Serializable
 data class BluetoothBeacon(

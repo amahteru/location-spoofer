@@ -1,5 +1,9 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
+import android.location.Location
+import android.location.LocationManager
+import android.os.Bundle
+import android.os.SystemClock
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.*
@@ -45,7 +49,7 @@ internal fun defaultCoordinateSystemOf(loc: Any?): String {
         name.contains("amap", ignoreCase = true) || name.contains("autonavi", ignoreCase = true) -> "GCJ-02"
         name.contains("baidu", ignoreCase = true) -> "BD-09"
         name.contains("tencent", ignoreCase = true) -> "GCJ-02"
-        defaultCoordinateSystemOfProvider(try { (loc as? android.location.Location)?.provider } catch (_: Throwable) { null }) == "BD-09" -> "BD-09"
+        defaultCoordinateSystemOfProvider(try { (loc as? Location)?.provider } catch (_: Throwable) { null }) == "BD-09" -> "BD-09"
         else -> "WGS-84"
     }
 }
@@ -53,7 +57,7 @@ internal fun defaultCoordinateSystemOf(loc: Any?): String {
 internal fun defaultCoordinateSystemOfProvider(provider: String?): String =
     if (provider?.lowercase() == "baidu") "BD-09" else "WGS-84"
 
-internal fun putSatelliteExtras(extras: android.os.Bundle, satCount: Int) {
+internal fun putSatelliteExtras(extras: Bundle, satCount: Int) {
     extras.putInt("satellites", satCount)
     extras.putInt("satellites_in_view", satCount)
     extras.putInt("satellites_used_in_fix", satCount)
@@ -66,7 +70,7 @@ internal fun clearMockFlag(loc: Any) {
 }
 
 internal fun LocationHooker.applySpoofedFix(
-    loc: android.location.Location,
+    loc: Location,
     lat: Double,
     lng: Double,
     speed: Float,
@@ -74,7 +78,7 @@ internal fun LocationHooker.applySpoofedFix(
     accuracy: Float,
     config: SpoofConfig,
     time: Long = System.currentTimeMillis(),
-    elapsedRealtimeNanos: Long = android.os.SystemClock.elapsedRealtimeNanos()
+    elapsedRealtimeNanos: Long = SystemClock.elapsedRealtimeNanos()
 ) {
     loc.latitude = lat
     loc.longitude = lng
@@ -85,16 +89,16 @@ internal fun LocationHooker.applySpoofedFix(
     loc.time = time
     loc.elapsedRealtimeNanos = elapsedRealtimeNanos
     try {
-        val extras = loc.extras ?: android.os.Bundle()
+        val extras = loc.extras ?: Bundle()
         putSatelliteExtras(extras, config.satelliteCount)
         loc.extras = extras
     } catch (_: Throwable) {}
     clearMockFlag(loc)
 }
 
-internal fun LocationHooker.applySpoofedFix(loc: android.location.Location, motion: SpoofedMotion, config: SpoofConfig) =
+internal fun LocationHooker.applySpoofedFix(loc: Location, motion: SpoofedMotion, config: SpoofConfig) =
     applySpoofedFix(loc, motion.lat, motion.lng, motion.speed, motion.bearing, getJitteredAccuracy(), config)
 
-internal fun LocationHooker.buildSpoofedLocation(provider: String?, motion: SpoofedMotion, config: SpoofConfig): android.location.Location =
-    android.location.Location(provider?.takeIf { it.isNotBlank() } ?: android.location.LocationManager.GPS_PROVIDER)
+internal fun LocationHooker.buildSpoofedLocation(provider: String?, motion: SpoofedMotion, config: SpoofConfig): Location =
+    Location(provider?.takeIf { it.isNotBlank() } ?: LocationManager.GPS_PROVIDER)
         .also { applySpoofedFix(it, motion, config) }

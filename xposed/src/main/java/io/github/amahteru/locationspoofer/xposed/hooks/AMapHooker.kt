@@ -5,7 +5,6 @@ import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import io.github.amahteru.locationspoofer.xposed.utils.getJitteredAccuracy
-import kotlin.math.log
 
 internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
     val amapLocClass = "com.amap.api.location.AMapLocation"

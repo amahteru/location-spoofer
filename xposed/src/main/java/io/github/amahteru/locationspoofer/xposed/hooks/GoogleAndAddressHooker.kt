@@ -1,10 +1,10 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
+import android.location.Location
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import java.lang.reflect.Method
-import kotlin.math.log
 
 internal fun LocationHooker.hookAddressFields(clazz: Class<*>, classLoader: ClassLoader) {
     val stringMethods = arrayOf(
@@ -100,7 +100,7 @@ internal fun LocationHooker.hookGoogleFusedLocation(classLoader: ClassLoader) {
                                         val locations =
                                             XposedHelpers.callMethod(resultArg, "getLocations") as? List<Any?>
                                         locations?.forEach { loc ->
-                                            if (loc is android.location.Location) {
+                                            if (loc is Location) {
                                                 val motion = getCurrentSpoofedMotion("WGS-84")
                                                 if (motion != null) applySpoofedFix(loc, motion, config)
                                             }

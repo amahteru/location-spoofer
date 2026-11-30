@@ -12,6 +12,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.io.FileNotFoundException
 import java.lang.reflect.Proxy
 import java.util.*
 import java.util.concurrent.CountDownLatch
@@ -95,7 +96,7 @@ class FrameworkConfigReceiverTest {
         val configs = mutableListOf<FrameworkConfigSnapshot>()
         FrameworkConfigReceiver({ prefs.notifyingPrefs }, {
             assertEquals(file, it)
-            if (fail) throw java.io.FileNotFoundException() else config(active = false, lat = 30.0)
+            if (fail) throw FileNotFoundException() else config(active = false, lat = 30.0)
         }, configs::add, {}).use {
             it.refresh()
             assertTrue(configs.isEmpty())

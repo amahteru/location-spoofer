@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
 import android.app.LocaleManager
+import android.content.pm.PackageManager
 import android.os.LocaleList
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.model.*
@@ -10,15 +11,17 @@ import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.security.MessageDigest
 import java.util.*
 
-@OptIn(kotlinx.coroutines.FlowPreview::class)
+@OptIn(FlowPreview::class)
 internal fun MainViewModel.initialize() {
     viewModelScope.launch {
         var lastShown = 0L
@@ -185,18 +188,6 @@ internal fun MainViewModel.setSatelliteCount(count: String) {
     mutableUiState.update { it.copy(satelliteCountInput = count) }
 }
 
-internal fun MainViewModel.normalizeCellType(rawType: String): String {
-    return when (rawType.uppercase(Locale.US)) {
-        "GSM" -> "GSM"
-        "UMTS", "WCDMA" -> "WCDMA"
-        "NR", "NR5G", "5G" -> "NR"
-        "CDMA" -> "CDMA"
-        else -> "LTE"
-    }
-}
-
-@android.annotation.SuppressLint("MissingPermission")
-
 internal fun MainViewModel.setAmapApiKey(key: String) {
     settingsRepository.setAmapApiKey(key)
     mutableUiState.update { it.copy(amapApiKey = key) }
@@ -226,14 +217,14 @@ private fun MainViewModel.getAppSignatureSHA1(): String {
     try {
         val info = context.packageManager.getPackageInfo(
             context.packageName,
-            android.content.pm.PackageManager.PackageInfoFlags.of(
-                android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES.toLong()
+            PackageManager.PackageInfoFlags.of(
+                PackageManager.GET_SIGNING_CERTIFICATES.toLong()
             )
         )
         val signatures = info.signingInfo?.apkContentsSigners ?: return "Unknown"
         if (signatures.isEmpty()) return "Unknown"
         val cert = signatures[0].toByteArray()
-        val md = java.security.MessageDigest.getInstance("SHA1")
+        val md = MessageDigest.getInstance("SHA1")
         val publicKey = md.digest(cert)
         val hexString = StringBuilder()
         for (b in publicKey) {

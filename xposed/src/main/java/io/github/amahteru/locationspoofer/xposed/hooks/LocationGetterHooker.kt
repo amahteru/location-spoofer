@@ -1,8 +1,10 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
+import android.location.LocationManager
+import android.os.Bundle
+import android.os.SystemClock
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.*
-import kotlin.math.log
 
 internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, currentPkg: String) {
     try {
@@ -208,7 +210,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
                 if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
-                    result = android.os.SystemClock.elapsedRealtimeNanos()
+                    result = SystemClock.elapsedRealtimeNanos()
                 }
                 return@hookMethod result
             }
@@ -223,7 +225,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
                 if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
-                    result = android.os.SystemClock.elapsedRealtime()
+                    result = SystemClock.elapsedRealtime()
                 }
                 return@hookMethod result
             }
@@ -249,7 +251,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
                 if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
-                    val bundle = (result as? android.os.Bundle) ?: android.os.Bundle()
+                    val bundle = (result as? Bundle) ?: Bundle()
                     putSatelliteExtras(bundle, config.satelliteCount)
                     result = bundle
                 }
@@ -301,7 +303,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
                     provider.contains("test", ignoreCase = true) ||
                     provider.contains("fake", ignoreCase = true)
                 ) {
-                    result = android.location.LocationManager.GPS_PROVIDER
+                    result = LocationManager.GPS_PROVIDER
                 }
             }
             return@hookMethod result

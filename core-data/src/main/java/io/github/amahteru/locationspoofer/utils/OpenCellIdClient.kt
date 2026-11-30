@@ -13,7 +13,6 @@ import kotlinx.serialization.json.jsonObject
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
-import java.util.*
 
 class OpenCellIdClient {
     private val client = OkHttpClient()
@@ -79,7 +78,7 @@ class OpenCellIdClient {
     private fun normalizeOpenCellIdCells(cells: JsonArray): List<CellTower> =
         cells.mapIndexedNotNull { i, element ->
             val source = element as? JsonObject ?: return@mapIndexedNotNull null
-            val type = normalizeRadioType(source.string("radio") ?: source.string("type") ?: "LTE")
+            val type = CellTower.normalizeType(source.string("radio") ?: source.string("type") ?: "LTE")
             val mcc = source.positiveInt("mcc", default = 460)
             val mnc = source.positiveInt("mnc", "net", default = 0)
             val area = source.positiveInt("tac", "lac", "area", default = 0)
@@ -99,16 +98,6 @@ class OpenCellIdClient {
                 isRegistered = i == 0
             )
         }
-
-    private fun normalizeRadioType(radio: String): String {
-        return when (radio.uppercase(Locale.US)) {
-            "GSM" -> "GSM"
-            "UMTS", "WCDMA" -> "WCDMA"
-            "NR", "NR5G", "5G" -> "NR"
-            "CDMA" -> "CDMA"
-            else -> "LTE"
-        }
-    }
 
     private fun JsonObject.string(key: String): String? =
         (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content

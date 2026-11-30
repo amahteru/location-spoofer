@@ -1,5 +1,8 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.le.ScanCallback
+import android.os.Parcelable
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 
 internal fun hexStringToByteArray(s: String): ByteArray {
@@ -148,7 +151,7 @@ internal fun createBluetoothDevice(cl: ClassLoader, address: String): Any? {
 
 internal fun isScanCallback(obj: Any?): Boolean {
         if (obj == null) return false
-        if (obj is android.os.Parcelable || obj is String || obj is Number || obj is Boolean) return false
+        if (obj is Parcelable || obj is String || obj is Number || obj is Boolean) return false
         val cls = obj.javaClass
         val name = cls.name
         if (name.contains("ScanFilter") || name.contains("ScanSettings") || name.contains("PendingIntent")) return false
@@ -173,7 +176,7 @@ internal fun isScanCallback(obj: Any?): Boolean {
             }
         } catch (_: Throwable) {}
 
-        return obj is android.bluetooth.le.ScanCallback || obj is android.bluetooth.BluetoothAdapter.LeScanCallback
+        return obj is ScanCallback || obj is BluetoothAdapter.LeScanCallback
     }
 
 internal fun isLeScanCallback(obj: Any?): Boolean {
@@ -192,7 +195,7 @@ internal fun isLeScanCallback(obj: Any?): Boolean {
             }
             cls = cls.superclass
         }
-        return obj is android.bluetooth.BluetoothAdapter.LeScanCallback
+        return obj is BluetoothAdapter.LeScanCallback
     }
 
 internal fun createScanResult(

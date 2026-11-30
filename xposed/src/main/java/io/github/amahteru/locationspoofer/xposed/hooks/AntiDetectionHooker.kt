@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
+import android.content.ContentResolver
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
@@ -53,7 +54,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookMethod(
                 "android.provider.Settings\$Secure", classLoader, "getInt",
-                android.content.ContentResolver::class.java,
+                ContentResolver::class.java,
                 String::class.java
             ) { chain, method ->
                 val config = readConfig()
@@ -71,7 +72,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookMethod(
                 "android.provider.Settings\$Secure", classLoader, "getInt",
-                android.content.ContentResolver::class.java,
+                ContentResolver::class.java,
                 String::class.java,
                 Int::class.javaPrimitiveType!!
             ) { chain, method ->
@@ -90,7 +91,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookMethod(
                 "android.provider.Settings\$Secure", classLoader, "getString",
-                android.content.ContentResolver::class.java,
+                ContentResolver::class.java,
                 String::class.java
             ) { chain, method ->
                 val config = readConfig()
