@@ -119,7 +119,6 @@ class LocationHooker : XposedModule() {
         val state = param.savedInstanceState as? Map<*, *>
         reinstallAfterHotReload(
             state = state?.get("host"),
-            resolveHost = { resolveRunningHost(param) },
             removeOldHooks = { super.onHotReloaded(param) },
             install = { host ->
                 currentPackageName = host.packageName
@@ -141,15 +140,6 @@ class LocationHooker : XposedModule() {
                 XposedBridge.log("[HotReload] Reinstalled hooks in ${param.processName}")
             }
         )
-    }
-
-    private fun resolveRunningHost(param: XposedModuleInterface.HotReloadedParam): HotReloadHost? {
-        if (param.isSystemServer) return null
-        val app = runCatching {
-            Class.forName("android.app.ActivityThread").getDeclaredMethod("currentApplication")
-                .invoke(null) as? android.app.Application
-        }.getOrNull() ?: return null
-        return HotReloadHost(app.packageName, app.classLoader)
     }
 
     companion object {

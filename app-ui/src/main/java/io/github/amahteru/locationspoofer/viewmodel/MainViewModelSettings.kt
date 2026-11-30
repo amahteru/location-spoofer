@@ -196,10 +196,9 @@ internal fun MainViewModel.normalizeCellArrayForStorage(cellsArray: org.json.JSO
             continue
         }
 
-        val type = normalizeCellType(cell.optString("type", cell.optString("radio", "LTE")))
+        val type = normalizeCellType(cell.optString("type", "LTE"))
         val cellObj = org.json.JSONObject().apply {
             put("type", type)
-            put("radio", cell.optString("radio", type))
             put("mcc", positiveCellInt(cell, "mcc", default = 460))
             put("mnc", positiveCellInt(cell, "mnc", "net", default = 0))
             put("tac", area)

@@ -186,7 +186,8 @@ internal fun LocationHooker.hookConnectivityLayer(
                     }
                     val ssidVal = firstWifi.optString("ssid", "")
                     val finalSsid =
-                        if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "HOME_WIFI" else ssidVal
+                        if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
+                    val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
                     val bssidVal = firstWifi.optString("bssid", "02:00:00:00:00:00")
                     val freqVal = firstWifi.optInt("frequency", 2412)
                     val macAddressVal = firstWifi.optString("macAddress", bssidVal)
@@ -198,7 +199,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                             XposedHelpers.setObjectField(
                                 currentInfo,
                                 "mSSID",
-                                "\"$finalSsid\""
+                                quotedSsid
                             )
                         } catch (e: Throwable) {
                         }
@@ -389,7 +390,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                                     XposedHelpers.setObjectField(
                                         fakeWifiInfo,
                                         "mSSID",
-                                        "\"$finalSsid\""
+                                        quotedSsid
                                     )
                                 } catch (e2: Throwable) {
                                 }

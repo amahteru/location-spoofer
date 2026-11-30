@@ -178,7 +178,7 @@ internal fun LocationHooker.hookCellEnvironment(
             "getNetworkType", "getDataNetworkType" -> {
                 val registered = registeredCellJson(cellArray)
                 val type = if (registered != null) {
-                    normalizeCellType(registered.optString("type", registered.optString("radio", "LTE")))
+                    normalizeCellType(registered.optString("type", "LTE"))
                 } else "LTE"
                 return when (type) {
                     "NR" -> 20

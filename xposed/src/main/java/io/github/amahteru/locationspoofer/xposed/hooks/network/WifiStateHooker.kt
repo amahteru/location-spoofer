@@ -113,7 +113,8 @@ internal fun LocationHooker.hookWifiState(
             val connectedWifi =
                 if (isConnected) wifiObj.optJSONObject("connectedWifi") else null
             if (connectedWifi != null) {
-                return@hookMethod "\"${connectedWifi.optString("ssid", "HOME_WIFI")}\""
+                val ssidVal = connectedWifi.optString("ssid", "")
+                return@hookMethod if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "<unknown ssid>" else "\"$ssidVal\""
             } else {
                 return@hookMethod null
             }

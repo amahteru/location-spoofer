@@ -41,7 +41,8 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                             val ssidVal = connectedWifi.optString("ssid", "")
                             val finalSsid =
                                 if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
-                            return@hookMethod if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
+                            val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
+                            return@hookMethod quotedSsid
                         }
 
                         "getNetworkId" -> return@hookMethod connectedWifi.optInt("networkId", -1)
@@ -110,7 +111,8 @@ internal fun LocationHooker.hookWifiConnectionInfo(
             try {
                 val ssidVal = connectedWifi.optString("ssid", "")
                     val finalSsid =
-                        if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "HOME_WIFI" else ssidVal
+                        if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
+                    val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
                     val bssidVal = connectedWifi.optString("bssid", "02:00:00:00:00:00")
                     val freqVal = connectedWifi.optInt("frequency", 2412)
                     val macAddressVal = connectedWifi.optString("macAddress", bssidVal)
@@ -124,7 +126,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                             XposedHelpers.setObjectField(
                                 currentResult,
                                 "mSSID",
-                                "\"$finalSsid\""
+                                quotedSsid
                             )
                         } catch (e: Throwable) {
                         }
@@ -227,7 +229,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                                 XposedHelpers.setObjectField(
                                     info,
                                     "mSSID",
-                                    "\"$finalSsid\""
+                                    quotedSsid
                                 )
                             } catch (e: Throwable) {
                             }

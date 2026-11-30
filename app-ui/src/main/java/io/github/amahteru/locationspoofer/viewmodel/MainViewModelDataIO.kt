@@ -91,7 +91,7 @@ internal suspend fun MainViewModel.saveEnvironmentData(
             for (i in 0 until cellArr.length()) {
                 val obj = cellArr.getJSONObject(i)
                 val type =
-                    normalizeCellType(obj.optString("type", obj.optString("radio", "UNKNOWN")))
+                    normalizeCellType(obj.optString("type", "UNKNOWN"))
                 val area = cellArea(obj)
                 val identity = cellIdentity(obj)
                 val tac = when (type) {

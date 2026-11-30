@@ -88,7 +88,6 @@ class OpenCellIdClient {
             val pci = positiveInt(source, "pci", default = (cellId % 504).coerceIn(0, 503))
             normalized.put(JSONObject().apply {
                 put("type", type)
-                put("radio", source.optString("radio", type))
                 put("mcc", mcc)
                 put("mnc", mnc)
                 put("tac", area)

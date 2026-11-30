@@ -200,7 +200,8 @@ internal fun LocationHooker.hookBluetoothLE(
                     for (i in 0 until bluetoothArray.length()) {
                         val obj = bluetoothArray.optJSONObject(i) ?: continue
                         if (obj.optBoolean("isConnected", false)) {
-                            val address = obj.optString("address", "00:00:00:00:00:00")
+                            val address = obj.optString("address", "")
+                            if (address.isEmpty()) continue
                             val dev = createBluetoothDevice(classLoader, address)
                             if (dev != null) bondedSet.add(dev)
                         }
@@ -232,7 +233,8 @@ internal fun LocationHooker.hookBluetoothLE(
                             }, 50)
                             for (i in 0 until bluetoothArray.length()) {
                                 val obj = bluetoothArray.getJSONObject(i)
-                                val address = obj.optString("address", "00:11:22:33:44:55")
+                                val address = obj.optString("address", "")
+                                if (address.isEmpty()) continue
                                 val name = obj.optString("name", "")
                                 val rssi = obj.optInt("rssi", -60)
                                 val dev = createBluetoothDevice(classLoader, address) ?: continue
@@ -462,7 +464,7 @@ internal fun LocationHooker.hookBluetoothLE(
                 if (config != null && config.optBoolean("active", false) && config.optBoolean("mock_bluetooth", true)) {
                     val bluetoothArray = config.optJSONArray("bluetooth_json")
                     if (bluetoothArray != null && bluetoothArray.length() > 0) {
-                        val hex = bluetoothArray.getJSONObject(0).optString("scanRecordHex", bluetoothArray.getJSONObject(0).optString("rawBytes", ""))
+                        val hex = bluetoothArray.getJSONObject(0).optString("scanRecordHex", "")
                         val rawBytes = if (hex.isNotEmpty()) hexStringToByteArray(hex) else ByteArray(0)
                         if (rawBytes.isNotEmpty()) {
                             if (chain.args.isEmpty()) {
@@ -490,7 +492,7 @@ internal fun LocationHooker.hookBluetoothLE(
                     val bluetoothArray = config.optJSONArray("bluetooth_json")
                     if (bluetoothArray != null && bluetoothArray.length() > 0) {
                         val obj = bluetoothArray.getJSONObject(0)
-                        val hex = obj.optString("scanRecordHex", obj.optString("rawBytes", ""))
+                        val hex = obj.optString("scanRecordHex", "")
                         val name = obj.optString("name", "")
                         val address = obj.optString("address", "")
                         val rawBytes = buildScanRecordBytes(name, hex, address)
@@ -544,7 +546,8 @@ internal fun LocationHooker.hookBluetoothLE(
                         for (i in 0 until bluetoothArray.length()) {
                             val obj = bluetoothArray.getJSONObject(i)
                             if (obj.optBoolean("isConnected", false) || obj.optBoolean("isDesignated", false)) {
-                                val address = obj.optString("address", "00:00:00:00:00:00")
+                                val address = obj.optString("address", "")
+                                if (address.isEmpty()) continue
                                 val dev = createBluetoothDevice(classLoader, address)
                                 if (dev != null) list.add(dev)
                             }
@@ -566,7 +569,8 @@ internal fun LocationHooker.hookBluetoothLE(
                         for (i in 0 until bluetoothArray.length()) {
                             val obj = bluetoothArray.getJSONObject(i)
                             if (obj.optBoolean("isConnected", false) || obj.optBoolean("isDesignated", false)) {
-                                val address = obj.optString("address", "00:00:00:00:00:00")
+                                val address = obj.optString("address", "")
+                                if (address.isEmpty()) continue
                                 val dev = createBluetoothDevice(classLoader, address)
                                 if (dev != null) list.add(dev)
                             }
@@ -672,7 +676,8 @@ internal fun LocationHooker.deliverBleScanResults(config: JSONObject, callback: 
         for (i in 0 until bluetoothArray.length()) {
             try {
                 val obj = bluetoothArray.getJSONObject(i)
-                val address = obj.optString("address", "00:11:22:33:44:55")
+                val address = obj.optString("address", "")
+                if (address.isEmpty()) continue
                 val name = obj.optString("name", "")
                 val baseRssi = obj.optInt("rssi", -60)
                 val rssi = baseRssi + (if (config.optBoolean("enable_jitter", true)) Random.nextInt(-2, 3) else 0)
@@ -757,7 +762,8 @@ internal fun LocationHooker.deliverOldLeScanResults(config: JSONObject, callback
         for (i in 0 until bluetoothArray.length()) {
             try {
                 val obj = bluetoothArray.getJSONObject(i)
-                val address = obj.optString("address", "00:11:22:33:44:55")
+                val address = obj.optString("address", "")
+                if (address.isEmpty()) continue
                 val name = obj.optString("name", "")
                 val baseRssi = obj.optInt("rssi", -60)
                 val rssi = baseRssi + (if (config.optBoolean("enable_jitter", true)) Random.nextInt(-2, 3) else 0)

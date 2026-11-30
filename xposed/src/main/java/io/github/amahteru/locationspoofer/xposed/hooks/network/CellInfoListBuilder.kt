@@ -26,7 +26,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
             try {
                 val obj = cellArray.getJSONObject(i)
                 val type =
-                    normalizeCellType(obj.optString("type", obj.optString("radio", "LTE")))
+                    normalizeCellType(obj.optString("type", "LTE"))
                 val isRegistered = obj.optBoolean("isRegistered", i == 0)
                 when (type) {
                     "GSM" -> gsmCount++
@@ -52,12 +52,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
                 }
                 if (LocationHooker.VERBOSE_CELL_BUILD_LOGS) {
                     XposedBridge.logOpenCellId(
-                        "buildFakeCellInfoList source[$i] radio=${
-                            obj.optString(
-                                "radio",
-                                ""
-                            )
-                        } type=$type registered=$isRegistered mcc=$mcc mnc=$mnc area=$tacOrLac identity=$ciOrCid pci=$pci dbm=$dbm"
+                        "buildFakeCellInfoList source[$i] type=$type registered=$isRegistered mcc=$mcc mnc=$mnc area=$tacOrLac identity=$ciOrCid pci=$pci dbm=$dbm"
                     )
                 }
 
