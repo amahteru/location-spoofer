@@ -36,25 +36,26 @@ internal fun LocationHooker.hookAddressFields(clazz: Class<*>, classLoader: Clas
 
                 val config = readConfig()
                 if (config != null && config.active) {
+                    val address = config.address
                     val fakeValue = when (method.name) {
-                        "getCity" -> cachedCity
-                        "getProvince" -> cachedProvince
-                        "getDistrict" -> cachedDistrict
-                        "getAddress", "getAddrStr" -> cachedAddress
-                        "getCountry", "getNation" -> cachedCountry
-                        "getStreet" -> cachedStreet
-                        "getStreetNum", "getStreetNumber", "getStreetNo" -> cachedStreetNum
+                        "getCity" -> address.city
+                        "getProvince" -> address.province
+                        "getDistrict" -> address.district
+                        "getAddress", "getAddrStr" -> address.text
+                        "getCountry", "getNation" -> address.country
+                        "getStreet" -> address.street
+                        "getStreetNum", "getStreetNumber", "getStreetNo" -> address.streetNum
                         "getCityCode" -> ""
                         "getAdCode" -> ""
-                        "getPoiName", "getAoiName" -> cachedPoiName
+                        "getPoiName", "getAoiName" -> address.poiName
                         "getTown", "getVillage" -> ""
-                        "getLocationDescribe" -> if (cachedPoiName.isNotEmpty()) "在${cachedPoiName}附近" else ""
+                        "getLocationDescribe" -> if (address.poiName.isNotEmpty()) "在${address.poiName}附近" else ""
                         else -> null
                     }
                     if (fakeValue != null) {
                         val res = result as? String
                         val shouldOverride = fakeValue.isNotEmpty() ||
-                                (cachedCity.isNotEmpty() && (method.name == "getCityCode" || method.name == "getAdCode")) ||
+                                (address.city.isNotEmpty() && (method.name == "getCityCode" || method.name == "getAdCode")) ||
                                 res.isNullOrEmpty() || res.contains("Unknown", ignoreCase = true)
                         if (shouldOverride) {
                             result = fakeValue

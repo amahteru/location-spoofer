@@ -320,10 +320,12 @@ object SensorStepHooker {
         }
     }
 
+    fun hasStepWork(config: SpoofConfig): Boolean =
+        config.active && config.enableStepSimulation && config.speedMs > 0.05 && capturedListeners.isNotEmpty()
+
     fun dispatchStepEvents(config: SpoofConfig, classLoader: ClassLoader) {
-        if (!config.active || !config.enableStepSimulation) return
+        if (!hasStepWork(config)) return
         val speed = config.speedMs
-        if (speed <= 0.05) return
 
         val listeners = capturedListeners.toList()
         if (listeners.isEmpty()) return
