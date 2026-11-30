@@ -220,7 +220,11 @@ fun ScannerMapScreen(
                 .align(Alignment.CenterEnd)
                 .padding(end = AppSpacing.lg)
         ) {
-            FloatingActionButton(onClick = { showMapTypeDialog = true }) {
+            FloatingActionButton(
+                onClick = { showMapTypeDialog = true },
+                containerColor = AppDefaults.mapFabContainerColor,
+                contentColor = AppDefaults.mapFabContentColor
+            ) {
                 Icon(
                     Icons.Rounded.Layers,
                     contentDescription = stringResource(R.string.map_layers)

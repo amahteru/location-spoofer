@@ -49,7 +49,11 @@ fun BoxScope.MapControlToolbar(
             modifier = Modifier.width(AppDefaults.MapControlSize),
             content = content
         )
-        FloatingActionButton(onClick = onFabClick) {
+        FloatingActionButton(
+            onClick = onFabClick,
+            containerColor = AppDefaults.mapFabContainerColor,
+            contentColor = AppDefaults.mapFabContentColor
+        ) {
             Icon(fabIcon, contentDescription = fabContentDescription)
         }
     }
