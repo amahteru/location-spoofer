@@ -1,8 +1,10 @@
 package io.github.amahteru.locationspoofer.xposed.utils
 
 import android.content.SharedPreferences
+import io.github.amahteru.locationspoofer.model.ConfigEnvelope
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -31,29 +33,36 @@ class FrameworkConfigReceiverTest {
         } as SharedPreferences
     }
 
+    private fun config(active: Boolean = true, lat: Double = 0.0) =
+        Json.encodeToString(SpoofConfig(active = active, lat = lat))
+
     private fun snapshot(
-        payload: String = "{\"active\":true}",
+        payload: String = config(),
         file: String? = null,
-        publishedAt: Long = 123L
-    ): String = JSONObject().apply {
-        put("version", FrameworkConfigChannel.VERSION)
-        put("id", UUID.randomUUID().toString())
-        put("published_at", publishedAt)
-        if (file == null) put("payload", payload) else put("file", file)
-    }.toString()
+        publishedAt: Long = 123L,
+        version: Int = FrameworkConfigChannel.VERSION
+    ): String = Json.encodeToString(
+        ConfigEnvelope(
+            version = version,
+            id = UUID.randomUUID().toString(),
+            publishedAt = publishedAt,
+            payload = if (file == null) payload else null,
+            file = file
+        )
+    )
 
     @Test fun listenerDeliversStopAndCloseUnregistersIt() {
         val prefs = Preferences().apply { snapshot = snapshot() }
         val stopped = CountDownLatch(1)
         var active = false
         val receiver = FrameworkConfigReceiver({ prefs.notifyingPrefs }, { error("Unexpected file") }, {
-            active = it.config.getBoolean("active")
+            active = it.config.active
             if (!active) stopped.countDown()
         }, { throw AssertionError(it) })
         try {
             receiver.refresh()
             assertTrue(active)
-            prefs.snapshot = snapshot("{\"active\":false}")
+            prefs.snapshot = snapshot(config(active = false))
             prefs.listener!!.onSharedPreferenceChanged(prefs.notifyingPrefs, FrameworkConfigChannel.SNAPSHOT_KEY)
             assertTrue(stopped.await(3, TimeUnit.SECONDS))
             assertFalse(active)
@@ -73,9 +82,9 @@ class FrameworkConfigReceiverTest {
             it.refresh()
             assertEquals(1, configs.size)
             assertEquals(1, errors.size)
-            prefs.snapshot = snapshot("{\"active\":false}")
+            prefs.snapshot = snapshot(config(active = false))
             it.refresh()
-            assertFalse(configs.last().config.getBoolean("active"))
+            assertFalse(configs.last().config.active)
         }
     }
 
@@ -86,13 +95,13 @@ class FrameworkConfigReceiverTest {
         val configs = mutableListOf<FrameworkConfigSnapshot>()
         FrameworkConfigReceiver({ prefs.notifyingPrefs }, {
             assertEquals(file, it)
-            if (fail) throw java.io.FileNotFoundException() else "{\"lat\":30}"
+            if (fail) throw java.io.FileNotFoundException() else config(active = false, lat = 30.0)
         }, configs::add, {}).use {
             it.refresh()
             assertTrue(configs.isEmpty())
             fail = false
             it.refresh()
-            assertEquals(30, configs.single().config.getInt("lat"))
+            assertEquals(30.0, configs.single().config.lat, 0.0)
             assertEquals("libxposed:remote-file", configs.single().source)
         }
     }
@@ -109,28 +118,28 @@ class FrameworkConfigReceiverTest {
         receiver.refresh()
         assertEquals(1, configs.size)
         receiver.close()
-        prefs.snapshot = snapshot("{\"active\":false}")
+        prefs.snapshot = snapshot(config(active = false))
         receiver.refresh()
         assertEquals(1, configs.size)
     }
 
     @Test fun headDeliversUpdatesWhenPreferencesAreStuck() {
-        val prefs = Preferences().apply { snapshot = snapshot("{\"active\":true}", publishedAt = 100L) }
+        val prefs = Preferences().apply { snapshot = snapshot(config(), publishedAt = 100L) }
         var head: String? = null
         val configs = mutableListOf<FrameworkConfigSnapshot>()
         FrameworkConfigReceiver({ prefs.notifyingPrefs }, { error("Unexpected file") }, configs::add,
             { throw AssertionError(it) }, readHead = { head }).use {
             it.refresh()
-            assertTrue(configs.single().config.getBoolean("active"))
+            assertTrue(configs.single().config.active)
 
-            head = snapshot("{\"active\":false}", publishedAt = 200L)
+            head = snapshot(config(active = false), publishedAt = 200L)
             it.refresh()
-            assertFalse(configs.last().config.getBoolean("active"))
+            assertFalse(configs.last().config.active)
             assertEquals(FrameworkConfigReceiver.HEAD_SOURCE, configs.last().source)
 
-            head = snapshot("{\"active\":true,\"lat\":30}", publishedAt = 300L)
+            head = snapshot(config(lat = 30.0), publishedAt = 300L)
             it.refresh()
-            assertEquals(30, configs.last().config.getInt("lat"))
+            assertEquals(30.0, configs.last().config.lat, 0.0)
             assertEquals(3, configs.size)
         }
     }
@@ -148,30 +157,30 @@ class FrameworkConfigReceiverTest {
     }
 
     @Test fun olderHeadNeverOverridesNewerPreferences() {
-        val prefs = Preferences().apply { snapshot = snapshot("{\"active\":false}", publishedAt = 200L) }
+        val prefs = Preferences().apply { snapshot = snapshot(config(active = false), publishedAt = 200L) }
         val configs = mutableListOf<FrameworkConfigSnapshot>()
         FrameworkConfigReceiver({ prefs.notifyingPrefs }, { error("Unexpected file") }, configs::add,
-            { throw AssertionError(it) }, readHead = { snapshot("{\"active\":true}", publishedAt = 100L) }).use {
+            { throw AssertionError(it) }, readHead = { snapshot(config(), publishedAt = 100L) }).use {
             it.refresh()
-            assertFalse(configs.single().config.getBoolean("active"))
+            assertFalse(configs.single().config.active)
         }
     }
 
     @Test fun preferencesUpdateAppliesEvenAfterTheClockMovedBackwards() {
-        val prefs = Preferences().apply { snapshot = snapshot("{\"active\":true}", publishedAt = 500L) }
+        val prefs = Preferences().apply { snapshot = snapshot(config(), publishedAt = 500L) }
         val configs = mutableListOf<FrameworkConfigSnapshot>()
         FrameworkConfigReceiver({ prefs.notifyingPrefs }, { error("Unexpected file") }, configs::add,
             { throw AssertionError(it) }).use {
             it.refresh()
-            prefs.snapshot = snapshot("{\"active\":false}", publishedAt = 400L)
+            prefs.snapshot = snapshot(config(active = false), publishedAt = 400L)
             it.refresh()
-            assertFalse(configs.last().config.getBoolean("active"))
+            assertFalse(configs.last().config.active)
         }
     }
 
     @Test fun tornHeadReadIsRetried() {
         val prefs = Preferences()
-        var head: String? = snapshot("{\"active\":false}", publishedAt = 200L).take(20)
+        var head: String? = snapshot(config(active = false), publishedAt = 200L).take(20)
         val configs = mutableListOf<FrameworkConfigSnapshot>()
         val errors = mutableListOf<Exception>()
         FrameworkConfigReceiver({ prefs.notifyingPrefs }, { error("Unexpected file") }, configs::add,
@@ -179,14 +188,14 @@ class FrameworkConfigReceiverTest {
             it.refresh()
             assertTrue(configs.isEmpty())
             assertEquals(1, errors.size)
-            head = snapshot("{\"active\":false}", publishedAt = 200L)
+            head = snapshot(config(active = false), publishedAt = 200L)
             it.refresh()
-            assertFalse(configs.single().config.getBoolean("active"))
+            assertFalse(configs.single().config.active)
         }
     }
 
     @Test fun unsupportedProtocolAndPathTraversalAreRejectedBeforeFileAccess() {
-        val future = JSONObject(snapshot()).put("version", 999).toString()
+        val future = snapshot(version = 999)
         assertThrows(IllegalArgumentException::class.java) { FrameworkConfigSnapshot.decode(future) { error("Unexpected file") } }
         val traversal = snapshot(file = "${FrameworkConfigChannel.FILE_PREFIX}../other.json")
         assertThrows(IllegalArgumentException::class.java) { FrameworkConfigSnapshot.decode(traversal) { error("Unexpected file") } }

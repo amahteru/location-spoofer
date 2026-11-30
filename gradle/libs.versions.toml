@@ -20,7 +20,6 @@ room = "2.8.5"
 kotlinxSerializationJson = "1.12.0"
 ksp = "2.3.12"
 junit = "4.13.2"
-orgJson = "20260814"
 aboutLibraries = "15.3.0"
 
 [libraries]
@@ -56,7 +55,6 @@ room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
-org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -6,10 +6,7 @@ import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.PolylineCoverage
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
-
-private val collectionRouteJson = Json { ignoreUnknownKeys = true }
 
 private val geometryCache = object : LinkedHashMap<String, List<LatLng>>(64, 0.75f, true) {
     override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<LatLng>>): Boolean = size > 64
@@ -20,7 +17,7 @@ fun CollectionRouteRecord.routePoints(): List<RoutePoint> = geometry().map { Rou
 fun CollectionRouteRecord.geometry(): List<LatLng> = synchronized(geometryCache) {
     geometryCache.getOrPut(pointsJson) {
         runCatching {
-            collectionRouteJson.decodeFromString<List<RoutePoint>>(pointsJson)
+            Json.decodeFromString<List<RoutePoint>>(pointsJson)
                 .map { LatLng(it.lat, it.lng) }
                 .takeIf { points -> points.all { it.lat.isFinite() && it.lng.isFinite() && it.lat in -90.0..90.0 && it.lng in -180.0..180.0 } }
                 ?: emptyList()

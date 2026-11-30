@@ -7,6 +7,9 @@ import com.amap.api.location.AMapLocationClientOption
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.db.displayName
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
+import io.github.amahteru.locationspoofer.model.SignalEnvironment
+import io.github.amahteru.locationspoofer.model.WifiAccessPoint
+import io.github.amahteru.locationspoofer.model.WifiEnvironment
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
@@ -227,9 +230,7 @@ internal fun MainViewModel.evaluateMockCapabilities() {
                 canMockWifi = false,
                 canMockCell = false,
                 canMockBluetooth = false,
-                collectedWifiJson = "{}",
-                collectedCellJson = "[]",
-                collectedBluetoothJson = "[]",
+                collectedEnvironment = SignalEnvironment(),
             )
         }
         return
@@ -340,15 +341,13 @@ internal suspend fun MainViewModel.evaluateMockCapabilitiesSuspend(lat: Double, 
 }
 
 internal fun MainViewModel.applyEnvironment(records: List<CompleteLocation>, lat: Double, lng: Double) {
-    val (wifi, cell, bluetooth) = EnvironmentResolver.toJson(records, lat, lng, pinnedLocationRecordId)
+    val environment = EnvironmentResolver.resolve(records, lat, lng, pinnedLocationRecordId)
     mutableUiState.update {
         it.copy(
             canMockWifi = EnvironmentResolver.hasWifi(records),
             canMockCell = EnvironmentResolver.hasCell(records),
             canMockBluetooth = EnvironmentResolver.hasBluetooth(records),
-            collectedWifiJson = wifi,
-            collectedCellJson = cell,
-            collectedBluetoothJson = bluetooth,
+            collectedEnvironment = environment,
         )
     }
 }
@@ -372,33 +371,24 @@ private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Doubl
 
     val wgs84 = CoordinateUtils.gcj02ToWgs84(lat, lng)
     return try {
-        val nearbyArr = org.json.JSONArray(wifiRepository.fetchWifiData(wgs84.lat, wgs84.lng, token))
-        if (nearbyArr.length() == 0) return false
+        val networks = wifiRepository.fetchWifiData(wgs84.lat, wgs84.lng, token)
+        if (networks.isEmpty()) return false
 
-        val formattedNearby = org.json.JSONArray()
-        for (i in 0 until nearbyArr.length()) {
-            val ap = nearbyArr.getJSONObject(i)
-            val bssid = ap.getString("bssid")
-            val channel = ap.getInt("channel")
-            formattedNearby.put(org.json.JSONObject().apply {
-                put("bssid", bssid)
-                put("ssid", ap.getString("ssid"))
-                put("vendor", MacVendorHelper.getVendor(bssid))
-                put("level", -50 - (i * 2))
-                put("capabilities", "[WPA2-PSK-CCMP][ESS]")
-                put("frequency", wifiChannelFrequency(channel))
-                put("channel", channel)
-            })
+        val nearby = networks.mapIndexed { i, ap ->
+            WifiAccessPoint(
+                bssid = ap.bssid,
+                ssid = ap.ssid,
+                vendor = MacVendorHelper.getVendor(ap.bssid),
+                level = -50 - (i * 2),
+                capabilities = "[WPA2-PSK-CCMP][ESS]",
+                frequency = wifiChannelFrequency(ap.channel),
+                channel = ap.channel
+            )
         }
-        val wifiJson = org.json.JSONObject()
-            .put("isConnected", false)
-            .put("connectedWifi", org.json.JSONObject.NULL)
-            .put("nearbyWifi", formattedNearby)
-            .toString()
 
         withContext(Dispatchers.IO) {
             saveEnvironmentData(
-                lat, lng, wifiJson, "[]", "[]",
+                lat, lng, SignalEnvironment(wifi = WifiEnvironment(nearby = nearby)),
                 placeName = context.getString(R.string.wigle_import),
                 remark = importRemark(lat, lng)
             )
@@ -417,13 +407,12 @@ private suspend fun MainViewModel.fetchCellFromOpenCellIdSync(lat: Double, lng: 
 
     val wgs84 = CoordinateUtils.gcj02ToWgs84(lat, lng)
     return try {
-        val cellsArray = org.json.JSONArray(opencellidClient.fetchCellData(wgs84.lat, wgs84.lng, token))
-        val formattedCells = normalizeCellArrayForStorage(cellsArray)
-        if (formattedCells.length() == 0) return false
+        val cells = opencellidClient.fetchCellData(wgs84.lat, wgs84.lng, token)
+        if (cells.isEmpty()) return false
 
         withContext(Dispatchers.IO) {
             saveEnvironmentData(
-                lat, lng, "{}", formattedCells.toString(), "[]",
+                lat, lng, SignalEnvironment(cells = cells),
                 placeName = context.getString(R.string.opencellid_import),
                 remark = importRemark(lat, lng)
             )

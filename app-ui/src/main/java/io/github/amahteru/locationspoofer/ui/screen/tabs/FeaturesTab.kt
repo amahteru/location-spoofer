@@ -57,12 +57,11 @@ fun FeaturesTab(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         uri?.let {
-            viewModel.parseImportPackage(it) { pkg ->
-                if (pkg == null) {
-                    AppSnackbar.show(resources.getString(R.string.import_parse_failed), long = true)
-                } else {
-                    pendingImportPackage = pkg
-                }
+            viewModel.parseImportPackage(
+                it,
+                onError = { message -> AppSnackbar.show(resources.getString(message), long = true) }
+            ) { pkg ->
+                pendingImportPackage = pkg
             }
         }
     }

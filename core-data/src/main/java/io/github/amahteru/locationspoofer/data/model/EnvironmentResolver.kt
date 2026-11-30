@@ -1,11 +1,14 @@
 package io.github.amahteru.locationspoofer.data.model
 
 import io.github.amahteru.locationspoofer.data.db.*
+import io.github.amahteru.locationspoofer.model.BluetoothBeacon
+import io.github.amahteru.locationspoofer.model.CellTower
+import io.github.amahteru.locationspoofer.model.SignalEnvironment
+import io.github.amahteru.locationspoofer.model.WifiAccessPoint
+import io.github.amahteru.locationspoofer.model.WifiEnvironment
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.MacVendorHelper
-import org.json.JSONArray
-import org.json.JSONObject
 
 data class SignalCounts(val wifi: Int, val cell: Int, val bluetooth: Int)
 
@@ -39,13 +42,13 @@ object EnvironmentResolver {
         bluetooth = records.flatMap { r -> r.bluetooths.map { it.device.address } }.toSet().size
     )
 
-    fun toJson(
+    fun resolve(
         records: List<CompleteLocation>,
         targetLat: Double,
         targetLng: Double,
         pinnedId: Long? = null
-    ): Triple<String, String, String> {
-        if (records.isEmpty()) return Triple("{}", "[]", "[]")
+    ): SignalEnvironment {
+        if (records.isEmpty()) return SignalEnvironment()
 
         val weights = records.mapIndexed { i, it ->
             if (i == 0 && (it.location.id == pinnedId || it.location.selectedWifiBssid != null)) {
@@ -65,43 +68,35 @@ object EnvironmentResolver {
             } else null
 
         val closestConnectedWifi = closestRecord.connectedWifi
-        val connectedObj = if (explicitWifi != null) {
-            JSONObject().apply {
-                put("ssid", explicitWifi.device.ssid)
-                put("bssid", explicitWifi.device.bssid)
-                put("vendor", explicitWifi.device.vendor)
-                put("macAddress", explicitWifi.device.bssid)
-                put("frequency", explicitWifi.device.frequency)
-                put(
-                    "channel",
-                    MacVendorHelper.frequencyToChannel(
-                        explicitWifi.device.frequency
-                    )
-                )
-                put("linkSpeed", 65)
-                put("level", explicitWifi.locationWifi.level)
-                put("capabilities", explicitWifi.device.capabilities)
-                put("networkId", 1)
-                put("wifiStandard", 6)
-            }
+        val connected = if (explicitWifi != null) {
+            WifiAccessPoint(
+                ssid = explicitWifi.device.ssid,
+                bssid = explicitWifi.device.bssid,
+                vendor = explicitWifi.device.vendor,
+                macAddress = explicitWifi.device.bssid,
+                frequency = explicitWifi.device.frequency,
+                channel = MacVendorHelper.frequencyToChannel(explicitWifi.device.frequency),
+                linkSpeed = 65,
+                level = explicitWifi.locationWifi.level,
+                capabilities = explicitWifi.device.capabilities,
+                networkId = 1,
+                wifiStandard = 6
+            )
         } else if (closestConnectedWifi != null && (explicitWifiBssid == null || explicitWifiBssid.equals(closestConnectedWifi.bssid, ignoreCase = true))) {
             val cw = closestConnectedWifi
-            JSONObject().apply {
-                put("ssid", cw.ssid)
-                put("bssid", cw.bssid)
-                put("vendor", cw.vendor)
-                put("macAddress", cw.macAddress)
-                put("frequency", cw.frequency)
-                put(
-                    "channel",
-                    MacVendorHelper.frequencyToChannel(cw.frequency)
-                )
-                put("linkSpeed", cw.linkSpeed)
-                put("level", cw.level)
-                put("capabilities", cw.capabilities)
-                put("networkId", cw.networkId)
-                put("wifiStandard", cw.wifiStandard)
-            }
+            WifiAccessPoint(
+                ssid = cw.ssid,
+                bssid = cw.bssid,
+                vendor = cw.vendor,
+                macAddress = cw.macAddress,
+                frequency = cw.frequency,
+                channel = MacVendorHelper.frequencyToChannel(cw.frequency),
+                linkSpeed = cw.linkSpeed,
+                level = cw.level,
+                capabilities = cw.capabilities,
+                networkId = cw.networkId,
+                wifiStandard = cw.wifiStandard
+            )
         } else {
             null
         }
@@ -119,31 +114,20 @@ object EnvironmentResolver {
             }
         }
 
-        val nearbyArr = JSONArray()
-        wifiMap.forEach { (bssid, rw) ->
+        val nearby = wifiMap.map { (bssid, rw) ->
             val w = wifiWeights[bssid]!!
-            val interpolatedLevel = (wifiLevels[bssid]!! / w).toInt()
-            val obj = JSONObject().apply {
-                put("bssid", bssid)
-                put("ssid", rw.device.ssid)
-                put("vendor", rw.device.vendor)
-                put("frequency", rw.device.frequency)
-                put(
-                    "channel",
-                    MacVendorHelper.frequencyToChannel(rw.device.frequency)
-                )
-                put("capabilities", rw.device.capabilities)
-                put("level", interpolatedLevel)
-            }
-            nearbyArr.put(obj)
+            WifiAccessPoint(
+                bssid = bssid,
+                ssid = rw.device.ssid,
+                vendor = rw.device.vendor,
+                frequency = rw.device.frequency,
+                channel = MacVendorHelper.frequencyToChannel(rw.device.frequency),
+                capabilities = rw.device.capabilities,
+                level = (wifiLevels[bssid]!! / w).toInt()
+            )
         }
 
-        val hasConnected = connectedObj != null
-        val wifiResultObj = JSONObject().apply {
-            put("isConnected", hasConnected)
-            put("connectedWifi", connectedObj ?: JSONObject.NULL)
-            put("nearbyWifi", nearbyArr)
-        }
+        val wifi = WifiEnvironment(isConnected = connected != null, connected = connected, nearby = nearby)
 
         val cellMap = mutableMapOf<String, LocationWithCell>()
         val cellDbms = mutableMapOf<String, Double>()
@@ -159,36 +143,30 @@ object EnvironmentResolver {
         }
 
         val explicitCellKey = closestRecord.location.selectedCellKey
-        val cellArr = JSONArray()
-        val cellList = mutableListOf<JSONObject>()
+        val cellList = mutableListOf<CellTower>()
         cellMap.forEach { (cellKey, rc) ->
             val w = cellWeights[cellKey]!!
-            val interpolatedDbm = (cellDbms[cellKey]!! / w).toInt()
-            val obj = JSONObject()
-            obj.put("type", rc.device.type)
-            obj.put("mcc", rc.device.mcc)
-            obj.put("mnc", rc.device.mnc)
-            obj.put("tac", rc.device.tac)
-            obj.put("ci", rc.device.ci)
-            obj.put("pci", rc.device.pci)
-            obj.put("lac", rc.device.lac)
-            obj.put("cid", rc.device.cid)
-            obj.put("psc", rc.device.psc)
-            obj.put("nci", rc.device.nci)
-            obj.put("networkId", rc.device.networkId)
-            obj.put("systemId", rc.device.systemId)
-            obj.put("basestationId", rc.device.basestationId)
-            obj.put("dbm", interpolatedDbm)
             val isReg =
                 if (explicitCellKey != null) cellKey.equals(explicitCellKey, ignoreCase = true) else rc.locationCell.isRegistered
-            obj.put("isRegistered", isReg)
-            if (isReg) {
-                cellList.add(0, obj)
-            } else {
-                cellList.add(obj)
-            }
+            val cell = CellTower(
+                type = rc.device.type,
+                mcc = rc.device.mcc,
+                mnc = rc.device.mnc,
+                tac = rc.device.tac,
+                ci = rc.device.ci,
+                pci = rc.device.pci,
+                lac = rc.device.lac,
+                cid = rc.device.cid,
+                psc = rc.device.psc,
+                nci = rc.device.nci,
+                networkId = rc.device.networkId,
+                systemId = rc.device.systemId,
+                basestationId = rc.device.basestationId,
+                dbm = (cellDbms[cellKey]!! / w).toInt(),
+                isRegistered = isReg
+            )
+            if (isReg) cellList.add(0, cell) else cellList.add(cell)
         }
-        cellList.forEach { cellArr.put(it) }
 
         val btMap =
             mutableMapOf<String, LocationWithBluetooth>()
@@ -206,26 +184,20 @@ object EnvironmentResolver {
         }
 
         val explicitBtAddress = closestRecord.location.selectedBluetoothAddress
-        val btArr = JSONArray()
-        val btList = mutableListOf<JSONObject>()
+        val btList = mutableListOf<BluetoothBeacon>()
         btMap.forEach { (address, rb) ->
             val w = btWeights[address]!!
-            val interpolatedRssi = (btRssis[address]!! / w).toInt()
-            val obj = JSONObject()
-            obj.put("address", address)
-            obj.put("name", rb.device.name)
-            obj.put("scanRecordHex", rb.device.scanRecordHex)
-            obj.put("rssi", interpolatedRssi)
             val isSelectedBt = explicitBtAddress != null && explicitBtAddress.equals(address, ignoreCase = true)
-            if (isSelectedBt) {
-                obj.put("isConnected", true)
-                btList.add(0, obj)
-            } else {
-                btList.add(obj)
-            }
+            val beacon = BluetoothBeacon(
+                address = address,
+                name = rb.device.name,
+                scanRecordHex = rb.device.scanRecordHex,
+                rssi = (btRssis[address]!! / w).toInt(),
+                isConnected = isSelectedBt
+            )
+            if (isSelectedBt) btList.add(0, beacon) else btList.add(beacon)
         }
-        btList.forEach { btArr.put(it) }
 
-        return Triple(wifiResultObj.toString(), cellArr.toString(), btArr.toString())
+        return SignalEnvironment(wifi = wifi, cells = cellList, bluetooth = btList)
     }
 }

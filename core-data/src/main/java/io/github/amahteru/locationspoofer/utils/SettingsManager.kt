@@ -5,8 +5,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.data.model.isAt
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
 
 class SettingsManager(context: Context) {
     private val prefs: SharedPreferences =
@@ -125,24 +124,13 @@ class SettingsManager(context: Context) {
         set(value) = prefs.edit { putString("satellite_count", value) }
 
     fun getSavedLocations(): List<SavedLocation> {
-        val jsonString = prefs.getString("saved_locations", "[]") ?: "[]"
-        val list = mutableListOf<SavedLocation>()
-        try {
-            val jsonArray = JSONArray(jsonString)
-            for (i in 0 until jsonArray.length()) {
-                val obj = jsonArray.getJSONObject(i)
-                list.add(
-                    SavedLocation(
-                        name = obj.optString("name", ""),
-                        lat = obj.optDouble("lat", 0.0),
-                        lng = obj.optDouble("lng", 0.0)
-                    )
-                )
-            }
+        val jsonString = prefs.getString("saved_locations", null) ?: return emptyList()
+        return try {
+            Json.decodeFromString<List<SavedLocation>>(jsonString)
         } catch (e: Exception) {
             e.printStackTrace()
+            emptyList()
         }
-        return list
     }
 
     fun addSavedLocation(location: SavedLocation) {
@@ -159,14 +147,6 @@ class SettingsManager(context: Context) {
     }
 
     fun saveLocationList(list: List<SavedLocation>) {
-        val jsonArray = JSONArray()
-        list.forEach {
-            val obj = JSONObject()
-            obj.put("name", it.name)
-            obj.put("lat", it.lat)
-            obj.put("lng", it.lng)
-            jsonArray.put(obj)
-        }
-        prefs.edit { putString("saved_locations", jsonArray.toString()) }
+        prefs.edit { putString("saved_locations", Json.encodeToString(list)) }
     }
 }

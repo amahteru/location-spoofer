@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.data.model
 import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -45,11 +44,9 @@ class CollectionRouteMatcherTest {
         assertNull(CollectionRouteMatcher.routeAt(invalid, start))
     }
 
-    private val encodeDefaultsJson = Json { encodeDefaults = true }
-
     @Test fun backupRetainsPathNameSamplesAndOwnership() {
         val original = LocationSpooferDataPackage(collectionRoutes = listOf(route().copy(route = route().route.copy(remark = "Note"))))
-        val restored = Json.decodeFromString<LocationSpooferDataPackage>(encodeDefaultsJson.encodeToString(original))
+        val restored = DataPackageCodec.decode(DataPackageCodec.encode(original))
         assertEquals(original, restored)
         assertEquals(2, restored.collectionRoutes.single().route.geometry().size)
     }

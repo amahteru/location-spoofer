@@ -5,6 +5,9 @@ import android.location.Geocoder
 import android.os.ParcelFileDescriptor
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.state.SpoofingState
+import io.github.amahteru.locationspoofer.model.SignalEnvironment
+import io.github.amahteru.locationspoofer.model.SpoofAddress
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.BufferOverflow
@@ -12,8 +15,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
 import java.util.*
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -25,14 +27,7 @@ class ConfigManager(private val context: Context) {
 
     private var lastGeocodedLat = -999.0
     private var lastGeocodedLng = -999.0
-    private var cachedProvince = ""
-    private var cachedCity = ""
-    private var cachedDistrict = ""
-    private var cachedStreet = ""
-    private var cachedStreetNum = ""
-    private var cachedAddressText = ""
-    private var cachedCountry = ""
-    private var cachedPoiName = ""
+    private var cachedAddress = SpoofAddress()
     private var lastGeocodeFailureMs = 0L
 
     suspend fun saveConfig(
@@ -44,9 +39,7 @@ class ConfigManager(private val context: Context) {
         startTimestamp: Long = System.currentTimeMillis(),
         routePoints: List<RoutePoint> = emptyList(),
         isRouteMode: Boolean = false,
-        wifiJson: String = "{}",
-        cellJson: String = "[]",
-        bluetoothJson: String = "[]",
+        environment: SignalEnvironment = SignalEnvironment(),
         mockWifi: Boolean = true,
         mockCell: Boolean = true,
         mockBluetooth: Boolean = true,
@@ -57,86 +50,52 @@ class ConfigManager(private val context: Context) {
         stopAtDestination: Boolean = false,
         useRealRoute: Boolean = false
     ): Boolean = withContext(Dispatchers.IO) {
-        val routeArray = JSONArray()
-        routePoints.forEach { p ->
-            val obj = JSONObject()
-            obj.put("lat", p.lat)
-            obj.put("lng", p.lng)
-            routeArray.put(obj)
-        }
-
-        val json = JSONObject().apply {
-            if (active) putPosition(this, lat, lng) else put("lat", lat).put("lng", lng)
-            put("active", active)
-            put("use_real_route", useRealRoute)
-            put("sim_mode", simMode)
-            put("sim_bearing", simBearing.toDouble())
-            put("speed_m_s", speedMs)
-            put("start_timestamp", startTimestamp)
-            put("route_points", routeArray)
-            put("is_route_mode", isRouteMode)
-            put("stop_at_destination", stopAtDestination)
-            putEnvironment(this, wifiJson, cellJson, bluetoothJson)
-            put("mock_wifi", mockWifi)
-            put("mock_cell", mockCell)
-            put("mock_bluetooth", mockBluetooth)
-            put("enable_jitter", enableJitter)
-            put("altitude", altitude)
-            put("satellite_count", satelliteCount)
-
-            put("route_distance_offset", SpoofingState.routeDistanceOffset)
-            putPersistentSettings(this)
-        }
-        write(json)
+        val base = SpoofConfig(
+            active = active,
+            lat = lat,
+            lng = lng,
+            useRealRoute = useRealRoute,
+            simMode = simMode,
+            simBearing = simBearing.toDouble(),
+            speedMs = speedMs,
+            startTimestamp = startTimestamp,
+            routePoints = routePoints.map { CoordinateUtils.LatLng(it.lat, it.lng) },
+            isRouteMode = isRouteMode,
+            stopAtDestination = stopAtDestination,
+            environment = environment,
+            mockWifi = mockWifi,
+            mockCell = mockCell,
+            mockBluetooth = mockBluetooth,
+            enableJitter = enableJitter,
+            altitude = altitude,
+            satelliteCount = satelliteCount,
+            routeDistanceOffset = SpoofingState.routeDistanceOffset
+        )
+        write(withPersistentSettings(if (active) withPosition(base, lat, lng) else base))
     }
 
     private val _writeFailures = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     val writeFailures: SharedFlow<Unit> = _writeFailures
 
-    suspend fun patchConfig(mutate: (JSONObject) -> Unit): Boolean = withContext(Dispatchers.IO) {
+    suspend fun patchConfig(mutate: (SpoofConfig) -> SpoofConfig): Boolean = withContext(Dispatchers.IO) {
         writeMutex.withLock {
-            val base = lastJson ?: return@withLock false
-            val json = JSONObject(base.toString())
-            mutate(json)
-            putPersistentSettings(json)
-            writeLocked(json)
+            val base = lastConfig ?: return@withLock false
+            writeLocked(withPersistentSettings(mutate(base)))
         }
     }
 
-    fun putPosition(json: JSONObject, lat: Double, lng: Double) {
+    fun withPosition(config: SpoofConfig, lat: Double, lng: Double): SpoofConfig {
         refreshGeocodeIfMoved(lat, lng)
-        json.put("province", cachedProvince)
-        json.put("city", cachedCity)
-        json.put("district", cachedDistrict)
-        json.put("street", cachedStreet)
-        json.put("streetNum", cachedStreetNum)
-        json.put("address", cachedAddressText)
-        json.put("country", cachedCountry)
-        json.put("poiName", cachedPoiName)
-
-        val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
-        val bd = CoordinateUtils.gcj02ToBd09(lat, lng)
-        json.put("wgs84_lat", wgs.lat)
-        json.put("wgs84_lng", wgs.lng)
-        json.put("bd09_lat", bd.lat)
-        json.put("bd09_lng", bd.lng)
-        json.put("lat", lat)
-        json.put("lng", lng)
+        return config.copy(lat = lat, lng = lng, address = cachedAddress)
     }
 
-    fun putEnvironment(json: JSONObject, wifiJson: String, cellJson: String, bluetoothJson: String) {
-        json.put("wifi_json", JSONObject(wifiJson))
-        json.put("cell_json", JSONArray(cellJson))
-        json.put("bluetooth_json", JSONArray(bluetoothJson))
-    }
-
-    private fun putPersistentSettings(json: JSONObject) {
-        json.put("realism_level", SpoofingState.realismLevel.takeIf { it >= 0 } ?: settingsManager.realismLevel)
-        json.put("speed_fluctuation_pct", SpoofingState.speedFluctuationPct.takeIf { it >= 0 } ?: settingsManager.speedFluctuationPct)
-        json.put("altitude_variation_m", settingsManager.altitudeVariationM)
-        json.put("enable_step_simulation", settingsManager.stepSimulationEnabled)
-    }
+    private fun withPersistentSettings(config: SpoofConfig): SpoofConfig = config.copy(
+        realismLevel = SpoofingState.realismLevel.takeIf { it >= 0 } ?: settingsManager.realismLevel,
+        speedFluctuationPct = SpoofingState.speedFluctuationPct.takeIf { it >= 0 } ?: settingsManager.speedFluctuationPct,
+        altitudeVariationM = settingsManager.altitudeVariationM.toDouble(),
+        enableStepSimulation = settingsManager.stepSimulationEnabled
+    )
 
     private fun geocodeBlocking(
         geocoder: android.location.Geocoder,
@@ -185,14 +144,16 @@ class ConfigManager(private val context: Context) {
     }
 
     private fun setCachedAddress(addr: android.location.Address?) {
-        cachedProvince = addr?.adminArea ?: ""
-        cachedCity = addr?.locality ?: addr?.subAdminArea ?: ""
-        cachedDistrict = addr?.subLocality ?: ""
-        cachedStreet = addr?.thoroughfare ?: ""
-        cachedStreetNum = addr?.subThoroughfare ?: ""
-        cachedAddressText = addr?.getAddressLine(0) ?: ""
-        cachedCountry = addr?.let { it.countryName ?: "中国" } ?: ""
-        cachedPoiName = addr?.featureName ?: ""
+        cachedAddress = if (addr == null) SpoofAddress() else SpoofAddress(
+            province = addr.adminArea ?: "",
+            city = addr.locality ?: addr.subAdminArea ?: "",
+            district = addr.subLocality ?: "",
+            street = addr.thoroughfare ?: "",
+            streetNum = addr.subThoroughfare ?: "",
+            text = addr.getAddressLine(0) ?: "",
+            country = addr.countryName ?: "中国",
+            poiName = addr.featureName ?: ""
+        )
     }
 
     private val writeMutex = Mutex()
@@ -202,19 +163,19 @@ class ConfigManager(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
-    private var lastJson: JSONObject? = transportPrefs.getString("desired_config", null)?.let {
-        runCatching { JSONObject(it) }.getOrNull()
+    private var lastConfig: SpoofConfig? = transportPrefs.getString("desired_config", null)?.let {
+        runCatching { Json.decodeFromString<SpoofConfig>(it) }.getOrNull()
     }
-    @Volatile private var publicationPending = lastJson != null
+    @Volatile private var publicationPending = lastConfig != null
 
-    fun desiredConfig(): JSONObject? = lastJson?.let { JSONObject(it.toString()) }
+    fun desiredConfig(): SpoofConfig? = lastConfig
 
     init {
         scope.launch {
             XposedModuleStatus.service.collect { service ->
                 if (service != null) writeMutex.withLock {
                     publisher.onReconnect()
-                    lastJson?.let { publishLocked(it, service) }
+                    lastConfig?.let { publishLocked(it, service) }
                 }
             }
         }
@@ -223,7 +184,7 @@ class ConfigManager(private val context: Context) {
                 delay(3_000)
                 if (publicationPending) writeMutex.withLock {
                     val service = XposedModuleStatus.mService
-                    if (publicationPending && service != null) lastJson?.let {
+                    if (publicationPending && service != null) lastConfig?.let {
                         publishLocked(it, service, notifyFailure = false)
                     }
                 }
@@ -231,15 +192,15 @@ class ConfigManager(private val context: Context) {
         }
     }
 
-    private suspend fun write(json: JSONObject): Boolean = writeMutex.withLock { writeLocked(json) }
+    private suspend fun write(config: SpoofConfig): Boolean = writeMutex.withLock { writeLocked(config) }
 
     @android.annotation.SuppressLint("UseKtx")
-    private fun writeLocked(json: JSONObject): Boolean {
-        if (!transportPrefs.edit().putString("desired_config", json.toString()).commit()) {
+    private fun writeLocked(config: SpoofConfig): Boolean {
+        if (!transportPrefs.edit().putString("desired_config", Json.encodeToString(config)).commit()) {
             _writeFailures.tryEmit(Unit)
             return false
         }
-        lastJson = json
+        lastConfig = config
         publicationPending = true
         val service = XposedModuleStatus.mService
         if (service == null) {
@@ -247,17 +208,17 @@ class ConfigManager(private val context: Context) {
             _writeFailures.tryEmit(Unit)
             return false
         }
-        return publishLocked(json, service)
+        return publishLocked(config, service)
     }
 
     private fun publishLocked(
-        json: JSONObject,
+        config: SpoofConfig,
         service: io.github.libxposed.service.XposedService,
         notifyFailure: Boolean = true
     ): Boolean {
         return try {
             val prefs = service.getRemotePreferences(FrameworkConfigChannel.GROUP)
-            publisher.publish(json.toString(), object : FrameworkConfigStore {
+            publisher.publish(Json.encodeToString(config), object : FrameworkConfigStore {
                 @android.annotation.SuppressLint("UseKtx")
                 override fun commit(snapshot: String): Boolean =
                     prefs.edit().putString(FrameworkConfigChannel.SNAPSHOT_KEY, snapshot).commit()

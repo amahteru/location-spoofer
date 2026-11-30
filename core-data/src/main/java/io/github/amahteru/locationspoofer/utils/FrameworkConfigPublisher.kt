@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.utils
 
-import org.json.JSONObject
+import io.github.amahteru.locationspoofer.model.ConfigEnvelope
+import kotlinx.serialization.json.Json
 import java.util.*
 
 internal interface FrameworkConfigStore {
@@ -24,12 +25,15 @@ internal class FrameworkConfigPublisher {
         val snapshot: String
         try {
             if (file != null) store.writeFile(file, bytes)
-            snapshot = JSONObject().apply {
-                put("version", FrameworkConfigChannel.VERSION)
-                put("id", UUID.randomUUID().toString())
-                put("published_at", publishedAt)
-                if (file == null) put("payload", payload) else put("file", file)
-            }.toString()
+            snapshot = Json.encodeToString(
+                ConfigEnvelope(
+                    version = FrameworkConfigChannel.VERSION,
+                    id = UUID.randomUUID().toString(),
+                    publishedAt = publishedAt,
+                    payload = if (file == null) payload else null,
+                    file = file
+                )
+            )
             commitAttempted = true
             check(store.commit(snapshot)) { "Framework rejected config publication" }
         } catch (error: Exception) {

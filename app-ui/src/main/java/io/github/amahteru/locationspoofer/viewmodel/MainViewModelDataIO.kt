@@ -3,19 +3,16 @@ package io.github.amahteru.locationspoofer.viewmodel
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.data.model.*
+import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 
 internal suspend fun MainViewModel.saveEnvironmentData(
     lat: Double,
     lng: Double,
-    wifiJson: String,
-    cellJson: String,
-    bluetoothJson: String,
+    environment: SignalEnvironment,
     mergeNearby: Boolean = false,
     collectionRouteId: Long? = null,
     placeName: String = "",
@@ -38,153 +35,83 @@ internal suspend fun MainViewModel.saveEnvironmentData(
             )
         }
 
-        try {
-            val wifiObj = org.json.JSONObject(wifiJson)
-            val conn = wifiObj.optJSONObject("connectedWifi")
-            if (wifiObj.optBoolean("isConnected", false) && conn != null) {
-                val connWifi = LocationConnectedWifi(
+        val wifi = environment.wifi
+        val conn = wifi.connected
+        if (wifi.isConnected && conn != null) {
+            environmentDao.insertConnectedWifi(
+                LocationConnectedWifi(
                     locationId = locId,
-                    bssid = conn.optString("bssid"),
-                    ssid = conn.optString("ssid"),
-                    vendor = conn.optString("vendor"),
-                    macAddress = conn.optString("macAddress"),
-                    frequency = conn.optInt("frequency"),
-                    linkSpeed = conn.optInt("linkSpeed"),
-                    level = conn.optInt("level"),
-                    capabilities = conn.optString("capabilities"),
-                    networkId = conn.optInt("networkId"),
-                    wifiStandard = conn.optInt("wifiStandard")
+                    bssid = conn.bssid,
+                    ssid = conn.ssid,
+                    vendor = conn.vendor,
+                    macAddress = conn.macAddress,
+                    frequency = conn.frequency,
+                    linkSpeed = conn.linkSpeed,
+                    level = conn.level,
+                    capabilities = conn.capabilities,
+                    networkId = conn.networkId,
+                    wifiStandard = conn.wifiStandard
                 )
-                environmentDao.insertConnectedWifi(connWifi)
-            }
-
-            val nearbyArr = wifiObj.optJSONArray("nearbyWifi")
-            if (nearbyArr != null) {
-                for (i in 0 until nearbyArr.length()) {
-                    val obj = nearbyArr.getJSONObject(i)
-                    val bssid = obj.optString("bssid")
-                    if (bssid.isEmpty()) continue
-                    environmentDao.insertWifiDevice(
-                        WifiDevice(
-                            bssid = bssid,
-                            ssid = obj.optString("ssid", ""),
-                            frequency = obj.optInt("frequency", 0),
-                            capabilities = obj.optString("capabilities", ""),
-                            vendor = obj.optString("vendor", "")
-                        )
-                    )
-                    environmentDao.insertLocationWifi(
-                        LocationWifi(
-                            locationId = locId,
-                            bssid = bssid,
-                            level = obj.optInt("level", 0)
-                        )
-                    )
-                }
-            }
-        } catch (e: org.json.JSONException) {
-            e.printStackTrace()
+            )
         }
 
-        try {
-            val cellArr = org.json.JSONArray(cellJson)
-            for (i in 0 until cellArr.length()) {
-                val obj = cellArr.getJSONObject(i)
-                val type =
-                    normalizeCellType(obj.optString("type", "UNKNOWN"))
-                val area = cellArea(obj)
-                val identity = cellIdentity(obj)
-                val tac = when (type) {
-                    "LTE", "NR" -> area
-                    else -> positiveCellInt(obj, "tac", default = 0)
-                }
-                val lac = when (type) {
-                    "GSM", "WCDMA" -> area
-                    else -> positiveCellInt(obj, "lac", default = 0)
-                }
-                val ci = when (type) {
-                    "LTE" -> identity
-                    else -> positiveCellInt(obj, "ci", default = 0)
-                }
-                val cid = when (type) {
-                    "GSM", "WCDMA" -> identity
-                    else -> positiveCellInt(obj, "cid", default = 0)
-                }
-                val nci = if (type == "NR") {
-                    obj.optLong("nci", identity.toLong()).takeIf { it > 0L } ?: identity.toLong()
-                } else {
-                    obj.optLong("nci", 0L)
-                }
-                val basestationId = if (type == "CDMA") {
-                    positiveCellInt(obj, "basestationId", "cellid", "cell", default = 0)
-                } else {
-                    positiveCellInt(obj, "basestationId", default = 0)
-                }
-                if (area <= 0 && identity <= 0 && basestationId <= 0) continue
-                val pci = positiveCellInt(
-                    obj,
-                    "pci",
-                    default = if (identity > 0) (identity % 504).coerceIn(0, 503) else 0
+        wifi.nearby.forEach { ap ->
+            if (ap.bssid.isEmpty()) return@forEach
+            environmentDao.insertWifiDevice(
+                WifiDevice(
+                    bssid = ap.bssid,
+                    ssid = ap.ssid,
+                    frequency = ap.frequency,
+                    capabilities = ap.capabilities,
+                    vendor = ap.vendor
                 )
-                val cellKey = "${type}_${positiveCellInt(obj, "mcc", default = 460)}_${
-                    positiveCellInt(
-                        obj,
-                        "mnc",
-                        "net",
-                        default = 0
-                    )
-                }_${tac}_${ci}_${cid}_${basestationId}_${nci}_${pci}"
-                val device = CellDevice(
+            )
+            environmentDao.insertLocationWifi(LocationWifi(locationId = locId, bssid = ap.bssid, level = ap.level))
+        }
+
+        environment.cells.forEachIndexed { i, cell ->
+            val type = normalizeCellType(cell.type)
+            val area = firstPositive(cell.tac, cell.lac)
+            val identity = firstPositive(cell.ci, cell.cid)
+            val tac = if (type == "LTE" || type == "NR") area else firstPositive(cell.tac)
+            val lac = if (type == "GSM" || type == "WCDMA") area else firstPositive(cell.lac)
+            val ci = if (type == "LTE") identity else firstPositive(cell.ci)
+            val cid = if (type == "GSM" || type == "WCDMA") identity else firstPositive(cell.cid)
+            val nci = if (type == "NR") cell.nci.takeIf { it > 0L } ?: identity.toLong() else cell.nci
+            val basestationId = firstPositive(cell.basestationId)
+            if (area <= 0 && identity <= 0 && basestationId <= 0) return@forEachIndexed
+            val pci = firstPositive(cell.pci, default = if (identity > 0) (identity % 504).coerceIn(0, 503) else 0)
+            val mcc = firstPositive(cell.mcc, default = 460)
+            val mnc = firstPositive(cell.mnc)
+            val cellKey = "${type}_${mcc}_${mnc}_${tac}_${ci}_${cid}_${basestationId}_${nci}_${pci}"
+            environmentDao.insertCellDevice(
+                CellDevice(
                     cellKey = cellKey, type = type,
-                    mcc = positiveCellInt(obj, "mcc", default = 460),
-                    mnc = positiveCellInt(obj, "mnc", "net", default = 0),
+                    mcc = mcc,
+                    mnc = mnc,
                     tac = tac, ci = ci,
                     pci = pci,
                     lac = lac, cid = cid,
-                    psc = positiveCellInt(obj, "psc", default = 0),
+                    psc = firstPositive(cell.psc),
                     nci = nci,
-                    networkId = positiveCellInt(obj, "networkId", default = 0),
-                    systemId = positiveCellInt(obj, "systemId", default = 0),
+                    networkId = firstPositive(cell.networkId),
+                    systemId = firstPositive(cell.systemId),
                     basestationId = basestationId
                 )
-                environmentDao.insertCellDevice(device)
-                environmentDao.insertLocationCell(
-                    LocationCell(
-                        locId,
-                        cellKey,
-                        cellSignalDbm(obj, i),
-                        obj.optBoolean("isRegistered", i == 0)
-                    )
-                )
-            }
-        } catch (e: org.json.JSONException) {
+            )
+            val dbm = cell.dbm.takeIf { it in -140..-40 } ?: (-70 - i * 3).coerceAtLeast(-110)
+            environmentDao.insertLocationCell(LocationCell(locId, cellKey, dbm, cell.isRegistered))
         }
 
-        try {
-            val btArr = org.json.JSONArray(bluetoothJson)
-            for (i in 0 until btArr.length()) {
-                val obj = btArr.getJSONObject(i)
-                val address = obj.optString("address")
-                if (address.isEmpty()) continue
-                environmentDao.insertBluetoothDevice(
-                    BluetoothDevice(
-                        address,
-                        obj.optString("name", ""),
-                        obj.optString("scanRecordHex", "")
-                    )
-                )
-                environmentDao.insertLocationBluetooth(
-                    LocationBluetooth(
-                        locId,
-                        address,
-                        obj.optInt("rssi", -60)
-                    )
-                )
-            }
-        } catch (e: org.json.JSONException) {
+        environment.bluetooth.forEach { beacon ->
+            if (beacon.address.isEmpty()) return@forEach
+            environmentDao.insertBluetoothDevice(BluetoothDevice(beacon.address, beacon.name, beacon.scanRecordHex))
+            environmentDao.insertLocationBluetooth(LocationBluetooth(locId, beacon.address, beacon.rssi))
         }
     locId
 }
+
+private fun firstPositive(vararg values: Int, default: Int = 0): Int = values.firstOrNull { it > 0 } ?: default
 
 internal fun MainViewModel.collectExportCounts(onResult: (ImportExportCounts) -> Unit) {
     viewModelScope.launch(Dispatchers.IO) {
@@ -254,12 +181,7 @@ internal fun MainViewModel.exportEnvironmentData(
                 apiKeys = apiKeys
             )
 
-            val json = kotlinx.serialization.json.Json {
-                prettyPrint = true
-                encodeDefaults = true
-                ignoreUnknownKeys = true
-            }
-            val jsonStr = json.encodeToString(dataPackage)
+            val jsonStr = DataPackageCodec.encode(dataPackage)
 
             val bytes = jsonStr.toByteArray(Charsets.UTF_8)
             val written = try {
@@ -282,24 +204,32 @@ internal fun MainViewModel.exportEnvironmentData(
 }
 
 internal fun MainViewModel.importEnvironmentData(uri: android.net.Uri, onComplete: (Int) -> Unit) {
-    parseImportPackage(uri) { pkg ->
-        if (pkg == null) onComplete(R.string.import_parse_failed)
-        else applyImportPackage(pkg, ImportExportSelection(), onComplete)
+    parseImportPackage(uri, onError = onComplete) { pkg ->
+        applyImportPackage(pkg, ImportExportSelection(), onComplete)
     }
 }
 
 internal fun MainViewModel.parseImportPackage(
     uri: android.net.Uri,
-    onParsed: (LocationSpooferDataPackage?) -> Unit
+    onError: (Int) -> Unit,
+    onParsed: (LocationSpooferDataPackage) -> Unit
 ) {
     viewModelScope.launch(Dispatchers.IO) {
-        val parsed = try {
-            parseImportPackageInternal(uri)
+        val result = try {
+            parseImportPackageInternal(uri)?.let { Result.success(it) }
+                ?: Result.failure(IllegalStateException("Empty import"))
         } catch (e: Exception) {
             e.printStackTrace()
-            null
+            Result.failure(e)
         }
-        launch(Dispatchers.Main) { onParsed(parsed) }
+        launch(Dispatchers.Main) {
+            result.fold(onParsed) { error ->
+                onError(
+                    if (error is UnsupportedDataPackageVersionException) R.string.import_version_unsupported
+                    else R.string.import_parse_failed
+                )
+            }
+        }
     }
 }
 
@@ -310,14 +240,7 @@ private fun MainViewModel.parseImportPackageInternal(
         inputStream.bufferedReader().use { it.readText() }
     } ?: return null
 
-    val json = kotlinx.serialization.json.Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-        coerceInputValues = true
-        encodeDefaults = true
-    }
-
-    return json.decodeFromString<LocationSpooferDataPackage>(jsonStr)
+    return DataPackageCodec.decode(jsonStr)
 }
 
 internal fun MainViewModel.applyImportPackage(

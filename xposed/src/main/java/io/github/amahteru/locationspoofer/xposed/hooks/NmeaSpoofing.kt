@@ -84,7 +84,7 @@ internal fun LocationHooker.createGpsStatusNmeaListenerProxy(
 internal fun LocationHooker.spoofNmeaMessage(sentence: String): String? {
     try {
         val config = readConfig() ?: return sentence
-        if (!config.optBoolean("active", false)) return sentence
+        if (!config.active) return sentence
 
         val motion = RouteEngine.calculateCurrentPosition(config)
         val targetCoords = getAppTargetCoordinate(motion.lat, motion.lng, "WGS-84")
@@ -123,7 +123,7 @@ internal fun LocationHooker.spoofNmeaMessage(sentence: String): String? {
             fields[4] = lngStr
             fields[5] = lngDir
             if (fields.size > 6) fields[6] = "1"
-            if (fields.size > 7) fields[7] = config.optInt("satellite_count", 18).toString()
+            if (fields.size > 7) fields[7] = config.satelliteCount.toString()
             if (fields.size > 8) fields[8] = "0.8"
             if (fields.size > 9) fields[9] = String.format(Locale.US, "%.1f", RouteEngine.realisticAltitude(config))
             modified = true

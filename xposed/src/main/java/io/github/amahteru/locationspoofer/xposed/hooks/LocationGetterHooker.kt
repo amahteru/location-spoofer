@@ -47,7 +47,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
 
             if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer") return@hookMethod result
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 result = getJitteredAccuracy()
             }
 
@@ -61,7 +61,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 result = true
             }
             return@hookMethod result
@@ -90,7 +90,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 result = true
             }
             return@hookMethod result
@@ -119,7 +119,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 result = true
             }
             return@hookMethod result
@@ -133,9 +133,9 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             var result = chain.proceed(chain.args.toTypedArray())
 
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 val baseAlt = RouteEngine.realisticAltitude(config)
-                val enableJitter = config.optBoolean("enable_jitter", true)
+                val enableJitter = config.enableJitter
                 result = if (enableJitter && baseAlt > 0.0) {
                     baseAlt + (rng.nextDouble() - 0.5)
                 } else {
@@ -153,7 +153,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 result = true
             }
             return@hookMethod result
@@ -162,27 +162,27 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         try {
             XposedHelpers.hookMethod("android.location.Location", classLoader, "getSpeedAccuracyMetersPerSecond") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) getJitteredSpeedAccuracy() else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) getJitteredSpeedAccuracy() else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookMethod("android.location.Location", classLoader, "hasSpeedAccuracy") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookMethod("android.location.Location", classLoader, "getBearingAccuracyDegrees") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) getJitteredBearingAccuracy() else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) getJitteredBearingAccuracy() else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookMethod("android.location.Location", classLoader, "hasBearingAccuracy") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookMethod("android.location.Location", classLoader, "getVerticalAccuracyMeters") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) getJitteredVerticalAccuracy() else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) getJitteredVerticalAccuracy() else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookMethod("android.location.Location", classLoader, "hasVerticalAccuracy") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
             }
         } catch (_: Throwable) {}
 
@@ -193,7 +193,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+            if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                 result = System.currentTimeMillis()
             }
             return@hookMethod result
@@ -207,7 +207,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             ) { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                     result = android.os.SystemClock.elapsedRealtimeNanos()
                 }
                 return@hookMethod result
@@ -222,7 +222,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             ) { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                     result = android.os.SystemClock.elapsedRealtime()
                 }
                 return@hookMethod result
@@ -236,7 +236,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
                 "getElapsedRealtimeAgeMillis"
             ) { chain, method ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") 0L else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") 0L else chain.proceed(chain.args.toTypedArray())
             }
         } catch (_: Throwable) {}
 
@@ -248,9 +248,9 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             ) { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                     val bundle = (result as? android.os.Bundle) ?: android.os.Bundle()
-                    putSatelliteExtras(bundle, config.optInt("satellite_count", 20))
+                    putSatelliteExtras(bundle, config.satelliteCount)
                     result = bundle
                 }
                 return@hookMethod result
@@ -265,7 +265,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             var result = chain.proceed(chain.args.toTypedArray())
 
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 result = false
             }
 
@@ -280,7 +280,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
                 var result = chain.proceed(chain.args.toTypedArray())
 
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = false
                 }
 
@@ -295,7 +295,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             var result = chain.proceed(chain.args.toTypedArray())
 
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 val provider = result as? String ?: return@hookMethod result
                 if (provider.contains("mock", ignoreCase = true) ||
                     provider.contains("test", ignoreCase = true) ||

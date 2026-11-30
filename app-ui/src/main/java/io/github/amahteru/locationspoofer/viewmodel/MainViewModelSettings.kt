@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import java.util.*
 
 @OptIn(kotlinx.coroutines.FlowPreview::class)
@@ -92,15 +93,11 @@ internal fun MainViewModel.initialize() {
     viewModelScope.launch {
         locationRepository.getSavedRoutes().collect { entities ->
             val routes = entities.map { entity ->
-                val points = mutableListOf<RoutePoint>()
-                try {
-                    val arr = org.json.JSONArray(entity.pointsJson)
-                    for (i in 0 until arr.length()) {
-                        val obj = arr.getJSONObject(i)
-                        points.add(RoutePoint(obj.getDouble("lat"), obj.getDouble("lng")))
-                    }
+                val points = try {
+                    Json.decodeFromString<List<RoutePoint>>(entity.pointsJson)
                 } catch (e: Exception) {
                     e.printStackTrace()
+                    emptyList()
                 }
                 SavedRoute(entity.name, points, entity.id)
             }
@@ -188,38 +185,6 @@ internal fun MainViewModel.setSatelliteCount(count: String) {
     mutableUiState.update { it.copy(satelliteCountInput = count) }
 }
 
-internal fun MainViewModel.normalizeCellArrayForStorage(cellsArray: org.json.JSONArray): org.json.JSONArray {
-    val formattedCells = org.json.JSONArray()
-    for (i in 0 until cellsArray.length()) {
-        val cell = cellsArray.optJSONObject(i) ?: continue
-        val area = cellArea(cell)
-        val identity = cellIdentity(cell)
-        if (area <= 0 || identity <= 0) {
-            continue
-        }
-
-        val type = normalizeCellType(cell.optString("type", "LTE"))
-        val cellObj = org.json.JSONObject().apply {
-            put("type", type)
-            put("mcc", positiveCellInt(cell, "mcc", default = 460))
-            put("mnc", positiveCellInt(cell, "mnc", "net", default = 0))
-            put("tac", area)
-            put("lac", area)
-            put("ci", identity)
-            put("cid", identity)
-            put("cellid", identity)
-            put(
-                "pci",
-                positiveCellInt(cell, "pci", default = (identity % 504).coerceIn(0, 503))
-            )
-            put("dbm", cellSignalDbm(cell, i))
-            put("isRegistered", cell.optBoolean("isRegistered", i == 0))
-        }
-        formattedCells.put(cellObj)
-    }
-    return formattedCells
-}
-
 internal fun MainViewModel.normalizeCellType(rawType: String): String {
     return when (rawType.uppercase(Locale.US)) {
         "GSM" -> "GSM"
@@ -228,33 +193,6 @@ internal fun MainViewModel.normalizeCellType(rawType: String): String {
         "CDMA" -> "CDMA"
         else -> "LTE"
     }
-}
-
-internal fun MainViewModel.cellArea(cell: org.json.JSONObject): Int =
-    positiveCellInt(cell, "tac", "lac", "area", default = 0)
-
-internal fun MainViewModel.cellIdentity(cell: org.json.JSONObject): Int =
-    positiveCellInt(cell, "ci", "cid", "cellid", "cell", default = 0)
-
-internal fun MainViewModel.positiveCellInt(cell: org.json.JSONObject, vararg keys: String, default: Int): Int {
-    for (key in keys) {
-        if (!cell.has(key) || cell.isNull(key)) continue
-        val value = cell.optInt(key, Int.MIN_VALUE)
-        if (value > 0) return value
-        val parsed = cell.optString(key).toIntOrNull()
-        if (parsed != null && parsed > 0) return parsed
-    }
-    return default
-}
-
-internal fun MainViewModel.cellSignalDbm(cell: org.json.JSONObject, index: Int): Int {
-    val direct = cell.optInt("dbm", Int.MIN_VALUE)
-    if (direct in -140..-40) return direct
-    val average = cell.optInt("averageSignalStrength", Int.MIN_VALUE)
-    if (average in -140..-40) return average
-    val signal = cell.optInt("signal", Int.MIN_VALUE)
-    if (signal in -140..-40) return signal
-    return (-70 - index * 3).coerceAtLeast(-110)
 }
 
 @android.annotation.SuppressLint("MissingPermission")

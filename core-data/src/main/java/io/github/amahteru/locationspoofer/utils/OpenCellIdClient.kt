@@ -1,18 +1,24 @@
 package io.github.amahteru.locationspoofer.utils
 
+import io.github.amahteru.locationspoofer.model.CellTower
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.IOException
 import java.util.*
 
 class OpenCellIdClient {
     private val client = OkHttpClient()
 
-    suspend fun fetchCellData(lat: Double, lng: Double, token: String): String =
+    suspend fun fetchCellData(lat: Double, lng: Double, token: String): List<CellTower> =
         withContext(Dispatchers.IO) {
             for (box in buildSearchBoxes(lat, lng)) {
                 val url =
@@ -23,14 +29,14 @@ class OpenCellIdClient {
 
                 client.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) throw IOException("OpenCellID ${response.code}")
-                    val cells = JSONObject(response.body.string()).optJSONArray("cells")
-                    if (cells != null && cells.length() > 0) {
+                    val cells = Json.parseToJsonElement(response.body.string()).jsonObject["cells"] as? JsonArray
+                    if (!cells.isNullOrEmpty()) {
                         val normalizedCells = normalizeOpenCellIdCells(cells)
-                        if (normalizedCells.length() > 0) return@withContext normalizedCells.toString()
+                        if (normalizedCells.isNotEmpty()) return@withContext normalizedCells
                     }
                 }
             }
-            "[]"
+            emptyList()
         }
 
     private data class BBox(
@@ -70,42 +76,29 @@ class OpenCellIdClient {
         )
     }
 
-    private fun normalizeOpenCellIdCells(cells: JSONArray): JSONArray {
-        val normalized = JSONArray()
-        for (i in 0 until cells.length()) {
-            val source = cells.optJSONObject(i) ?: continue
-            val type =
-                normalizeRadioType(source.optString("radio", source.optString("type", "LTE")))
-            val mcc = positiveInt(source, "mcc", default = 460)
-            val mnc = positiveInt(source, "mnc", "net", default = 0)
-            val area = positiveInt(source, "tac", "lac", "area", default = 0)
-            val cellId = positiveInt(source, "ci", "cid", "cellid", "cell", default = 0)
-            if (area <= 0 || cellId <= 0) {
-                continue
-            }
+    private fun normalizeOpenCellIdCells(cells: JsonArray): List<CellTower> =
+        cells.mapIndexedNotNull { i, element ->
+            val source = element as? JsonObject ?: return@mapIndexedNotNull null
+            val type = normalizeRadioType(source.string("radio") ?: source.string("type") ?: "LTE")
+            val mcc = source.positiveInt("mcc", default = 460)
+            val mnc = source.positiveInt("mnc", "net", default = 0)
+            val area = source.positiveInt("tac", "lac", "area", default = 0)
+            val cellId = source.positiveInt("ci", "cid", "cellid", "cell", default = 0)
+            if (area <= 0 || cellId <= 0) return@mapIndexedNotNull null
 
-            val dbm = signalDbm(source, i)
-            val pci = positiveInt(source, "pci", default = (cellId % 504).coerceIn(0, 503))
-            normalized.put(JSONObject().apply {
-                put("type", type)
-                put("mcc", mcc)
-                put("mnc", mnc)
-                put("tac", area)
-                put("lac", area)
-                put("ci", cellId)
-                put("cid", cellId)
-                put("cellid", cellId)
-                put("pci", pci)
-                put("dbm", dbm)
-                put("isRegistered", i == 0)
-                if (source.has("lat")) put("lat", source.optDouble("lat"))
-                if (source.has("lon")) put("lon", source.optDouble("lon"))
-                if (source.has("range")) put("range", source.optInt("range"))
-                if (source.has("samples")) put("samples", source.optInt("samples"))
-            })
+            CellTower(
+                type = type,
+                mcc = mcc,
+                mnc = mnc,
+                tac = area,
+                lac = area,
+                ci = cellId,
+                cid = cellId,
+                pci = source.positiveInt("pci", default = (cellId % 504).coerceIn(0, 503)),
+                dbm = signalDbm(source, i),
+                isRegistered = i == 0
+            )
         }
-        return normalized
-    }
 
     private fun normalizeRadioType(radio: String): String {
         return when (radio.uppercase(Locale.US)) {
@@ -117,27 +110,17 @@ class OpenCellIdClient {
         }
     }
 
-    private fun positiveInt(source: JSONObject, vararg keys: String, default: Int): Int {
-        for (key in keys) {
-            if (!source.has(key) || source.isNull(key)) continue
-            val value = source.optInt(key, Int.MIN_VALUE)
-            if (value > 0) return value
-            val parsed = source.optString(key).toIntOrNull()
-            if (parsed != null && parsed > 0) return parsed
-        }
-        return default
-    }
+    private fun JsonObject.string(key: String): String? =
+        (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-    private fun signalDbm(source: JSONObject, index: Int): Int {
-        val direct = source.optInt("dbm", Int.MIN_VALUE)
-        if (direct in -140..-40) return direct
+    private fun JsonObject.int(key: String): Int? =
+        (this[key] as? JsonPrimitive)?.let { it.intOrNull ?: it.doubleOrNull?.toInt() }
 
-        val average = source.optInt("averageSignalStrength", Int.MIN_VALUE)
-        if (average in -140..-40) return average
+    private fun JsonObject.positiveInt(vararg keys: String, default: Int): Int =
+        keys.firstNotNullOfOrNull { key -> int(key)?.takeIf { it > 0 } } ?: default
 
-        val signal = source.optInt("signal", Int.MIN_VALUE)
-        if (signal in -140..-40) return signal
-
-        return (-70 - index * 3).coerceAtLeast(-110)
-    }
+    private fun signalDbm(source: JsonObject, index: Int): Int =
+        listOf("dbm", "averageSignalStrength", "signal")
+            .firstNotNullOfOrNull { key -> source.int(key)?.takeIf { it in -140..-40 } }
+            ?: (-70 - index * 3).coerceAtLeast(-110)
 }

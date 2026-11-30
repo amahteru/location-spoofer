@@ -1,12 +1,11 @@
 package io.github.amahteru.locationspoofer.xposed.utils
 
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 import io.github.amahteru.locationspoofer.utils.RoutePath
-import org.json.JSONArray
-import org.json.JSONObject
 
 data class SpoofedMotion(
     val lat: Double,
@@ -18,26 +17,21 @@ data class SpoofedMotion(
 object RouteEngine {
     private const val JOYSTICK_MAX_EXTRAPOLATION_MS = 3000L
 
-    @Volatile private var cachedRouteArray: JSONArray? = null
+    @Volatile private var cachedRoutePoints: List<LatLng>? = null
     @Volatile private var cachedPath: RoutePath? = null
 
-    private fun routePath(routeArray: JSONArray): RoutePath {
+    private fun routePath(routePoints: List<LatLng>): RoutePath {
         val cached = cachedPath
-        if (routeArray === cachedRouteArray && cached != null) return cached
-        val points = ArrayList<LatLng>(routeArray.length())
-        for (i in 0 until routeArray.length()) {
-            val obj = routeArray.optJSONObject(i) ?: continue
-            points += LatLng(obj.optDouble("lat", 0.0), obj.optDouble("lng", 0.0))
-        }
-        return RoutePath(points).also {
+        if (routePoints === cachedRoutePoints && cached != null) return cached
+        return RoutePath(routePoints).also {
             cachedPath = it
-            cachedRouteArray = routeArray
+            cachedRoutePoints = routePoints
         }
     }
 
-    private fun extrapolateJoystick(config: JSONObject, now: Long, base: LatLng, bearing: Float): SpoofedMotion {
-        val speed = config.optDouble("speed_m_s", 0.0)
-        val startTime = config.optLong("start_timestamp", 0L)
+    private fun extrapolateJoystick(config: SpoofConfig, now: Long, base: LatLng, bearing: Float): SpoofedMotion {
+        val speed = config.speedMs
+        val startTime = config.startTimestamp
         if (speed <= 0.0 || startTime <= 0L) return SpoofedMotion(base.lat, base.lng, bearing, 0f)
 
         val elapsedSec = (now - startTime).coerceIn(0L, JOYSTICK_MAX_EXTRAPOLATION_MS) / 1000.0
@@ -45,13 +39,13 @@ object RouteEngine {
         return SpoofedMotion(pos.lat, pos.lng, bearing, speed.toFloat())
     }
 
-    fun calculateCurrentPosition(config: JSONObject, now: Long = System.currentTimeMillis()): SpoofedMotion {
-        val base = LatLng(config.optDouble("lat", 0.0), config.optDouble("lng", 0.0))
-        val baseBearing = config.optDouble("sim_bearing", 0.0).toFloat()
-        val routeArray = config.optJSONArray("route_points")
+    fun calculateCurrentPosition(config: SpoofConfig, now: Long = System.currentTimeMillis()): SpoofedMotion {
+        val base = LatLng(config.lat, config.lng)
+        val baseBearing = config.simBearing.toFloat()
+        val routeArray = config.routePoints
 
-        if (!config.optBoolean("is_route_mode", false) || routeArray == null || routeArray.length() < 2) {
-            if (config.optString("sim_mode") == "JOYSTICK") {
+        if (!config.isRouteMode || routeArray.size < 2) {
+            if (config.simMode == "JOYSTICK") {
                 return extrapolateJoystick(config, now, base, baseBearing)
             }
             return SpoofedMotion(base.lat, base.lng, baseBearing, 0f)
@@ -60,32 +54,32 @@ object RouteEngine {
         val path = routePath(routeArray)
         if (!path.isValid) return SpoofedMotion(base.lat, base.lng, baseBearing, 0f)
 
-        val speed = config.optDouble("speed_m_s", 3.0).coerceAtLeast(0.1)
-        val rawStartTime = config.optLong("start_timestamp", 0L)
+        val speed = config.speedMs.coerceAtLeast(0.1)
+        val rawStartTime = config.startTimestamp
         val startTime = if (rawStartTime > 0L) rawStartTime else now
         val elapsedSec = (now - startTime).coerceAtLeast(0L) / 1000.0
         val realism = realismSession(config, startTime)
-        val offset = config.optDouble("route_distance_offset", 0.0).coerceAtLeast(0.0)
+        val offset = config.routeDistanceOffset.coerceAtLeast(0.0)
         val traveled = offset + realism.distance(speed, elapsedSec)
 
-        val pos = path.positionAt(traveled, config.optBoolean("stop_at_destination", false))
+        val pos = path.positionAt(traveled, config.stopAtDestination)
         val currentSpeed = if (pos.arrived) 0f else realism.speed(speed, elapsedSec).toFloat()
         return SpoofedMotion(pos.lat, pos.lng, pos.bearing, currentSpeed)
     }
 
-    fun realisticAltitude(config: JSONObject, now: Long = System.currentTimeMillis()): Double {
-        val base = config.optDouble("altitude", 25.0)
-        val drift = MotionRealism.Level.fromId(config.optInt("realism_level", MotionRealism.Level.OFF.id)).altitudeAmplitudeM
-        val variation = config.optDouble("altitude_variation_m", drift)
+    fun realisticAltitude(config: SpoofConfig, now: Long = System.currentTimeMillis()): Double {
+        val base = config.altitude
+        val drift = MotionRealism.Level.fromId(config.realismLevel).altitudeAmplitudeM
+        val variation = config.altitudeVariationM
         if (variation <= 0.0) return base
         val pos = calculateCurrentPosition(config, now)
         return AltitudeModel.altitude(base, variation, drift, pos.lat, pos.lng, now)
     }
 
-    fun realismSession(config: JSONObject, startTimestamp: Long = config.optLong("start_timestamp", 0L)): MotionRealism.Session =
+    fun realismSession(config: SpoofConfig, startTimestamp: Long = config.startTimestamp): MotionRealism.Session =
         MotionRealism.session(
             startTimestamp,
-            config.optInt("realism_level", MotionRealism.Level.OFF.id),
-            config.optInt("speed_fluctuation_pct", 0)
+            config.realismLevel,
+            config.speedFluctuationPct
         )
 }

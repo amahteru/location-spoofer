@@ -3,10 +3,7 @@ package io.github.amahteru.locationspoofer.data.model
 import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,10 +51,10 @@ class EnvironmentResolverTest {
     }
 
     @Test fun recordsWithoutSignalsProduceEmptyEnvironment() {
-        val (wifi, cell, bluetooth) = EnvironmentResolver.toJson(listOf(point(1, 0.0)), center.lat, center.lng)
-        assertFalse(JSONObject(wifi).getBoolean("isConnected"))
-        assertEquals(0, JSONObject(wifi).getJSONArray("nearbyWifi").length())
-        assertEquals(0, JSONArray(cell).length())
-        assertEquals(0, JSONArray(bluetooth).length())
+        val environment = EnvironmentResolver.resolve(listOf(point(1, 0.0)), center.lat, center.lng)
+        assertFalse(environment.wifi.isConnected)
+        assertTrue(environment.wifi.nearby.isEmpty())
+        assertTrue(environment.cells.isEmpty())
+        assertTrue(environment.bluetooth.isEmpty())
     }
 }

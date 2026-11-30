@@ -23,7 +23,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                 try {
                     XposedHelpers.hookAllMethods(appOpsClass, mName) { chain, _ ->
                         val config = readConfig()
-                        if (config == null || !config.optBoolean("active", false)) {
+                        if (config == null || !config.active) {
                             return@hookAllMethods chain.proceed(chain.args.toTypedArray())
                         }
                         val opArg = chain.args.getOrNull(0)
@@ -57,7 +57,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                 String::class.java
             ) { chain, method ->
                 val config = readConfig()
-                if (config == null || !config.optBoolean("active", false)) {
+                if (config == null || !config.active) {
                     return@hookMethod chain.proceed(chain.args.toTypedArray())
                 }
                 val name = chain.args.getOrNull(1) as? String
@@ -76,7 +76,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                 Int::class.javaPrimitiveType!!
             ) { chain, method ->
                 val config = readConfig()
-                if (config == null || !config.optBoolean("active", false)) {
+                if (config == null || !config.active) {
                     return@hookMethod chain.proceed(chain.args.toTypedArray())
                 }
                 val name = chain.args.getOrNull(1) as? String
@@ -94,7 +94,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                 String::class.java
             ) { chain, method ->
                 val config = readConfig()
-                if (config == null || !config.optBoolean("active", false)) {
+                if (config == null || !config.active) {
                     return@hookMethod chain.proceed(chain.args.toTypedArray())
                 }
                 val name = chain.args.getOrNull(1) as? String
@@ -132,12 +132,12 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                 try {
                     XposedHelpers.hookAllMethods(ctxClazz, mName) { chain, _ ->
                         val config = readConfig()
-                        if (config != null && config.optBoolean("active", false)) {
+                        if (config != null && config.active) {
                             val perm = chain.args.firstOrNull { it is String } as? String
                             val shouldFake = perm != null && (
                                     locationPermissions.contains(perm) ||
                                             (bluetoothPermissions.contains(perm) &&
-                                                    config.optBoolean("mock_bluetooth", false))
+                                                    config.mockBluetooth)
                                     )
                             if (shouldFake) {
                                 return@hookAllMethods 0
@@ -163,8 +163,8 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                             feat == "android.hardware.location.network"
                     if (isBtFeature || isLocationFeature) {
                         val config = readConfig()
-                        if (config != null && config.optBoolean("active", false)) {
-                            if (isLocationFeature || config.optBoolean("mock_bluetooth", false)) {
+                        if (config != null && config.active) {
+                            if (isLocationFeature || config.mockBluetooth) {
                                 return@hookAllMethods true
                             }
                         }

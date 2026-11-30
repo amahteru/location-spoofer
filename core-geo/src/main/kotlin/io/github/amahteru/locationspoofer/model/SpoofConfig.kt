@@ -1,0 +1,111 @@
+package io.github.amahteru.locationspoofer.model
+
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
+import io.github.amahteru.locationspoofer.utils.MotionRealism
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class SpoofConfig(
+    val active: Boolean = false,
+    val lat: Double = 0.0,
+    val lng: Double = 0.0,
+    val address: SpoofAddress = SpoofAddress(),
+    val simMode: String = "STILL",
+    val simBearing: Double = 0.0,
+    val speedMs: Double = 0.0,
+    val startTimestamp: Long = 0L,
+    val isRouteMode: Boolean = false,
+    val routePoints: List<LatLng> = emptyList(),
+    val routeDistanceOffset: Double = 0.0,
+    val stopAtDestination: Boolean = false,
+    val useRealRoute: Boolean = false,
+    val environment: SignalEnvironment = SignalEnvironment(),
+    val mockWifi: Boolean = true,
+    val mockCell: Boolean = true,
+    val mockBluetooth: Boolean = true,
+    val enableJitter: Boolean = true,
+    val altitude: Double = 0.0,
+    val altitudeVariationM: Double = 0.0,
+    val satelliteCount: Int = 20,
+    val realismLevel: Int = MotionRealism.Level.OFF.id,
+    val speedFluctuationPct: Int = 0,
+    val enableStepSimulation: Boolean = true
+)
+
+@Serializable
+data class SpoofAddress(
+    val province: String = "",
+    val city: String = "",
+    val district: String = "",
+    val street: String = "",
+    val streetNum: String = "",
+    val text: String = "",
+    val country: String = "",
+    val poiName: String = ""
+)
+
+@Serializable
+data class SignalEnvironment(
+    val wifi: WifiEnvironment = WifiEnvironment(),
+    val cells: List<CellTower> = emptyList(),
+    val bluetooth: List<BluetoothBeacon> = emptyList()
+)
+
+@Serializable
+data class WifiEnvironment(
+    val isConnected: Boolean = false,
+    val connected: WifiAccessPoint? = null,
+    val nearby: List<WifiAccessPoint> = emptyList()
+)
+
+@Serializable
+data class WifiAccessPoint(
+    val bssid: String,
+    val ssid: String = "",
+    val vendor: String = "",
+    val level: Int = -65,
+    val frequency: Int = 2412,
+    val channel: Int = 0,
+    val capabilities: String = "",
+    val macAddress: String = "",
+    val linkSpeed: Int = 65,
+    val networkId: Int = 1,
+    val wifiStandard: Int = 6
+)
+
+@Serializable
+data class CellTower(
+    val type: String = "LTE",
+    val mcc: Int = 460,
+    val mnc: Int = 0,
+    val tac: Int = 0,
+    val lac: Int = 0,
+    val ci: Int = 0,
+    val cid: Int = 0,
+    val pci: Int = 0,
+    val psc: Int = 0,
+    val nci: Long = 0L,
+    val networkId: Int = 0,
+    val systemId: Int = 0,
+    val basestationId: Int = 0,
+    val dbm: Int = -80,
+    val isRegistered: Boolean = false
+)
+
+@Serializable
+data class BluetoothBeacon(
+    val address: String,
+    val name: String = "",
+    val rssi: Int = -60,
+    val scanRecordHex: String = "",
+    val isConnected: Boolean = false
+)
+
+@Serializable
+data class ConfigEnvelope(
+    val version: Int,
+    val id: String,
+    val publishedAt: Long,
+    val payload: String? = null,
+    val file: String? = null
+)

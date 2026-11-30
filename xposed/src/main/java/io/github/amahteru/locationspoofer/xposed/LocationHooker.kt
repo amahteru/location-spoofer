@@ -1,13 +1,13 @@
 package io.github.amahteru.locationspoofer.xposed
 
 import android.os.ParcelFileDescriptor
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
 import io.github.amahteru.locationspoofer.xposed.hooks.*
 import io.github.amahteru.locationspoofer.xposed.hooks.network.*
 import io.github.amahteru.locationspoofer.xposed.utils.*
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
-import org.json.JSONObject
 import java.io.File
 import java.lang.reflect.Proxy
 import java.text.SimpleDateFormat
@@ -265,7 +265,7 @@ class LocationHooker : XposedModule() {
     internal var hookLastCallTime = 0L
 
     @Volatile
-    internal var lastConfig: JSONObject? = null
+    internal var lastConfig: SpoofConfig? = null
 
     @Volatile
     internal var lastOpenCellConfigLogKey: String? = null
@@ -285,7 +285,7 @@ class LocationHooker : XposedModule() {
                     .bufferedReader(Charsets.UTF_8).use { it.readText() }
             },
             onConfig = { snapshot ->
-                val config = normalizeConfig(snapshot.config)
+                val config = snapshot.config
                 lastConfig = config
                 logOpenCellConfigLoaded(snapshot.source, config)
             },
@@ -301,15 +301,13 @@ class LocationHooker : XposedModule() {
         ).also { it.start() }
     }
 
-    internal fun logOpenCellConfigLoaded(source: String, config: JSONObject) {
-        val cellArray = config.optJSONArray("cell_json")
-        val cellCount = cellArray?.length() ?: 0
-        val btArray = config.optJSONArray("bluetooth_json")
-        val btCount = btArray?.length() ?: 0
-        val active = config.optBoolean("active", false)
-        val mockBt = config.optBoolean("mock_bluetooth", true)
-        val lat = config.optDouble("lat", 0.0)
-        val lng = config.optDouble("lng", 0.0)
+    internal fun logOpenCellConfigLoaded(source: String, config: SpoofConfig) {
+        val cellCount = config.environment.cells.size
+        val btCount = config.environment.bluetooth.size
+        val active = config.active
+        val mockBt = config.mockBluetooth
+        val lat = config.lat
+        val lng = config.lng
         val logKey = "$active|$mockBt|$lat|$lng|$cellCount|$btCount"
         if (logKey != lastOpenCellConfigLogKey) {
             lastOpenCellConfigLogKey = logKey
@@ -318,22 +316,7 @@ class LocationHooker : XposedModule() {
         }
     }
 
-    internal fun normalizeConfig(config: JSONObject): JSONObject {
-        val gcj02Lat = config.optDouble("lat", 0.0)
-        val gcj02Lng = config.optDouble("lng", 0.0)
-
-        val bd09 = gcj02ToBd09(gcj02Lat, gcj02Lng)
-        config.put("bd09_lat", bd09.first)
-        config.put("bd09_lng", bd09.second)
-
-        val wgs84 = gcj02ToWgs84(gcj02Lat, gcj02Lng)
-        config.put("wgs84_lat", wgs84.first)
-        config.put("wgs84_lng", wgs84.second)
-
-        return config
-    }
-
-    internal fun readConfig(): JSONObject? = lastConfig
+    internal fun readConfig(): SpoofConfig? = lastConfig
 
     private fun startConfigWorker() {
         if (!isConfigWorkerStarted) {
@@ -350,21 +333,21 @@ class LocationHooker : XposedModule() {
                                 tickCount = (tickCount + 1) % 25
                                 val newConfig = readConfig()
 
-                                if (newConfig != null && newConfig.optBoolean("active", false)) {
+                                if (newConfig != null && newConfig.active) {
                                     val cl = currentClassLoader
                                     if (cl != null) {
                                         SensorStepHooker.dispatchStepEvents(newConfig, cl)
                                     }
 
                                     if (tickCount == 0) {
-                                        cachedProvince = newConfig.optString("province", "")
-                                        cachedCity = newConfig.optString("city", "")
-                                        cachedDistrict = newConfig.optString("district", "")
-                                        cachedStreet = newConfig.optString("street", "")
-                                        cachedStreetNum = newConfig.optString("streetNum", "")
-                                        cachedAddress = newConfig.optString("address", "")
-                                        cachedCountry = newConfig.optString("country", "")
-                                        cachedPoiName = newConfig.optString("poiName", "")
+                                        cachedProvince = newConfig.address.province
+                                        cachedCity = newConfig.address.city
+                                        cachedDistrict = newConfig.address.district
+                                        cachedStreet = newConfig.address.street
+                                        cachedStreetNum = newConfig.address.streetNum
+                                        cachedAddress = newConfig.address.text
+                                        cachedCountry = newConfig.address.country
+                                        cachedPoiName = newConfig.address.poiName
 
                                         val timeNow = System.currentTimeMillis()
                                         val elapsedNanos = android.os.SystemClock.elapsedRealtimeNanos()
@@ -515,12 +498,12 @@ class LocationHooker : XposedModule() {
                                                             timeNow
                                                         )
                                                         try {
-                                                            XposedHelpers.callMethod(mockAMapLoc, "setSatellites", newConfig.optInt("satellite_count", 20))
+                                                            XposedHelpers.callMethod(mockAMapLoc, "setSatellites", newConfig.satelliteCount)
                                                             XposedHelpers.callMethod(mockAMapLoc, "setGpsAccuracyStatus", 1)
                                                             XposedHelpers.callMethod(mockAMapLoc, "setLocationType", 1)
                                                         } catch (_: Throwable) {}
                                                         try {
-                                                            val extras = android.os.Bundle().also { putSatelliteExtras(it, newConfig.optInt("satellite_count", 20)) }
+                                                            val extras = android.os.Bundle().also { putSatelliteExtras(it, newConfig.satelliteCount) }
                                                             XposedHelpers.callMethod(mockAMapLoc, "setExtras", extras)
                                                         } catch (_: Throwable) {}
                                                         try {
@@ -581,7 +564,7 @@ class LocationHooker : XposedModule() {
                                                         XposedHelpers.callMethod(mockBDLoc, "setSpeed", pushSpeed * 3.6f)
                                                         XposedHelpers.callMethod(mockBDLoc, "setDirection", pushBearing)
                                                         XposedHelpers.callMethod(mockBDLoc, "setLocType", 61)
-                                                        XposedHelpers.callMethod(mockBDLoc, "setSatelliteNumber", newConfig.optInt("satellite_count", 20))
+                                                        XposedHelpers.callMethod(mockBDLoc, "setSatelliteNumber", newConfig.satelliteCount)
                                                         XposedHelpers.callMethod(mockBDLoc, "setGpsCheckStatus", 1)
                                                         try { XposedHelpers.callMethod(mockBDLoc, "setMockGps", 0) } catch (_: Throwable) {}
                                                         try { XposedHelpers.callMethod(mockBDLoc, "setTime", SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())) } catch (_: Throwable) {}

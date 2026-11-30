@@ -54,13 +54,13 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
             loc.lat,
             loc.lng
         )
-        val (wifiJson, cellJson, bluetoothJson) = EnvironmentResolver.toJson(records, loc.lat, loc.lng)
+        val environment = EnvironmentResolver.resolve(records, loc.lat, loc.lng)
         val now = System.currentTimeMillis()
         locationRepository.startSpoofing(
             context, loc.lat, loc.lng,
             "STILL", 0f, now,
             emptyList(), false,
-            wifiJson, cellJson, bluetoothJson,
+            environment,
             settingsRepository.mockWifi && EnvironmentResolver.hasWifi(records),
             settingsRepository.mockCell && EnvironmentResolver.hasCell(records),
             settingsRepository.mockBluetooth && EnvironmentResolver.hasBluetooth(records),

@@ -20,9 +20,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONObject
 
 data class LatestBuild(
     val sha: String,
@@ -47,6 +49,33 @@ data class UpdateUiState(
     val downloadStatus: Int = DownloadManager.STATUS_PENDING
 )
 
+@Serializable
+private data class WorkflowRunsResponse(
+    @SerialName("workflow_runs") val workflowRuns: List<WorkflowRun> = emptyList()
+)
+
+@Serializable
+private data class WorkflowRun(
+    val id: Long,
+    @SerialName("head_sha") val headSha: String,
+    @SerialName("html_url") val htmlUrl: String = "",
+    @SerialName("created_at") val createdAt: String = ""
+)
+
+@Serializable
+private data class CompareResponse(val status: String = "unknown")
+
+@Serializable
+private data class ArtifactsResponse(val artifacts: List<WorkflowArtifact> = emptyList())
+
+@Serializable
+private data class WorkflowArtifact(
+    val id: Long = -1L,
+    val name: String = "",
+    val expired: Boolean = false,
+    @SerialName("archive_download_url") val archiveDownloadUrl: String = ""
+)
+
 class UpdateViewModel(
     application: Application,
     private val settingsRepository: SettingsRepository
@@ -60,6 +89,7 @@ class UpdateViewModel(
     private val updateManager = UpdateManager(context)
     private val okHttpClient = OkHttpClient()
     private val noRedirectClient = okHttpClient.newBuilder().followRedirects(false).build()
+    private val apiJson = Json { ignoreUnknownKeys = true }
 
     val githubToken: String get() = settingsRepository.githubToken
 
@@ -82,39 +112,34 @@ class UpdateViewModel(
     private fun loadLatestBuild(): LatestBuild {
         val runs = getJson("$API/actions/workflows/$WORKFLOW/runs?branch=main&event=push&status=success&per_page=1")
             ?: throw Exception("Failed to fetch builds")
-        val run = runs.optJSONArray("workflow_runs")?.optJSONObject(0)
+        val run = apiJson.decodeFromString<WorkflowRunsResponse>(runs).workflowRuns.firstOrNull()
             ?: throw Exception("No successful build")
-        val headSha = run.getString("head_sha")
+        val headSha = run.headSha
 
         val compareStatus = if (headSha == BuildConfig.COMMIT_SHA) {
             "identical"
         } else {
             getJson("$API/compare/${BuildConfig.COMMIT_SHA}...$headSha?per_page=1")
-                ?.optString("status", "unknown") ?: "unknown"
+                ?.let { apiJson.decodeFromString<CompareResponse>(it).status } ?: "unknown"
         }
 
         return LatestBuild(
             sha = headSha,
-            runId = run.getLong("id"),
-            runUrl = run.optString("html_url"),
-            createdAt = run.optString("created_at"),
+            runId = run.id,
+            runUrl = run.htmlUrl,
+            createdAt = run.createdAt,
             compareStatus = compareStatus
         )
     }
 
-    private fun findArtifact(runId: Long): JSONObject? {
-        val artifacts = getJson("$API/actions/runs/$runId/artifacts")?.optJSONArray("artifacts") ?: return null
-        for (i in 0 until artifacts.length()) {
-            val artifact = artifacts.getJSONObject(i)
-            val name = artifact.optString("name")
-            if (!artifact.optBoolean("expired") && name.endsWith(".apk") && !name.contains("unsigned")) {
-                return artifact
-            }
+    private fun findArtifact(runId: Long): WorkflowArtifact? {
+        val body = getJson("$API/actions/runs/$runId/artifacts") ?: return null
+        return apiJson.decodeFromString<ArtifactsResponse>(body).artifacts.firstOrNull {
+            !it.expired && it.name.endsWith(".apk") && !it.name.contains("unsigned")
         }
-        return null
     }
 
-    private fun getJson(url: String): JSONObject? {
+    private fun getJson(url: String): String? {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/vnd.github+json")
@@ -122,7 +147,7 @@ class UpdateViewModel(
         okHttpClient.newCall(request).execute().use { response ->
             if (response.code == 404) return null
             if (!response.isSuccessful) throw Exception("GitHub API ${response.code}")
-            return JSONObject(response.body.string())
+            return response.body.string()
         }
     }
 
@@ -147,12 +172,12 @@ class UpdateViewModel(
         mutableUiState.update { it.copy(isResolvingDownload = true) }
         viewModelScope.launch(Dispatchers.IO) {
             val artifact = runCatching { findArtifact(build.runId) }.getOrNull()
-            val browserUrl = artifact?.optLong("id", -1L)?.takeIf { it > 0L }
+            val browserUrl = artifact?.id?.takeIf { it > 0L }
                 ?.let { "${build.runUrl.trimEnd('/')}/artifacts/$it" }
                 ?: build.runUrl
             val downloadUrl = if (token.isNotBlank()) {
                 artifact?.let {
-                    runCatching { resolveArtifactUrl(it.optString("archive_download_url"), token) }.getOrNull()
+                    runCatching { resolveArtifactUrl(it.archiveDownloadUrl, token) }.getOrNull()
                 }
             } else {
                 null
@@ -160,7 +185,7 @@ class UpdateViewModel(
             withContext(Dispatchers.Main) {
                 mutableUiState.update { it.copy(isResolvingDownload = false) }
                 if (artifact != null && downloadUrl != null) {
-                    startDownload(downloadUrl, artifact.optString("name"))
+                    startDownload(downloadUrl, artifact.name)
                 } else {
                     if (token.isNotBlank()) {
                         AppSnackbar.show(context.getString(R.string.github_token_download_failed), long = true)

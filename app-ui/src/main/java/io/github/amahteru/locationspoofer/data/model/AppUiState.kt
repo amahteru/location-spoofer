@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.data.model
 
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.LocationRecord
+import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 
@@ -88,9 +89,7 @@ data class AppState(
     val scannedWifiCount: Int = 0,
     val scannedCellCount: Int = 0,
     val scannedBluetoothCount: Int = 0,
-    val collectedWifiJson: String = "{}",
-    val collectedCellJson: String = "[]",
-    val collectedBluetoothJson: String = "[]",
+    val collectedEnvironment: SignalEnvironment = SignalEnvironment(),
     val mockWifi: Boolean = true,
     val mockCell: Boolean = true,
     val mockBluetooth: Boolean = true,

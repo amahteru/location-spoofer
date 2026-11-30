@@ -40,7 +40,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                     val bdLoc = chain.thisObject
                     if (bdLoc != null) {
                         val config = readConfig()
-                    if (config != null && config.optBoolean("active", false)) {
+                    if (config != null && config.active) {
                         val existingCoorType = try {
                             XposedHelpers.callMethod(bdLoc, "getCoorType") as? String
                         } catch (_: Throwable) { null }
@@ -100,7 +100,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(baiduClazz, "getCoorType") { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     val currentCoor = result as? String
                     if (currentCoor.isNullOrEmpty() || currentCoor == "null") {
                         result = "bd09ll"
@@ -114,7 +114,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
         XposedHelpers.hookAllMethods(baiduClazz, "getLocType") { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 val originalLocationType = result as? Int ?: 61
                 if (originalLocationType == 161 || originalLocationType == 601) {
                     result = originalLocationType
@@ -129,7 +129,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(baiduClazz, "getRadius") { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = getJitteredAccuracy()
                 }
                 return@hookAllMethods result
@@ -140,41 +140,41 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookAllMethods(baiduClazz, "getSpeed") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     val motion = RouteEngine.calculateCurrentPosition(config)
                     motion.speed * 3.6f
                 } else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(baiduClazz, "hasSpeed") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(baiduClazz, "getDirection") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     val motion = RouteEngine.calculateCurrentPosition(config)
                     motion.bearing
                 } else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(baiduClazz, "getGpsCheckStatus") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) 1 else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) 1 else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(baiduClazz, "getGpsAccuracyStatus") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) 1 else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) 1 else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(baiduClazz, "hasAddr") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(baiduClazz, "hasAddress") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(baiduClazz, "getTime") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
                 } else chain.proceed(chain.args.toTypedArray())
             }
@@ -185,7 +185,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(baiduClazz, "getMockGps") { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = 0
                 }
                 return@hookAllMethods result
@@ -197,8 +197,8 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(baiduClazz, "getSatelliteNumber") { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
-                    result = config.optInt("satellite_count", 20)
+                if (config != null && config.active) {
+                    result = config.satelliteCount
                 }
                 return@hookAllMethods result
             }
@@ -230,7 +230,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                             try {
                                 XposedHelpers.hookAllMethods(listenerClazz, "onReceiveLocation") { innerChain, innerMethod ->
                                     val config = readConfig() ?: return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
-                                    if (!config.optBoolean("active", false) || innerChain.args.isEmpty()) return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
+                                    if (!config.active || innerChain.args.isEmpty()) return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
                                     val bdLoc = innerChain.args[0] ?: return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
                                     spoofBdLocation(bdLoc)
                                     return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
@@ -268,7 +268,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
             ) { chain, method ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     val existingCoorType = if (result != null) {
                         try { XposedHelpers.callMethod(result, "getCoorType") as? String } catch (_: Throwable) { null }
                     } else null
@@ -313,7 +313,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                 val obj = chain.thisObject
                 if (obj != null) {
                     val config = readConfig()
-                    if (config != null && config.optBoolean("active", false)) {
+                    if (config != null && config.active) {
                         val motion = getCurrentSpoofedMotion("BD-09")
                         if (motion != null) {
                             XposedBridge.logOpenCellIdEvery(
@@ -338,7 +338,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookAllMethods(baiduMapClass, "setMyLocationData") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false) && chain.args.isNotEmpty()) {
+                if (config != null && config.active && chain.args.isNotEmpty()) {
                     val data = chain.args[0]
                     if (data != null) {
                         val motion = getCurrentSpoofedMotion("BD-09")
@@ -388,7 +388,7 @@ internal fun LocationHooker.spoofBdLocation(bdLoc: Any) {
     try { XposedHelpers.callMethod(bdLoc, "setRadius", getJitteredAccuracy()) } catch (_: Throwable) {}
     try { XposedHelpers.callMethod(bdLoc, "setSpeed", motion.speed * 3.6f) } catch (_: Throwable) {}
     try { XposedHelpers.callMethod(bdLoc, "setDirection", motion.bearing) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", config.optInt("satellite_count", 20)) } catch (_: Throwable) {}
+    try { XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", config.satelliteCount) } catch (_: Throwable) {}
     try { XposedHelpers.callMethod(bdLoc, "setGpsCheckStatus", 1) } catch (_: Throwable) {}
     try { XposedHelpers.callMethod(bdLoc, "setMockGps", 0) } catch (_: Throwable) {}
     try { XposedHelpers.callMethod(bdLoc, "setTime", SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())) } catch (_: Throwable) {}

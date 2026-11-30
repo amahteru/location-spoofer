@@ -32,9 +32,6 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
-        freeCompilerArgs.addAll(
-            "-opt-in=kotlinx.serialization.InternalSerializationApi"
-        )
     }
 }
 

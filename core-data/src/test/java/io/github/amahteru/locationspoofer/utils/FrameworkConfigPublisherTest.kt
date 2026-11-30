@@ -1,6 +1,9 @@
 package io.github.amahteru.locationspoofer.utils
 
-import org.json.JSONObject
+import io.github.amahteru.locationspoofer.model.ConfigEnvelope
+import io.github.amahteru.locationspoofer.model.SpoofAddress
+import io.github.amahteru.locationspoofer.model.SpoofConfig
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -38,28 +41,31 @@ class FrameworkConfigPublisherTest {
         override fun deleteFile(name: String) { files.remove(name) }
     }
 
+    private fun envelope(text: String?) = Json.decodeFromString<ConfigEnvelope>(text!!)
+    private fun config(active: Boolean) = Json.encodeToString(SpoofConfig(active = active, lat = 30.0))
+
     @Test fun inlineConfigAndStopArePublishedAsCompleteSnapshots() {
         val store = Store()
         val publisher = FrameworkConfigPublisher()
-        publisher.publish("{\"active\":true,\"lat\":30}", store)
-        val first = JSONObject(store.snapshot!!)
-        assertEquals(FrameworkConfigChannel.VERSION, first.getInt("version"))
-        assertTrue(JSONObject(first.getString("payload")).getBoolean("active"))
-        publisher.publish("{\"active\":false,\"lat\":30}", store)
-        val stopped = JSONObject(store.snapshot!!)
-        assertFalse(JSONObject(stopped.getString("payload")).getBoolean("active"))
-        assertNotEquals(first.getString("id"), stopped.getString("id"))
+        publisher.publish(config(true), store)
+        val first = envelope(store.snapshot)
+        assertEquals(FrameworkConfigChannel.VERSION, first.version)
+        assertTrue(Json.decodeFromString<SpoofConfig>(first.payload!!).active)
+        publisher.publish(config(false), store)
+        val stopped = envelope(store.snapshot)
+        assertFalse(Json.decodeFromString<SpoofConfig>(stopped.payload!!).active)
+        assertNotEquals(first.id, stopped.id)
         assertTrue(store.files.isEmpty())
     }
 
     @Test fun utf8PayloadUsesFileBeforePublishingItsPointer() {
-        val payload = JSONObject().put("name", "中".repeat(50_000)).toString()
+        val payload = Json.encodeToString(SpoofConfig(address = SpoofAddress(text = "中".repeat(50_000))))
         assertTrue(payload.length < FrameworkConfigChannel.INLINE_LIMIT_BYTES)
         val store = Store()
         FrameworkConfigPublisher().publish(payload, store)
-        val envelope = JSONObject(store.snapshot!!)
-        val file = envelope.getString("file")
-        assertFalse(envelope.has("payload"))
+        val envelope = envelope(store.snapshot)
+        val file = envelope.file!!
+        assertNull(envelope.payload)
         assertEquals(payload, store.files.getValue(file).toString(Charsets.UTF_8))
         assertEquals(listOf("file", "commit", "head"), store.events)
     }
@@ -67,9 +73,9 @@ class FrameworkConfigPublisherTest {
     @Test fun headCopiesTheCommittedSnapshotAfterTheCommit() {
         val store = Store()
         val publisher = FrameworkConfigPublisher()
-        publisher.publish("{\"active\":true}", store)
+        publisher.publish(config(true), store)
         assertEquals(store.snapshot, store.head)
-        publisher.publish("{\"active\":false}", store)
+        publisher.publish(config(false), store)
         assertEquals(store.snapshot, store.head)
         assertEquals(listOf("commit", "head", "commit", "head"), store.events)
     }
@@ -77,16 +83,16 @@ class FrameworkConfigPublisherTest {
     @Test fun headIsNotWrittenWhenTheCommitIsRejected() {
         val store = Store()
         val publisher = FrameworkConfigPublisher()
-        publisher.publish("{\"active\":true}", store)
+        publisher.publish(config(true), store)
         val previousHead = store.head
         store.accept = false
-        assertThrows(IllegalStateException::class.java) { publisher.publish("{\"active\":false}", store) }
+        assertThrows(IllegalStateException::class.java) { publisher.publish(config(false), store) }
         assertEquals(previousHead, store.head)
     }
 
     @Test fun failedHeadWriteDoesNotFailPublication() {
         val store = Store().apply { failHead = true }
-        FrameworkConfigPublisher().publish("{\"active\":true}", store)
+        FrameworkConfigPublisher().publish(config(true), store)
         assertNotNull(store.snapshot)
         assertNull(store.head)
     }
@@ -98,7 +104,7 @@ class FrameworkConfigPublisherTest {
     @Test fun failedPublicationPreservesPreviousSnapshotAndFile() {
         val store = Store()
         val publisher = FrameworkConfigPublisher()
-        val payload = JSONObject().put("route", "x".repeat(140_000)).toString()
+        val payload = Json.encodeToString(SpoofConfig(simMode = "x".repeat(140_000)))
         publisher.publish(payload, store)
         val previous = store.snapshot
         val previousFiles = store.files.keys.toSet()
@@ -107,7 +113,7 @@ class FrameworkConfigPublisherTest {
         assertEquals(previous, store.snapshot)
         assertTrue(store.files.keys.containsAll(previousFiles))
         store.accept = true
-        publisher.publish("{\"active\":false}", store)
+        publisher.publish(config(false), store)
         assertTrue(store.files.isEmpty())
     }
 
@@ -128,7 +134,7 @@ class FrameworkConfigPublisherTest {
         val publisher = FrameworkConfigPublisher()
         publisher.publish("x".repeat(140_000), store)
         assertEquals(2, store.files.size)
-        publisher.publish("{\"active\":false}", store)
+        publisher.publish(config(false), store)
         assertEquals(setOf("user-export.json"), store.files.keys)
     }
 }

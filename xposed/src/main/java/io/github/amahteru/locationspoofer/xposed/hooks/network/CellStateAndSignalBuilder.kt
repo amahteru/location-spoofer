@@ -1,27 +1,28 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import io.github.amahteru.locationspoofer.model.CellTower
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
-import org.json.JSONObject
 import java.util.*
 import kotlin.math.log
 
 internal fun LocationHooker.buildFakeServiceState(
     classLoader: ClassLoader,
-    cellArray: org.json.JSONArray?
+    cellArray: List<CellTower>?
 ): Any? {
     XposedBridge.logOpenCellIdEvery(
-        "buildFakeServiceState:called:${cellArray?.length() ?: 0}",
-        "buildFakeServiceState called cellJsonCount=${cellArray?.length() ?: 0}"
+        "buildFakeServiceState:called:${cellArray?.size ?: 0}",
+        "buildFakeServiceState called cellJsonCount=${cellArray?.size ?: 0}"
     )
     return try {
         val clazz = XposedHelpers.findClass("android.telephony.ServiceState", classLoader)
         val state = XposedHelpers.newInstance(clazz)
-        val cell = registeredCellJson(cellArray)
+        val cell = registeredCell(cellArray)
         val operator = if (cell != null) {
-            val mcc = positiveJsonInt(cell, "mcc", default = 460)
-            val mnc = positiveJsonInt(cell, "mnc", "net", default = 0)
+            val mcc = firstPositive(cell.mcc, default = 460)
+            val mnc = firstPositive(cell.mnc, default = 0)
             String.format(Locale.US, "%d%02d", mcc, mnc)
         } else {
             "46000"
@@ -99,9 +100,9 @@ internal fun LocationHooker.buildFakeServiceState(
 
 internal fun LocationHooker.buildFakeSignalStrength(
     classLoader: ClassLoader,
-    config: org.json.JSONObject?
+    config: SpoofConfig?
 ): Any? {
-    val cellCount = config?.optJSONArray("cell_json")?.length() ?: 0
+    val cellCount = config?.environment?.cells?.size ?: 0
     XposedBridge.logOpenCellIdEvery(
         "buildFakeSignalStrength:called:$cellCount",
         "buildFakeSignalStrength called cellJsonCount=$cellCount"
@@ -109,7 +110,7 @@ internal fun LocationHooker.buildFakeSignalStrength(
     return try {
         val clazz = XposedHelpers.findClass("android.telephony.SignalStrength", classLoader)
         val signalStrength = XposedHelpers.newInstance(clazz)
-        val dbm = signalDbm(registeredCell(config) ?: org.json.JSONObject(), 0)
+        val dbm = registeredCell(config)?.let { signalDbm(it, 0) } ?: -70
         val lteSignalClass =
             XposedHelpers.findClass("android.telephony.CellSignalStrengthLte", classLoader)
         val lteSignal = XposedHelpers.newInstance(lteSignalClass)

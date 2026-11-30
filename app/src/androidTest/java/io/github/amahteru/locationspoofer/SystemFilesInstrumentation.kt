@@ -3,11 +3,13 @@ package io.github.amahteru.locationspoofer
 import android.app.Instrumentation
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
+import io.github.amahteru.locationspoofer.model.ConfigEnvelope
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
 
 class SystemFilesInstrumentation : Instrumentation() {
     private var environmentRefresh = false
@@ -43,16 +45,16 @@ class SystemFilesInstrumentation : Instrumentation() {
             val text = service.getRemotePreferences(FrameworkConfigChannel.GROUP)
                 .getString(FrameworkConfigChannel.SNAPSHOT_KEY, null)
                 ?: error("No framework configuration; start a simulation first")
-            val envelope = JSONObject(text)
-            check(envelope.getInt("version") == FrameworkConfigChannel.VERSION)
-            val file = envelope.optString("file")
-            val payload = if (file.isEmpty()) envelope.getString("payload") else {
+            val envelope = Json.decodeFromString<ConfigEnvelope>(text)
+            check(envelope.version == FrameworkConfigChannel.VERSION)
+            val file = envelope.file
+            val payload = if (file == null) checkNotNull(envelope.payload) else {
                 check(FrameworkConfigChannel.isConfigFile(file))
                 ParcelFileDescriptor.AutoCloseInputStream(service.openRemoteFile(file))
                     .bufferedReader(Charsets.UTF_8).use { it.readText() }
             }
-            check(JSONObject(payload).has("active"))
-            output.putString("transport", if (file.isEmpty()) "remote-preferences" else "remote-file")
+            Json.decodeFromString<SpoofConfig>(payload)
+            output.putString("transport", if (file == null) "remote-preferences" else "remote-file")
             output.putString("result", "PASS")
             finish(-1, output)
         } catch (error: Throwable) {

@@ -24,7 +24,7 @@ internal fun LocationHooker.hookCellEnvironment(
             )
             return chain.proceed(chain.args.toTypedArray())
         }
-        if (!config.optBoolean("active", false)) {
+        if (!config.active) {
             XposedBridge.logOpenCellIdEvery(
                 "$methodName:inactive",
                 "$methodName skipped: active=false",
@@ -32,13 +32,13 @@ internal fun LocationHooker.hookCellEnvironment(
             )
             return chain.proceed(chain.args.toTypedArray())
         }
-        val mockCellForLog = config.optBoolean("mock_cell", true)
+        val mockCellForLog = config.mockCell
         if (!mockCellForLog) {
             return chain.proceed(chain.args.toTypedArray())
         }
-        val lat = config.optDouble("lat", 0.0)
-        val lng = config.optDouble("lng", 0.0)
-        val cellCountForLog = config.optJSONArray("cell_json")?.length() ?: 0
+        val lat = config.lat
+        val lng = config.lng
+        val cellCountForLog = config.environment.cells.size
         XposedBridge.logOpenCellIdEvery(
             "$methodName:called:$mockCellForLog:$cellCountForLog",
             "$methodName called active=true mockCell=$mockCellForLog cellJsonCount=$cellCountForLog lat=$lat lng=$lng"
@@ -120,7 +120,7 @@ internal fun LocationHooker.hookCellEnvironment(
             )
             return chain.proceed(chain.args.toTypedArray())
         }
-        if (!config.optBoolean("active", false)) {
+        if (!config.active) {
             XposedBridge.logOpenCellIdEvery(
                 "$methodName:inactive",
                 "$methodName skipped: active=false",
@@ -128,21 +128,21 @@ internal fun LocationHooker.hookCellEnvironment(
             )
             return chain.proceed(chain.args.toTypedArray())
         }
-        val mockCell = config.optBoolean("mock_cell", true)
+        val mockCell = config.mockCell
         if (!mockCell) {
             return chain.proceed(chain.args.toTypedArray())
         }
-        val cellArray = config.optJSONArray("cell_json")
+        val cellArray = config.environment.cells
         XposedBridge.logOpenCellIdEvery(
-            "$methodName:called:$mockCell:${cellArray?.length() ?: 0}",
-            "$methodName called mockCell=$mockCell cellJsonCount=${cellArray?.length() ?: 0}"
+            "$methodName:called:$mockCell:${cellArray.size}",
+            "$methodName called mockCell=$mockCell cellJsonCount=${cellArray.size}"
         )
         when (methodName) {
             "getNetworkOperator" -> {
-                val cell = registeredCellJson(cellArray)
+                val cell = registeredCell(cellArray)
                 if (cell != null) {
-                    val mcc = positiveJsonInt(cell, "mcc", default = 460)
-                    val mnc = positiveJsonInt(cell, "mnc", "net", default = 0)
+                    val mcc = firstPositive(cell.mcc, default = 460)
+                    val mnc = firstPositive(cell.mnc, default = 0)
                     val operator = String.format(Locale.US, "%d%02d", mcc, mnc)
                     XposedBridge.logOpenCellIdEvery(
                         "getNetworkOperator:return:$operator",
@@ -153,14 +153,9 @@ internal fun LocationHooker.hookCellEnvironment(
             }
 
             "getNetworkOperatorName" -> {
-                val cell = registeredCellJson(cellArray)
+                val cell = registeredCell(cellArray)
                 if (cell != null) {
-                    val mnc = positiveJsonInt(
-                        cell,
-                        "mnc",
-                        "net",
-                        default = 0
-                    )
+                    val mnc = firstPositive(cell.mnc, default = 0)
                     val result = when (mnc) {
                         0, 2, 7 -> "中国移动"
                         1, 6, 9 -> "中国联通"
@@ -176,9 +171,9 @@ internal fun LocationHooker.hookCellEnvironment(
             }
 
             "getNetworkType", "getDataNetworkType" -> {
-                val registered = registeredCellJson(cellArray)
+                val registered = registeredCell(cellArray)
                 val type = if (registered != null) {
-                    normalizeCellType(registered.optString("type", "LTE"))
+                    normalizeCellType(registered.type)
                 } else "LTE"
                 return when (type) {
                     "NR" -> 20
@@ -243,7 +238,7 @@ internal fun LocationHooker.hookCellEnvironment(
                 )
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }
-            if (!config.optBoolean("active", false)) {
+            if (!config.active) {
                 XposedBridge.logOpenCellIdEvery(
                     "listen:inactive",
                     "TelephonyManager.listen skipped: active=false",
@@ -254,8 +249,8 @@ internal fun LocationHooker.hookCellEnvironment(
             val listener =
                 chain.args[0] ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
             val originalEvents = chain.args[1] as Int
-            val mockCell = config.optBoolean("mock_cell", true)
-            val cellJsonCount = config.optJSONArray("cell_json")?.length() ?: 0
+            val mockCell = config.mockCell
+            val cellJsonCount = config.environment.cells.size
             val needsCellInfo = (originalEvents and 0x400) != 0
             val needsCellLocation = (originalEvents and 0x10) != 0
             val needsServiceState = (originalEvents and 0x1) != 0
@@ -321,7 +316,7 @@ internal fun LocationHooker.hookCellEnvironment(
             }
             if ((originalEvents and 0x1) != 0) {
                 try {
-                    buildFakeServiceState(classLoader, config.optJSONArray("cell_json"))
+                    buildFakeServiceState(classLoader, config.environment.cells)
                         ?.let {
                             XposedHelpers.callMethod(
                                 listener,
@@ -389,7 +384,7 @@ internal fun LocationHooker.hookCellEnvironment(
                 )
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
-            if (!config.optBoolean("active", false)) {
+            if (!config.active) {
                 XposedBridge.logOpenCellIdEvery(
                     "requestCellInfoUpdate:inactive",
                     "requestCellInfoUpdate skipped: active=false",
@@ -406,7 +401,7 @@ internal fun LocationHooker.hookCellEnvironment(
                 "requestCellInfoUpdate called callback=${callback.javaClass.name} args=${chain.args.size}"
             )
 
-            val mockCell = config.optBoolean("mock_cell", true)
+            val mockCell = config.mockCell
 
             val fakeCells = if (mockCell) {
                 buildFakeCellInfoList(classLoader, config)
@@ -443,7 +438,7 @@ internal fun LocationHooker.hookCellEnvironment(
                 )
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
-            if (!config.optBoolean("active", false)) {
+            if (!config.active) {
                 XposedBridge.logOpenCellIdEvery(
                     "registerTelephonyCallback:inactive",
                     "registerTelephonyCallback skipped: active=false",
@@ -489,10 +484,7 @@ internal fun LocationHooker.hookCellEnvironment(
                     val freshConfig = readConfig() ?: return@hookAllMethods innerChain.proceed(
                         innerChain.args.toTypedArray()
                     )
-                    if (!freshConfig.optBoolean(
-                            "active",
-                            false
-                        )
+                    if (!freshConfig.active
                     ) return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
                     val fakeCells = buildFakeCellInfoList(classLoader, freshConfig
                     )
@@ -523,14 +515,11 @@ internal fun LocationHooker.hookCellEnvironment(
                     val freshConfig = readConfig() ?: return@hookAllMethods innerChain.proceed(
                         innerChain.args.toTypedArray()
                     )
-                    if (!freshConfig.optBoolean(
-                            "active",
-                            false
-                        )
+                    if (!freshConfig.active
                     ) return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
                     val fakeState = buildFakeServiceState(
                         classLoader,
-                        freshConfig.optJSONArray("cell_json")
+                        freshConfig.environment.cells
                     )
                     val newArgs = innerChain.args.toTypedArray().clone()
                     if (fakeState != null && newArgs.isNotEmpty()) {
@@ -559,10 +548,7 @@ internal fun LocationHooker.hookCellEnvironment(
                     val freshConfig = readConfig() ?: return@hookAllMethods innerChain.proceed(
                         innerChain.args.toTypedArray()
                     )
-                    if (!freshConfig.optBoolean(
-                            "active",
-                            false
-                        )
+                    if (!freshConfig.active
                     ) return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
                     val fakeSignal = buildFakeSignalStrength(classLoader, freshConfig)
                     val newArgs = innerChain.args.toTypedArray().clone()

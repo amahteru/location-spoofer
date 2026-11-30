@@ -52,11 +52,11 @@ internal fun LocationHooker.hookConnectivityLayer(
         ) { chain, method ->
             val result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig() ?: return@hookMethod result
-            if (!config.optBoolean("active", false)) return@hookMethod result
-            if (config.optBoolean("mock_wifi", true)) {
-                val wifiObj = config.optJSONObject("wifi_json")
-                val isConnected = wifiObj?.optBoolean("isConnected", false) ?: false
-                val hasWifiData = isConnected && wifiObj.optJSONObject("connectedWifi") != null
+            if (!config.active) return@hookMethod result
+            if (config.mockWifi) {
+                val wifiObj = config.environment.wifi
+                val isConnected = wifiObj.isConnected
+                val hasWifiData = isConnected && wifiObj.connected != null
                 if (hasWifiData) {
                     val currentInfo = result
                     if (currentInfo != null) {
@@ -111,11 +111,11 @@ internal fun LocationHooker.hookConnectivityLayer(
         ) { chain, method ->
             val result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig() ?: return@hookMethod result
-            if (!config.optBoolean("active", false)) return@hookMethod result
-            if (config.optBoolean("mock_wifi", true)) {
-                val wifiObj = config.optJSONObject("wifi_json")
-                val isConnected = wifiObj?.optBoolean("isConnected", false) ?: false
-                val hasWifiData = isConnected && wifiObj.optJSONObject("connectedWifi") != null
+            if (!config.active) return@hookMethod result
+            if (config.mockWifi) {
+                val wifiObj = config.environment.wifi
+                val isConnected = wifiObj.isConnected
+                val hasWifiData = isConnected && wifiObj.connected != null
                 if (hasWifiData) {
                     val currentInfo = result
                     if (currentInfo != null) {
@@ -169,30 +169,30 @@ internal fun LocationHooker.hookConnectivityLayer(
         ) { chain, method ->
             val result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig() ?: return@hookMethod result
-            if (!config.optBoolean("active", false)) return@hookMethod result
-            if (!config.optBoolean("mock_wifi", true)) return@hookMethod result
+            if (!config.active) return@hookMethod result
+            if (!config.mockWifi) return@hookMethod result
 
             val nc = result ?: return@hookMethod result
             try {
-                val wifiObj = config.optJSONObject("wifi_json")
-                val isConnected = wifiObj?.optBoolean("isConnected", false) ?: false
+                val wifiObj = config.environment.wifi
+                val isConnected = wifiObj.isConnected
                 val firstWifi =
-                    if (isConnected) wifiObj.optJSONObject("connectedWifi") else null
+                    if (isConnected) wifiObj.connected else null
                 if (firstWifi != null) {
                     val currentInfo = try {
                         XposedHelpers.getObjectField(nc, "mTransportInfo")
                     } catch (e: Throwable) {
                         null
                     }
-                    val ssidVal = firstWifi.optString("ssid", "")
+                    val ssidVal = firstWifi.ssid
                     val finalSsid =
                         if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
                     val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
-                    val bssidVal = firstWifi.optString("bssid", "02:00:00:00:00:00")
-                    val freqVal = firstWifi.optInt("frequency", 2412)
-                    val macAddressVal = firstWifi.optString("macAddress", bssidVal)
-                    val linkSpeedVal = firstWifi.optInt("linkSpeed", 65)
-                    val standardVal = firstWifi.optInt("wifiStandard", 6)
+                    val bssidVal = firstWifi.bssid
+                    val freqVal = firstWifi.frequency
+                    val macAddressVal = firstWifi.macAddress
+                    val linkSpeedVal = firstWifi.linkSpeed
+                    val standardVal = firstWifi.wifiStandard
 
                     if (currentInfo != null && currentInfo.javaClass.name.contains("WifiInfo")) {
                         try {
@@ -459,7 +459,7 @@ internal fun LocationHooker.hookConnectivityLayer(
         ) { chain, method ->
             val result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig() ?: return@hookMethod result
-            if (!config.optBoolean("active", false)) return@hookMethod result
+            if (!config.active) return@hookMethod result
             val enumResult = result as? Enumeration<*> ?: return@hookMethod result
             val filtered = Collections.list(enumResult).filter { iface ->
                 val name = try {

@@ -129,9 +129,7 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
                 startTime = SpoofingState.startTimestamp,
                 routePoints = emptyList(),
                 isRouteMode = false,
-                wifiJson = updatedState.collectedWifiJson,
-                cellJson = updatedState.collectedCellJson,
-                bluetoothJson = updatedState.collectedBluetoothJson,
+                environment = updatedState.collectedEnvironment,
                 mockWifi = updatedState.simulatedWifi,
                 mockCell = updatedState.simulatedCell,
                 mockBluetooth = updatedState.simulatedBluetooth,
@@ -291,9 +289,7 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
             now,
             pointsToRun,
             isLoop,
-            mutableUiState.value.collectedWifiJson,
-            mutableUiState.value.collectedCellJson,
-            mutableUiState.value.collectedBluetoothJson,
+            mutableUiState.value.collectedEnvironment,
             mutableUiState.value.simulatedWifi,
             mutableUiState.value.simulatedCell,
             mutableUiState.value.simulatedBluetooth,
@@ -573,9 +569,7 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double) {
             applyEnvironment(environmentRecordsAt(lat, lng), lat, lng)
             val state = mutableUiState.value
             locationRepository.updateEnvironment(
-                state.collectedWifiJson,
-                state.collectedCellJson,
-                state.collectedBluetoothJson,
+                state.collectedEnvironment,
                 state.simulatedWifi,
                 state.simulatedCell,
                 state.simulatedBluetooth

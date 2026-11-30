@@ -19,7 +19,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                     val amapLoc = chain.thisObject
                     if (amapLoc != null) {
                         val config = readConfig()
-                        if (config != null && config.optBoolean("active", false)) {
+                        if (config != null && config.active) {
                             val motion = getCurrentSpoofedMotion("GCJ-02")
                             if (motion != null) {
                                 try { XposedHelpers.callMethod(amapLoc, "setLatitude", motion.lat) } catch (_: Throwable) {}
@@ -28,7 +28,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                                 try { XposedHelpers.setDoubleField(amapLoc, "mLongitude", motion.lng) } catch (_: Throwable) {}
                                 try { XposedHelpers.callMethod(amapLoc, "setLocationType", 1) } catch (_: Throwable) {}
                                 try { XposedHelpers.callMethod(amapLoc, "setGpsAccuracyStatus", 1) } catch (_: Throwable) {}
-                                try { XposedHelpers.callMethod(amapLoc, "setSatellites", config.optInt("satellite_count", 20)) } catch (_: Throwable) {}
+                                try { XposedHelpers.callMethod(amapLoc, "setSatellites", config.satelliteCount) } catch (_: Throwable) {}
                                 val accuracy = getJitteredAccuracy()
                                 try { XposedHelpers.callMethod(amapLoc, "setAccuracy", accuracy) } catch (_: Throwable) {}
                             }
@@ -62,7 +62,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                 var result = chain.proceed(chain.args.toTypedArray())
                 if (currentPackageName.substringBefore(":") == "io.github.amahteru.locationspoofer") return@hookAllMethods result
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = getJitteredAccuracy()
                 }
                 return@hookAllMethods result
@@ -91,8 +91,8 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(amapLocClazz, "getSatellites") { chain, _ ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
-                    result = config.optInt("satellite_count", 20)
+                if (config != null && config.active) {
+                    result = config.satelliteCount
                 }
                 return@hookAllMethods result
             }
@@ -100,7 +100,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(amapLocClazz, "getGpsAccuracyStatus") { chain, _ ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = 1
                 }
                 return@hookAllMethods result
@@ -109,7 +109,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(amapLocClazz, "getLocationType") { chain, _ ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = 1
                 }
                 return@hookAllMethods result
@@ -118,7 +118,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(amapLocClazz, "getAltitude") { chain, _ ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = RouteEngine.realisticAltitude(config)
                 }
                 return@hookAllMethods result
@@ -127,7 +127,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(amapLocClazz, "getTime") { chain, _ ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = System.currentTimeMillis()
                 }
                 return@hookAllMethods result
@@ -136,7 +136,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(amapLocClazz, "getErrorCode") { chain, _ ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = 0
                 }
                 return@hookAllMethods result
@@ -145,7 +145,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(amapLocClazz, "isMock") { chain, _ ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = false
                 }
                 return@hookAllMethods result
@@ -154,7 +154,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(amapLocClazz, "isFixLastLocation") { chain, _ ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     result = false
                 }
                 return@hookAllMethods result
@@ -162,7 +162,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
 
             XposedHelpers.hookAllMethods(amapLocClazz, "getMockData") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     return@hookAllMethods null
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -189,7 +189,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                             try {
                                 XposedHelpers.hookAllMethods(listenerClazz, "onLocationChanged") { innerChain, _ ->
                                     val config = readConfig() ?: return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
-                                    if (!config.optBoolean("active", false) || innerChain.args.isEmpty()) return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
+                                    if (!config.active || innerChain.args.isEmpty()) return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
                                     val amapLoc = innerChain.args[0] ?: return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
                                     val motion = getCurrentSpoofedMotion("GCJ-02") ?: return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
                                     try { XposedHelpers.callMethod(amapLoc, "setLatitude", motion.lat) } catch (_: Throwable) {}
@@ -201,7 +201,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                                     try { XposedHelpers.callMethod(amapLoc, "setBearing", motion.bearing) } catch (_: Throwable) {}
                                     try { XposedHelpers.callMethod(amapLoc, "setAltitude", RouteEngine.realisticAltitude(config)) } catch (_: Throwable) {}
                                     try { XposedHelpers.callMethod(amapLoc, "setTime", System.currentTimeMillis()) } catch (_: Throwable) {}
-                                    try { XposedHelpers.callMethod(amapLoc, "setSatellites", config.optInt("satellite_count", 20)) } catch (_: Throwable) {}
+                                    try { XposedHelpers.callMethod(amapLoc, "setSatellites", config.satelliteCount) } catch (_: Throwable) {}
                                     try { XposedHelpers.callMethod(amapLoc, "setGpsAccuracyStatus", 1) } catch (_: Throwable) {}
                                     try { XposedHelpers.callMethod(amapLoc, "setLocationType", 1) } catch (_: Throwable) {}
                                     return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
@@ -227,7 +227,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(clientClazz, "getLastKnownLocation") { chain, _ ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     val motion = getCurrentSpoofedMotion("GCJ-02")
                     if (motion != null) {
                         val amapLoc = result ?: try {
@@ -241,7 +241,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                             try { XposedHelpers.setDoubleField(amapLoc, "mLongitude", motion.lng) } catch (_: Throwable) {}
                             try { XposedHelpers.callMethod(amapLoc, "setLocationType", 1) } catch (_: Throwable) {}
                             try { XposedHelpers.callMethod(amapLoc, "setGpsAccuracyStatus", 1) } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(amapLoc, "setSatellites", config.optInt("satellite_count", 20)) } catch (_: Throwable) {}
+                            try { XposedHelpers.callMethod(amapLoc, "setSatellites", config.satelliteCount) } catch (_: Throwable) {}
                             val accuracy = getJitteredAccuracy()
                             try { XposedHelpers.callMethod(amapLoc, "setAccuracy", accuracy) } catch (_: Throwable) {}
                             return@hookAllMethods amapLoc
@@ -254,7 +254,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(clientClazz, "setMockEnable") { chain, _ ->
                 val config = readConfig()
                 val args = chain.args.toTypedArray()
-                if (config != null && config.optBoolean("active", false) && args.isNotEmpty()) {
+                if (config != null && config.active && args.isNotEmpty()) {
                     args[0] = true
                 }
                 return@hookAllMethods chain.proceed(args)
@@ -269,19 +269,19 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookAllMethods(reportClazz, "isWifiAble") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(reportClazz, "isInstalledHighDangerMockApp") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) false else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) false else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(reportClazz, "getGPSSatellites") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) config.optInt("satellite_count", 20) else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) config.satelliteCount else chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(reportClazz, "getGPSStatus") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) 0 else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) 0 else chain.proceed(chain.args.toTypedArray())
             }
         } catch (_: Throwable) {}
     }

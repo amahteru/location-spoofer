@@ -1,5 +1,3 @@
-@file:OptIn(kotlinx.serialization.InternalSerializationApi::class)
-
 package io.github.amahteru.locationspoofer.data.db
 
 import androidx.room.*
@@ -270,6 +268,7 @@ data class ExportedApiKeys(
 
 @Serializable
 data class LocationSpooferDataPackage(
+    val formatVersion: Int = DataPackageCodec.FORMAT_VERSION,
     val exportTimestamp: Long = System.currentTimeMillis(),
     val locations: List<CompleteLocation> = emptyList(),
     val collectionRoutes: List<CompleteCollectionRoute> = emptyList(),

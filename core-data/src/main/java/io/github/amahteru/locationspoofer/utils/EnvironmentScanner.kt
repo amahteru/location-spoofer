@@ -16,9 +16,11 @@ import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.SystemClock
 import android.telephony.*
+import io.github.amahteru.locationspoofer.model.BluetoothBeacon
+import io.github.amahteru.locationspoofer.model.CellTower
+import io.github.amahteru.locationspoofer.model.WifiAccessPoint
+import io.github.amahteru.locationspoofer.model.WifiEnvironment
 import kotlinx.coroutines.*
-import org.json.JSONArray
-import org.json.JSONObject
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 
@@ -84,24 +86,19 @@ class EnvironmentScanner(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun scanWifi(): String = withContext(Dispatchers.IO) {
+    suspend fun scanWifi(): WifiEnvironment = withContext(Dispatchers.IO) {
         val wifiManager =
             context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
         val connectivityManager =
             context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val resultObj = JSONObject()
         try {
             val connectionInfo = connectedWifiInfo(connectivityManager)
             val isWifiConnected = connectionInfo != null
 
-            resultObj.put("isConnected", isWifiConnected)
-
             val connectedBssid = connectionInfo?.bssid
             val results = freshScanResults(wifiManager)
 
-            if (connectionInfo != null && connectedBssid != null && connectedBssid != "02:00:00:00:00:00") {
-                val connObj = JSONObject()
-                connObj.put("bssid", connectedBssid)
+            val connected = if (connectionInfo != null && connectedBssid != null && connectedBssid != "02:00:00:00:00:00") {
                 val rawSsid = connectionInfo.ssid
                 var cleanSsid =
                     if (rawSsid != null && rawSsid.startsWith("\"") && rawSsid.endsWith("\"")) {
@@ -118,57 +115,51 @@ class EnvironmentScanner(private val context: Context) {
                     }
                 }
 
-                connObj.put("ssid", if (cleanSsid == "<unknown ssid>") "" else cleanSsid)
-                connObj.put("vendor", MacVendorHelper.getVendor(connectedBssid))
-                connObj.put("level", connectionInfo.rssi)
-                connObj.put("frequency", connectionInfo.frequency)
-                connObj.put("channel", MacVendorHelper.frequencyToChannel(connectionInfo.frequency))
-                connObj.put("capabilities", match?.capabilities ?: "[WPA2-PSK-CCMP][ESS]")
-                connObj.put("macAddress", "02:00:00:00:00:00")
-                connObj.put("linkSpeed", connectionInfo.linkSpeed)
-                connObj.put("networkId", connectionInfo.networkId)
-                connObj.put("wifiStandard", connectionInfo.wifiStandard)
-                resultObj.put("connectedWifi", connObj)
-            } else {
-                resultObj.put("connectedWifi", JSONObject.NULL)
-            }
+                WifiAccessPoint(
+                    bssid = connectedBssid,
+                    ssid = if (cleanSsid == "<unknown ssid>") "" else cleanSsid,
+                    vendor = MacVendorHelper.getVendor(connectedBssid),
+                    level = connectionInfo.rssi,
+                    frequency = connectionInfo.frequency,
+                    channel = MacVendorHelper.frequencyToChannel(connectionInfo.frequency),
+                    capabilities = match?.capabilities ?: "[WPA2-PSK-CCMP][ESS]",
+                    macAddress = "02:00:00:00:00:00",
+                    linkSpeed = connectionInfo.linkSpeed,
+                    networkId = connectionInfo.networkId,
+                    wifiStandard = connectionInfo.wifiStandard
+                )
+            } else null
 
-            val nearbyArray = JSONArray()
             val seenBssids = mutableSetOf<String>()
             if (isWifiConnected && connectedBssid != null) {
                 seenBssids.add(connectedBssid)
             }
-            results.forEach { scanResult ->
+            val nearby = results.mapNotNull { scanResult ->
                 val bssid = scanResult.BSSID
-                if (bssid != null && !seenBssids.contains(bssid)) {
-                    seenBssids.add(bssid)
-                    val obj = JSONObject()
-                    obj.put("bssid", bssid)
-                    obj.put("ssid", scanResult.ssidText())
-                    obj.put("vendor", MacVendorHelper.getVendor(bssid))
-                    obj.put("level", scanResult.level)
-                    obj.put("capabilities", scanResult.capabilities ?: "")
-                    obj.put("frequency", scanResult.frequency)
-                    obj.put("channel", MacVendorHelper.frequencyToChannel(scanResult.frequency))
-                    nearbyArray.put(obj)
-                }
+                if (bssid == null || !seenBssids.add(bssid)) return@mapNotNull null
+                WifiAccessPoint(
+                    bssid = bssid,
+                    ssid = scanResult.ssidText(),
+                    vendor = MacVendorHelper.getVendor(bssid),
+                    level = scanResult.level,
+                    capabilities = scanResult.capabilities ?: "",
+                    frequency = scanResult.frequency,
+                    channel = MacVendorHelper.frequencyToChannel(scanResult.frequency)
+                )
             }
-            resultObj.put("nearbyWifi", nearbyArray)
+            WifiEnvironment(isConnected = isWifiConnected, connected = connected, nearby = nearby)
         } catch (e: Exception) {
             e.printStackTrace()
-            resultObj.put("isConnected", false)
-            resultObj.put("connectedWifi", JSONObject.NULL)
-            resultObj.put("nearbyWifi", JSONArray())
+            WifiEnvironment()
         }
-        resultObj.toString()
     }
 
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
-    suspend fun scanCell(): String = withContext(Dispatchers.IO) {
+    suspend fun scanCell(): List<CellTower> = withContext(Dispatchers.IO) {
         val telephonyManager =
             context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-        val jsonArray = JSONArray()
+        val cells = mutableListOf<CellTower>()
         try {
             val allCellInfo =
                 try {
@@ -201,109 +192,119 @@ class EnvironmentScanner(private val context: Context) {
                     null
                 }
                 if (cellLoc is android.telephony.gsm.GsmCellLocation) {
-                    val obj = JSONObject()
-                    obj.put("isRegistered", true)
-                    obj.put("type", "GSM")
-                    obj.put("lac", cellLoc.lac)
-                    obj.put("cid", cellLoc.cid)
-                    obj.put("psc", cellLoc.psc)
-                    obj.put("dbm", -85)
-                    obj.put("mcc", 460)
-                    obj.put("mnc", 0)
-                    jsonArray.put(obj)
+                    cells += CellTower(
+                        isRegistered = true,
+                        type = "GSM",
+                        lac = cellLoc.lac,
+                        cid = cellLoc.cid,
+                        psc = cellLoc.psc,
+                        dbm = -85,
+                        mcc = 460,
+                        mnc = 0
+                    )
                 } else if (cellLoc is android.telephony.cdma.CdmaCellLocation) {
-                    val obj = JSONObject()
-                    obj.put("isRegistered", true)
-                    obj.put("type", "CDMA")
-                    obj.put("networkId", cellLoc.networkId)
-                    obj.put("systemId", cellLoc.systemId)
-                    obj.put("basestationId", cellLoc.baseStationId)
-                    obj.put("dbm", -85)
-                    jsonArray.put(obj)
+                    cells += CellTower(
+                        isRegistered = true,
+                        type = "CDMA",
+                        networkId = cellLoc.networkId,
+                        systemId = cellLoc.systemId,
+                        basestationId = cellLoc.baseStationId,
+                        dbm = -85
+                    )
                 }
             }
 
             allCellInfo.forEach { cellInfo ->
-                val obj = JSONObject()
-                obj.put("isRegistered", cellInfo.isRegistered)
-
-                when (cellInfo) {
+                val registered = cellInfo.isRegistered
+                cells += when (cellInfo) {
                     is CellInfoLte -> {
-                        obj.put("type", "LTE")
                         val id = cellInfo.cellIdentity
-                        obj.put("mcc", id.mccString?.toIntOrNull() ?: 460)
-                        obj.put("mnc", id.mncString?.toIntOrNull() ?: 0)
-                        obj.put("tac", id.tac)
-                        obj.put("ci", id.ci)
-                        obj.put("pci", id.pci)
-                        val signal = cellInfo.cellSignalStrength
-                        obj.put("dbm", signal.dbm)
+                        CellTower(
+                            isRegistered = registered,
+                            type = "LTE",
+                            mcc = id.mccString?.toIntOrNull() ?: 460,
+                            mnc = id.mncString?.toIntOrNull() ?: 0,
+                            tac = id.tac,
+                            ci = id.ci,
+                            pci = id.pci,
+                            dbm = cellInfo.cellSignalStrength.dbm
+                        )
                     }
 
                     is CellInfoGsm -> {
-                        obj.put("type", "GSM")
                         val id = cellInfo.cellIdentity
-                        obj.put("mcc", id.mccString?.toIntOrNull() ?: 460)
-                        obj.put("mnc", id.mncString?.toIntOrNull() ?: 0)
-                        obj.put("lac", id.lac)
-                        obj.put("cid", id.cid)
-                        val signal = cellInfo.cellSignalStrength
-                        obj.put("dbm", signal.dbm)
+                        CellTower(
+                            isRegistered = registered,
+                            type = "GSM",
+                            mcc = id.mccString?.toIntOrNull() ?: 460,
+                            mnc = id.mncString?.toIntOrNull() ?: 0,
+                            lac = id.lac,
+                            cid = id.cid,
+                            dbm = cellInfo.cellSignalStrength.dbm
+                        )
                     }
 
                     is CellInfoWcdma -> {
-                        obj.put("type", "WCDMA")
                         val id = cellInfo.cellIdentity
-                        obj.put("mcc", id.mccString?.toIntOrNull() ?: 460)
-                        obj.put("mnc", id.mncString?.toIntOrNull() ?: 0)
-                        obj.put("lac", id.lac)
-                        obj.put("cid", id.cid)
-                        obj.put("psc", id.psc)
-                        val signal = cellInfo.cellSignalStrength
-                        obj.put("dbm", signal.dbm)
+                        CellTower(
+                            isRegistered = registered,
+                            type = "WCDMA",
+                            mcc = id.mccString?.toIntOrNull() ?: 460,
+                            mnc = id.mncString?.toIntOrNull() ?: 0,
+                            lac = id.lac,
+                            cid = id.cid,
+                            psc = id.psc,
+                            dbm = cellInfo.cellSignalStrength.dbm
+                        )
                     }
 
                     is CellInfoNr -> {
-                        obj.put("type", "NR")
                         val id = cellInfo.cellIdentity as? android.telephony.CellIdentityNr
-                        obj.put("mcc", id?.mccString?.toIntOrNull() ?: 460)
-                        obj.put("mnc", id?.mncString?.toIntOrNull() ?: 0)
-                        obj.put("tac", id?.tac ?: Int.MAX_VALUE)
-                        obj.put("nci", id?.nci ?: Long.MAX_VALUE)
-                        obj.put("pci", id?.pci ?: Int.MAX_VALUE)
                         val signal =
                             cellInfo.cellSignalStrength as? android.telephony.CellSignalStrengthNr
-                        obj.put("dbm", signal?.dbm ?: 0)
+                        CellTower(
+                            isRegistered = registered,
+                            type = "NR",
+                            mcc = id?.mccString?.toIntOrNull() ?: 460,
+                            mnc = id?.mncString?.toIntOrNull() ?: 0,
+                            tac = id?.tac ?: Int.MAX_VALUE,
+                            nci = id?.nci ?: Long.MAX_VALUE,
+                            pci = id?.pci ?: Int.MAX_VALUE,
+                            dbm = signal?.dbm ?: 0
+                        )
                     }
 
                     is CellInfoCdma -> {
-                        obj.put("type", "CDMA")
                         val id = cellInfo.cellIdentity
-                        obj.put("networkId", id.networkId)
-                        obj.put("systemId", id.systemId)
-                        obj.put("basestationId", id.basestationId)
-                        val signal = cellInfo.cellSignalStrength
-                        obj.put("dbm", signal.dbm)
+                        CellTower(
+                            isRegistered = registered,
+                            type = "CDMA",
+                            networkId = id.networkId,
+                            systemId = id.systemId,
+                            basestationId = id.basestationId,
+                            dbm = cellInfo.cellSignalStrength.dbm
+                        )
                     }
+
+                    else -> CellTower(isRegistered = registered, type = "UNKNOWN")
                 }
-                jsonArray.put(obj)
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        jsonArray.toString()
+        cells
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun scanBluetooth(): String = withContext(Dispatchers.IO) {
+    suspend fun scanBluetooth(): List<BluetoothBeacon> = withContext(Dispatchers.IO) {
         val bluetoothManager =
             context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
         val adapter = bluetoothManager?.adapter
         val scanner = adapter?.bluetoothLeScanner
 
-        val jsonArray = JSONArray()
+        val beacons = mutableListOf<BluetoothBeacon>()
         if (scanner == null || !adapter.isEnabled) {
-            return@withContext jsonArray.toString()
+            return@withContext beacons
         }
 
         try {
@@ -337,17 +338,12 @@ class EnvironmentScanner(private val context: Context) {
 
                     val deduped = resultsList.distinctBy { it.device.address }
                     deduped.forEach { res ->
-                        val obj = JSONObject()
-                        obj.put("address", res.device.address)
-                        obj.put("name", res.device.name ?: "")
-                        obj.put("rssi", res.rssi)
-
-                        val recordBytes = res.scanRecord?.bytes
-                        if (recordBytes != null) {
-                            val hexString = recordBytes.joinToString("") { "%02X".format(it) }
-                            obj.put("scanRecordHex", hexString)
-                        }
-                        jsonArray.put(obj)
+                        beacons += BluetoothBeacon(
+                            address = res.device.address,
+                            name = res.device.name ?: "",
+                            rssi = res.rssi,
+                            scanRecordHex = res.scanRecord?.bytes?.joinToString("") { "%02X".format(it) } ?: ""
+                        )
                     }
                     if (cont.isActive) {
                         cont.resume(Unit)
@@ -365,7 +361,7 @@ class EnvironmentScanner(private val context: Context) {
             e.printStackTrace()
         }
 
-        jsonArray.toString()
+        beacons
     }
 
     private fun android.net.wifi.ScanResult.ssidText(): String =

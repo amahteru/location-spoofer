@@ -35,7 +35,7 @@ internal fun LocationHooker.hookAddressFields(clazz: Class<*>, classLoader: Clas
                 if (method.returnType != String::class.java) return@hookAllMethods result
 
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
+                if (config != null && config.active) {
                     val fakeValue = when (method.name) {
                         "getCity" -> cachedCity
                         "getProvince" -> cachedProvince
@@ -89,7 +89,7 @@ internal fun LocationHooker.hookGoogleFusedLocation(classLoader: ClassLoader) {
                     try {
                         XposedHelpers.hookAllMethods(callbackClazz, "onLocationResult") { lChain, _ ->
                             val config = readConfig()
-                            if (config != null && config.optBoolean("active", false) &&
+                            if (config != null && config.active &&
                                 currentPackageName.substringBefore(":") != "io.github.amahteru.locationspoofer"
                             ) {
                                 val resultArg = lChain.args.getOrNull(0)

@@ -62,9 +62,9 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                             ) { innerChain, innerMethod ->
                                 val statusObj = innerChain.args[0]
                                 val config = readConfig()
-                                if (config != null && config.optBoolean("active", false)) {
-                                    val count = config.optInt("satellite_count", 20)
-                                    val enableJitter = config.optBoolean("enable_jitter", true)
+                                if (config != null && config.active) {
+                                    val count = config.satelliteCount
+                                    val enableJitter = config.enableJitter
                                     val spoofedStatus = GnssFastMockEngine.getOrCreateSpoofedGnssStatus(
                                         classLoader = clazz.classLoader ?: classLoader,
                                         targetCount = count,
@@ -96,7 +96,7 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                 try {
                     XposedHelpers.hookAllMethods(clazz, methodName) { innerChain, _ ->
                         val config = readConfig()
-                        if (config != null && config.optBoolean("active", false)) {
+                        if (config != null && config.active) {
                             return@hookAllMethods null
                         }
                         return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
@@ -153,8 +153,8 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
             ) { chain, method ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
-                    val count = config.optInt("satellite_count", 20)
+                if (config != null && config.active) {
+                    val count = config.satelliteCount
                     val statusObj = result ?: chain.args.firstOrNull()
                     if (statusObj != null) {
                         try {
@@ -175,8 +175,8 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                 "getSatellites"
             ) { chain, method ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false)) {
-                    val count = config.optInt("satellite_count", 20)
+                if (config != null && config.active) {
+                    val count = config.satelliteCount
                     return@hookMethod GnssFastMockEngine.getOrCreateSpoofedGpsSatellites(classLoader, count)
                 }
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
@@ -195,6 +195,6 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
 
 internal fun LocationHooker.createSpoofedGpsSatellites(classLoader: ClassLoader): Iterable<Any> {
     val config = readConfig()
-    val count = config?.optInt("satellite_count", 20) ?: 20
+    val count = config?.satelliteCount ?: 20
     return GnssFastMockEngine.getOrCreateSpoofedGpsSatellites(classLoader, count)
 }

@@ -1,33 +1,34 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import io.github.amahteru.locationspoofer.model.CellTower
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
-import org.json.JSONObject
 import java.util.*
 
 internal fun LocationHooker.buildFakeCellInfoList(
-    classLoader: ClassLoader, config: org.json.JSONObject?
+    classLoader: ClassLoader, config: SpoofConfig?
 ): ArrayList<Any> {
     val result = ArrayList<Any>()
 
-    val cellArray = config?.optJSONArray("cell_json")
+    val cellArray = config?.environment?.cells
     XposedBridge.logOpenCellIdEvery(
-        "buildFakeCellInfoList:called:${cellArray?.length() ?: 0}",
-        "buildFakeCellInfoList called cellJsonCount=${cellArray?.length() ?: 0}"
+        "buildFakeCellInfoList:called:${cellArray?.size ?: 0}",
+        "buildFakeCellInfoList called cellJsonCount=${cellArray?.size ?: 0}"
     )
-    if (cellArray != null && cellArray.length() > 0) {
+    if (!cellArray.isNullOrEmpty()) {
         var gsmCount = 0
         var wcdmaCount = 0
         var lteCount = 0
         var nrCount = 0
         var firstSummary: String? = null
-        for (i in 0 until cellArray.length()) {
+        for (i in 0 until cellArray.size) {
             try {
-                val obj = cellArray.getJSONObject(i)
+                val obj = cellArray[i]
                 val type =
-                    normalizeCellType(obj.optString("type", "LTE"))
-                val isRegistered = obj.optBoolean("isRegistered", i == 0)
+                    normalizeCellType(obj.type)
+                val isRegistered = obj.isRegistered
                 when (type) {
                     "GSM" -> gsmCount++
                     "WCDMA", "UMTS" -> wcdmaCount++
@@ -35,16 +36,11 @@ internal fun LocationHooker.buildFakeCellInfoList(
                     else -> lteCount++
                 }
 
-                val mcc = positiveJsonInt(obj, "mcc", default = 460)
-                val mnc = positiveJsonInt(obj, "mnc", "net", default = 0)
+                val mcc = firstPositive(obj.mcc, default = 460)
+                val mnc = firstPositive(obj.mnc, default = 0)
                 val tacOrLac = cellAreaCode(obj, 10000)
                 val ciOrCid = cellIdentityCode(obj, 100000)
-                val pci = positiveJsonInt(
-                    obj,
-                    "pci",
-                    "psc",
-                    default = (ciOrCid % 504).coerceIn(0, 503)
-                )
+                val pci = firstPositive(obj.pci, obj.psc, default = (ciOrCid % 504).coerceIn(0, 503))
                 val dbm = signalDbm(obj, i)
                 if (firstSummary == null) {
                     firstSummary =
@@ -321,56 +317,27 @@ internal fun LocationHooker.normalizeCellType(rawType: String): String {
     }
 }
 
-internal fun LocationHooker.cellAreaCode(cell: org.json.JSONObject, default: Int): Int =
-    positiveJsonInt(cell, "tac", "lac", "area", default = default)
+internal fun LocationHooker.cellAreaCode(cell: CellTower, default: Int): Int =
+    firstPositive(cell.tac, cell.lac, default = default)
 
-internal fun LocationHooker.cellIdentityCode(cell: org.json.JSONObject, default: Int): Int =
-    positiveJsonInt(cell, "ci", "cid", "cellid", "cell", "basestationId", default = default)
+internal fun LocationHooker.cellIdentityCode(cell: CellTower, default: Int): Int =
+    firstPositive(cell.ci, cell.cid, cell.basestationId, default = default)
 
-internal fun registeredCellJson(cellArray: org.json.JSONArray?): org.json.JSONObject? {
-    if (cellArray == null || cellArray.length() == 0) return null
-    for (i in 0 until cellArray.length()) {
-        val obj = cellArray.optJSONObject(i) ?: continue
-        if (obj.optBoolean("isRegistered", i == 0)) return obj
-    }
-    return cellArray.optJSONObject(0)
-}
+internal fun registeredCell(cells: List<CellTower>?): CellTower? =
+    cells?.firstOrNull { it.isRegistered } ?: cells?.firstOrNull()
 
-internal fun LocationHooker.registeredCellCodes(config: org.json.JSONObject): Pair<Int, Int>? {
-    val cell = registeredCellJson(config.optJSONArray("cell_json")) ?: return null
+internal fun LocationHooker.registeredCellCodes(config: SpoofConfig): Pair<Int, Int>? {
+    val cell = registeredCell(config.environment.cells) ?: return null
     return cellAreaCode(cell, 10000) to cellIdentityCode(cell, 100000)
 }
 
-internal fun LocationHooker.positiveJsonInt(
-    cell: org.json.JSONObject,
-    vararg keys: String,
-    default: Int
-): Int {
-    for (key in keys) {
-        if (!cell.has(key) || cell.isNull(key)) continue
-        val value = cell.optInt(key, Int.MIN_VALUE)
-        if (value > 0) return value
-        val parsed = cell.optString(key).toIntOrNull()
-        if (parsed != null && parsed > 0) return parsed
-    }
-    return default
-}
+internal fun firstPositive(vararg values: Int, default: Int): Int = values.firstOrNull { it > 0 } ?: default
 
-internal fun LocationHooker.signalDbm(cell: org.json.JSONObject, index: Int): Int {
-    val direct = cell.optInt("dbm", Int.MIN_VALUE)
-    if (direct in -140..-40) return direct
+internal fun LocationHooker.signalDbm(cell: CellTower, index: Int): Int =
+    cell.dbm.takeIf { it in -140..-40 } ?: (-70 - index * 3).coerceAtLeast(-110)
 
-    val average = cell.optInt("averageSignalStrength", Int.MIN_VALUE)
-    if (average in -140..-40) return average
-
-    val signal = cell.optInt("signal", Int.MIN_VALUE)
-    if (signal in -140..-40) return signal
-
-    return (-70 - index * 3).coerceAtLeast(-110)
-}
-
-internal fun LocationHooker.registeredCell(config: org.json.JSONObject?): org.json.JSONObject? =
-    registeredCellJson(config?.optJSONArray("cell_json"))
+internal fun LocationHooker.registeredCell(config: SpoofConfig?): CellTower? =
+    registeredCell(config?.environment?.cells)
 
 internal fun LocationHooker.isTelephonyCallbackListener(
     classLoader: ClassLoader,

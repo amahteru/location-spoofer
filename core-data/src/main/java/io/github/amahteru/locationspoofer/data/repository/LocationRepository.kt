@@ -6,11 +6,12 @@ import io.github.amahteru.locationspoofer.data.db.SavedRouteEntity
 import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.state.SpoofingState
+import io.github.amahteru.locationspoofer.model.SignalEnvironment
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.ConfigManager
 import io.github.amahteru.locationspoofer.utils.RootManager
 import io.github.amahteru.locationspoofer.utils.SettingsManager
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
 
 data class ActiveRoute(
     val points: List<RoutePoint>,
@@ -39,7 +40,7 @@ class LocationRepository(
         val hasRoot = rootManager.checkRootAccess()
 
         val desired = configManager.desiredConfig()
-        val active = desired?.optBoolean("active", false) ?: settingsManager.isSpoofingActive
+        val active = desired?.active ?: settingsManager.isSpoofingActive
         if (active && desired != null) {
             restoreSpoofingState(desired)
             spoofingServiceController.startForeground(context, SpoofingState.latitude, SpoofingState.longitude)
@@ -64,18 +65,16 @@ class LocationRepository(
         return hasRoot
     }
 
-    private fun restoreSpoofingState(config: JSONObject) {
+    private fun restoreSpoofingState(config: SpoofConfig) {
         SpoofingState.isActive = true
-        SpoofingState.latitude = config.optDouble("lat", 0.0)
-        SpoofingState.longitude = config.optDouble("lng", 0.0)
-        SpoofingState.startTimestamp = config.optLong("start_timestamp", 0L)
-        SpoofingState.isRouteMode = config.optBoolean("is_route_mode", false)
-        SpoofingState.routeDistanceOffset = config.optDouble("route_distance_offset", 0.0)
-        SpoofingState.wifiJson = config.optJSONObject("wifi_json")?.toString() ?: "{}"
-        SpoofingState.cellJson = config.optJSONArray("cell_json")?.toString() ?: "[]"
-        SpoofingState.bluetoothJson = config.optJSONArray("bluetooth_json")?.toString() ?: "[]"
-        SpoofingState.realismLevel = config.optInt("realism_level", -1)
-        SpoofingState.speedFluctuationPct = config.optInt("speed_fluctuation_pct", -1)
+        SpoofingState.latitude = config.lat
+        SpoofingState.longitude = config.lng
+        SpoofingState.startTimestamp = config.startTimestamp
+        SpoofingState.isRouteMode = config.isRouteMode
+        SpoofingState.routeDistanceOffset = config.routeDistanceOffset
+        SpoofingState.environment = config.environment
+        SpoofingState.realismLevel = config.realismLevel
+        SpoofingState.speedFluctuationPct = config.speedFluctuationPct
     }
 
     suspend fun startSpoofing(
@@ -87,9 +86,7 @@ class LocationRepository(
         startTime: Long,
         routePoints: List<RoutePoint>,
         isRouteMode: Boolean,
-        wifiJson: String = "{}",
-        cellJson: String = "[]",
-        bluetoothJson: String = "[]",
+        environment: SignalEnvironment = SignalEnvironment(),
         mockWifi: Boolean = true,
         mockCell: Boolean = true,
         mockBluetooth: Boolean = true,
@@ -105,9 +102,7 @@ class LocationRepository(
         SpoofingState.realismLevel = settingsManager.realismLevel
         SpoofingState.speedFluctuationPct = settingsManager.speedFluctuationPct
         SpoofingState.routeDistanceOffset = 0.0
-        SpoofingState.wifiJson = wifiJson
-        SpoofingState.cellJson = cellJson
-        SpoofingState.bluetoothJson = bluetoothJson
+        SpoofingState.environment = environment
         SpoofingState.isRouteMode = isRouteMode
 
         rootManager.clearMockLocationApp()
@@ -123,9 +118,7 @@ class LocationRepository(
             startTime,
             routePoints,
             isRouteMode,
-            SpoofingState.wifiJson,
-            SpoofingState.cellJson,
-            SpoofingState.bluetoothJson,
+            SpoofingState.environment,
             mockWifi,
             mockCell,
             mockBluetooth,
@@ -142,19 +135,17 @@ class LocationRepository(
 
     fun activeRoute(): ActiveRoute? {
         val config = configManager.desiredConfig() ?: return null
-        if (!config.optBoolean("active", false) || !config.optBoolean("is_route_mode", false)) return null
-        val array = config.optJSONArray("route_points") ?: return null
-        val points = (0 until array.length()).mapNotNull { array.optJSONObject(it) }
-            .map { RoutePoint(it.optDouble("lat", 0.0), it.optDouble("lng", 0.0)) }
+        if (!config.active || !config.isRouteMode) return null
+        val points = config.routePoints.map { RoutePoint(it.lat, it.lng) }
         if (points.size < 2) return null
         return ActiveRoute(
             points = points,
-            simMode = config.optString("sim_mode", "WALKING"),
-            speedMs = config.optDouble("speed_m_s", 0.0),
-            startTimestamp = config.optLong("start_timestamp", 0L),
-            distanceOffset = config.optDouble("route_distance_offset", 0.0),
-            stopAtDestination = config.optBoolean("stop_at_destination", false),
-            useRealRoute = config.optBoolean("use_real_route", false)
+            simMode = config.simMode,
+            speedMs = config.speedMs,
+            startTimestamp = config.startTimestamp,
+            distanceOffset = config.routeDistanceOffset,
+            stopAtDestination = config.stopAtDestination,
+            useRealRoute = config.useRealRoute
         )
     }
 
@@ -162,9 +153,7 @@ class LocationRepository(
         SpoofingState.isActive = false
         SpoofingState.latitude = 0.0
         SpoofingState.longitude = 0.0
-        SpoofingState.wifiJson = "{}"
-        SpoofingState.cellJson = "[]"
-        SpoofingState.bluetoothJson = "[]"
+        SpoofingState.environment = SignalEnvironment()
         SpoofingState.isRouteMode = false
         configManager.saveConfig(0.0, 0.0, false)
 
@@ -179,26 +168,24 @@ class LocationRepository(
     fun setFloatingJoystickVisible(context: Context, visible: Boolean) =
         spoofingServiceController.setFloatingJoystickVisible(context, visible)
 
-    suspend fun patchConfig(mutate: (JSONObject) -> Unit): Boolean = configManager.patchConfig(mutate)
+    suspend fun patchConfig(mutate: (SpoofConfig) -> SpoofConfig): Boolean = configManager.patchConfig(mutate)
 
     val configWriteFailures get() = configManager.writeFailures
 
     suspend fun updateEnvironment(
-        wifiJson: String,
-        cellJson: String,
-        bluetoothJson: String,
+        environment: SignalEnvironment,
         mockWifi: Boolean,
         mockCell: Boolean,
         mockBluetooth: Boolean
     ) {
-        SpoofingState.wifiJson = wifiJson
-        SpoofingState.cellJson = cellJson
-        SpoofingState.bluetoothJson = bluetoothJson
+        SpoofingState.environment = environment
         configManager.patchConfig {
-            configManager.putEnvironment(it, wifiJson, cellJson, bluetoothJson)
-            it.put("mock_wifi", mockWifi)
-            it.put("mock_cell", mockCell)
-            it.put("mock_bluetooth", mockBluetooth)
+            it.copy(
+                environment = environment,
+                mockWifi = mockWifi,
+                mockCell = mockCell,
+                mockBluetooth = mockBluetooth
+            )
         }
     }
 
@@ -210,9 +197,7 @@ class LocationRepository(
         startTime: Long,
         routePoints: List<RoutePoint>,
         isRouteMode: Boolean,
-        wifiJson: String = SpoofingState.wifiJson,
-        cellJson: String = SpoofingState.cellJson,
-        bluetoothJson: String = SpoofingState.bluetoothJson,
+        environment: SignalEnvironment = SpoofingState.environment,
         mockWifi: Boolean = true,
         mockCell: Boolean = true,
         mockBluetooth: Boolean = true,
@@ -224,9 +209,7 @@ class LocationRepository(
         SpoofingState.longitude = lng
         SpoofingState.startTimestamp = startTime
         SpoofingState.isRouteMode = isRouteMode
-        SpoofingState.wifiJson = wifiJson
-        SpoofingState.cellJson = cellJson
-        SpoofingState.bluetoothJson = bluetoothJson
+        SpoofingState.environment = environment
         val alt = settingsManager.altitude.toDoubleOrNull() ?: 0.0
         val satCount = settingsManager.satelliteCount.toIntOrNull() ?: 20
         configManager.saveConfig(
@@ -238,9 +221,7 @@ class LocationRepository(
             startTime,
             routePoints,
             isRouteMode,
-            SpoofingState.wifiJson,
-            SpoofingState.cellJson,
-            SpoofingState.bluetoothJson,
+            SpoofingState.environment,
             mockWifi,
             mockCell,
             mockBluetooth,
@@ -252,17 +233,6 @@ class LocationRepository(
         )
     }
 
-    private fun routePointsToJson(points: List<RoutePoint>): String {
-        val arr = JSONArray()
-        points.forEach { p ->
-            arr.put(JSONObject().apply {
-                put("lat", p.lat)
-                put("lng", p.lng)
-            })
-        }
-        return arr.toString()
-    }
-
     fun getSavedRoutes(): kotlinx.coroutines.flow.Flow<List<SavedRouteEntity>> {
         return savedRouteDao.getAllSavedRoutes()
     }
@@ -272,7 +242,7 @@ class LocationRepository(
     }
 
     suspend fun insertSavedRoute(name: String, points: List<RoutePoint>) {
-        val pointsJson = routePointsToJson(points)
+        val pointsJson = Json.encodeToString(points)
         savedRouteDao.insertSavedRoute(
             SavedRouteEntity(
                 name = name,

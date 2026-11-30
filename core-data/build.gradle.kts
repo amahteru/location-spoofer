@@ -28,14 +28,11 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
-        freeCompilerArgs.addAll(
-            "-opt-in=kotlinx.serialization.InternalSerializationApi"
-        )
     }
 }
 
 dependencies {
-    implementation(project(":core-geo"))
+    api(project(":core-geo"))
 
     implementation(libs.xposed.service)
     implementation(libs.koin.android)
@@ -50,5 +47,4 @@ dependencies {
     ksp(libs.room.compiler)
 
     testImplementation(libs.junit)
-    testImplementation(libs.org.json)
 }

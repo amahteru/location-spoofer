@@ -101,7 +101,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
         XposedHelpers.hookAllMethods(clazz, "getSpeed") { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 val motion = RouteEngine.calculateCurrentPosition(config)
                 result = motion.speed
             }
@@ -110,7 +110,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
         XposedHelpers.hookAllMethods(clazz, "getBearing") { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 val motion = RouteEngine.calculateCurrentPosition(config)
                 result = motion.bearing
             }
@@ -119,7 +119,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
         XposedHelpers.hookAllMethods(clazz, "getTime") { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 result = System.currentTimeMillis()
             }
             return@hookAllMethods result
@@ -133,7 +133,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
         XposedHelpers.hookAllMethods(clazz, "getProvider") { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 val originalProvider = result as? String ?: "gps"
                 if (originalProvider == "network" || originalProvider.contains(
                         "wifi",
@@ -154,7 +154,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
         XposedHelpers.hookAllMethods(clazz, "getAccuracy") { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 result = getJitteredAccuracy()
             }
             return@hookAllMethods result
@@ -166,7 +166,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
         XposedHelpers.hookAllMethods(clazz, "isMockGps") { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.optBoolean("active", false)) {
+            if (config != null && config.active) {
                 result = 0
             }
             return@hookAllMethods result
@@ -184,7 +184,7 @@ internal fun LocationHooker.hookTencentListenerClass(listenerClass: Class<*>) {
     try {
         XposedHelpers.hookAllMethods(listenerClass, "onLocationChanged") { chain, method ->
             val config = readConfig()
-            if (config == null || !config.optBoolean("active", false)) return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+            if (config == null || !config.active) return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             val tencentLoc =
                 chain.args.getOrNull(0) ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             val motion = getCurrentSpoofedMotion("GCJ-02") ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())

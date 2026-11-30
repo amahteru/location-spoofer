@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.*
 
@@ -14,7 +15,7 @@ private var cachedMotionSnapshot: MotionSnapshot? = null
 
 internal fun LocationHooker.getCurrentSpoofedMotion(defaultSystem: String = "GCJ-02"): SpoofedMotion? {
     val config = readConfig() ?: return null
-    if (!config.optBoolean("active", false)) return null
+    if (!config.active) return null
 
     val now = System.currentTimeMillis()
     val cached = cachedMotionSnapshot
@@ -71,7 +72,7 @@ internal fun LocationHooker.applySpoofedFix(
     speed: Float,
     bearing: Float,
     accuracy: Float,
-    config: org.json.JSONObject,
+    config: SpoofConfig,
     time: Long = System.currentTimeMillis(),
     elapsedRealtimeNanos: Long = android.os.SystemClock.elapsedRealtimeNanos()
 ) {
@@ -85,15 +86,15 @@ internal fun LocationHooker.applySpoofedFix(
     loc.elapsedRealtimeNanos = elapsedRealtimeNanos
     try {
         val extras = loc.extras ?: android.os.Bundle()
-        putSatelliteExtras(extras, config.optInt("satellite_count", 20))
+        putSatelliteExtras(extras, config.satelliteCount)
         loc.extras = extras
     } catch (_: Throwable) {}
     clearMockFlag(loc)
 }
 
-internal fun LocationHooker.applySpoofedFix(loc: android.location.Location, motion: SpoofedMotion, config: org.json.JSONObject) =
+internal fun LocationHooker.applySpoofedFix(loc: android.location.Location, motion: SpoofedMotion, config: SpoofConfig) =
     applySpoofedFix(loc, motion.lat, motion.lng, motion.speed, motion.bearing, getJitteredAccuracy(), config)
 
-internal fun LocationHooker.buildSpoofedLocation(provider: String?, motion: SpoofedMotion, config: org.json.JSONObject): android.location.Location =
+internal fun LocationHooker.buildSpoofedLocation(provider: String?, motion: SpoofedMotion, config: SpoofConfig): android.location.Location =
     android.location.Location(provider?.takeIf { it.isNotBlank() } ?: android.location.LocationManager.GPS_PROVIDER)
         .also { applySpoofedFix(it, motion, config) }

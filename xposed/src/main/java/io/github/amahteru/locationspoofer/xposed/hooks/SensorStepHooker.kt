@@ -6,10 +6,10 @@ import android.hardware.SensorEventListener
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
-import org.json.JSONObject
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
 import java.util.*
@@ -144,13 +144,13 @@ object SensorStepHooker {
 
             XposedHelpers.hookAllMethods(eventQueueClass, "dispatchSensorEvent") { chain, _ ->
                 val config = (XposedHelpers.module as? LocationHooker)?.readConfig()
-                if (config != null && config.optBoolean("active", false) && config.optBoolean("enable_step_simulation", true)) {
+                if (config != null && config.active && config.enableStepSimulation) {
                     val handle = chain.args.firstOrNull() as? Int
                     val values = chain.args.getOrNull(1) as? FloatArray
 
                     if (handle != null && values != null) {
                         val sensorType = handleToTypeMap[handle]
-                        val speed = config.optDouble("speed_m_s", 0.0)
+                        val speed = config.speedMs
 
                         if (sensorType == Sensor.TYPE_STEP_COUNTER) {
                             val curSteps = calculateCurrentSteps(config)
@@ -215,8 +215,8 @@ object SensorStepHooker {
                     val event = chain.args.firstOrNull() as? SensorEvent
                     if (event != null && event.sensor != null) {
                         val config = (XposedHelpers.module as? LocationHooker)?.readConfig()
-                        if (config != null && config.optBoolean("active", false) && config.optBoolean("enable_step_simulation", true)) {
-                            val speed = config.optDouble("speed_m_s", 0.0)
+                        if (config != null && config.active && config.enableStepSimulation) {
+                            val speed = config.speedMs
                             if (event.sensor.type == Sensor.TYPE_STEP_COUNTER && event.values.isNotEmpty()) {
                                 val curSteps = calculateCurrentSteps(config)
                                 event.values[0] = curSteps.toFloat()
@@ -244,14 +244,14 @@ object SensorStepHooker {
         }
     }
 
-    private fun currentMotionContext(config: JSONObject, speed: Double): Pair<Double, Double> {
+    private fun currentMotionContext(config: SpoofConfig, speed: Double): Pair<Double, Double> {
         val now = System.currentTimeMillis()
         val stepsFloat = calculateCurrentStepsFloat(config, now)
         val motionSpeed = RouteEngine.calculateCurrentPosition(config, now).speed.toDouble().takeIf { it > 0.0 } ?: speed
         return stepsFloat to motionSpeed
     }
 
-    private fun applySyntheticVibration(values: FloatArray, config: JSONObject, speed: Double) {
+    private fun applySyntheticVibration(values: FloatArray, config: SpoofConfig, speed: Double) {
         val (stepsFloat, motionSpeed) = currentMotionContext(config, speed)
         val synthetic = RouteEngine.realismSession(config).accelerometer(stepsFloat, motionSpeed, noiseRng)
         values[0] = synthetic[0]
@@ -259,7 +259,7 @@ object SensorStepHooker {
         values[2] = synthetic[2]
     }
 
-    private fun applySyntheticGyroscope(values: FloatArray, config: JSONObject, speed: Double) {
+    private fun applySyntheticGyroscope(values: FloatArray, config: SpoofConfig, speed: Double) {
         val (stepsFloat, motionSpeed) = currentMotionContext(config, speed)
         val synthetic = RouteEngine.realismSession(config).gyroscope(stepsFloat, motionSpeed, noiseRng)
         values[0] = synthetic[0]
@@ -267,23 +267,23 @@ object SensorStepHooker {
         values[2] = synthetic[2]
     }
 
-    private fun applySyntheticRotationVector(values: FloatArray, config: JSONObject, speed: Double) {
+    private fun applySyntheticRotationVector(values: FloatArray, config: SpoofConfig, speed: Double) {
         val (stepsFloat, motionSpeed) = currentMotionContext(config, speed)
         val synthetic = RouteEngine.realismSession(config).rotationVector(stepsFloat, motionSpeed, noiseRng)
         System.arraycopy(synthetic, 0, values, 0, minOf(values.size, synthetic.size))
     }
 
-    fun calculateCurrentSteps(config: JSONObject, now: Long = System.currentTimeMillis()): Long =
+    fun calculateCurrentSteps(config: SpoofConfig, now: Long = System.currentTimeMillis()): Long =
         calculateCurrentStepsFloat(config, now).toLong()
 
-    private fun calculateCurrentStepsFloat(config: JSONObject, now: Long): Double {
-        val startTime = config.optLong("start_timestamp", now)
+    private fun calculateCurrentStepsFloat(config: SpoofConfig, now: Long): Double {
+        val startTime = config.startTimestamp
         if (lastStepInitTime != startTime) {
             lastStepInitTime = startTime
             stepBase = lastStepsFloat
         }
 
-        val speed = config.optDouble("speed_m_s", 0.0)
+        val speed = config.speedMs
         if (speed <= 0.05) return lastStepsFloat
 
         val elapsedSec = ((now - startTime).coerceAtLeast(0L)) / 1000.0
@@ -320,9 +320,9 @@ object SensorStepHooker {
         }
     }
 
-    fun dispatchStepEvents(config: JSONObject, classLoader: ClassLoader) {
-        if (!config.optBoolean("active", false) || !config.optBoolean("enable_step_simulation", true)) return
-        val speed = config.optDouble("speed_m_s", 0.0)
+    fun dispatchStepEvents(config: SpoofConfig, classLoader: ClassLoader) {
+        if (!config.active || !config.enableStepSimulation) return
+        val speed = config.speedMs
         if (speed <= 0.05) return
 
         val listeners = capturedListeners.toList()

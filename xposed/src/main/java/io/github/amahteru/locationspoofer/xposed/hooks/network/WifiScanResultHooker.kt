@@ -1,9 +1,9 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import io.github.amahteru.locationspoofer.model.WifiAccessPoint
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
-import org.json.JSONObject
 import java.util.*
 import kotlin.math.log
 import java.lang.reflect.Array as ReflectArray
@@ -18,38 +18,25 @@ internal fun LocationHooker.hookWifiEnvironment(
 }
 
 internal fun LocationHooker.hookWifiScanResults(classLoader: ClassLoader) {
-    val realCapabilities = listOf(
-        "[WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]",
-        "[WPA2-PSK-CCMP+TKIP][RSN-PSK-CCMP+TKIP][ESS]",
-        "[WPA2-PSK-CCMP][ESS][WPS]",
-        "[WPA-PSK-TKIP+CCMP][WPA2-PSK-TKIP+CCMP][ESS]",
-        "[RSN-PSK-CCMP][ESS]",
-        "[WPA2-EAP-CCMP][RSN-EAP-CCMP][ESS]",
-        "[ESS]",
-        "[WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS][WPS]",
-        "[WPA2-SAE-CCMP][RSN-SAE-CCMP][ESS]",
-        "[WPA2-PSK+SAE-CCMP][RSN-PSK+SAE-CCMP][ESS]"
-    )
-
     try {
         XposedHelpers.hookMethod(
             "android.net.wifi.WifiManager", classLoader, "getScanResults"
         ) { chain, method ->
             val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (!config.optBoolean("active", false) || !config.optBoolean("mock_wifi", true)) {
+            if (!config.active || !config.mockWifi) {
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }
             val fakeList = ArrayList<Any>()
-            val wifiObj = config.optJSONObject("wifi_json")
+            val wifiObj = config.environment.wifi
             try {
                     val scanResultClass =
                         XposedHelpers.findClass("android.net.wifi.ScanResult", classLoader)
                     val baseTimestamp = android.os.SystemClock.elapsedRealtimeNanos()
 
-                    fun addFakeScanResult(wifi: org.json.JSONObject) {
+                    fun addFakeScanResult(wifi: WifiAccessPoint) {
                         val fakeScanResult = XposedHelpers.newInstance(scanResultClass)
-                        val ssidVal = wifi.optString("ssid", "")
-                        val bssidVal = wifi.optString("bssid", "")
+                        val ssidVal = wifi.ssid
+                        val bssidVal = wifi.bssid
                         val finalSsid = if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") {
                             "WIFI_${bssidVal.takeLast(5).replace(":", "")}"
                         } else {
@@ -57,15 +44,15 @@ internal fun LocationHooker.hookWifiScanResults(classLoader: ClassLoader) {
                         }
                         XposedHelpers.setObjectField(fakeScanResult, "SSID", finalSsid)
                         XposedHelpers.setObjectField(fakeScanResult, "BSSID", bssidVal)
-                        val level = wifi.optInt("level", -65)
+                        val level = wifi.level
                         XposedHelpers.setIntField(fakeScanResult, "level", level)
                         XposedHelpers.setIntField(
                             fakeScanResult, "frequency",
-                            wifi.optInt("frequency", 2412)
+                            wifi.frequency
                         )
                         XposedHelpers.setObjectField(
                             fakeScanResult, "capabilities",
-                            wifi.optString("capabilities", realCapabilities.random())
+                            wifi.capabilities
                         )
                         try {
                             val ieClass = XposedHelpers.findClassIfExists(
@@ -100,40 +87,31 @@ internal fun LocationHooker.hookWifiScanResults(classLoader: ClassLoader) {
                         fakeList.add(fakeScanResult)
                     }
 
-                    if (wifiObj != null) {
-                        val isConnected = wifiObj.optBoolean("isConnected", false)
-                        val connectedWifi =
-                            if (isConnected) wifiObj.optJSONObject("connectedWifi") else null
-                        if (connectedWifi != null) {
-                            addFakeScanResult(connectedWifi)
-                        }
-
-                        val nearbyArray = wifiObj.optJSONArray("nearbyWifi")
-                        if (nearbyArray != null) {
-                            for (i in 0 until nearbyArray.length()) {
-                                val wifi = nearbyArray.getJSONObject(i)
-                                addFakeScanResult(wifi)
-                            }
-                        }
+                    val connectedWifi = if (wifiObj.isConnected) wifiObj.connected else null
+                    if (connectedWifi != null) {
+                        addFakeScanResult(connectedWifi)
                     }
+                    wifiObj.nearby.forEach(::addFakeScanResult)
 
                     if (fakeList.isEmpty()) {
-                        val lat = config.optDouble("lat", 0.0)
-                        val lng = config.optDouble("lng", 0.0)
+                        val lat = config.lat
+                        val lng = config.lng
                         val seed = ((lat * 100000).toLong() xor (lng * 100000).toLong())
                         val random = Random(seed)
                         for (i in 0 until 5) {
-                            val fakeWifi = org.json.JSONObject()
-                            fakeWifi.put("ssid", "WIFI_${random.nextInt(9000) + 1000}")
+                            val ssid = "WIFI_${random.nextInt(9000) + 1000}"
                             val bssid = String.format(
                                 "%02x:%02x:%02x:%02x:%02x:%02x",
                                 random.nextInt(256), random.nextInt(256), random.nextInt(256),
                                 random.nextInt(256), random.nextInt(256), random.nextInt(256)
                             )
-                            fakeWifi.put("bssid", bssid)
-                            fakeWifi.put("level", -40 - random.nextInt(50))
-                            fakeWifi.put("frequency", if (random.nextBoolean()) 2412 else 5180)
-                            fakeWifi.put("capabilities", "[WPA2-PSK-CCMP][ESS]")
+                            val fakeWifi = WifiAccessPoint(
+                                bssid = bssid,
+                                ssid = ssid,
+                                level = -40 - random.nextInt(50),
+                                frequency = if (random.nextBoolean()) 2412 else 5180,
+                                capabilities = "[WPA2-PSK-CCMP][ESS]"
+                            )
                             addFakeScanResult(fakeWifi)
                         }
                     }

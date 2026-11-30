@@ -20,7 +20,7 @@ internal fun MainViewModel.setStepSimulationEnabled(enabled: Boolean) {
     settingsRepository.stepSimulationEnabled = enabled
     mutableUiState.update { it.copy(stepSimulationEnabled = enabled) }
     if (mutableUiState.value.isSpoofingActive) {
-        viewModelScope.launch { locationRepository.patchConfig { } }
+        viewModelScope.launch { locationRepository.patchConfig { it } }
     }
 }
 

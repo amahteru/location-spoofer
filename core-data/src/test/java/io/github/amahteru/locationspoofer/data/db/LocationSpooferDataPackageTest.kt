@@ -1,26 +1,14 @@
 package io.github.amahteru.locationspoofer.data.db
 
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.SerializationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocationSpooferDataPackageTest {
-    private val exportJson = Json {
-        prettyPrint = true
-        encodeDefaults = true
-        ignoreUnknownKeys = true
-    }
-
-    private val importJson = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-        coerceInputValues = true
-        encodeDefaults = true
-    }
-
     @Test
     fun `未勾选密钥时导出的 JSON 不包含任何密钥内容`() {
         val pkg = LocationSpooferDataPackage(
@@ -31,7 +19,7 @@ class LocationSpooferDataPackageTest {
             apiKeys = null
         )
 
-        val text = exportJson.encodeToString(pkg)
+        val text = DataPackageCodec.encode(pkg)
 
         assertTrue(text.contains("\"apiKeys\": null"))
         listOf(
@@ -47,7 +35,7 @@ class LocationSpooferDataPackageTest {
         val pkg = LocationSpooferDataPackage(
             apiKeys = ExportedApiKeys(amapApiKey = "test-amap-key")
         )
-        val text = exportJson.encodeToString(pkg)
+        val text = DataPackageCodec.encode(pkg)
         assertTrue(text.contains("amapApiKey"))
         assertTrue(text.contains("test-amap-key"))
     }
@@ -71,12 +59,37 @@ class LocationSpooferDataPackageTest {
             apiKeys = ExportedApiKeys(baiduApiKey = "bd-key")
         )
 
-        val restored = importJson.decodeFromString<LocationSpooferDataPackage>(
-            exportJson.encodeToString(original)
-        )
+        val restored = DataPackageCodec.decode(DataPackageCodec.encode(original))
 
         assertEquals(original.settings, restored.settings)
         assertEquals(original.apiKeys, restored.apiKeys)
         assertEquals(original.savedLocations, restored.savedLocations)
+    }
+
+    @Test
+    fun `导出文件带格式版本号`() {
+        val text = DataPackageCodec.encode(LocationSpooferDataPackage())
+        assertTrue(text.contains("\"formatVersion\": ${DataPackageCodec.FORMAT_VERSION}"))
+    }
+
+    @Test
+    fun `未带版本号的备份按当前格式读取`() {
+        val restored = DataPackageCodec.decode("""{"savedLocations":[{"name":"家","lat":31.0,"lng":121.0}]}""")
+        assertEquals(listOf(SavedLocation("家", 31.0, 121.0)), restored.savedLocations)
+    }
+
+    @Test
+    fun `更新版本的备份会被拒绝`() {
+        val error = assertThrows(UnsupportedDataPackageVersionException::class.java) {
+            DataPackageCodec.decode("""{"formatVersion":${DataPackageCodec.FORMAT_VERSION + 1}}""")
+        }
+        assertEquals(DataPackageCodec.FORMAT_VERSION + 1, error.version)
+    }
+
+    @Test
+    fun `未知字段按严格模式拒绝`() {
+        assertThrows(SerializationException::class.java) {
+            DataPackageCodec.decode("""{"formatVersion":${DataPackageCodec.FORMAT_VERSION},"unknown":1}""")
+        }
     }
 }

@@ -21,37 +21,37 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                 ) { chain, method ->
                     val config =
                         readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-                    if (!config.optBoolean("active", false) || !config.optBoolean("mock_wifi", true)) {
+                    if (!config.active || !config.mockWifi) {
                         return@hookMethod chain.proceed(chain.args.toTypedArray())
                     }
-                    val wifiObj = config.optJSONObject("wifi_json")
-                    val isConnected = wifiObj?.optBoolean("isConnected", false) ?: false
+                    val wifiObj = config.environment.wifi
+                    val isConnected = wifiObj.isConnected
                     val connectedWifi =
-                        if (isConnected) wifiObj.optJSONObject("connectedWifi") else null
+                        if (isConnected) wifiObj.connected else null
                     if (!isConnected || connectedWifi == null) {
                         return@hookMethod chain.proceed(chain.args.toTypedArray())
                     }
 
                     when (method.name) {
-                        "getBSSID" -> return@hookMethod connectedWifi.optString("bssid", "02:00:00:00:00:00")
+                        "getBSSID" -> return@hookMethod connectedWifi.bssid
 
-                        "getMacAddress" -> return@hookMethod connectedWifi.optString("macAddress", "02:00:00:00:00:00")
+                        "getMacAddress" -> return@hookMethod connectedWifi.macAddress
 
                         "getSSID" -> {
-                            val ssidVal = connectedWifi.optString("ssid", "")
+                            val ssidVal = connectedWifi.ssid
                             val finalSsid =
                                 if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
                             val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
                             return@hookMethod quotedSsid
                         }
 
-                        "getNetworkId" -> return@hookMethod connectedWifi.optInt("networkId", -1)
+                        "getNetworkId" -> return@hookMethod connectedWifi.networkId
 
-                        "getRssi" -> return@hookMethod connectedWifi.optInt("level", -127)
+                        "getRssi" -> return@hookMethod connectedWifi.level
 
-                        "getLinkSpeed" -> return@hookMethod connectedWifi.optInt("linkSpeed", -1)
+                        "getLinkSpeed" -> return@hookMethod connectedWifi.linkSpeed
 
-                        "getFrequency" -> return@hookMethod connectedWifi.optInt("frequency", -1)
+                        "getFrequency" -> return@hookMethod connectedWifi.frequency
 
                         "getIpAddress" -> return@hookMethod 0x6401A8C0
                     }
@@ -69,13 +69,13 @@ internal fun LocationHooker.hookWifiConnectionInfo(
             "android.net.wifi.WifiInfo", classLoader, "getSupplicantState"
         ) { chain, method ->
             val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (!config.optBoolean("active", false) || !config.optBoolean("mock_wifi", true)) {
+            if (!config.active || !config.mockWifi) {
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }
-            val wifiObj = config.optJSONObject("wifi_json")
-            val isConnected = wifiObj?.optBoolean("isConnected", false) ?: false
+            val wifiObj = config.environment.wifi
+            val isConnected = wifiObj.isConnected
             val connectedWifi =
-                if (isConnected) wifiObj.optJSONObject("connectedWifi") else null
+                if (isConnected) wifiObj.connected else null
             if (!isConnected || connectedWifi == null) {
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }
@@ -96,30 +96,30 @@ internal fun LocationHooker.hookWifiConnectionInfo(
             "android.net.wifi.WifiManager", classLoader, "getConnectionInfo"
         ) { chain, method ->
             val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (!config.optBoolean("active", false) || !config.optBoolean("mock_wifi", true)) {
+            if (!config.active || !config.mockWifi) {
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }
-            val wifiObj = config.optJSONObject("wifi_json")
-            val isConnected = wifiObj?.optBoolean("isConnected", false) ?: false
+            val wifiObj = config.environment.wifi
+            val isConnected = wifiObj.isConnected
             val connectedWifi =
-                if (isConnected) wifiObj.optJSONObject("connectedWifi") else null
+                if (isConnected) wifiObj.connected else null
             if (!isConnected || connectedWifi == null) {
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }
 
             val currentResult = chain.proceed(chain.args.toTypedArray())
             try {
-                val ssidVal = connectedWifi.optString("ssid", "")
+                val ssidVal = connectedWifi.ssid
                     val finalSsid =
                         if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
                     val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
-                    val bssidVal = connectedWifi.optString("bssid", "02:00:00:00:00:00")
-                    val freqVal = connectedWifi.optInt("frequency", 2412)
-                    val macAddressVal = connectedWifi.optString("macAddress", bssidVal)
-                    val linkSpeedVal = connectedWifi.optInt("linkSpeed", 65)
-                    val standardVal = connectedWifi.optInt("wifiStandard", 6)
-                    val levelVal = connectedWifi.optInt("level", -65)
-                    val networkIdVal = connectedWifi.optInt("networkId", 1)
+                    val bssidVal = connectedWifi.bssid
+                    val freqVal = connectedWifi.frequency
+                    val macAddressVal = connectedWifi.macAddress
+                    val linkSpeedVal = connectedWifi.linkSpeed
+                    val standardVal = connectedWifi.wifiStandard
+                    val levelVal = connectedWifi.level
+                    val networkIdVal = connectedWifi.networkId
 
                     if (currentResult != null) {
                         try {

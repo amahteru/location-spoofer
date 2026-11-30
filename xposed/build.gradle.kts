@@ -38,5 +38,4 @@ dependencies {
     compileOnly(libs.androidx.annotation)
 
     testImplementation(libs.junit)
-    testImplementation(libs.org.json)
 }

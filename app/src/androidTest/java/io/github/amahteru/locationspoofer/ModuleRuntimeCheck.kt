@@ -2,12 +2,14 @@ package io.github.amahteru.locationspoofer
 
 import android.app.Instrumentation
 import android.os.Bundle
+import io.github.amahteru.locationspoofer.model.ConfigEnvelope
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import io.github.libxposed.service.XposedService
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
 
 private suspend fun moduleService(): XposedService {
     repeat(150) {
@@ -31,9 +33,9 @@ internal fun Instrumentation.verifyModuleRuntime(): Bundle {
         val text = service.getRemotePreferences(FrameworkConfigChannel.GROUP)
             .getString(FrameworkConfigChannel.SNAPSHOT_KEY, null)
         if (text != null) {
-            val envelope = JSONObject(text)
-            val payload = envelope.optString("payload")
-            output.putString("configuration", "published=${envelope.optLong("published_at")},inline=${payload.isNotEmpty()},active=${if (payload.isNotEmpty()) JSONObject(payload).optBoolean("active") else "remote-file"}")
+            val envelope = Json.decodeFromString<ConfigEnvelope>(text)
+            val payload = envelope.payload
+            output.putString("configuration", "published=${envelope.publishedAt},inline=${payload != null},active=${payload?.let { Json.decodeFromString<SpoofConfig>(it).active } ?: "remote-file"}")
         }
         output.putString("result", "PASS")
     } catch (error: Throwable) {

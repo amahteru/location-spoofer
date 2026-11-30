@@ -101,7 +101,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                                 try {
                                     XposedHelpers.hookAllMethods(listenerClazz, "onLocationChanged") { lChain, _ ->
                                         val config = readConfig()
-                                        if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                                        if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                                             val locations = when (val firstArg = lChain.args.firstOrNull()) {
                                                 is android.location.Location -> listOf(firstArg)
                                                 is List<*> -> firstArg.filterIsInstance<android.location.Location>()
@@ -119,7 +119,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                                 try {
                                     XposedHelpers.hookAllMethods(listenerClazz, "accept") { lChain, _ ->
                                         val config = readConfig()
-                                        if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                                        if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                                             val firstArg = lChain.args.firstOrNull()
                                             if (firstArg is android.location.Location) {
                                                 val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOf(firstArg))
@@ -159,7 +159,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 "getCurrentLocation"
             ) { chain, method ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                     val provider = chain.args.getOrNull(0) as? String ?: "gps"
                     val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOfProvider(provider))
                     if (motion != null) {
@@ -208,10 +208,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 if (hostPkg == "io.github.amahteru.locationspoofer") return@hookAllMethods result
 
                 val config = readConfig()
-                if (config == null || !config.optBoolean(
-                        "active",
-                        false
-                    )
+                if (config == null || !config.active
                 ) return@hookAllMethods result
                 val provider = chain.args.getOrNull(0) as? String ?: "gps"
                 val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOfProvider(provider)) ?: return@hookAllMethods result
@@ -230,7 +227,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
             val lmClazz = XposedHelpers.findClass("android.location.LocationManager", classLoader)
             XposedHelpers.hookAllMethods(lmClazz, "isLocationEnabled") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                     return@hookAllMethods true
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -238,7 +235,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
 
             XposedHelpers.hookAllMethods(lmClazz, "isProviderEnabled") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.optBoolean("active", false) && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
                     return@hookAllMethods true
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -248,7 +245,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 XposedHelpers.hookAllMethods(lmClazz, methodName) { chain, _ ->
                     val result = chain.proceed(chain.args.toTypedArray())
                     val config = readConfig()
-                    if (config == null || !config.optBoolean("active", false) || currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer") {
+                    if (config == null || !config.active || currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer") {
                         return@hookAllMethods result
                     }
                     val list = result as? List<*> ?: return@hookAllMethods result

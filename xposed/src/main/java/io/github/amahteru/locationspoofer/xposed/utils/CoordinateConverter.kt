@@ -59,7 +59,7 @@ internal fun LocationHooker.getJitteredLocation(
     baseLat: Double,
     baseLng: Double
 ): Pair<Double, Double> {
-    val enableJitter = lastConfig?.optBoolean("enable_jitter", true) ?: true
+    val enableJitter = lastConfig?.enableJitter ?: true
     if (!enableJitter) return Pair(baseLat, baseLng)
 
     val now = System.currentTimeMillis()

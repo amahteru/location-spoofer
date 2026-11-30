@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.model.*
+import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
@@ -12,7 +13,7 @@ import io.github.amahteru.locationspoofer.utils.PolylineCoverage
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -47,9 +48,7 @@ internal fun MainViewModel.startSpoofing() {
             context, lat, lng,
             "STILL", 0f, now,
             emptyList(), false,
-            updatedState.collectedWifiJson,
-            updatedState.collectedCellJson,
-            updatedState.collectedBluetoothJson,
+            updatedState.collectedEnvironment,
             updatedState.simulatedWifi,
             updatedState.simulatedCell,
             updatedState.simulatedBluetooth,
@@ -144,11 +143,13 @@ private fun MainViewModel.syncMockSettings() {
     if (!mutableUiState.value.isSpoofingActive) return
     val state = mutableUiState.value
     viewModelScope.launch {
-        locationRepository.patchConfig { json ->
-            json.put("mock_wifi", state.simulatedWifi)
-            json.put("mock_cell", state.simulatedCell)
-            json.put("mock_bluetooth", state.simulatedBluetooth)
-            json.put("enable_jitter", state.enableJitter)
+        locationRepository.patchConfig {
+            it.copy(
+                mockWifi = state.simulatedWifi,
+                mockCell = state.simulatedCell,
+                mockBluetooth = state.simulatedBluetooth,
+                enableJitter = state.enableJitter
+            )
         }
     }
 }
@@ -215,17 +216,17 @@ internal fun MainViewModel.toggleContinuousScanning() {
                                 CollectionRouteRecord(
                                     name = context.getString(R.string.collection_route_default_name,
                                         SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())),
-                                    pointsJson = kotlinx.serialization.json.Json.encodeToString(
-                                        ListSerializer(RoutePoint.serializer()),
-                                        state.collectionRoutePoints),
+                                    pointsJson = Json.encodeToString(state.collectionRoutePoints),
                                     halfWidthM = EnvironmentResolver.COVERAGE_RADIUS_M
                                 )
                             )
                         }
-                        val wifiJson = environmentScanner.scanWifi()
-                        val cellJson = environmentScanner.scanCell()
-                        val bluetoothJson = environmentScanner.scanBluetooth()
-                        val id = saveEnvironmentData(lat, lng, wifiJson, cellJson, bluetoothJson, mergeNearby = true, collectionRouteId = routeId)
+                        val environment = SignalEnvironment(
+                            wifi = environmentScanner.scanWifi(),
+                            cells = environmentScanner.scanCell(),
+                            bluetooth = environmentScanner.scanBluetooth()
+                        )
+                        val id = saveEnvironmentData(lat, lng, environment, mergeNearby = true, collectionRouteId = routeId)
                         environmentDao.getCompleteLocationById(id)?.let { saved[id] = it }
                         val counts = EnvironmentResolver.signalCounts(saved.values.toList())
                         mutableUiState.update {

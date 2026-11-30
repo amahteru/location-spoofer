@@ -2,16 +2,19 @@ package io.github.amahteru.locationspoofer.utils
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.IOException
+
+data class WigleNetwork(val ssid: String, val bssid: String, val channel: Int)
 
 class WigleClient {
     private val client = OkHttpClient()
+    private val apiJson = Json { ignoreUnknownKeys = true }
 
-    suspend fun fetchWifiData(lat: Double, lng: Double, token: String): String =
+    suspend fun fetchWifiData(lat: Double, lng: Double, token: String): List<WigleNetwork> =
         withContext(Dispatchers.IO) {
             val latrange1 = lat - 0.002
             val latrange2 = lat + 0.002
@@ -29,23 +32,22 @@ class WigleClient {
 
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("WiGLE ${response.code}")
-                val results = JSONObject(response.body.string()).optJSONArray("results")
-                val wifiList = JSONArray()
-                for (i in 0 until minOf(results?.length() ?: 0, MAX_RESULTS)) {
-                    val item = results!!.getJSONObject(i)
-                    val bssid = item.optString("netid")
-                    val channel = item.optInt("channel")
-                    if (bssid.isEmpty() || channel <= 0) continue
-                    wifiList.put(
-                        JSONObject()
-                            .put("ssid", item.optString("ssid"))
-                            .put("bssid", bssid)
-                            .put("channel", channel)
-                    )
-                }
-                wifiList.toString()
+                apiJson.decodeFromString<WigleResponse>(response.body.string()).results
+                    .take(MAX_RESULTS)
+                    .filter { it.netid.isNotEmpty() && it.channel > 0 }
+                    .map { WigleNetwork(it.ssid.orEmpty(), it.netid, it.channel) }
             }
         }
+
+    @Serializable
+    private data class WigleResponse(val results: List<WigleResult> = emptyList())
+
+    @Serializable
+    private data class WigleResult(
+        val netid: String = "",
+        val ssid: String? = null,
+        val channel: Int = 0
+    )
 
     private companion object {
         const val MAX_RESULTS = 10
