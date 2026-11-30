@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import kotlin.math.roundToInt
 
@@ -16,7 +17,7 @@ fun MapControlGroupItem(
     contentDescription: String,
     onClick: () -> Unit
 ) {
-    IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
+    IconButton(onClick = onClick) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription
@@ -33,19 +34,23 @@ fun BoxScope.MapControlToolbar(
     onFabClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    VerticalFloatingToolbar(
-        expanded = true,
-        colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        floatingActionButton = {
-            FloatingToolbarDefaults.StandardFloatingActionButton(onClick = onFabClick) {
-                Icon(fabIcon, contentDescription = fabContentDescription)
-            }
-        },
-        floatingActionButtonPosition = FloatingToolbarVerticalFabPosition.Bottom,
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(end = AppSpacing.lg, bottom = AppSpacing.lg)
-            .offset { IntOffset(0, (anchorTop - containerBottom).roundToInt()) },
-        content = content
-    )
+            .padding(end = FloatingToolbarDefaults.ScreenOffset, bottom = FloatingToolbarDefaults.ScreenOffset)
+            .offset { IntOffset(0, (anchorTop - containerBottom).roundToInt()) }
+    ) {
+        VerticalFloatingToolbar(
+            expanded = true,
+            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentPadding = PaddingValues(AppSpacing.xs),
+            modifier = Modifier.width(56.dp),
+            content = content
+        )
+        FloatingActionButton(onClick = onFabClick) {
+            Icon(fabIcon, contentDescription = fabContentDescription)
+        }
+    }
 }

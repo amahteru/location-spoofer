@@ -68,7 +68,7 @@ fun CollectedDataMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }, shapes = IconButtonDefaults.shapes()) {
+        IconButton(onClick = { expanded = true }) {
             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

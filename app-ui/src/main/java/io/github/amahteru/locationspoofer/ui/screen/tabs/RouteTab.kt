@@ -162,8 +162,9 @@ fun RouteTab(
             HorizontalFloatingToolbar(
                 expanded = true,
                 colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentPadding = PaddingValues(AppSpacing.xs),
                 modifier = Modifier
-                    .height(FloatingToolbarDefaults.ContainerSize)
+                    .height(56.dp)
                     .animateContentSize()
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -176,11 +177,11 @@ fun RouteTab(
 
                     VerticalDivider(modifier = Modifier.height(24.dp))
 
-                    IconButton(onClick = { viewModel.undoLastRoutePoint() }, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = { viewModel.undoLastRoutePoint() }) {
                         Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = stringResource(R.string.undo))
                     }
 
-                    IconButton(onClick = { viewModel.restartSelectingPoints() }, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = { viewModel.restartSelectingPoints() }) {
                         Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.reselect))
                     }
                 }

@@ -30,7 +30,6 @@ import io.github.amahteru.locationspoofer.viewmodel.*
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ManageDataScreen(
     viewModel: MainViewModel,
@@ -81,8 +80,7 @@ fun ManageDataScreen(
         actions = {
             IconButton(
                 onClick = { manageDataViewModel.loadManageData() },
-                enabled = !manageDataUiState.isLoading,
-                shapes = IconButtonDefaults.shapes()
+                enabled = !manageDataUiState.isLoading
             ) {
                 Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.refresh_data))
             }
@@ -95,7 +93,7 @@ fun ManageDataScreen(
                     .padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
-                LoadingIndicator()
+                CircularProgressIndicator()
             }
         } else if (dataList.isEmpty() && collectionRoutes.isEmpty()) {
             Box(

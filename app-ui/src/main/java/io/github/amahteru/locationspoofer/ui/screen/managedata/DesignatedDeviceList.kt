@@ -53,7 +53,6 @@ fun <T> DesignatedDeviceList(
             )
             TextButton(
                 onClick = onAdd,
-                shapes = ButtonDefaults.shapes(),
                 contentPadding = ButtonDefaults.TextButtonWithIconContentPadding
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
@@ -101,10 +100,10 @@ fun <T> DesignatedDeviceList(
                     },
                     trailing = {
                         Row {
-                            IconButton(onClick = { onEdit(item) }, shapes = IconButtonDefaults.shapes()) {
+                            IconButton(onClick = { onEdit(item) }) {
                                 Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit))
                             }
-                            IconButton(onClick = { onDelete(item) }, shapes = IconButtonDefaults.shapes()) {
+                            IconButton(onClick = { onDelete(item) }) {
                                 Icon(
                                     Icons.Rounded.DeleteOutline,
                                     contentDescription = stringResource(R.string.delete),

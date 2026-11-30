@@ -44,7 +44,7 @@ fun RouteBottomPanel(
             searchBar(Modifier.fillMaxWidth().padding(bottom = AppSpacing.md))
         }
 
-        ElevatedCard(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        ElevatedCard(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
             AnimatedContent(
                 targetState = if (uiState.isFetchingRoute) null else stage,
                 modifier = Modifier.padding(AppSpacing.lg),
@@ -76,7 +76,7 @@ fun RouteBottomPanel(
                                 maxLines = 1,
                                 modifier = Modifier.weight(1f)
                             )
-                            TextButton(onClick = onCancelPlanning, shapes = ButtonDefaults.shapes()) {
+                            TextButton(onClick = onCancelPlanning) {
                                 Text(stringResource(R.string.cancel))
                             }
                         }
@@ -84,7 +84,6 @@ fun RouteBottomPanel(
 
                     RoutePlanStage.IDLE, RoutePlanStage.SELECTING -> {
                         val size = ButtonDefaults.MediumContainerHeight
-                        val iconButtonShapes = mediumIconButtonShapes()
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
@@ -92,7 +91,6 @@ fun RouteBottomPanel(
                         ) {
                             Button(
                                 onClick = onConfirmPoint,
-                                shapes = ButtonDefaults.shapesFor(size),
                                 contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
                                 modifier = Modifier
                                     .weight(1f)
@@ -114,7 +112,6 @@ fun RouteBottomPanel(
                             FilledTonalIconButton(
                                 onClick = onFinishSelecting,
                                 enabled = routePoints.size >= 2,
-                                shapes = iconButtonShapes,
                                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                             ) {
                                 Icon(
@@ -128,7 +125,6 @@ fun RouteBottomPanel(
 
                     RoutePlanStage.READY -> {
                         val size = ButtonDefaults.MediumContainerHeight
-                        val iconButtonShapes = mediumIconButtonShapes()
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
@@ -136,7 +132,6 @@ fun RouteBottomPanel(
                         ) {
                             OutlinedIconButton(
                                 onClick = onRestartSelecting,
-                                shapes = iconButtonShapes,
                                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                             ) {
                                 Icon(
@@ -148,7 +143,6 @@ fun RouteBottomPanel(
 
                             OutlinedIconButton(
                                 onClick = onSaveRoute,
-                                shapes = iconButtonShapes,
                                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                             ) {
                                 Icon(
@@ -160,7 +154,6 @@ fun RouteBottomPanel(
 
                             Button(
                                 onClick = onStartPlanning,
-                                shapes = ButtonDefaults.shapesFor(size),
                                 contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
                                 modifier = Modifier
                                     .weight(1f)
@@ -209,7 +202,6 @@ private fun RouteRunningControls(
     var showEndMenu by remember { mutableStateOf(false) }
     val paused = uiState.isRoutePaused
     val isManual = uiState.routeRunMode == RouteRunMode.MANUAL
-    val iconButtonShapes = mediumIconButtonShapes()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
@@ -252,7 +244,6 @@ private fun RouteRunningControls(
 
         FilledTonalIconButton(
             onClick = if (paused) onResumeRoute else onPauseRoute,
-            shapes = iconButtonShapes,
             modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
         ) {
             Icon(
@@ -265,7 +256,6 @@ private fun RouteRunningControls(
         Box {
             OutlinedIconButton(
                 onClick = { showEndMenu = true },
-                shapes = iconButtonShapes,
                 modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
             ) {
                 Icon(
@@ -311,9 +301,3 @@ private fun RouteRunningControls(
         }
     }
 }
-
-@Composable
-private fun mediumIconButtonShapes(): IconButtonShapes = IconButtonDefaults.shapes(
-    shape = IconButtonDefaults.mediumRoundShape,
-    pressedShape = IconButtonDefaults.mediumPressedShape
-)

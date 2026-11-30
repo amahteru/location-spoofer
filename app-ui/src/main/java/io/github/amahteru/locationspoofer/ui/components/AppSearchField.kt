@@ -34,7 +34,7 @@ fun AppSearchField(
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             trailingIcon = if (state.text.isNotEmpty()) {
                 {
-                    IconButton(onClick = { state.clearText() }, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = { state.clearText() }) {
                         Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text))
                     }
                 }

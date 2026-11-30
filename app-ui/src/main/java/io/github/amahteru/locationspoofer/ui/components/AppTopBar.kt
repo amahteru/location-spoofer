@@ -26,7 +26,7 @@ fun AppTopBar(
         },
         navigationIcon = {
             if (onBack != null) {
-                IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+                IconButton(onClick = onBack) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = stringResource(R.string.back)

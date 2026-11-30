@@ -74,7 +74,7 @@ fun PlaceSearchBar(
             placeholder = { Text(stringResource(R.string.search_place_building_coord_hint), maxLines = 1) },
             leadingIcon = {
                 if (searchBarState.targetValue == SearchBarValue.Expanded) {
-                    IconButton(onClick = collapse, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = collapse) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 } else {
@@ -83,7 +83,7 @@ fun PlaceSearchBar(
             },
             trailingIcon = if (textFieldState.text.isNotEmpty()) {
                 {
-                    IconButton(onClick = { textFieldState.clearText() }, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = { textFieldState.clearText() }) {
                         Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text))
                     }
                 }

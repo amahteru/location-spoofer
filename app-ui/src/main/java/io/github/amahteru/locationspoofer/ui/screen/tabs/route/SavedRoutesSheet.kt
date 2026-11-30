@@ -74,10 +74,10 @@ fun SavedRoutesSheet(
                         supportingContent = { Text(stringResource(R.string.route_nodes_count, route.points.size)) },
                         trailingContent = {
                             Row {
-                                IconButton(onClick = { renaming = route }, shapes = IconButtonDefaults.shapes()) {
+                                IconButton(onClick = { renaming = route }) {
                                     Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.rename))
                                 }
-                                IconButton(onClick = { viewModel.deleteSavedRoute(route) }, shapes = IconButtonDefaults.shapes()) {
+                                IconButton(onClick = { viewModel.deleteSavedRoute(route) }) {
                                     Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.delete))
                                 }
                             }

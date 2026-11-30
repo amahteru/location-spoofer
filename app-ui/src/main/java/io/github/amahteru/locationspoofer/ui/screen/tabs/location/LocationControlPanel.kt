@@ -135,7 +135,7 @@ fun LocationControlPanel(
                     val spoofing = uiState.isSpoofingActive
                     val containerColor by animateColorAsState(if (spoofing) MaterialTheme.colorScheme.errorContainer else FloatingActionButtonDefaults.containerColor, MaterialTheme.motionScheme.defaultEffectsSpec())
                     val contentColor by animateColorAsState(if (spoofing) MaterialTheme.colorScheme.onErrorContainer else contentColorFor(FloatingActionButtonDefaults.containerColor), MaterialTheme.motionScheme.defaultEffectsSpec())
-                    SmallExtendedFloatingActionButton(
+                    ExtendedFloatingActionButton(
                         onClick = {
                             if (spoofing) onStopSpoofing() else if (!uiState.isSavingConfig) onStartFixedSpoofing()
                         },
@@ -165,7 +165,7 @@ fun LocationControlPanel(
             }
 
             ElevatedCard(
-                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(dragGestureModifier)

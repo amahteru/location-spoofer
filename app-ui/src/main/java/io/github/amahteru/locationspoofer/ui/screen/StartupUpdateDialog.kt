@@ -41,8 +41,7 @@ fun StartupUpdateDialog(
                 onClick = {
                     onDismiss()
                     onNavigateToUpdate()
-                },
-                shapes = ButtonDefaults.shapes()
+                }
             ) {
                 Text(stringResource(R.string.view))
             }
@@ -52,8 +51,7 @@ fun StartupUpdateDialog(
                 onClick = {
                     onIgnore(latestBuild.sha)
                     onDismiss()
-                },
-                shapes = ButtonDefaults.shapes()
+                }
             ) {
                 Text(stringResource(R.string.ignore))
             }

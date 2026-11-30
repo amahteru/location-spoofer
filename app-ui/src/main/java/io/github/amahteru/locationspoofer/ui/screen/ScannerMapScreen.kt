@@ -104,8 +104,7 @@ fun ScannerMapScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             FilledTonalIconButton(
-                onClick = onClose,
-                shapes = IconButtonDefaults.shapes()
+                onClick = onClose
             ) {
                 Icon(
                     Icons.AutoMirrored.Rounded.ArrowBack,

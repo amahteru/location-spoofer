@@ -45,7 +45,7 @@ fun CoordinateInputCard(
                 stringResource(R.string.target_coordinates),
                 modifier = Modifier.weight(1f)
             )
-            IconButton(onClick = onCustomClick, shapes = IconButtonDefaults.shapes()) {
+            IconButton(onClick = onCustomClick) {
                 Icon(
                     Icons.Rounded.Edit,
                     contentDescription = stringResource(R.string.custom_coordinate_btn),
@@ -54,8 +54,7 @@ fun CoordinateInputCard(
             }
             IconToggleButton(
                 checked = favorite != null,
-                onCheckedChange = { if (favorite != null) onRemoveSavedLocation(favorite) else onSaveClick() },
-                shapes = IconButtonDefaults.toggleableShapes()
+                onCheckedChange = { if (favorite != null) onRemoveSavedLocation(favorite) else onSaveClick() }
             ) {
                 Icon(
                     if (favorite != null) Icons.Rounded.Star else Icons.Rounded.StarOutline,

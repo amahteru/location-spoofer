@@ -95,7 +95,6 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
             onClick = {
                 viewModel.selectLanguage(selectedLang)
             },
-            shapes = ButtonDefaults.shapes(),
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(

@@ -24,7 +24,6 @@ import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LocalEnvironmentDataSheet(
     dataList: List<CompleteLocation>,
@@ -70,7 +69,7 @@ fun LocalEnvironmentDataSheet(
         skipPartiallyExpanded = true,
         actions = {
             if (dataList.isNotEmpty() || collectionRoutes.isNotEmpty()) {
-                IconButton(onClick = onImportClick, shapes = IconButtonDefaults.shapes()) {
+                IconButton(onClick = onImportClick) {
                     Icon(Icons.Rounded.FolderOpen, contentDescription = stringResource(R.string.import_external_data_json))
                 }
             }
@@ -103,7 +102,7 @@ fun LocalEnvironmentDataSheet(
                         .height(180.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    LoadingIndicator()
+                    CircularProgressIndicator()
                 }
             }
             1 -> {
@@ -114,7 +113,6 @@ fun LocalEnvironmentDataSheet(
                     action = {
                         FilledTonalButton(
                             onClick = onImportClick,
-                            shapes = ButtonDefaults.shapes(),
                             contentPadding = ButtonDefaults.ButtonWithIconContentPadding
                         ) {
                             Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
@@ -165,7 +163,7 @@ fun LocalEnvironmentDataSheet(
 
 @Composable
 private fun FavoriteToggle(favorited: Boolean, onToggle: () -> Unit) {
-    IconToggleButton(checked = favorited, onCheckedChange = { onToggle() }, shapes = IconButtonDefaults.toggleableShapes()) {
+    IconToggleButton(checked = favorited, onCheckedChange = { onToggle() }) {
         Icon(
             imageVector = if (favorited) Icons.Rounded.Star else Icons.Rounded.StarOutline,
             contentDescription = stringResource(

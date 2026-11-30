@@ -43,11 +43,11 @@ fun SecretTextField(
         trailingIcon = {
             Row {
                 if (state.text.isNotEmpty()) {
-                    IconButton(onClick = { state.clearText() }, shapes = IconButtonDefaults.shapes()) {
+                    IconButton(onClick = { state.clearText() }) {
                         Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text))
                     }
                 }
-                IconButton(onClick = { revealed = !revealed }, shapes = IconButtonDefaults.shapes()) {
+                IconButton(onClick = { revealed = !revealed }) {
                     Icon(
                         imageVector = if (revealed) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                         contentDescription = stringResource(if (revealed) R.string.hide_secret else R.string.show_secret)

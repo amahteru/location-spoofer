@@ -75,10 +75,10 @@ fun ImportExportDataCard(onImportClick: () -> Unit, onExportClick: () -> Unit) {
                 .padding(start = AppSpacing.lg, end = AppSpacing.lg, bottom = AppSpacing.md),
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.End)
         ) {
-            OutlinedButton(onClick = onImportClick, shapes = ButtonDefaults.shapes()) {
+            OutlinedButton(onClick = onImportClick) {
                 Text(stringResource(R.string.import_data))
             }
-            FilledTonalButton(onClick = onExportClick, shapes = ButtonDefaults.shapes()) {
+            FilledTonalButton(onClick = onExportClick) {
                 Text(stringResource(R.string.export_data))
             }
         }

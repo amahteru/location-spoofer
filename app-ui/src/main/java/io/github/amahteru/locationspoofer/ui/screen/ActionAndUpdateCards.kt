@@ -29,7 +29,6 @@ fun ActionButtons(
     Button(
         onClick = { if (spoofing) onStopSpoofing() else onStartFixedSpoofing() },
         enabled = spoofing || !uiState.isSavingConfig,
-        shapes = ButtonDefaults.shapesFor(size),
         contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
         colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
         modifier = Modifier

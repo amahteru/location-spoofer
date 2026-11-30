@@ -163,7 +163,6 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
             Button(
                 onClick = { viewModel.completePermissionSetup() },
                 enabled = environmentReady,
-                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
@@ -265,7 +264,7 @@ private fun EnvironmentGroup(
                 if (hasRoot) {
                     GrantedIcon()
                 } else {
-                    FilledTonalButton(onClick = { if (!checkingRoot) onCheckRoot() }, shapes = ButtonDefaults.shapes()) {
+                    FilledTonalButton(onClick = { if (!checkingRoot) onCheckRoot() }) {
                         Text(stringResource(R.string.env_check))
                     }
                 }
@@ -281,7 +280,7 @@ private fun EnvironmentGroup(
                 if (isLSPosedActive) {
                     GrantedIcon()
                 } else {
-                    FilledTonalButton(onClick = onRestart, shapes = ButtonDefaults.shapes()) {
+                    FilledTonalButton(onClick = onRestart) {
                         Text(stringResource(R.string.env_restart))
                     }
                 }
@@ -350,7 +349,7 @@ private fun PermissionItem(
             if (isGranted) {
                 GrantedIcon()
             } else {
-                FilledTonalButton(onClick = onRequest, enabled = enabled, shapes = ButtonDefaults.shapes()) {
+                FilledTonalButton(onClick = onRequest, enabled = enabled) {
                     Text(
                         stringResource(if (isBlocked) R.string.go_to_settings else R.string.permission_allow)
                     )

@@ -32,7 +32,7 @@ fun SavedLocationsCard(
     modifier: Modifier = Modifier,
     dragGestureModifier: Modifier = Modifier
 ) {
-    ElevatedCard(modifier = modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+    ElevatedCard(modifier = modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
@@ -50,7 +50,7 @@ fun SavedLocationsCard(
 
                 Spacer(Modifier.weight(1f))
 
-                IconButton(onClick = onToggleExpand, shapes = IconButtonDefaults.shapes()) {
+                IconButton(onClick = onToggleExpand) {
                     Icon(
                         if (panelState == LocationPanelState.EXPANDED) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
                         contentDescription = stringResource(
@@ -122,10 +122,10 @@ fun SavedLocationItemRow(
         },
         trailingContent = {
             Row {
-                IconButton(onClick = onRename, shapes = IconButtonDefaults.shapes()) {
+                IconButton(onClick = onRename) {
                     Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.rename))
                 }
-                IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes()) {
+                IconButton(onClick = onDelete) {
                     Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.delete))
                 }
             }

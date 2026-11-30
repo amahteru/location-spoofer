@@ -120,14 +120,13 @@ fun RootSetupTestResultDialog(
                         AppSnackbar.show(copiedMessage)
                         onDismiss()
                     }
-                },
-                shapes = ButtonDefaults.shapes()
+                }
             ) {
                 Text(stringResource(R.string.copy_diagnostic_info))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.close))
             }
         }
@@ -159,13 +158,12 @@ fun RestartHookedAppsConfirmDialog(
         },
         confirmButton = {
             if (apps.isEmpty()) {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.close))
                 }
             } else {
                 TextButton(
                     onClick = onConfirm,
-                    shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text(stringResource(R.string.restart_hooked_apps_confirm_button))
@@ -174,7 +172,7 @@ fun RestartHookedAppsConfirmDialog(
         },
         dismissButton = if (apps.isEmpty()) null else {
             {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.cancel))
                 }
             }

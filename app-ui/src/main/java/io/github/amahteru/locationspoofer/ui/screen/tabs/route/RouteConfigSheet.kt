@@ -73,7 +73,7 @@ fun RouteConfigSheet(
                 selected = { (mode, _, _) -> uiState.routeRunMode == mode },
                 onSelect = { (mode, _, _) -> onRunModeChange(mode) },
                 icon = { (_, icon, _) ->
-                    Icon(icon, contentDescription = null, modifier = Modifier.size(ToggleButtonDefaults.IconSize))
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize))
                 }
             ) { (_, _, label) ->
                 Text(stringResource(label), maxLines = 1)
@@ -126,7 +126,7 @@ fun RouteConfigSheet(
                 Icon(
                     imageVector = icon,
                     contentDescription = stringResource(labelRes),
-                    modifier = Modifier.size(ToggleButtonDefaults.IconSize)
+                    modifier = Modifier.size(SegmentedButtonDefaults.IconSize)
                 )
             }
 
@@ -164,7 +164,6 @@ fun RouteConfigSheet(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
                     ) {
-                        val stepSize = ButtonDefaults.ExtraSmallContainerHeight
                         listOf(-1.0f, -0.2f, 0.2f, 1.0f).forEach { step ->
                             OutlinedButton(
                                 onClick = {
@@ -172,15 +171,11 @@ fun RouteConfigSheet(
                                     speedSliderState.value = newVal
                                     onCustomSpeedChange(newVal.toDouble())
                                 },
-                                shapes = ButtonDefaults.shapesFor(stepSize),
-                                contentPadding = ButtonDefaults.contentPaddingFor(stepSize),
                                 modifier = Modifier
                                     .weight(1f)
-                                    .heightIn(stepSize)
                             ) {
                                 Text(
                                     if (step > 0) "+$step" else "$step",
-                                    style = ButtonDefaults.textStyleFor(stepSize),
                                     maxLines = 1
                                 )
                             }
@@ -242,7 +237,6 @@ fun RouteConfigSheet(
 
         Button(
             onClick = onStartRoute,
-            shapes = ButtonDefaults.shapes(),
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             modifier = Modifier
                 .fillMaxWidth()

@@ -116,14 +116,13 @@ private fun GithubTokenDialog(
         confirmButton = {
             TextButton(
                 onClick = { onSave(token) },
-                enabled = token.trim() != initialToken,
-                shapes = ButtonDefaults.shapes()
+                enabled = token.trim() != initialToken
             ) {
                 Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         }
@@ -249,7 +248,7 @@ private fun CurrentVersionHeroCard(
                 val isDownloading = uiState.activeDownloadId != null
                 if (isDownloading) {
                     if (uiState.downloadStatus == DownloadManager.STATUS_SUCCESSFUL) {
-                        Button(onClick = onInstall, shapes = ButtonDefaults.shapes()) {
+                        Button(onClick = onInstall) {
                             Text(stringResource(R.string.install_new_version))
                         }
                     } else {
@@ -267,11 +266,11 @@ private fun CurrentVersionHeroCard(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                TextButton(onClick = onCancelDownload, shapes = ButtonDefaults.shapes()) {
+                                TextButton(onClick = onCancelDownload) {
                                     Text(stringResource(R.string.cancel))
                                 }
                             }
-                            LinearWavyProgressIndicator(
+                            LinearProgressIndicator(
                                 progress = { uiState.downloadProgress / 100f },
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -283,21 +282,19 @@ private fun CurrentVersionHeroCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.End)
                     ) {
-                        TextButton(onClick = { onIgnore(latestBuild.sha) }, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = { onIgnore(latestBuild.sha) }) {
                             Text(stringResource(R.string.ignore))
                         }
                         Button(
                             onClick = onUpdate,
-                            enabled = !uiState.isResolvingDownload,
-                            shapes = ButtonDefaults.shapes()
+                            enabled = !uiState.isResolvingDownload
                         ) {
                             Text(stringResource(R.string.download))
                         }
                     }
                 } else {
                     OutlinedButton(
-                        onClick = onCheckAgain,
-                        shapes = ButtonDefaults.shapes()
+                        onClick = onCheckAgain
                     ) {
                         Text(stringResource(R.string.recheck))
                     }

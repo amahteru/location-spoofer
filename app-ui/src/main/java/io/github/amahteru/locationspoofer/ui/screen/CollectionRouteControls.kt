@@ -28,12 +28,8 @@ fun CollectionRouteControls(
 ) {
     val busy = state.isContinuousScanning || state.isStoppingCollection
     val size = ButtonDefaults.MediumContainerHeight
-    val iconButtonShapes = IconButtonDefaults.shapes(
-        shape = IconButtonDefaults.mediumRoundShape,
-        pressedShape = IconButtonDefaults.mediumPressedShape
-    )
     ElevatedCard(
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppSpacing.lg)
@@ -77,7 +73,6 @@ fun CollectionRouteControls(
                         OutlinedIconButton(
                             enabled = state.collectionRoutePoints.isNotEmpty(),
                             onClick = viewModel::undoCollectionRoutePoint,
-                            shapes = iconButtonShapes,
                             modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                         ) {
                             Icon(
@@ -92,7 +87,6 @@ fun CollectionRouteControls(
                                 val lng = map?.cameraTargetLng ?: state.longitudeInput.toDoubleOrNull()
                                 if (lat != null && lng != null) viewModel.addCollectionRoutePoint(lat, lng)
                             },
-                            shapes = ButtonDefaults.shapesFor(size),
                             contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
                             modifier = Modifier.weight(1f).heightIn(size)
                         ) {
@@ -103,7 +97,6 @@ fun CollectionRouteControls(
                         FilledTonalIconButton(
                             enabled = state.collectionRoutePoints.size >= 2,
                             onClick = viewModel::finishCollectionRouteDrawing,
-                            shapes = iconButtonShapes,
                             modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
                         ) {
                             Icon(
@@ -123,7 +116,6 @@ fun CollectionRouteControls(
                         ) {
                             OutlinedIconButton(
                                 onClick = viewModel::drawCollectionRoute,
-                                shapes = iconButtonShapes,
                                 modifier = Modifier
                                     .padding(end = AppSpacing.sm)
                                     .size(IconButtonDefaults.mediumContainerSize())
@@ -138,7 +130,6 @@ fun CollectionRouteControls(
                         Button(
                             enabled = !state.isStoppingCollection,
                             onClick = viewModel::toggleContinuousScanning,
-                            shapes = ButtonDefaults.shapesFor(size),
                             contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
                             colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
                             modifier = Modifier.weight(1f).heightIn(size)
