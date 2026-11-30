@@ -36,7 +36,6 @@ fun UpdateScreen(
     val uiState by updateViewModel.uiState.collectAsStateWithLifecycle()
     var showTokenDialog by remember { mutableStateOf(false) }
 
-
     LaunchedEffect(Unit) {
         if (uiState.latestBuild == null) {
             updateViewModel.fetchLatestBuild()

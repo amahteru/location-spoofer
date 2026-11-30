@@ -29,7 +29,6 @@ fun BackgroundKeepAliveScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
 
-
     SubPageScaffold(
         title = stringResource(R.string.background_keep_alive_title),
         onBack = onClose

@@ -7,12 +7,8 @@ object SpoofingState {
     var wifiJson = "{}"
     var cellJson = "[]"
     var bluetoothJson = "[]"
-    var simMode = "STILL"
-    var simBearing = 0f
     var startTimestamp = 0L
-    var routeJson = "[]"
     var isRouteMode = false
-    var enableJitter = true
 
     var realismLevel = -1
     var speedFluctuationPct = -1

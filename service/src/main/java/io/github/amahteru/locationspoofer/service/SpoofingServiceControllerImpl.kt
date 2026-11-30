@@ -39,9 +39,6 @@ class SpoofingServiceControllerImpl : SpoofingServiceController {
         context.stopService(Intent(context, CollectionService::class.java))
     }
 
-    override val isFloatingJoystickShowing: Boolean
-        get() = FloatingJoystickService.isShowing
-
     override fun setFloatingJoystickVisible(context: Context, visible: Boolean) {
         val intent = Intent(context, FloatingJoystickService::class.java)
         if (visible) context.startService(intent) else context.stopService(intent)

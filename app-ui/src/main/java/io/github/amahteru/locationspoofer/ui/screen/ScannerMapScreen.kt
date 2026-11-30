@@ -211,7 +211,6 @@ fun ScannerMapScreen(
             }
         }
 
-
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)

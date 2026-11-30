@@ -48,14 +48,6 @@ class CoordinateUtilsTest {
     }
 
     @Test
-    fun `gcj02 to bd09 and back round-trips accurately`() {
-        val bd = CoordinateUtils.gcj02ToBd09(beijingLat, beijingLng)
-        val backToGcj = CoordinateUtils.bd09ToGcj02(bd.lat, bd.lng)
-        assertEquals(beijingLat, backToGcj.lat, 1e-6)
-        assertEquals(beijingLng, backToGcj.lng, 1e-6)
-    }
-
-    @Test
     fun `gcj02ToBd09 shifts coordinates by a non-trivial but bounded amount`() {
         val result = CoordinateUtils.gcj02ToBd09(beijingLat, beijingLng)
         val latDelta = abs(result.lat - beijingLat)

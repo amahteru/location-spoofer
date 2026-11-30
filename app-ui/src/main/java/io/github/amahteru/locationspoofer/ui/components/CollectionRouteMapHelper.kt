@@ -12,7 +12,7 @@ object CollectionRouteMapHelper {
         controller.addMarker(points.last().lat, points.last().lng, palette.end)
     }
 
-    fun show(controller: AppMapController, route: CollectionRouteRecord, palette: MapPalette, bottomPadding: Int = 360) {
+    fun show(controller: AppMapController, route: CollectionRouteRecord, palette: MapPalette, bottomPadding: Int) {
         controller.clear()
         draw(controller, route, palette)
         controller.fitBounds(route.geometry().map { it.lat to it.lng }, 80, 120, 80, bottomPadding)

@@ -16,27 +16,27 @@ data class EditableCellItem(
     val type: String,
     val mcc: Int,
     val mnc: Int,
-    val tac: Int = 0,
-    val ci: Int = 0,
-    val pci: Int = 0,
-    val lac: Int = 0,
-    val cid: Int = 0,
-    val psc: Int = 0,
-    val nci: Long = 0,
-    val networkId: Int = 0,
-    val systemId: Int = 0,
-    val basestationId: Int = 0,
-    val dbm: Int = -85,
-    val isRegistered: Boolean = false,
-    val isDesignated: Boolean = false
+    val tac: Int,
+    val ci: Int,
+    val pci: Int,
+    val lac: Int,
+    val cid: Int,
+    val psc: Int,
+    val nci: Long,
+    val networkId: Int,
+    val systemId: Int,
+    val basestationId: Int,
+    val dbm: Int,
+    val isRegistered: Boolean,
+    val isDesignated: Boolean
 )
 
 data class EditableBluetoothItem(
     val address: String,
     val name: String,
-    val scanRecordHex: String = "",
-    val rssi: Int = -60,
-    val isDesignated: Boolean = false
+    val scanRecordHex: String,
+    val rssi: Int,
+    val isDesignated: Boolean
 )
 
 enum class EditDataTab {

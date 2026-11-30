@@ -9,7 +9,5 @@ interface SpoofingServiceController {
     fun startCollection(context: Context)
     fun stopCollection(context: Context)
 
-    val isFloatingJoystickShowing: Boolean
-
     fun setFloatingJoystickVisible(context: Context, visible: Boolean)
 }

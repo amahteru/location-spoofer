@@ -15,13 +15,6 @@ internal fun LocationHooker.gcj02ToBd09(gcjLat: Double, gcjLng: Double): Pair<Do
     return Pair(r.lat, r.lng)
 }
 
-internal fun LocationHooker.toCoordinateSystem(gcjLat: Double, gcjLng: Double, system: String): Pair<Double, Double> =
-    when (system) {
-        "WGS-84" -> gcj02ToWgs84(gcjLat, gcjLng)
-        "BD-09" -> gcj02ToBd09(gcjLat, gcjLng)
-        else -> Pair(gcjLat, gcjLng)
-    }
-
 private val LLBAND = doubleArrayOf(75.0, 60.0, 45.0, 30.0, 15.0, 0.0)
 private val LL2MC = arrayOf(
     doubleArrayOf(-0.0015702102444, 111320.7020616939, 1704480524535203.0, -10338987376042340.0, 26112667856603880.0, -35149669176653700.0, 26595700718403920.0, -10725012454188240.0, 1800819912950474.0, 82.5),

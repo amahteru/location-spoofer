@@ -14,7 +14,6 @@ import io.github.amahteru.locationspoofer.utils.GeoMath
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.withLock
-import java.util.*
 
 internal fun MainViewModel.addRoutePoint(lat: Double, lng: Double) {
     mutableUiState.update { it.copy(routePoints = it.routePoints + RoutePoint(lat, lng)) }
@@ -108,8 +107,8 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
     mapDragPending = isDragging
     mutableUiState.update {
         it.copy(
-            latitudeInput = String.format(Locale.US, "%.6f", lat),
-            longitudeInput = String.format(Locale.US, "%.6f", lng),
+            latitudeInput = CoordinateUtils.format(lat),
+            longitudeInput = CoordinateUtils.format(lng),
             showCoordinateError = false
         )
     }
@@ -263,8 +262,8 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
 
     mutableUiState.update {
         it.copy(
-            latitudeInput = String.format(Locale.US, "%.6f", startPoint.lat),
-            longitudeInput = String.format(Locale.US, "%.6f", startPoint.lng),
+            latitudeInput = CoordinateUtils.format(startPoint.lat),
+            longitudeInput = CoordinateUtils.format(startPoint.lng),
             routePlanStage = RoutePlanStage.RUNNING,
             routePoints = pointsToRun
         )
@@ -277,7 +276,6 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
     SpoofingState.startTimestamp = now
     SpoofingState.latitude = startPoint.lat
     SpoofingState.longitude = startPoint.lng
-    SpoofingState.simBearing = 0f
     settingsRepository.isSpoofingActive = true
     settingsRepository.lastSpoofedLat = startPoint.lat.toString()
     settingsRepository.lastSpoofedLng = startPoint.lng.toString()
@@ -450,8 +448,8 @@ internal fun MainViewModel.syncFavoriteCoordinateIfExists(oldLat: Double, oldLng
 internal fun MainViewModel.loadSavedLocation(loc: SavedLocation) {
     mutableUiState.update {
         it.copy(
-            latitudeInput = String.format(Locale.US, "%.6f", loc.lat),
-            longitudeInput = String.format(Locale.US, "%.6f", loc.lng),
+            latitudeInput = CoordinateUtils.format(loc.lat),
+            longitudeInput = CoordinateUtils.format(loc.lng),
         )
     }
     evaluateMockCapabilities()
@@ -510,7 +508,7 @@ internal fun MainViewModel.observeMotionController() {
             lastStaticPosition = staticPosition
             if (!st.active) return@collect
             if (st.mode == MotionController.Mode.ROUTE || st.mode == MotionController.Mode.MANUAL) {
-                updatePosition(st.lat, st.lng, st.bearing)
+                updatePosition(st.lat, st.lng)
             }
             val simMode = SimMode.entries.firstOrNull { it.name == st.preset.name }
             if (simMode != null && simMode != mutableUiState.value.routeSimMode) {
@@ -529,26 +527,24 @@ private fun MainViewModel.syncStaticPosition(lat: Double, lng: Double) {
     ) return
     mutableUiState.update {
         it.copy(
-            latitudeInput = String.format(Locale.US, "%.6f", lat),
-            longitudeInput = String.format(Locale.US, "%.6f", lng),
+            latitudeInput = CoordinateUtils.format(lat),
+            longitudeInput = CoordinateUtils.format(lng),
             showCoordinateError = false
         )
     }
     evaluateMockCapabilities()
 }
 
-private fun MainViewModel.updatePosition(lat: Double, lng: Double, bearing: Float) {
+private fun MainViewModel.updatePosition(lat: Double, lng: Double) {
     mutableUiState.update {
         it.copy(
-            latitudeInput = String.format(Locale.US, "%.6f", lat),
-            longitudeInput = String.format(Locale.US, "%.6f", lng),
-            simBearing = bearing,
+            latitudeInput = CoordinateUtils.format(lat),
+            longitudeInput = CoordinateUtils.format(lng),
             showCoordinateError = false
         )
     }
     SpoofingState.latitude = lat
     SpoofingState.longitude = lng
-    SpoofingState.simBearing = bearing
 
     val distance = GeoMath.distance(
         CoordinateUtils.LatLng(lastDbQueryLat, lastDbQueryLng),

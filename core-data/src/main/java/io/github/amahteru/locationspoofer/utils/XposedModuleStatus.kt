@@ -19,7 +19,7 @@ object XposedModuleStatus {
     }
 
     @Synchronized
-    fun clear(service: XposedService? = null) {
+    fun clear(service: XposedService?) {
         if (service != null && _service.value !== service) return
         _service.value = null
         _isModuleActive.value = false

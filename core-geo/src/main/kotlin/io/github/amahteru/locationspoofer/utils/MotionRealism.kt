@@ -75,11 +75,6 @@ object MotionRealism {
         fun distance(baseSpeed: Double, elapsedSec: Double): Double =
             baseSpeed * (elapsedSec + fluctuation * speedNoise.integral(elapsedSec))
 
-        fun cadence(baseCadenceSpm: Double, elapsedSec: Double): Double = baseCadenceSpm * (
-            1 + CADENCE_SHARE_OF_SPEED * fluctuation * speedNoise.value(elapsedSec) +
-                level.cadenceVariation * cadenceNoise.value(elapsedSec)
-            )
-
         fun steps(baseCadenceSpm: Double, elapsedSec: Double): Double = baseCadenceSpm / 60.0 * (
             elapsedSec + CADENCE_SHARE_OF_SPEED * fluctuation * speedNoise.integral(elapsedSec) +
                 level.cadenceVariation * cadenceNoise.integral(elapsedSec)

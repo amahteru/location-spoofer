@@ -49,7 +49,6 @@ class MotionController(
         val lat: Double = 0.0,
         val lng: Double = 0.0,
         val bearing: Float = 0f,
-        val speedMs: Double = 0.0,
         val hasRoute: Boolean = false,
         val paused: Boolean = false,
         val returning: Boolean = false,
@@ -105,7 +104,7 @@ class MotionController(
         clearRoute()
         joyIntensity = 0f
         pendingWrite = null
-        _state.update { it.copy(mode = Mode.STATIC, lat = lat, lng = lng, speedMs = 0.0, hasRoute = false, paused = false, returning = false) }
+        _state.update { it.copy(mode = Mode.STATIC, lat = lat, lng = lng, hasRoute = false, paused = false, returning = false) }
         tickJob?.cancel()
         tickJob = null
     }
@@ -137,7 +136,6 @@ class MotionController(
                 mode = if (startPaused) Mode.MANUAL else Mode.ROUTE,
                 lat = start.lat,
                 lng = start.lng,
-                speedMs = 0.0,
                 hasRoute = true,
                 paused = startPaused,
                 returning = false,
@@ -152,7 +150,7 @@ class MotionController(
         joyIntensity = 0f
         pendingWrite = null
         if (_state.value.recording) finishRecording()
-        _state.update { it.copy(mode = Mode.IDLE, speedMs = 0.0, hasRoute = false, paused = false, returning = false) }
+        _state.update { it.copy(mode = Mode.IDLE, hasRoute = false, paused = false, returning = false) }
         tickJob?.cancel()
         tickJob = null
     }
@@ -175,7 +173,6 @@ class MotionController(
         joyIntensity = intensity.coerceIn(0f, 1f)
         if (wasMoving && joyIntensity == 0f) {
             val cur = _state.value
-            _state.update { it.copy(speedMs = 0.0) }
             requestManualWrite(cur.lat, cur.lng, cur.bearing, 0.0, clock())
         }
     }
@@ -190,7 +187,7 @@ class MotionController(
         pauseDistance = traveled
         pausePoint = LatLng(pos.lat, pos.lng)
         joyIntensity = 0f
-        _state.update { it.copy(mode = Mode.MANUAL, lat = pos.lat, lng = pos.lng, bearing = pos.bearing, speedMs = 0.0, paused = true) }
+        _state.update { it.copy(mode = Mode.MANUAL, lat = pos.lat, lng = pos.lng, bearing = pos.bearing, paused = true) }
         requestManualWrite(pos.lat, pos.lng, pos.bearing, 0.0, now)
     }
 
@@ -285,10 +282,8 @@ class MotionController(
         when {
             s.mode == Mode.ROUTE -> {
                 val routePath = path ?: return
-                val elapsed = (now - routeStartTs).coerceAtLeast(0L) / 1000.0
                 val pos = routePath.positionAt(traveledAt(now), stopAtDestination)
-                val speed = if (pos.arrived) 0.0 else realism(routeStartTs).speed(s.preset.speedMs, elapsed)
-                _state.update { it.copy(lat = pos.lat, lng = pos.lng, bearing = pos.bearing, speedMs = speed) }
+                _state.update { it.copy(lat = pos.lat, lng = pos.lng, bearing = pos.bearing) }
             }
 
             s.returning -> {
@@ -315,7 +310,7 @@ class MotionController(
 
     private fun moveBy(from: LatLng, bearing: Float, meters: Double, speed: Double, now: Long) {
         val next = GeoMath.destination(from, bearing.toDouble(), meters)
-        _state.update { it.copy(lat = next.lat, lng = next.lng, bearing = bearing, speedMs = speed) }
+        _state.update { it.copy(lat = next.lat, lng = next.lng, bearing = bearing) }
         val bearingChanged = angleDiff(bearing, lastWrittenBearing) >= 20f
         val speedChanged = abs(speed - lastWrittenSpeed) > maxOf(0.3 * lastWrittenSpeed, 0.2)
         val interval = now - lastWriteTs
@@ -339,8 +334,6 @@ class MotionController(
         lastWrittenSpeed = speed
         SpoofingState.latitude = lat
         SpoofingState.longitude = lng
-        SpoofingState.simMode = "JOYSTICK"
-        SpoofingState.simBearing = bearing
         SpoofingState.startTimestamp = now
         SpoofingState.isRouteMode = false
         enqueueWrite { sink.writeManual(lat, lng, bearing, speed, now) }
@@ -354,7 +347,6 @@ class MotionController(
         SpoofingState.startTimestamp = start
         SpoofingState.routeDistanceOffset = offset
         SpoofingState.isRouteMode = true
-        SpoofingState.simMode = s.preset.name
         val points = routePath.points.map { RoutePoint(it.lat, it.lng) }
         val stop = stopAtDestination
         enqueueWrite { sink.writeRoute(s.lat, s.lng, s.bearing, s.preset, points, start, offset, stop) }

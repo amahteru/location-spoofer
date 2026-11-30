@@ -65,7 +65,6 @@ class ConfigManager(private val context: Context) {
             routeArray.put(obj)
         }
 
-
         val json = JSONObject().apply {
             if (active) putPosition(this, lat, lng) else put("lat", lat).put("lng", lng)
             put("active", active)
@@ -84,7 +83,6 @@ class ConfigManager(private val context: Context) {
             put("enable_jitter", enableJitter)
             put("altitude", altitude)
             put("satellite_count", satelliteCount)
-
 
             put("route_distance_offset", SpoofingState.routeDistanceOffset)
             putPersistentSettings(this)

@@ -39,8 +39,8 @@ internal fun MainViewModel.fetchCurrentLocation(ctx: Context, forceCallback: ((D
                 if (mutableUiState.value.longitudeInput.isEmpty() || mutableUiState.value.latitudeInput.isEmpty()) {
                     mutableUiState.update {
                         it.copy(
-                            latitudeInput = String.format(Locale.US, "%.6f", loc.latitude),
-                            longitudeInput = String.format(Locale.US, "%.6f", loc.longitude),
+                            latitudeInput = CoordinateUtils.format(loc.latitude),
+                            longitudeInput = CoordinateUtils.format(loc.longitude),
                             showCoordinateError = false
                         )
                     }
@@ -107,8 +107,8 @@ private fun MainViewModel.applyNativeLocation(
     if (mutableUiState.value.longitudeInput.isEmpty() || mutableUiState.value.latitudeInput.isEmpty()) {
         mutableUiState.update {
             it.copy(
-                latitudeInput = String.format(Locale.US, "%.6f", finalLat),
-                longitudeInput = String.format(Locale.US, "%.6f", finalLng),
+                latitudeInput = CoordinateUtils.format(finalLat),
+                longitudeInput = CoordinateUtils.format(finalLng),
                 showCoordinateError = false
             )
         }

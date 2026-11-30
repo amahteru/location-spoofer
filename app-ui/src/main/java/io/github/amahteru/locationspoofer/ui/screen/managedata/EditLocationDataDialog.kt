@@ -25,6 +25,7 @@ import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
 import io.github.amahteru.locationspoofer.ui.screen.isValidLongitude
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -43,10 +44,10 @@ fun EditLocationDataDialog(
     onDeleteBluetooth: (address: String) -> Unit
 ) {
     var latText by remember(item.location.id) {
-        mutableStateOf(String.format(Locale.US, "%.6f", item.location.lat))
+        mutableStateOf(CoordinateUtils.format(item.location.lat))
     }
     var lngText by remember(item.location.id) {
-        mutableStateOf(String.format(Locale.US, "%.6f", item.location.lng))
+        mutableStateOf(CoordinateUtils.format(item.location.lng))
     }
     val latError = latText.isNotEmpty() && !latText.isValidLatitude()
     val lngError = lngText.isNotEmpty() && !lngText.isValidLongitude()

@@ -58,7 +58,6 @@ data class AppState(
     val isSavingConfig: Boolean = false,
     val isSpoofingActive: Boolean = false,
     val savedLocations: List<SavedLocation> = emptyList(),
-    val simBearing: Float = 0f,
     val savedRoutes: List<SavedRoute> = emptyList(),
     val routePoints: List<RoutePoint> = emptyList(),
     val routePlanStage: RoutePlanStage = RoutePlanStage.IDLE,

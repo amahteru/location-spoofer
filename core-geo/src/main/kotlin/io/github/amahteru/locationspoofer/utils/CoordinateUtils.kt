@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.utils
 
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
@@ -13,6 +14,8 @@ object CoordinateUtils {
     private const val BD_PI = PI * 3000.0 / 180.0
 
     data class LatLng(val lat: Double, val lng: Double)
+
+    fun format(value: Double): String = String.format(Locale.US, "%.6f", value)
 
     fun wgs84ToGcj02(wgsLat: Double, wgsLng: Double): LatLng {
         if (outOfChina(wgsLat, wgsLng)) return LatLng(wgsLat, wgsLng)
@@ -47,16 +50,6 @@ object CoordinateUtils {
         val bdLng = z * cos(theta) + 0.0065
         val bdLat = z * sin(theta) + 0.006
         return LatLng(bdLat, bdLng)
-    }
-
-    fun bd09ToGcj02(bdLat: Double, bdLng: Double): LatLng {
-        val x = bdLng - 0.0065
-        val y = bdLat - 0.006
-        val z = sqrt(x * x + y * y) - 0.00002 * sin(y * BD_PI)
-        val theta = Math.atan2(y, x) - 0.000003 * cos(x * BD_PI)
-        val gcjLng = z * cos(theta)
-        val gcjLat = z * sin(theta)
-        return LatLng(gcjLat, gcjLng)
     }
 
     private fun transformLat(x: Double, y: Double): Double {

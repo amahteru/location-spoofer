@@ -22,7 +22,7 @@ val coreDataModule = module {
     single { OpenCellIdClient() }
     single { WifiRepository(get()) }
 
-    single { LocationRepository(get(), get(), get(), get(), get(), get()) }
+    single { LocationRepository(get(), get(), get(), get(), get()) }
     single { SettingsRepository(get()) }
     single {
         val settings = get<SettingsManager>()

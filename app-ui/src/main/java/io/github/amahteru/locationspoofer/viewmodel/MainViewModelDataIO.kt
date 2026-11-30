@@ -212,8 +212,8 @@ internal fun MainViewModel.collectExportCounts(onResult: (ImportExportCounts) ->
 
 internal fun MainViewModel.exportEnvironmentData(
     uri: android.net.Uri,
-    selection: ImportExportSelection = ImportExportSelection(),
-    onResult: (Boolean) -> Unit = {}
+    selection: ImportExportSelection,
+    onResult: (Boolean) -> Unit
 ) {
     viewModelScope.launch(Dispatchers.IO) {
         try {

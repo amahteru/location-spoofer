@@ -76,7 +76,6 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
 
     override fun onCreate() {
         super.onCreate()
-        isShowing = true
         savedStateRegistryController.performRestore(null)
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
@@ -159,7 +158,6 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
     }
 
     override fun onDestroy() {
-        isShowing = false
         motionController.joystick(0.0, 0f)
         composeView?.let { windowManager.removeView(it) }
         composeView = null
@@ -169,11 +167,6 @@ class FloatingJoystickService : Service(), LifecycleOwner, ViewModelStoreOwner, 
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    companion object {
-        @Volatile
-        var isShowing = false
-            private set
-    }
 }
 
 private fun statusColor(state: MotionController.State, colors: ColorScheme): Color = when {

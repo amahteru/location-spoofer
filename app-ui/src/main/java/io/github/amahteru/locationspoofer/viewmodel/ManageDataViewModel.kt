@@ -72,9 +72,9 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
         frequency: Int,
         level: Int,
         capabilities: String,
-        vendor: String = "",
-        isConnected: Boolean = false,
-        isDesignatedSimulation: Boolean = false
+        vendor: String,
+        isConnected: Boolean,
+        isDesignatedSimulation: Boolean
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             val device = WifiDevice(
@@ -135,19 +135,19 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
         type: String,
         mcc: Int,
         mnc: Int,
-        tac: Int = 0,
-        ci: Int = 0,
-        pci: Int = 0,
-        lac: Int = 0,
-        cid: Int = 0,
-        psc: Int = 0,
-        nci: Long = 0,
-        networkId: Int = 0,
-        systemId: Int = 0,
-        basestationId: Int = 0,
-        dbm: Int = -85,
-        isRegistered: Boolean = false,
-        isDesignated: Boolean = false
+        tac: Int,
+        ci: Int,
+        pci: Int,
+        lac: Int,
+        cid: Int,
+        psc: Int,
+        nci: Long,
+        networkId: Int,
+        systemId: Int,
+        basestationId: Int,
+        dbm: Int,
+        isRegistered: Boolean,
+        isDesignated: Boolean
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             val device = CellDevice(
@@ -195,9 +195,9 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
         locationId: Long,
         address: String,
         name: String,
-        scanRecordHex: String = "",
-        rssi: Int = -60,
-        isDesignated: Boolean = false
+        scanRecordHex: String,
+        rssi: Int,
+        isDesignated: Boolean
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             val device = BluetoothDevice(

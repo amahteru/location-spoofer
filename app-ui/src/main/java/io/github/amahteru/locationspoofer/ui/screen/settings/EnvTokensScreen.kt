@@ -29,7 +29,6 @@ fun EnvTokensScreen(
     var localWigleToken by remember(uiState.wigleToken) { mutableStateOf(uiState.wigleToken) }
     var localOpencellidToken by remember(uiState.opencellidToken) { mutableStateOf(uiState.opencellidToken) }
 
-
     SubPageScaffold(
         title = stringResource(R.string.env_datasource_tokens_title),
         onBack = onClose

@@ -7,7 +7,6 @@ import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.state.SpoofingState
 import io.github.amahteru.locationspoofer.utils.ConfigManager
-import io.github.amahteru.locationspoofer.utils.LSPosedManager
 import io.github.amahteru.locationspoofer.utils.RootManager
 import io.github.amahteru.locationspoofer.utils.SettingsManager
 import org.json.JSONArray
@@ -26,7 +25,6 @@ data class ActiveRoute(
 class LocationRepository(
     private val configManager: ConfigManager,
     private val rootManager: RootManager,
-    private val lsposedManager: LSPosedManager,
     private val settingsManager: SettingsManager,
     private val savedRouteDao: SavedRouteDao,
     private val spoofingServiceController: SpoofingServiceController
@@ -70,21 +68,15 @@ class LocationRepository(
         SpoofingState.isActive = true
         SpoofingState.latitude = config.optDouble("lat", 0.0)
         SpoofingState.longitude = config.optDouble("lng", 0.0)
-        SpoofingState.simMode = config.optString("sim_mode", "STILL")
-        SpoofingState.simBearing = config.optDouble("sim_bearing", 0.0).toFloat()
         SpoofingState.startTimestamp = config.optLong("start_timestamp", 0L)
-        SpoofingState.routeJson = config.optJSONArray("route_points")?.toString() ?: "[]"
         SpoofingState.isRouteMode = config.optBoolean("is_route_mode", false)
         SpoofingState.routeDistanceOffset = config.optDouble("route_distance_offset", 0.0)
         SpoofingState.wifiJson = config.optJSONObject("wifi_json")?.toString() ?: "{}"
         SpoofingState.cellJson = config.optJSONArray("cell_json")?.toString() ?: "[]"
         SpoofingState.bluetoothJson = config.optJSONArray("bluetooth_json")?.toString() ?: "[]"
-        SpoofingState.enableJitter = config.optBoolean("enable_jitter", true)
         SpoofingState.realismLevel = config.optInt("realism_level", -1)
         SpoofingState.speedFluctuationPct = config.optInt("speed_fluctuation_pct", -1)
     }
-
-    fun isModuleActive(): Boolean = lsposedManager.isModuleActive()
 
     suspend fun startSpoofing(
         context: Context,
@@ -113,14 +105,10 @@ class LocationRepository(
         SpoofingState.realismLevel = settingsManager.realismLevel
         SpoofingState.speedFluctuationPct = settingsManager.speedFluctuationPct
         SpoofingState.routeDistanceOffset = 0.0
-        SpoofingState.simMode = simMode
-        SpoofingState.simBearing = simBearing
         SpoofingState.wifiJson = wifiJson
         SpoofingState.cellJson = cellJson
         SpoofingState.bluetoothJson = bluetoothJson
-        SpoofingState.routeJson = routePointsToJson(routePoints)
         SpoofingState.isRouteMode = isRouteMode
-        SpoofingState.enableJitter = enableJitter
 
         rootManager.clearMockLocationApp()
 
@@ -177,7 +165,6 @@ class LocationRepository(
         SpoofingState.wifiJson = "{}"
         SpoofingState.cellJson = "[]"
         SpoofingState.bluetoothJson = "[]"
-        SpoofingState.routeJson = "[]"
         SpoofingState.isRouteMode = false
         configManager.saveConfig(0.0, 0.0, false)
 
@@ -188,8 +175,6 @@ class LocationRepository(
     fun startCollectionService(context: Context) = spoofingServiceController.startCollection(context)
 
     fun stopCollectionService(context: Context) = spoofingServiceController.stopCollection(context)
-
-    val isFloatingJoystickShowing: Boolean get() = spoofingServiceController.isFloatingJoystickShowing
 
     fun setFloatingJoystickVisible(context: Context, visible: Boolean) =
         spoofingServiceController.setFloatingJoystickVisible(context, visible)
@@ -238,14 +223,10 @@ class LocationRepository(
         SpoofingState.latitude = lat
         SpoofingState.longitude = lng
         SpoofingState.startTimestamp = startTime
-        SpoofingState.simMode = simMode
-        SpoofingState.simBearing = simBearing
-        SpoofingState.routeJson = routePointsToJson(routePoints)
         SpoofingState.isRouteMode = isRouteMode
         SpoofingState.wifiJson = wifiJson
         SpoofingState.cellJson = cellJson
         SpoofingState.bluetoothJson = bluetoothJson
-        SpoofingState.enableJitter = enableJitter
         val alt = settingsManager.altitude.toDoubleOrNull() ?: 0.0
         val satCount = settingsManager.satelliteCount.toIntOrNull() ?: 20
         configManager.saveConfig(

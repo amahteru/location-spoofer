@@ -30,7 +30,6 @@ fun RootDiagnosticsScreen(
 ) {
     val resources = LocalResources.current
 
-
     SubPageScaffold(
         title = stringResource(R.string.root_solution_title),
         onBack = onClose

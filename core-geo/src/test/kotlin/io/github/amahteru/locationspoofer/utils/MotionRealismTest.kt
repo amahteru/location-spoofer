@@ -52,10 +52,12 @@ class MotionRealismTest {
         for (t in 0..1800) {
             val steps = s.steps(170.0, t.toDouble())
             assertTrue(steps > last)
+            if (last >= 0) {
+                val c = (steps - last) * 60
+                minCadence = minOf(minCadence, c)
+                maxCadence = maxOf(maxCadence, c)
+            }
             last = steps
-            val c = s.cadence(170.0, t.toDouble())
-            minCadence = minOf(minCadence, c)
-            maxCadence = maxOf(maxCadence, c)
         }
         assertTrue(maxCadence - minCadence > 5)
         assertTrue(minCadence > 170 * 0.85 && maxCadence < 170 * 1.15)

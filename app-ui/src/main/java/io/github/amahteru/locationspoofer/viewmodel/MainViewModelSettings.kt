@@ -139,7 +139,7 @@ internal fun MainViewModel.dismissRestartHookedAppsDialog() {
     mutableUiState.update { it.copy(hookedAppsToRestart = null) }
 }
 
-internal fun MainViewModel.confirmRestartHookedApps(onDone: (Int) -> Unit = {}) {
+internal fun MainViewModel.confirmRestartHookedApps(onDone: (Int) -> Unit) {
     val apps = mutableUiState.value.hookedAppsToRestart ?: return
     mutableUiState.update { it.copy(isRestartingHookedApps = true, hookedAppsToRestart = null) }
     viewModelScope.launch(Dispatchers.IO) {
@@ -340,7 +340,6 @@ internal fun MainViewModel.handleSpoofingIntent(intent: SpoofingIntent) {
         is SpoofingIntent.SetStartSpoofingDialogVisible -> {
             mutableSpoofingUiState.update { it.copy(showStartSpoofingDialog = intent.visible) }
         }
-
 
         is SpoofingIntent.ConfirmMapPoint -> {
             mapMoveJob?.cancel()
