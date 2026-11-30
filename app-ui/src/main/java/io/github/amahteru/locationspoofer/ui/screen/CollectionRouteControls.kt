@@ -30,6 +30,7 @@ fun CollectionRouteControls(
     val size = ButtonDefaults.MediumContainerHeight
     ElevatedCard(
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.extraLarge,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = AppSpacing.lg)

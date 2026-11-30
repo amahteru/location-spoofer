@@ -44,7 +44,7 @@ fun RouteBottomPanel(
             searchBar(Modifier.fillMaxWidth().padding(bottom = AppSpacing.md))
         }
 
-        ElevatedCard(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        ElevatedCard(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.extraLarge) {
             AnimatedContent(
                 targetState = if (uiState.isFetchingRoute) null else stage,
                 modifier = Modifier.padding(AppSpacing.lg),
@@ -266,7 +266,8 @@ private fun RouteRunningControls(
             }
             DropdownMenu(
                 expanded = showEndMenu,
-                onDismissRequest = { showEndMenu = false }
+                onDismissRequest = { showEndMenu = false },
+                shape = MaterialTheme.shapes.large
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.route_hold_here)) },

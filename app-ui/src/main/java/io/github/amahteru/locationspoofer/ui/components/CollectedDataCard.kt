@@ -71,7 +71,7 @@ fun CollectedDataMenu(
         IconButton(onClick = { expanded = true }) {
             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, shape = MaterialTheme.shapes.large) {
             if (favorited != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(if (favorited) R.string.remove_from_favorites else R.string.add_to_favorites)) },

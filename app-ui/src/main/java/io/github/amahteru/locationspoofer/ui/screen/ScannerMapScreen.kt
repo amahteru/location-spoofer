@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.CellTower
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.Radar
@@ -101,89 +104,115 @@ fun ScannerMapScreen(
                 .statusBarsPadding()
                 .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
-            FilledTonalIconButton(
-                onClick = onClose
+            HorizontalFloatingToolbar(
+                expanded = true,
+                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                contentPadding = PaddingValues(AppSpacing.xs),
+                modifier = Modifier.height(56.dp)
             ) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.back)
-                )
-            }
-
-            ElevatedCard {
-                Row(
-                    modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                IconButton(onClick = onClose) {
                     Icon(
-                        if (uiState.isContinuousScanning) Icons.Rounded.Radar else Icons.Rounded.PauseCircle,
-                        contentDescription = null,
-                        tint = if (uiState.isContinuousScanning) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                        Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.back)
                     )
-                    Spacer(modifier = Modifier.width(AppSpacing.sm))
-                    Text(
-                        text = if (uiState.isStoppingCollection) {
-                            stringResource(R.string.collection_stopping)
-                        } else if (uiState.isContinuousScanning) {
-                            stringResource(
-                                R.string.scanning_status_active,
-                                uiState.scannedPointCount
-                            )
-                        } else {
-                            stringResource(R.string.scanning_status_inactive)
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier.width(IntrinsicSize.Max),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+            ) {
+                HorizontalFloatingToolbar(
+                    expanded = true,
+                    colors = FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    contentPadding = PaddingValues(AppSpacing.xs),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.md),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            if (uiState.isContinuousScanning) Icons.Rounded.Radar else Icons.Rounded.PauseCircle,
+                            contentDescription = null,
+                            tint = if (uiState.isContinuousScanning) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(AppSpacing.sm))
+                        Text(
+                            text = if (uiState.isStoppingCollection) {
+                                stringResource(R.string.collection_stopping)
+                            } else if (uiState.isContinuousScanning) {
+                                stringResource(
+                                    R.string.scanning_status_active,
+                                    uiState.scannedPointCount
+                                )
+                            } else {
+                                stringResource(R.string.scanning_status_inactive)
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+                AnimatedVisibility(
+                    visible = uiState.isContinuousScanning,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    ElevatedCard(
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md),
+                            verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                            ) {
+                                Icon(Icons.Rounded.Wifi, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                Text(
+                                    text = stringResource(R.string.scanned_wifi_count, uiState.scannedWifiCount),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                            ) {
+                                Icon(Icons.Rounded.CellTower, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                Text(
+                                    text = stringResource(R.string.scanned_cell_count, uiState.scannedCellCount),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                            ) {
+                                Icon(Icons.Rounded.Bluetooth, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                                Text(
+                                    text = stringResource(R.string.scanned_bt_count, uiState.scannedBluetoothCount),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        AnimatedVisibility(
-            visible = uiState.isContinuousScanning,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .statusBarsPadding()
-                .padding(top = 64.dp, end = AppSpacing.lg)
-        ) {
-            ElevatedCard {
-                Column(
-                    modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.md),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.scanned_wifi_count,
-                            uiState.scannedWifiCount
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.scanned_cell_count,
-                            uiState.scannedCellCount
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.scanned_bt_count,
-                            uiState.scannedBluetoothCount
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
 
         Box(
             modifier = Modifier

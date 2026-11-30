@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -132,13 +133,21 @@ fun ManageDataScreen(
                             }
                         )
 
-                        StatusLabel(
-                            text = stringResource(R.string.local_collection_records_count, dataList.size, collectionRoutes.size),
-                            tone = LabelTone.Secondary,
+                        ElevatedCard(
+                            shape = CircleShape,
+                            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(AppSpacing.md)
-                        )
+                        ) {
+                            Text(
+                                text = stringResource(R.string.local_collection_records_count, dataList.size, collectionRoutes.size),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm)
+                            )
+                        }
                     }
                 }
 

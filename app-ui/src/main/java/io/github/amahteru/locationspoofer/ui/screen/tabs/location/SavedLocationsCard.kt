@@ -32,7 +32,7 @@ fun SavedLocationsCard(
     modifier: Modifier = Modifier,
     dragGestureModifier: Modifier = Modifier
 ) {
-    ElevatedCard(modifier = modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    ElevatedCard(modifier = modifier.fillMaxWidth(), colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), shape = MaterialTheme.shapes.extraLarge) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
