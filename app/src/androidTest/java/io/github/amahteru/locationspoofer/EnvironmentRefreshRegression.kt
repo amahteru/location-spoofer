@@ -88,6 +88,9 @@ internal fun Instrumentation.verifyEnvironmentRefresh(): Bundle {
     }
 }
 
+private suspend fun EnvironmentDao.recordCount(): Int =
+    getAllLocations().count { it.collectionRouteId == null } + getCollectionRoutes().size
+
 private suspend fun verifyCollectedRoutes(
     dao: EnvironmentDao,
     checks: MutableList<String>,
@@ -98,9 +101,9 @@ private suspend fun verifyCollectedRoutes(
     val geometry = "[{\"lat\":44.0,\"lng\":121.0},{\"lat\":44.01,\"lng\":121.0}]"
     val routeId = dao.insertCollectionRoute(CollectionRouteRecord(name = "route-test", pointsJson = geometry))
     awaitState("route-created-live") { it.collectionRoutes.any { r -> r.route.id == routeId } }
-    val recordCount = dao.getRecordCount()
+    val recordCount = dao.recordCount()
     val sampleId = dao.findOrCreateCollectionLocation(point.lat, point.lng, routeId)
-    check(dao.getRecordCount() == recordCount)
+    check(dao.recordCount() == recordCount)
     checks += "route-counted-once-regardless-of-samples"
     check(sampleId != standaloneId)
     awaitState("route-sample-hidden-from-standalone-list") {
