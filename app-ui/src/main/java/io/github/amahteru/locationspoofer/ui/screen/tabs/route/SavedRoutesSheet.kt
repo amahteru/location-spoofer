@@ -33,20 +33,20 @@ fun SavedRoutesSheet(
     mapController: AppMapController?,
     bottomActionHeightDp: Dp,
     bottomBarHeight: Dp,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val density = LocalDensity.current
     var renaming by remember { mutableStateOf<SavedRoute?>(null) }
 
     AppBottomSheet(
         title = stringResource(R.string.route_library),
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
     ) {
         if (uiState.savedRoutes.isEmpty()) {
             EmptyState(
                 icon = Icons.Rounded.Route,
                 title = stringResource(R.string.no_saved_routes),
-                description = stringResource(R.string.add_points_save_hint)
+                description = stringResource(R.string.add_points_save_hint),
             )
         } else {
             LazyColumn {
@@ -55,31 +55,44 @@ fun SavedRoutesSheet(
                         onClick = {
                             viewModel.loadSavedRoute(route)
                             if (route.points.size >= 2) {
-                                mapController?.fitRoute(route.points, density, bottomActionHeightDp, bottomBarHeight)
+                                mapController?.fitRoute(
+                                    route.points,
+                                    density,
+                                    bottomActionHeightDp,
+                                    bottomBarHeight,
+                                )
                             } else {
                                 route.points.firstOrNull()?.let { firstPoint ->
                                     mapController?.animateCamera(
                                         firstPoint.lat,
                                         firstPoint.lng,
-                                        STREET_ZOOM
+                                        STREET_ZOOM,
                                     )
                                 }
                             }
                             onDismiss()
                         },
                         leadingContent = { Icon(Icons.Rounded.Route, contentDescription = null) },
-                        supportingContent = { Text(stringResource(R.string.route_nodes_count, route.points.size)) },
+                        supportingContent = {
+                            Text(stringResource(R.string.route_nodes_count, route.points.size))
+                        },
                         trailingContent = {
                             Row {
                                 IconButton(onClick = { renaming = route }) {
-                                    Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.rename))
+                                    Icon(
+                                        Icons.Rounded.Edit,
+                                        contentDescription = stringResource(R.string.rename),
+                                    )
                                 }
                                 IconButton(onClick = { viewModel.deleteSavedRoute(route) }) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.delete))
+                                    Icon(
+                                        Icons.Rounded.DeleteOutline,
+                                        contentDescription = stringResource(R.string.delete),
+                                    )
                                 }
                             }
                         },
-                        colors = AppDefaults.listItemColors()
+                        colors = AppDefaults.listItemColors(),
                     ) {
                         Text(route.name)
                     }
@@ -95,7 +108,7 @@ fun SavedRoutesSheet(
                 viewModel.renameSavedRoute(target, name)
                 renaming = null
             },
-            onDismiss = { renaming = null }
+            onDismiss = { renaming = null },
         )
     }
 }

@@ -10,7 +10,8 @@ object XposedModuleStatus {
 
     private val _service = MutableStateFlow<XposedService?>(null)
     val service: StateFlow<XposedService?> = _service
-    val mService: XposedService? get() = _service.value
+    val mService: XposedService?
+        get() = _service.value
 
     @Synchronized
     fun update(service: XposedService) {

@@ -2,8 +2,8 @@ package io.github.amahteru.locationspoofer.model
 
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.MotionRealism
-import kotlinx.serialization.Serializable
 import java.util.Locale
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class SpoofConfig(
@@ -30,7 +30,7 @@ data class SpoofConfig(
     val satelliteCount: Int = 20,
     val realismLevel: Int = MotionRealism.Level.OFF.id,
     val speedFluctuationPct: Int = 0,
-    val enableStepSimulation: Boolean = true
+    val enableStepSimulation: Boolean = true,
 )
 
 @Serializable
@@ -42,21 +42,21 @@ data class SpoofAddress(
     val streetNum: String = "",
     val text: String = "",
     val country: String = "",
-    val poiName: String = ""
+    val poiName: String = "",
 )
 
 @Serializable
 data class SignalEnvironment(
     val wifi: WifiEnvironment = WifiEnvironment(),
     val cells: List<CellTower> = emptyList(),
-    val bluetooth: List<BluetoothBeacon> = emptyList()
+    val bluetooth: List<BluetoothBeacon> = emptyList(),
 )
 
 @Serializable
 data class WifiEnvironment(
     val isConnected: Boolean = false,
     val connected: WifiAccessPoint? = null,
-    val nearby: List<WifiAccessPoint> = emptyList()
+    val nearby: List<WifiAccessPoint> = emptyList(),
 )
 
 @Serializable
@@ -71,7 +71,7 @@ data class WifiAccessPoint(
     val macAddress: String = "",
     val linkSpeed: Int = 65,
     val networkId: Int = 1,
-    val wifiStandard: Int = 6
+    val wifiStandard: Int = 6,
 )
 
 @Serializable
@@ -90,16 +90,20 @@ data class CellTower(
     val systemId: Int = 0,
     val basestationId: Int = 0,
     val dbm: Int = -80,
-    val isRegistered: Boolean = false
+    val isRegistered: Boolean = false,
 ) {
     companion object {
-        fun normalizeType(raw: String): String = when (raw.uppercase(Locale.US)) {
-            "GSM" -> "GSM"
-            "UMTS", "WCDMA" -> "WCDMA"
-            "NR", "NR5G", "5G" -> "NR"
-            "CDMA" -> "CDMA"
-            else -> "LTE"
-        }
+        fun normalizeType(raw: String): String =
+            when (raw.uppercase(Locale.US)) {
+                "GSM" -> "GSM"
+                "UMTS",
+                "WCDMA" -> "WCDMA"
+                "NR",
+                "NR5G",
+                "5G" -> "NR"
+                "CDMA" -> "CDMA"
+                else -> "LTE"
+            }
     }
 }
 
@@ -109,7 +113,7 @@ data class BluetoothBeacon(
     val name: String = "",
     val rssi: Int = -60,
     val scanRecordHex: String = "",
-    val isConnected: Boolean = false
+    val isConnected: Boolean = false,
 )
 
 @Serializable
@@ -118,5 +122,5 @@ data class ConfigEnvelope(
     val id: String,
     val publishedAt: Long,
     val payload: String? = null,
-    val file: String? = null
+    val file: String? = null,
 )

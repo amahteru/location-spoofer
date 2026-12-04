@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import android.content.ClipData
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
@@ -17,6 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 fun SignatureAuthScreen(
     viewModel: MainViewModel,
     uiState: AppState,
-    onClose: () -> Unit
+    onClose: () -> Unit,
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
@@ -32,22 +32,30 @@ fun SignatureAuthScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.env_and_signature),
-        onBack = onClose
+        onBack = onClose,
     ) {
         Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             CopyableListItem(
                 label = stringResource(R.string.app_package_name),
                 value = context.packageName,
                 onCopy = {
-                    scope.launch { clipboard.setClipEntry(ClipData.newPlainText(null, context.packageName).toClipEntry()) }
-                }
+                    scope.launch {
+                        clipboard.setClipEntry(
+                            ClipData.newPlainText(null, context.packageName).toClipEntry()
+                        )
+                    }
+                },
             )
             CopyableListItem(
                 label = stringResource(R.string.app_sha1),
                 value = uiState.appSha1.ifBlank { stringResource(R.string.reading_signature) },
                 onCopy = {
-                    scope.launch { clipboard.setClipEntry(ClipData.newPlainText(null, uiState.appSha1).toClipEntry()) }
-                }
+                    scope.launch {
+                        clipboard.setClipEntry(
+                            ClipData.newPlainText(null, uiState.appSha1).toClipEntry()
+                        )
+                    }
+                },
             )
         }
     }
@@ -58,8 +66,10 @@ private fun CopyableListItem(label: String, value: String, onCopy: () -> Unit) {
     ListItem(
         onClick = onCopy,
         overlineContent = { Text(label) },
-        trailingContent = { Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.copy)) },
-        colors = AppDefaults.listItemColors()
+        trailingContent = {
+            Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.copy))
+        },
+        colors = AppDefaults.listItemColors(),
     ) {
         Text(value, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

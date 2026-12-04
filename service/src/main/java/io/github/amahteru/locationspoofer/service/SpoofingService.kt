@@ -9,10 +9,10 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import io.github.amahteru.locationspoofer.data.motion.MotionController
+import java.util.*
 import kotlinx.coroutines.*
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import java.util.*
 
 class SpoofingService : Service(), KoinComponent {
 
@@ -28,7 +28,7 @@ class SpoofingService : Service(), KoinComponent {
             launchIntent.apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 
@@ -71,7 +71,7 @@ class SpoofingService : Service(), KoinComponent {
             startForeground(
                 NOTIFICATION_ID,
                 buildNotification(motionController.state.value.copy(lat = lat, lng = lng)),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
             )
         } catch (e: Throwable) {
             e.printStackTrace()
@@ -81,18 +81,22 @@ class SpoofingService : Service(), KoinComponent {
         notificationJob?.cancel()
         notificationJob = scope.launch {
             motionController.state.collect {
-                if (it.active) getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(it))
+                if (it.active)
+                    getSystemService(NotificationManager::class.java)
+                        .notify(NOTIFICATION_ID, buildNotification(it))
                 delay(NOTIFICATION_UPDATE_MS)
             }
         }
     }
 
     private fun buildNotification(state: MotionController.State): Notification {
-        val title = when {
-            state.hasRoute -> R.string.spoofing_notification_route
-            state.mode == MotionController.Mode.MANUAL -> R.string.spoofing_notification_joystick
-            else -> R.string.spoofing_notification_point
-        }
+        val title =
+            when {
+                state.hasRoute -> R.string.spoofing_notification_route
+                state.mode == MotionController.Mode.MANUAL ->
+                    R.string.spoofing_notification_joystick
+                else -> R.string.spoofing_notification_point
+            }
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(title))
             .setContentText(String.format(Locale.US, "%.6f, %.6f", state.lng, state.lat))
@@ -110,12 +114,15 @@ class SpoofingService : Service(), KoinComponent {
         try {
             if (wakeLock == null) {
                 val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-                wakeLock = powerManager.newWakeLock(
-                    PowerManager.PARTIAL_WAKE_LOCK,
-                    "LocationSpoofer:BackgroundSpoofingWakeLock"
-                ).apply {
-                    setReferenceCounted(false)
-                }
+                wakeLock =
+                    powerManager
+                        .newWakeLock(
+                            PowerManager.PARTIAL_WAKE_LOCK,
+                            "LocationSpoofer:BackgroundSpoofingWakeLock",
+                        )
+                        .apply {
+                            setReferenceCounted(false)
+                        }
             }
             if (wakeLock?.isHeld == false) {
                 wakeLock?.acquire(24 * 60 * 60 * 1000L)
@@ -130,8 +137,7 @@ class SpoofingService : Service(), KoinComponent {
             if (wakeLock?.isHeld == true) {
                 wakeLock?.release()
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_: Throwable) {}
         wakeLock = null
     }
 
@@ -144,14 +150,16 @@ class SpoofingService : Service(), KoinComponent {
     }
 
     private fun createNotificationChannel() {
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            getString(R.string.spoofing_service_channel_name),
-            NotificationManager.IMPORTANCE_LOW
-        ).apply {
-            description = getString(R.string.spoofing_bg_notification_title)
-            setShowBadge(false)
-        }
+        val channel =
+            NotificationChannel(
+                    CHANNEL_ID,
+                    getString(R.string.spoofing_service_channel_name),
+                    NotificationManager.IMPORTANCE_LOW,
+                )
+                .apply {
+                    description = getString(R.string.spoofing_bg_notification_title)
+                    setShowBadge(false)
+                }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 

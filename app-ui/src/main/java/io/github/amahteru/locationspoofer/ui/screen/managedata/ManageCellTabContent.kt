@@ -12,7 +12,7 @@ fun ManageCellTabContent(
     onSelectCellKey: (String?) -> Unit,
     onAddCell: () -> Unit,
     onEditCell: (EditableCellItem) -> Unit,
-    onDeleteCell: (String) -> Unit
+    onDeleteCell: (String) -> Unit,
 ) {
     val designatedLabel = stringResource(R.string.designated_cell_badge)
     val registeredLabel = stringResource(R.string.registered_cell_badge)
@@ -26,17 +26,21 @@ fun ManageCellTabContent(
         headline = { "${it.type.uppercase()} • MCC:${it.mcc} MNC:${it.mnc}" },
         badges = { cell ->
             buildList {
-                if (selectedCellKey?.equals(cell.cellKey, ignoreCase = true) == true) add(DeviceBadge(designatedLabel, LabelTone.Primary))
+                if (selectedCellKey?.equals(cell.cellKey, ignoreCase = true) == true)
+                    add(DeviceBadge(designatedLabel, LabelTone.Primary))
                 if (cell.isRegistered) add(DeviceBadge(registeredLabel, LabelTone.Warning))
             }
         },
         details = { cell ->
             listOf(
                 when (cell.type.uppercase()) {
-                    "LTE" -> "TAC: ${cell.tac}  •  CI: ${cell.ci}  •  PCI: ${cell.pci}  •  ${cell.dbm} dBm"
-                    "NR" -> "TAC: ${cell.tac}  •  NCI: ${cell.nci}  •  PCI: ${cell.pci}  •  ${cell.dbm} dBm"
+                    "LTE" ->
+                        "TAC: ${cell.tac}  •  CI: ${cell.ci}  •  PCI: ${cell.pci}  •  ${cell.dbm} dBm"
+                    "NR" ->
+                        "TAC: ${cell.tac}  •  NCI: ${cell.nci}  •  PCI: ${cell.pci}  •  ${cell.dbm} dBm"
                     "GSM" -> "LAC: ${cell.lac}  •  CID: ${cell.cid}  •  ${cell.dbm} dBm"
-                    "WCDMA" -> "LAC: ${cell.lac}  •  CID: ${cell.cid}  •  PSC: ${cell.psc}  •  ${cell.dbm} dBm"
+                    "WCDMA" ->
+                        "LAC: ${cell.lac}  •  CID: ${cell.cid}  •  PSC: ${cell.psc}  •  ${cell.dbm} dBm"
                     else -> "Key: ${cell.cellKey}  •  ${cell.dbm} dBm"
                 }
             )
@@ -45,6 +49,6 @@ fun ManageCellTabContent(
         onSelect = { onSelectCellKey(it.cellKey) },
         onAdd = onAddCell,
         onEdit = onEditCell,
-        onDelete = { onDeleteCell(it.cellKey) }
+        onDelete = { onDeleteCell(it.cellKey) },
     )
 }

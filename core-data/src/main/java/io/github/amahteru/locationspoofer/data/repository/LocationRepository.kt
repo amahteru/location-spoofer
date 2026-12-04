@@ -21,7 +21,7 @@ data class ActiveRoute(
     val startTimestamp: Long,
     val distanceOffset: Double,
     val stopAtDestination: Boolean,
-    val useRealRoute: Boolean
+    val useRealRoute: Boolean,
 )
 
 class LocationRepository(
@@ -29,7 +29,7 @@ class LocationRepository(
     private val rootManager: RootManager,
     private val settingsManager: SettingsManager,
     private val savedRouteDao: SavedRouteDao,
-    private val spoofingServiceController: SpoofingServiceController
+    private val spoofingServiceController: SpoofingServiceController,
 ) {
     suspend fun checkRootAccess(): Boolean = rootManager.checkRootAccess()
 
@@ -44,19 +44,28 @@ class LocationRepository(
         val active = desired?.active ?: settingsManager.isSpoofingActive
         if (active && desired != null) {
             restoreSpoofingState(desired)
-            spoofingServiceController.startForeground(context, SpoofingState.latitude, SpoofingState.longitude)
+            spoofingServiceController.startForeground(
+                context,
+                SpoofingState.latitude,
+                SpoofingState.longitude,
+            )
         } else if (active) {
             val lastLat = settingsManager.lastSpoofedLat.toDoubleOrNull() ?: 0.0
             val lastLng = settingsManager.lastSpoofedLng.toDoubleOrNull() ?: 0.0
             if (lastLat != 0.0 && lastLng != 0.0) {
                 startSpoofing(
-                    context, lastLat, lastLng,
-                    "STILL", 0f, System.currentTimeMillis(),
-                    emptyList(), false,
+                    context,
+                    lastLat,
+                    lastLng,
+                    "STILL",
+                    0f,
+                    System.currentTimeMillis(),
+                    emptyList(),
+                    false,
                     mockWifi = settingsManager.mockWifi,
                     mockCell = settingsManager.mockCell,
                     mockBluetooth = settingsManager.mockBluetooth,
-                    enableJitter = settingsManager.enableJitter
+                    enableJitter = settingsManager.enableJitter,
                 )
             }
         } else if (spoofingServiceController.isRunning) {
@@ -94,7 +103,7 @@ class LocationRepository(
         enableJitter: Boolean = true,
         speedMs: Double = 0.0,
         stopAtDestination: Boolean = false,
-        useRealRoute: Boolean = false
+        useRealRoute: Boolean = false,
     ) {
         SpoofingState.isActive = true
         SpoofingState.latitude = lat
@@ -128,7 +137,7 @@ class LocationRepository(
             satCount,
             speedMs,
             stopAtDestination,
-            useRealRoute
+            useRealRoute,
         )
 
         spoofingServiceController.startForeground(context, lat, lng)
@@ -146,7 +155,7 @@ class LocationRepository(
             startTimestamp = config.startTimestamp,
             distanceOffset = config.routeDistanceOffset,
             stopAtDestination = config.stopAtDestination,
-            useRealRoute = config.useRealRoute
+            useRealRoute = config.useRealRoute,
         )
     }
 
@@ -162,22 +171,25 @@ class LocationRepository(
         rootManager.clearMockLocationApp()
     }
 
-    fun startCollectionService(context: Context) = spoofingServiceController.startCollection(context)
+    fun startCollectionService(context: Context) =
+        spoofingServiceController.startCollection(context)
 
     fun stopCollectionService(context: Context) = spoofingServiceController.stopCollection(context)
 
     fun setFloatingJoystickVisible(context: Context, visible: Boolean) =
         spoofingServiceController.setFloatingJoystickVisible(context, visible)
 
-    suspend fun patchConfig(mutate: (SpoofConfig) -> SpoofConfig): Boolean = configManager.patchConfig(mutate)
+    suspend fun patchConfig(mutate: (SpoofConfig) -> SpoofConfig): Boolean =
+        configManager.patchConfig(mutate)
 
-    val configWriteFailures get() = configManager.writeFailures
+    val configWriteFailures
+        get() = configManager.writeFailures
 
     suspend fun updateEnvironment(
         environment: SignalEnvironment,
         mockWifi: Boolean,
         mockCell: Boolean,
-        mockBluetooth: Boolean
+        mockBluetooth: Boolean,
     ) {
         SpoofingState.environment = environment
         configManager.patchConfig {
@@ -185,7 +197,7 @@ class LocationRepository(
                 environment = environment,
                 mockWifi = mockWifi,
                 mockCell = mockCell,
-                mockBluetooth = mockBluetooth
+                mockBluetooth = mockBluetooth,
             )
         }
     }
@@ -204,7 +216,7 @@ class LocationRepository(
         mockBluetooth: Boolean = true,
         enableJitter: Boolean = true,
         speedMs: Double = 0.0,
-        stopAtDestination: Boolean = false
+        stopAtDestination: Boolean = false,
     ) {
         SpoofingState.latitude = lat
         SpoofingState.longitude = lng
@@ -230,7 +242,7 @@ class LocationRepository(
             alt,
             satCount,
             speedMs,
-            stopAtDestination
+            stopAtDestination,
         )
     }
 
@@ -247,7 +259,7 @@ class LocationRepository(
         savedRouteDao.insertSavedRoute(
             SavedRouteEntity(
                 name = name,
-                pointsJson = pointsJson
+                pointsJson = pointsJson,
             )
         )
     }

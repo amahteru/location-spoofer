@@ -39,7 +39,9 @@ internal fun Instrumentation.verifyEnvironmentRefresh(): Bundle {
             dao.insertLocationWifi(LocationWifi(id, wifi.bssid, -60))
             awaitState("append-wifi-same-point") { it.dataList.singleOrNull()?.wifis?.size == 1 }
             dao.insertConnectedWifi(LocationConnectedWifi(id, wifi.bssid, ssid = wifi.ssid))
-            awaitState("connected-wifi") { it.dataList.singleOrNull()?.connectedWifi?.bssid == wifi.bssid }
+            awaitState("connected-wifi") {
+                it.dataList.singleOrNull()?.connectedWifi?.bssid == wifi.bssid
+            }
 
             val cell = CellDevice("refresh-cell", tac = 1, ci = 1)
             dao.insertCellDevice(cell)
@@ -48,12 +50,14 @@ internal fun Instrumentation.verifyEnvironmentRefresh(): Bundle {
             val bluetooth = BluetoothDevice("02:00:00:00:00:02", name = "refresh-test")
             dao.insertBluetoothDevice(bluetooth)
             dao.insertLocationBluetooth(LocationBluetooth(id, bluetooth.address))
-            awaitState("append-bluetooth-same-point") { it.dataList.singleOrNull()?.bluetooths?.size == 1 }
+            awaitState("append-bluetooth-same-point") {
+                it.dataList.singleOrNull()?.bluetooths?.size == 1
+            }
 
             database.withTransaction {
                 database.openHelper.writableDatabase.execSQL(
                     "UPDATE wifi_devices SET ssid = ? WHERE bssid = ?",
-                    arrayOf("updated-device", wifi.bssid)
+                    arrayOf("updated-device", wifi.bssid),
                 )
             }
             awaitState("nested-device-update") {
@@ -70,7 +74,9 @@ internal fun Instrumentation.verifyEnvironmentRefresh(): Bundle {
                 } == true
             }
             dao.deleteLocationBluetooth(id, bluetooth.address)
-            awaitState("remove-related-data") { it.dataList.singleOrNull()?.bluetooths?.isEmpty() == true }
+            awaitState("remove-related-data") {
+                it.dataList.singleOrNull()?.bluetooths?.isEmpty() == true
+            }
             dao.deleteLocation(id)
             awaitState("delete-point") { it.dataList.isEmpty() }
             verifyCollectionMerge(dao, checks)
@@ -94,12 +100,13 @@ private suspend fun EnvironmentDao.recordCount(): Int =
 private suspend fun verifyCollectedRoutes(
     dao: EnvironmentDao,
     checks: MutableList<String>,
-    awaitState: suspend (String, (ManageDataUiState) -> Boolean) -> Unit
+    awaitState: suspend (String, (ManageDataUiState) -> Boolean) -> Unit,
 ) {
     val point = LatLng(44.0, 121.0)
     val standaloneId = dao.findOrCreateCollectionLocation(point.lat, point.lng)
     val geometry = "[{\"lat\":44.0,\"lng\":121.0},{\"lat\":44.01,\"lng\":121.0}]"
-    val routeId = dao.insertCollectionRoute(CollectionRouteRecord(name = "route-test", pointsJson = geometry))
+    val routeId =
+        dao.insertCollectionRoute(CollectionRouteRecord(name = "route-test", pointsJson = geometry))
     awaitState("route-created-live") { it.collectionRoutes.any { r -> r.route.id == routeId } }
     val recordCount = dao.recordCount()
     val sampleId = dao.findOrCreateCollectionLocation(point.lat, point.lng, routeId)
@@ -112,7 +119,10 @@ private suspend fun verifyCollectedRoutes(
     }
     val nearby = GeoMath.destination(point, 90.0, 19.0)
     check(dao.findOrCreateCollectionLocation(nearby.lat, nearby.lng, routeId) == sampleId)
-    val route2 = dao.insertCollectionRoute(CollectionRouteRecord(name = "other-route", pointsJson = geometry))
+    val route2 =
+        dao.insertCollectionRoute(
+            CollectionRouteRecord(name = "other-route", pointsJson = geometry)
+        )
     check(dao.findOrCreateCollectionLocation(point.lat, point.lng, route2) != sampleId)
     checks += "20m-merge-isolated-per-route"
     val wifi = WifiDevice("02:00:00:00:02:01", "route-wifi")
@@ -121,27 +131,43 @@ private suspend fun verifyCollectedRoutes(
     dao.insertConnectedWifi(LocationConnectedWifi(sampleId, wifi.bssid, wifi.ssid))
     dao.updateSelectedWifi(sampleId, wifi.bssid)
     awaitState("route-nested-data-updates-live") {
-        it.collectionRoutes.firstOrNull { r -> r.route.id == routeId }?.samples?.singleOrNull()?.let { sample ->
-            sample.wifis.size == 1 && sample.connectedWifi != null && sample.location.selectedWifiBssid == wifi.bssid
-        } == true
+        it.collectionRoutes
+            .firstOrNull { r -> r.route.id == routeId }
+            ?.samples
+            ?.singleOrNull()
+            ?.let { sample ->
+                sample.wifis.size == 1 &&
+                    sample.connectedWifi != null &&
+                    sample.location.selectedWifiBssid == wifi.bssid
+            } == true
     }
     dao.updateCollectionRouteInfo(routeId, "named-route", "route-note")
     awaitState("route-name-updates-live") {
-        it.collectionRoutes.any { r -> r.route.id == routeId && r.route.name == "named-route" && r.route.remark == "route-note" }
+        it.collectionRoutes.any { r ->
+            r.route.id == routeId && r.route.name == "named-route" && r.route.remark == "route-note"
+        }
     }
     val exported = checkNotNull(dao.getCollectionRoute(routeId))
     dao.insertCompleteCollectionRoute(exported)
-    val imported = dao.getCollectionRoutes().single { it.route.id != routeId && it.route.name == "named-route" }
+    val imported =
+        dao.getCollectionRoutes().single {
+            it.route.id != routeId && it.route.name == "named-route"
+        }
     check(imported.route.pointsJson == geometry)
     check(imported.samples.single().location.id != sampleId)
     check(imported.samples.single().location.collectionRouteId == imported.route.id)
-    check(imported.samples.single().wifis.single().locationWifi.locationId == imported.samples.single().location.id)
+    check(
+        imported.samples.single().wifis.single().locationWifi.locationId ==
+            imported.samples.single().location.id
+    )
     check(imported.samples.single().location.selectedWifiBssid == wifi.bssid)
     checks += "backup-import-remaps-route-and-all-sample-associations"
     dao.deleteCollectionRoute(routeId)
     awaitState("route-delete-cascades-only-own-samples") {
         it.collectionRoutes.none { r -> r.route.id == routeId } &&
-            it.collectionRoutes.any { r -> r.route.id == imported.route.id && r.samples.size == 1 } &&
+            it.collectionRoutes.any { r ->
+                r.route.id == imported.route.id && r.samples.size == 1
+            } &&
             it.dataList.any { p -> p.location.id == standaloneId }
     }
     check(dao.getCompleteLocationById(sampleId) == null)
@@ -172,8 +198,16 @@ private suspend fun verifyCollectionMerge(dao: EnvironmentDao, checks: MutableLi
     val merged = checkNotNull(dao.getCompleteLocationById(id))
     check(merged.location.lat == origin.lat && merged.location.lng == origin.lng)
     check(merged.location.placeName == "existing-name" && merged.location.remark == "existing-note")
-    check(merged.wifis.size == 1 && merged.bluetooths.size == 1 && merged.cells.size == 1 && merged.connectedWifi != null)
-    check(merged.location.selectedWifiBssid == wifi.bssid && merged.location.selectedCellKey == cell.cellKey)
+    check(
+        merged.wifis.size == 1 &&
+            merged.bluetooths.size == 1 &&
+            merged.cells.size == 1 &&
+            merged.connectedWifi != null
+    )
+    check(
+        merged.location.selectedWifiBssid == wifi.bssid &&
+            merged.location.selectedCellKey == cell.cellKey
+    )
     check(merged.location.selectedBluetoothAddress == bluetooth.address)
     checks += "merge-19.9m-preserves-anchor-metadata-devices"
 

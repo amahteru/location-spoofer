@@ -9,6 +9,9 @@ object FrameworkConfigChannel {
     const val HEAD_FILE = "locationspoofer-head.json"
 
     fun isConfigFile(name: String): Boolean =
-        name.startsWith(FILE_PREFIX) && name.endsWith(".json") &&
-            '/' !in name && '\\' !in name && ".." !in name
+        name.startsWith(FILE_PREFIX) &&
+            name.endsWith(".json") &&
+            '/' !in name &&
+            '\\' !in name &&
+            ".." !in name
 }

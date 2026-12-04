@@ -24,40 +24,47 @@ fun CoordinateInputCard(
     onSaveClick: () -> Unit,
     onCustomClick: () -> Unit,
     onRemoveSavedLocation: (SavedLocation) -> Unit,
-    onClearPinnedLocation: () -> Unit
+    onClearPinnedLocation: () -> Unit,
 ) {
-    val favorite = remember(uiState.savedLocations, uiState.latitudeInput, uiState.longitudeInput) {
-        val lat = uiState.latitudeInput.toDoubleOrNull()
-        val lng = uiState.longitudeInput.toDoubleOrNull()
-        if (lat == null || lng == null) null else uiState.savedLocations.firstOrNull { it.isAt(lat, lng) }
-    }
+    val favorite =
+        remember(uiState.savedLocations, uiState.latitudeInput, uiState.longitudeInput) {
+            val lat = uiState.latitudeInput.toDoubleOrNull()
+            val lng = uiState.longitudeInput.toDoubleOrNull()
+            if (lat == null || lng == null) null
+            else uiState.savedLocations.firstOrNull { it.isAt(lat, lng) }
+        }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = AppSpacing.lg, end = AppSpacing.sm, top = AppSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(start = AppSpacing.lg, end = AppSpacing.sm, top = AppSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             SectionHeader(
                 Icons.Rounded.PinDrop,
                 stringResource(R.string.target_coordinates),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onCustomClick) {
                 Icon(
                     Icons.Rounded.Edit,
                     contentDescription = stringResource(R.string.custom_coordinate_btn),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             IconToggleButton(
                 checked = favorite != null,
-                onCheckedChange = { if (favorite != null) onRemoveSavedLocation(favorite) else onSaveClick() }
+                onCheckedChange = {
+                    if (favorite != null) onRemoveSavedLocation(favorite) else onSaveClick()
+                },
             ) {
                 Icon(
                     if (favorite != null) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                    contentDescription = stringResource(if (favorite != null) R.string.favorited else R.string.bookmark)
+                    contentDescription =
+                        stringResource(
+                            if (favorite != null) R.string.favorited else R.string.bookmark
+                        ),
                 )
             }
         }
@@ -67,17 +74,17 @@ fun CoordinateInputCard(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 CoordinateValueBox(
                     label = stringResource(R.string.longitude),
                     value = uiState.longitudeInput.ifEmpty { "0.0" },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 CoordinateValueBox(
                     label = stringResource(R.string.latitude),
                     value = uiState.latitudeInput.ifEmpty { "0.0" },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
 
@@ -88,24 +95,29 @@ fun CoordinateInputCard(
                     onClick = onClearPinnedLocation,
                     label = {
                         Text(
-                            text = stringResource(
-                                R.string.pinned_collected_location_badge,
-                                uiState.pinnedLocationName ?: ""
-                            ),
+                            text =
+                                stringResource(
+                                    R.string.pinned_collected_location_badge,
+                                    uiState.pinnedLocationName ?: "",
+                                ),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                     },
                     leadingIcon = {
-                        Icon(Icons.Rounded.PinDrop, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize))
+                        Icon(
+                            Icons.Rounded.PinDrop,
+                            contentDescription = null,
+                            modifier = Modifier.size(InputChipDefaults.IconSize),
+                        )
                     },
                     trailingIcon = {
                         Icon(
                             Icons.Rounded.Close,
                             contentDescription = stringResource(R.string.unpin_collected_location),
-                            modifier = Modifier.size(InputChipDefaults.IconSize)
+                            modifier = Modifier.size(InputChipDefaults.IconSize),
                         )
-                    }
+                    },
                 )
             }
 
@@ -116,13 +128,13 @@ fun CoordinateInputCard(
                         Icons.Rounded.ErrorOutline,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(AssistChipDefaults.IconSize)
+                        modifier = Modifier.size(AssistChipDefaults.IconSize),
                     )
                     Spacer(Modifier.width(AppSpacing.xs))
                     Text(
                         stringResource(R.string.invalid_coordinates),
                         color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
@@ -133,21 +145,22 @@ fun CoordinateInputCard(
 @Composable
 private fun CoordinateValueBox(label: String, value: String, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm)
+        modifier =
+            modifier
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = value,
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyLarge,
-            maxLines = 1
+            maxLines = 1,
         )
     }
 }

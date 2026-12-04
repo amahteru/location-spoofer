@@ -11,7 +11,8 @@ object PolylineCoverage {
         val scale = GeoMath.EARTH_RADIUS_M * Math.PI / 180.0
         fun project(point: LatLng): Pair<Double, Double> {
             val longitude = ((point.lng - position.lng + 540.0) % 360.0) - 180.0
-            return longitude * scale * cos(Math.toRadians(position.lat)) to (point.lat - position.lat) * scale
+            return longitude * scale * cos(Math.toRadians(position.lat)) to
+                (point.lat - position.lat) * scale
         }
         return points.zipWithNext().minOf { (start, end) ->
             val (ax, ay) = project(start)
@@ -20,7 +21,9 @@ object PolylineCoverage {
             val dx = longitudeDelta * scale * cos(Math.toRadians(position.lat))
             val dy = by - ay
             val lengthSq = dx * dx + dy * dy
-            val t = if (lengthSq <= 0.000001) 0.0 else ((-ax * dx - ay * dy) / lengthSq).coerceIn(0.0, 1.0)
+            val t =
+                if (lengthSq <= 0.000001) 0.0
+                else ((-ax * dx - ay * dy) / lengthSq).coerceIn(0.0, 1.0)
             hypot(ax + t * dx, ay + t * dy)
         }
     }

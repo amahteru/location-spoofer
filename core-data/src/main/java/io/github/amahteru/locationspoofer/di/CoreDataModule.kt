@@ -30,8 +30,9 @@ val coreDataModule = module {
             sink = ConfigMotionSink(get(), get()),
             realismParams = {
                 (SpoofingState.realismLevel.takeIf { it >= 0 } ?: settings.realismLevel) to
-                    (SpoofingState.speedFluctuationPct.takeIf { it >= 0 } ?: settings.speedFluctuationPct)
-            }
+                    (SpoofingState.speedFluctuationPct.takeIf { it >= 0 }
+                        ?: settings.speedFluctuationPct)
+            },
         )
     }
 

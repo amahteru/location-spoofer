@@ -36,18 +36,18 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val content = findViewById<View>(android.R.id.content)
-        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
-                if (!isContentReady) return false
-                content.viewTreeObserver.removeOnPreDrawListener(this)
-                return true
+        content.viewTreeObserver.addOnPreDrawListener(
+            object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    if (!isContentReady) return false
+                    content.viewTreeObserver.removeOnPreDrawListener(this)
+                    return true
+                }
             }
-        })
+        )
 
         setContent {
-            CompositionLocalProvider(
-                LocalActivityResultRegistryOwner provides this@MainActivity
-            ) {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides this@MainActivity) {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 if (!uiState.isInitializing) SideEffect { isContentReady = true }
                 val isDark = isSystemInDarkTheme()
@@ -55,11 +55,11 @@ class MainActivity : ComponentActivity() {
                 AppTheme(isDark = isDark) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.surface
+                        color = MaterialTheme.colorScheme.surface,
                     ) {
                         MainScreen(
                             viewModel = viewModel,
-                            uiState = uiState
+                            uiState = uiState,
                         )
                     }
                 }
@@ -68,21 +68,27 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class AppStage { Initializing, Language, PermissionSetup, Main }
+private enum class AppStage {
+    Initializing,
+    Language,
+    PermissionSetup,
+    Main,
+}
 
 @Composable
 fun MainScreen(
     viewModel: MainViewModel,
-    uiState: AppState
+    uiState: AppState,
 ) {
     val motionScheme = MaterialTheme.motionScheme
-    val stage = when {
-        uiState.isInitializing -> AppStage.Initializing
-        !uiState.isLanguageSet -> AppStage.Language
-        !uiState.isPermissionSetupDone || !uiState.hasRootAccess || !uiState.isLSPosedActive ->
-            AppStage.PermissionSetup
-        else -> AppStage.Main
-    }
+    val stage =
+        when {
+            uiState.isInitializing -> AppStage.Initializing
+            !uiState.isLanguageSet -> AppStage.Language
+            !uiState.isPermissionSetupDone || !uiState.hasRootAccess || !uiState.isLSPosedActive ->
+                AppStage.PermissionSetup
+            else -> AppStage.Main
+        }
     val slideDistance = with(LocalDensity.current) { 30.dp.roundToPx() }
 
     AnimatedContent(
@@ -91,21 +97,25 @@ fun MainScreen(
             if (initialState == AppStage.Initializing) {
                 EnterTransition.None togetherWith ExitTransition.None
             } else {
-                (slideInHorizontally(motionScheme.defaultSpatialSpec()) { slideDistance } + fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
-                    (slideOutHorizontally(motionScheme.defaultSpatialSpec()) { -slideDistance } + fadeOut(motionScheme.fastEffectsSpec()))
+                (slideInHorizontally(motionScheme.defaultSpatialSpec()) { slideDistance } +
+                    fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
+                    (slideOutHorizontally(motionScheme.defaultSpatialSpec()) { -slideDistance } +
+                        fadeOut(motionScheme.fastEffectsSpec()))
             }
         },
-        label = "app_stage_transition"
+        label = "app_stage_transition",
     ) { targetStage ->
         when (targetStage) {
-            AppStage.Initializing -> Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars))
+            AppStage.Initializing ->
+                Spacer(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars))
             AppStage.Language -> LanguageSelectionScreen(viewModel)
             AppStage.PermissionSetup -> PermissionSetupScreen(viewModel, uiState)
-            AppStage.Main -> MainScaffoldScreen(
-                viewModel = viewModel,
-                uiState = uiState,
-                librariesRes = R.raw.aboutlibraries
-            )
+            AppStage.Main ->
+                MainScaffoldScreen(
+                    viewModel = viewModel,
+                    uiState = uiState,
+                    librariesRes = R.raw.aboutlibraries,
+                )
         }
     }
     CollectionInfoDialogHost(viewModel, uiState)

@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 fun AppTheme(isDark: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = appColorScheme(isDark),
-        content = content
+        content = content,
     )
 }
 

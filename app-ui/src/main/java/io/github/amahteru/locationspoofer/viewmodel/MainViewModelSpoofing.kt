@@ -14,13 +14,13 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.PolylineCoverage
+import java.text.SimpleDateFormat
+import java.util.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
-import java.text.SimpleDateFormat
-import java.util.*
 
 internal fun MainViewModel.startSpoofing() {
     val state = mutableUiState.value
@@ -50,14 +50,19 @@ internal fun MainViewModel.startSpoofing() {
         val updatedState = mutableUiState.value
         val now = System.currentTimeMillis()
         locationRepository.startSpoofing(
-            context, lat, lng,
-            "STILL", 0f, now,
-            emptyList(), false,
+            context,
+            lat,
+            lng,
+            "STILL",
+            0f,
+            now,
+            emptyList(),
+            false,
             updatedState.collectedEnvironment,
             updatedState.simulatedWifi,
             updatedState.simulatedCell,
             updatedState.simulatedBluetooth,
-            updatedState.enableJitter
+            updatedState.enableJitter,
         )
         motionController.onStaticStarted(lat, lng)
 
@@ -97,15 +102,17 @@ internal fun MainViewModel.stopSpoofing() {
 internal fun MainViewModel.ensureOverlayPermission(): Boolean {
     if (Settings.canDrawOverlays(context)) return true
     Toast.makeText(
-        context,
-        context.getString(R.string.overlay_permission_required),
-        Toast.LENGTH_LONG
-    ).show()
+            context,
+            context.getString(R.string.overlay_permission_required),
+            Toast.LENGTH_LONG,
+        )
+        .show()
     context.startActivity(
         Intent(
-            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-            "package:${context.packageName}".toUri()
-        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                "package:${context.packageName}".toUri(),
+            )
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
     return false
 }
@@ -153,7 +160,7 @@ private fun MainViewModel.syncMockSettings() {
                 mockWifi = state.simulatedWifi,
                 mockCell = state.simulatedCell,
                 mockBluetooth = state.simulatedBluetooth,
-                enableJitter = state.enableJitter
+                enableJitter = state.enableJitter,
             )
         }
     }
@@ -163,7 +170,12 @@ private const val COLLECTION_PAUSE_MS = 90_000L
 
 internal fun MainViewModel.toggleContinuousScanning() {
     val state = mutableUiState.value
-    if (state.isStoppingCollection || state.pendingCollectionLocations.isNotEmpty() || state.pendingCollectionRoute != null) return
+    if (
+        state.isStoppingCollection ||
+            state.pendingCollectionLocations.isNotEmpty() ||
+            state.pendingCollectionRoute != null
+    )
+        return
     if (state.isSpoofingActive) {
         AppSnackbar.show(context.getString(R.string.stop_spoofing_before_scan))
         return
@@ -175,7 +187,11 @@ internal fun MainViewModel.toggleContinuousScanning() {
         return
     }
 
-    if (state.isRouteCollection && (state.isDrawingCollectionRoute || state.collectionRoutePoints.size < 2)) return
+    if (
+        state.isRouteCollection &&
+            (state.isDrawingCollectionRoute || state.collectionRoutePoints.size < 2)
+    )
+        return
 
     mutableUiState.update {
         it.copy(
@@ -184,115 +200,162 @@ internal fun MainViewModel.toggleContinuousScanning() {
             scannedPointCount = 0,
             scannedWifiCount = 0,
             scannedCellCount = 0,
-            scannedBluetoothCount = 0
+            scannedBluetoothCount = 0,
         )
     }
     locationRepository.startCollectionService(context)
-    continuousScanJob = viewModelScope.launch(Dispatchers.IO) {
-        val saved = linkedMapOf<Long, CompleteLocation>()
-        var routeId: Long? = null
-        var cycleStart = SystemClock.elapsedRealtime()
-        try {
-            while (isActive) {
-                val now = SystemClock.elapsedRealtime()
-                if (now - cycleStart > COLLECTION_PAUSE_MS) {
-                    AppSnackbar.show(context.getString(R.string.collection_paused_by_system), long = true)
-                }
-                cycleStart = now
-                val realLoc = fetchRealLocationSilent(context)
-                val insideRoute = !state.isRouteCollection || (realLoc != null &&
-                    PolylineCoverage.distanceMeters(
-                        CoordinateUtils.LatLng(realLoc.first, realLoc.second),
-                        state.collectionRoutePoints.map { CoordinateUtils.LatLng(it.lat, it.lng) }
-                    ) <= EnvironmentResolver.COVERAGE_RADIUS_M)
-                mutableUiState.update {
-                    it.copy(collectionIssue = when {
-                        realLoc == null -> CollectionIssue.NO_LOCATION
-                        !insideRoute -> CollectionIssue.OFF_ROUTE
-                        else -> null
-                    })
-                }
-                if (realLoc != null && insideRoute) {
-                    val lat = realLoc.first
-                    val lng = realLoc.second
-                    withContext(NonCancellable) {
-                        if (state.isRouteCollection && routeId == null) {
-                            routeId = environmentDao.insertCollectionRoute(
-                                CollectionRouteRecord(
-                                    name = context.getString(R.string.collection_route_default_name,
-                                        SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())),
-                                    pointsJson = Json.encodeToString(state.collectionRoutePoints),
-                                    halfWidthM = EnvironmentResolver.COVERAGE_RADIUS_M
-                                )
-                            )
-                        }
-                        val environment = SignalEnvironment(
-                            wifi = environmentScanner.scanWifi(),
-                            cells = environmentScanner.scanCell(),
-                            bluetooth = environmentScanner.scanBluetooth()
+    continuousScanJob =
+        viewModelScope.launch(Dispatchers.IO) {
+            val saved = linkedMapOf<Long, CompleteLocation>()
+            var routeId: Long? = null
+            var cycleStart = SystemClock.elapsedRealtime()
+            try {
+                while (isActive) {
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - cycleStart > COLLECTION_PAUSE_MS) {
+                        AppSnackbar.show(
+                            context.getString(R.string.collection_paused_by_system),
+                            long = true,
                         )
-                        val id = saveEnvironmentData(lat, lng, environment, mergeNearby = true, collectionRouteId = routeId)
-                        environmentDao.getCompleteLocationById(id)?.let { saved[id] = it }
-                        val counts = EnvironmentResolver.signalCounts(saved.values.toList())
-                        mutableUiState.update {
-                            it.copy(
-                                scannedPointCount = saved.size,
-                                scannedWifiCount = counts.wifi,
-                                scannedCellCount = counts.cell,
-                                scannedBluetoothCount = counts.bluetooth
-                            )
-                        }
                     }
-                }
-                delay(10_000)
-            }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            error.printStackTrace()
-            withContext(Dispatchers.Main) {
-                AppSnackbar.show(context.getString(R.string.collection_save_failed), long = true)
-            }
-        } finally {
-            withContext(NonCancellable) {
-                locationRepository.stopCollectionService(context)
-                val savedRoute = routeId?.let { id ->
-                    if (saved.isEmpty()) {
-                        environmentDao.deleteCollectionRoute(id)
-                        null
-                    } else runCatching { environmentDao.getCollectionRoute(id)?.route }.getOrNull()
-                }
-                withContext(Dispatchers.Main) {
-                    val requestedStop = mutableUiState.value.isStoppingCollection
-                    continuousScanJob = null
+                    cycleStart = now
+                    val realLoc = fetchRealLocationSilent(context)
+                    val insideRoute =
+                        !state.isRouteCollection ||
+                            (realLoc != null &&
+                                PolylineCoverage.distanceMeters(
+                                    CoordinateUtils.LatLng(realLoc.first, realLoc.second),
+                                    state.collectionRoutePoints.map {
+                                        CoordinateUtils.LatLng(it.lat, it.lng)
+                                    },
+                                ) <= EnvironmentResolver.COVERAGE_RADIUS_M)
                     mutableUiState.update {
                         it.copy(
-                            isContinuousScanning = false,
-                            isStoppingCollection = false,
-                            collectionIssue = null,
-                            pendingCollectionLocations = if (routeId == null) saved.values.map { record -> record.location } else emptyList(),
-                            pendingCollectionRoute = savedRoute,
-                            collectionRoutePoints = if (savedRoute != null) emptyList() else it.collectionRoutePoints,
-                            isDrawingCollectionRoute = it.isDrawingCollectionRoute || savedRoute != null
+                            collectionIssue =
+                                when {
+                                    realLoc == null -> CollectionIssue.NO_LOCATION
+                                    !insideRoute -> CollectionIssue.OFF_ROUTE
+                                    else -> null
+                                }
                         )
                     }
-                    if (requestedStop && saved.isEmpty()) {
-                        AppSnackbar.show(context.getString(R.string.collection_no_saved_points), long = true)
+                    if (realLoc != null && insideRoute) {
+                        val lat = realLoc.first
+                        val lng = realLoc.second
+                        withContext(NonCancellable) {
+                            if (state.isRouteCollection && routeId == null) {
+                                routeId =
+                                    environmentDao.insertCollectionRoute(
+                                        CollectionRouteRecord(
+                                            name =
+                                                context.getString(
+                                                    R.string.collection_route_default_name,
+                                                    SimpleDateFormat(
+                                                            "MM-dd HH:mm",
+                                                            Locale.getDefault(),
+                                                        )
+                                                        .format(Date()),
+                                                ),
+                                            pointsJson =
+                                                Json.encodeToString(state.collectionRoutePoints),
+                                            halfWidthM = EnvironmentResolver.COVERAGE_RADIUS_M,
+                                        )
+                                    )
+                            }
+                            val environment =
+                                SignalEnvironment(
+                                    wifi = environmentScanner.scanWifi(),
+                                    cells = environmentScanner.scanCell(),
+                                    bluetooth = environmentScanner.scanBluetooth(),
+                                )
+                            val id =
+                                saveEnvironmentData(
+                                    lat,
+                                    lng,
+                                    environment,
+                                    mergeNearby = true,
+                                    collectionRouteId = routeId,
+                                )
+                            environmentDao.getCompleteLocationById(id)?.let { saved[id] = it }
+                            val counts = EnvironmentResolver.signalCounts(saved.values.toList())
+                            mutableUiState.update {
+                                it.copy(
+                                    scannedPointCount = saved.size,
+                                    scannedWifiCount = counts.wifi,
+                                    scannedCellCount = counts.cell,
+                                    scannedBluetoothCount = counts.bluetooth,
+                                )
+                            }
+                        }
+                    }
+                    delay(10_000)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                error.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    AppSnackbar.show(
+                        context.getString(R.string.collection_save_failed),
+                        long = true,
+                    )
+                }
+            } finally {
+                withContext(NonCancellable) {
+                    locationRepository.stopCollectionService(context)
+                    val savedRoute = routeId?.let { id ->
+                        if (saved.isEmpty()) {
+                            environmentDao.deleteCollectionRoute(id)
+                            null
+                        } else
+                            runCatching { environmentDao.getCollectionRoute(id)?.route }.getOrNull()
+                    }
+                    withContext(Dispatchers.Main) {
+                        val requestedStop = mutableUiState.value.isStoppingCollection
+                        continuousScanJob = null
+                        mutableUiState.update {
+                            it.copy(
+                                isContinuousScanning = false,
+                                isStoppingCollection = false,
+                                collectionIssue = null,
+                                pendingCollectionLocations =
+                                    if (routeId == null)
+                                        saved.values.map { record -> record.location }
+                                    else emptyList(),
+                                pendingCollectionRoute = savedRoute,
+                                collectionRoutePoints =
+                                    if (savedRoute != null) emptyList()
+                                    else it.collectionRoutePoints,
+                                isDrawingCollectionRoute =
+                                    it.isDrawingCollectionRoute || savedRoute != null,
+                            )
+                        }
+                        if (requestedStop && saved.isEmpty()) {
+                            AppSnackbar.show(
+                                context.getString(R.string.collection_no_saved_points),
+                                long = true,
+                            )
+                        }
                     }
                 }
             }
         }
-    }
 }
 
 internal fun MainViewModel.skipCollectionInfo() {
     if (mutableUiState.value.isSavingCollectionInfo) return
-    mutableUiState.update { it.copy(pendingCollectionLocations = it.pendingCollectionLocations.drop(1)) }
+    mutableUiState.update {
+        it.copy(pendingCollectionLocations = it.pendingCollectionLocations.drop(1))
+    }
 }
 
 internal fun MainViewModel.saveCollectionInfo(locationId: Long, placeName: String, remark: String) {
     val state = mutableUiState.value
-    if (state.isSavingCollectionInfo || state.pendingCollectionLocations.firstOrNull()?.id != locationId) return
+    if (
+        state.isSavingCollectionInfo ||
+            state.pendingCollectionLocations.firstOrNull()?.id != locationId
+    )
+        return
     mutableUiState.update { it.copy(isSavingCollectionInfo = true) }
     viewModelScope.launch {
         try {
@@ -303,9 +366,13 @@ internal fun MainViewModel.saveCollectionInfo(locationId: Long, placeName: Strin
                 it.copy(
                     isSavingCollectionInfo = false,
                     pendingCollectionLocations = it.pendingCollectionLocations.drop(1),
-                    pinnedLocationName = if (it.pinnedCollectedLocationId == locationId) {
-                        placeName.trim().ifBlank { remark.trim() }.ifBlank { it.pinnedLocationName }
-                    } else it.pinnedLocationName
+                    pinnedLocationName =
+                        if (it.pinnedCollectedLocationId == locationId) {
+                            placeName
+                                .trim()
+                                .ifBlank { remark.trim() }
+                                .ifBlank { it.pinnedLocationName }
+                        } else it.pinnedLocationName,
                 )
             }
         } catch (cancelled: CancellationException) {

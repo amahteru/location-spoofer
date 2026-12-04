@@ -16,10 +16,10 @@ internal data class HotReloadHost(val packageName: String, val classLoader: Clas
 internal fun reinstallAfterHotReload(
     state: Any?,
     removeOldHooks: () -> Unit,
-    install: (HotReloadHost) -> Unit
+    install: (HotReloadHost) -> Unit,
 ) {
-    val host = HotReloadHost.restore(state)
-        ?: error("Cannot resolve the host for module hot reload")
+    val host =
+        HotReloadHost.restore(state) ?: error("Cannot resolve the host for module hot reload")
     removeOldHooks()
     install(host)
 }

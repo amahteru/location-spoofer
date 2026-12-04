@@ -8,7 +8,9 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    viewModel { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), androidApplication()) }
+    viewModel {
+        MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), androidApplication())
+    }
     viewModel { UpdateViewModel(androidApplication(), get()) }
     viewModel { ManageDataViewModel(get()) }
 }

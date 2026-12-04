@@ -20,15 +20,13 @@ fun BoxScope.MapCenterPin(visible: Boolean, icon: ImageVector, tint: Color) {
         visible = visible,
         modifier = Modifier.align(Alignment.Center),
         enter = fadeIn(),
-        exit = fadeOut()
+        exit = fadeOut(),
     ) {
         Icon(
             icon,
             contentDescription = null,
             tint = tint,
-            modifier = Modifier
-                .padding(bottom = PinSize * 5 / 6)
-                .size(PinSize)
+            modifier = Modifier.padding(bottom = PinSize * 5 / 6).size(PinSize),
         )
     }
 }

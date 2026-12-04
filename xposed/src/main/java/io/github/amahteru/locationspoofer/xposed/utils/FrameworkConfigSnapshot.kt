@@ -9,23 +9,29 @@ internal data class FrameworkConfigSnapshot(
     val config: SpoofConfig,
     val source: String,
     val publishedAt: Long,
-    val id: String
+    val id: String,
 ) {
     companion object {
         fun decode(text: String, readFile: (String) -> String): FrameworkConfigSnapshot {
             val envelope = Json.decodeFromString<ConfigEnvelope>(text)
-            require(envelope.version == FrameworkConfigChannel.VERSION) { "Unsupported config version" }
+            require(envelope.version == FrameworkConfigChannel.VERSION) {
+                "Unsupported config version"
+            }
             require(envelope.id.isNotBlank()) { "Missing snapshot identity" }
             val file = envelope.file
-            val payload = if (file == null) requireNotNull(envelope.payload) { "Missing config payload" } else {
-                require(FrameworkConfigChannel.isConfigFile(file)) { "Invalid remote config filename" }
-                readFile(file)
-            }
+            val payload =
+                if (file == null) requireNotNull(envelope.payload) { "Missing config payload" }
+                else {
+                    require(FrameworkConfigChannel.isConfigFile(file)) {
+                        "Invalid remote config filename"
+                    }
+                    readFile(file)
+                }
             return FrameworkConfigSnapshot(
                 Json.decodeFromString<SpoofConfig>(payload),
                 if (file == null) "libxposed:remote-preferences" else "libxposed:remote-file",
                 envelope.publishedAt,
-                envelope.id
+                envelope.id,
             )
         }
     }

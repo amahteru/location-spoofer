@@ -1,16 +1,22 @@
 package io.github.amahteru.locationspoofer.utils
 
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.abs
 
 class AltitudeModelTest {
 
     private val start = CoordinateUtils.LatLng(23.1066, 113.3245)
     private val t0 = 1_789_398_037_217L
 
-    private fun profile(variation: Double, drift: Double, lengthM: Double, stepM: Double, epochMs: Long = t0): List<Double> =
+    private fun profile(
+        variation: Double,
+        drift: Double,
+        lengthM: Double,
+        stepM: Double,
+        epochMs: Long = t0,
+    ): List<Double> =
         (0..(lengthM / stepM).toInt()).map {
             val p = GeoMath.destination(start, 90.0, it * stepM)
             AltitudeModel.altitude(50.0, variation, drift, p.lat, p.lng, epochMs)

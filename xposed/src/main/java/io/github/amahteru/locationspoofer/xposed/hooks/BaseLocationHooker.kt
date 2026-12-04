@@ -11,13 +11,14 @@ import io.github.amahteru.locationspoofer.xposed.utils.*
 private data class MotionSnapshot(
     val motion: SpoofedMotion,
     val system: String,
-    val timestamp: Long
+    val timestamp: Long,
 )
 
-@Volatile
-private var cachedMotionSnapshot: MotionSnapshot? = null
+@Volatile private var cachedMotionSnapshot: MotionSnapshot? = null
 
-internal fun LocationHooker.getCurrentSpoofedMotion(defaultSystem: String = "GCJ-02"): SpoofedMotion? {
+internal fun LocationHooker.getCurrentSpoofedMotion(
+    defaultSystem: String = "GCJ-02"
+): SpoofedMotion? {
     val config = readConfig() ?: return null
     if (!config.active) return null
 
@@ -46,10 +47,17 @@ internal fun LocationHooker.hookLocationAPIs(classLoader: ClassLoader, currentPk
 internal fun defaultCoordinateSystemOf(loc: Any?): String {
     val name = loc?.javaClass?.name ?: return "WGS-84"
     return when {
-        name.contains("amap", ignoreCase = true) || name.contains("autonavi", ignoreCase = true) -> "GCJ-02"
+        name.contains("amap", ignoreCase = true) || name.contains("autonavi", ignoreCase = true) ->
+            "GCJ-02"
         name.contains("baidu", ignoreCase = true) -> "BD-09"
         name.contains("tencent", ignoreCase = true) -> "GCJ-02"
-        defaultCoordinateSystemOfProvider(try { (loc as? Location)?.provider } catch (_: Throwable) { null }) == "BD-09" -> "BD-09"
+        defaultCoordinateSystemOfProvider(
+            try {
+                (loc as? Location)?.provider
+            } catch (_: Throwable) {
+                null
+            }
+        ) == "BD-09" -> "BD-09"
         else -> "WGS-84"
     }
 }
@@ -65,8 +73,12 @@ internal fun putSatelliteExtras(extras: Bundle, satCount: Int) {
 }
 
 internal fun clearMockFlag(loc: Any) {
-    try { XposedHelpers.callMethod(loc, "setIsFromMockProvider", false) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(loc, "setMock", false) } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(loc, "setIsFromMockProvider", false)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(loc, "setMock", false)
+    } catch (_: Throwable) {}
 }
 
 internal fun LocationHooker.applySpoofedFix(
@@ -78,7 +90,7 @@ internal fun LocationHooker.applySpoofedFix(
     accuracy: Float,
     config: SpoofConfig,
     time: Long = System.currentTimeMillis(),
-    elapsedRealtimeNanos: Long = SystemClock.elapsedRealtimeNanos()
+    elapsedRealtimeNanos: Long = SystemClock.elapsedRealtimeNanos(),
 ) {
     loc.latitude = lat
     loc.longitude = lng
@@ -96,9 +108,26 @@ internal fun LocationHooker.applySpoofedFix(
     clearMockFlag(loc)
 }
 
-internal fun LocationHooker.applySpoofedFix(loc: Location, motion: SpoofedMotion, config: SpoofConfig) =
-    applySpoofedFix(loc, motion.lat, motion.lng, motion.speed, motion.bearing, getJitteredAccuracy(), config)
+internal fun LocationHooker.applySpoofedFix(
+    loc: Location,
+    motion: SpoofedMotion,
+    config: SpoofConfig,
+) =
+    applySpoofedFix(
+        loc,
+        motion.lat,
+        motion.lng,
+        motion.speed,
+        motion.bearing,
+        getJitteredAccuracy(),
+        config,
+    )
 
-internal fun LocationHooker.buildSpoofedLocation(provider: String?, motion: SpoofedMotion, config: SpoofConfig): Location =
-    Location(provider?.takeIf { it.isNotBlank() } ?: LocationManager.GPS_PROVIDER)
-        .also { applySpoofedFix(it, motion, config) }
+internal fun LocationHooker.buildSpoofedLocation(
+    provider: String?,
+    motion: SpoofedMotion,
+    config: SpoofConfig,
+): Location =
+    Location(provider?.takeIf { it.isNotBlank() } ?: LocationManager.GPS_PROVIDER).also {
+        applySpoofedFix(it, motion, config)
+    }

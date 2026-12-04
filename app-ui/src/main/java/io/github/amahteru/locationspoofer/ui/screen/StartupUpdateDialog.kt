@@ -21,15 +21,17 @@ fun StartupUpdateDialog(
     latestBuild: LatestBuild,
     onDismiss: () -> Unit,
     onNavigateToUpdate: () -> Unit,
-    onIgnore: (String) -> Unit
+    onIgnore: (String) -> Unit,
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val builtAt = remember(latestBuild.createdAt, locale) { formatBuildTime(latestBuild.createdAt, locale) }
-    val lines = listOfNotNull(
-        stringResource(R.string.build_ready_format, latestBuild.shortSha),
-        stringResource(R.string.current_version_format, BuildConfig.VERSION_NAME),
-        builtAt?.let { stringResource(R.string.built_at_format, it) }
-    )
+    val builtAt =
+        remember(latestBuild.createdAt, locale) { formatBuildTime(latestBuild.createdAt, locale) }
+    val lines =
+        listOfNotNull(
+            stringResource(R.string.build_ready_format, latestBuild.shortSha),
+            stringResource(R.string.current_version_format, BuildConfig.VERSION_NAME),
+            builtAt?.let { stringResource(R.string.built_at_format, it) },
+        )
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -55,11 +57,13 @@ fun StartupUpdateDialog(
             ) {
                 Text(stringResource(R.string.ignore))
             }
-        }
+        },
     )
 }
 
 private fun formatBuildTime(isoTime: String, locale: Locale): String? = runCatching {
     val pattern = DateFormat.getBestDateTimePattern(locale, "MMMdHHmm")
-    DateTimeFormatter.ofPattern(pattern, locale).format(Instant.parse(isoTime).atZone(ZoneId.systemDefault()))
-}.getOrNull()
+    DateTimeFormatter.ofPattern(pattern, locale)
+        .format(Instant.parse(isoTime).atZone(ZoneId.systemDefault()))
+}
+    .getOrNull()

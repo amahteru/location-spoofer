@@ -6,7 +6,8 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 
-class UnsupportedDataPackageVersionException(val version: Int) : Exception("Unsupported data package version $version")
+class UnsupportedDataPackageVersionException(val version: Int) :
+    Exception("Unsupported data package version $version")
 
 object DataPackageCodec {
     const val FORMAT_VERSION = 1
@@ -20,7 +21,8 @@ object DataPackageCodec {
 
     fun decode(text: String): LocationSpooferDataPackage {
         val element = Json.parseToJsonElement(text)
-        val version = (element.jsonObject["formatVersion"] as? JsonPrimitive)?.intOrNull ?: FORMAT_VERSION
+        val version =
+            (element.jsonObject["formatVersion"] as? JsonPrimitive)?.intOrNull ?: FORMAT_VERSION
         if (version != FORMAT_VERSION) throw UnsupportedDataPackageVersionException(version)
         return Json.decodeFromJsonElement<LocationSpooferDataPackage>(element)
     }

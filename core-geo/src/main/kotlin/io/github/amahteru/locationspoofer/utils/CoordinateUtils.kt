@@ -1,11 +1,11 @@
 package io.github.amahteru.locationspoofer.utils
 
-import kotlinx.serialization.Serializable
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.serialization.Serializable
 
 object CoordinateUtils {
 
@@ -14,8 +14,7 @@ object CoordinateUtils {
     private const val EE = 0.00669342162296594
     private const val BD_PI = PI * 3000.0 / 180.0
 
-    @Serializable
-    data class LatLng(val lat: Double, val lng: Double)
+    @Serializable data class LatLng(val lat: Double, val lng: Double)
 
     fun format(value: Double): String = String.format(Locale.US, "%.6f", value)
 

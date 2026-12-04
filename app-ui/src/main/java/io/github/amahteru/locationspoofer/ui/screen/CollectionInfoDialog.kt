@@ -21,9 +21,10 @@ fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
     val route = uiState.pendingCollectionRoute
     if (route != null) {
         CollectionRouteInfoDialog(
-            route, uiState.isSavingCollectionInfo,
+            route,
+            uiState.isSavingCollectionInfo,
             onDismiss = viewModel::skipCollectionRouteInfo,
-            onSave = { name, remark -> viewModel.saveCollectionRouteInfo(route.id, name, remark) }
+            onSave = { name, remark -> viewModel.saveCollectionRouteInfo(route.id, name, remark) },
         )
         return
     }
@@ -40,19 +41,25 @@ fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
         nameRequired = false,
         dismissLabel = stringResource(R.string.collection_info_skip),
         onDismiss = viewModel::skipCollectionInfo,
-        onSave = { name, remark -> viewModel.saveCollectionInfo(record.id, name, remark) }
+        onSave = { name, remark -> viewModel.saveCollectionInfo(record.id, name, remark) },
     ) {
         if (remaining > 1) Text(stringResource(R.string.collection_info_remaining, remaining))
         Text(
             String.format(Locale.US, "%.6f, %.6f", record.lng, record.lat),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-fun CollectionRouteInfoDialog(route: CollectionRouteRecord, saving: Boolean, onDismiss: () -> Unit, onSave: (String, String) -> Unit, editing: Boolean = false) {
+fun CollectionRouteInfoDialog(
+    route: CollectionRouteRecord,
+    saving: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (String, String) -> Unit,
+    editing: Boolean = false,
+) {
     CollectionDetailsDialog(
         key = "route-${route.id}",
         title = stringResource(R.string.collection_route_details),
@@ -62,9 +69,10 @@ fun CollectionRouteInfoDialog(route: CollectionRouteRecord, saving: Boolean, onD
         initialRemark = route.remark,
         saving = saving,
         nameRequired = true,
-        dismissLabel = stringResource(if (editing) R.string.cancel else R.string.collection_info_skip),
+        dismissLabel =
+            stringResource(if (editing) R.string.cancel else R.string.collection_info_skip),
         onDismiss = onDismiss,
-        onSave = onSave
+        onSave = onSave,
     )
 }
 
@@ -81,7 +89,7 @@ private fun CollectionDetailsDialog(
     dismissLabel: String,
     onDismiss: () -> Unit,
     onSave: (String, String) -> Unit,
-    details: @Composable ColumnScope.() -> Unit = {}
+    details: @Composable ColumnScope.() -> Unit = {},
 ) {
     var name by rememberSaveable(key) { mutableStateOf(initialName) }
     var remark by rememberSaveable(key) { mutableStateOf(initialRemark) }
@@ -93,7 +101,7 @@ private fun CollectionDetailsDialog(
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
                 details()
                 OutlinedTextField(
@@ -103,7 +111,7 @@ private fun CollectionDetailsDialog(
                     placeholder = namePlaceholder?.let { { Text(it) } },
                     singleLine = true,
                     enabled = !saving,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = remark,
@@ -113,7 +121,7 @@ private fun CollectionDetailsDialog(
                     minLines = 2,
                     maxLines = 3,
                     enabled = !saving,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
@@ -125,10 +133,10 @@ private fun CollectionDetailsDialog(
         confirmButton = {
             TextButton(
                 enabled = !saving && (!nameRequired || name.isNotBlank()),
-                onClick = { onSave(name, remark) }
+                onClick = { onSave(name, remark) },
             ) {
                 Text(stringResource(if (saving) R.string.collection_info_saving else R.string.save))
             }
-        }
+        },
     )
 }

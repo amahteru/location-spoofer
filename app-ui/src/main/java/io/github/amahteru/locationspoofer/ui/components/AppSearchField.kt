@@ -18,13 +18,13 @@ import io.github.amahteru.locationspoofer.ui.R
 fun AppSearchField(
     state: TextFieldState,
     placeholder: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = SearchBarDefaults.inputFieldShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         SearchBarDefaults.InputField(
             textFieldState = state,
@@ -32,15 +32,19 @@ fun AppSearchField(
             onSearch = { focusManager.clearFocus() },
             placeholder = { Text(placeholder, maxLines = 1) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-            trailingIcon = if (state.text.isNotEmpty()) {
-                {
-                    IconButton(onClick = { state.clearText() }) {
-                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text))
+            trailingIcon =
+                if (state.text.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { state.clearText() }) {
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.clear_text),
+                            )
+                        }
                     }
-                }
-            } else {
-                null
-            }
+                } else {
+                    null
+                },
         )
     }
 }

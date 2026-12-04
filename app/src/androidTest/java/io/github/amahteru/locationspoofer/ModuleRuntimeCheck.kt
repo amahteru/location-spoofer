@@ -13,7 +13,9 @@ import kotlinx.serialization.json.Json
 
 private suspend fun moduleService(): XposedService {
     repeat(150) {
-        XposedModuleStatus.mService?.let { return it }
+        XposedModuleStatus.mService?.let {
+            return it
+        }
         delay(100)
     }
     error("Framework service unavailable")
@@ -23,19 +25,30 @@ internal fun Instrumentation.verifyModuleRuntime(): Bundle {
     val output = Bundle()
     try {
         val service = runBlocking { moduleService() }
-        output.putString("framework", "${service.frameworkName} ${service.frameworkVersion} API ${service.apiVersion}")
+        output.putString(
+            "framework",
+            "${service.frameworkName} ${service.frameworkVersion} API ${service.apiVersion}",
+        )
         output.putString("scope", service.scope.sorted().joinToString())
         if (service.apiVersion >= 102) {
-            output.putString("targets", service.runningTargets.joinToString { target ->
-                "${target.processName}:pid=${target.pid},state=${target.state},version=${target.loadedVersionCode}"
-            })
+            output.putString(
+                "targets",
+                service.runningTargets.joinToString { target ->
+                    "${target.processName}:pid=${target.pid},state=${target.state},version=${target.loadedVersionCode}"
+                },
+            )
         }
-        val text = service.getRemotePreferences(FrameworkConfigChannel.GROUP)
-            .getString(FrameworkConfigChannel.SNAPSHOT_KEY, null)
+        val text =
+            service
+                .getRemotePreferences(FrameworkConfigChannel.GROUP)
+                .getString(FrameworkConfigChannel.SNAPSHOT_KEY, null)
         if (text != null) {
             val envelope = Json.decodeFromString<ConfigEnvelope>(text)
             val payload = envelope.payload
-            output.putString("configuration", "published=${envelope.publishedAt},inline=${payload != null},active=${payload?.let { Json.decodeFromString<SpoofConfig>(it).active } ?: "remote-file"}")
+            output.putString(
+                "configuration",
+                "published=${envelope.publishedAt},inline=${payload != null},active=${payload?.let { Json.decodeFromString<SpoofConfig>(it).active } ?: "remote-file"}",
+            )
         }
         output.putString("result", "PASS")
     } catch (error: Throwable) {

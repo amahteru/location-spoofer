@@ -11,11 +11,12 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "getLatitude"
+            "getLatitude",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
 
-            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer") return@hookMethod result
+            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer")
+                return@hookMethod result
             val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOf(chain.thisObject))
             if (motion != null) {
                 result = motion.lat
@@ -27,11 +28,12 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "getLongitude"
+            "getLongitude",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
 
-            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer") return@hookMethod result
+            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer")
+                return@hookMethod result
             val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOf(chain.thisObject))
             if (motion != null) {
                 result = motion.lng
@@ -43,11 +45,12 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "getAccuracy"
+            "getAccuracy",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
 
-            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer") return@hookMethod result
+            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer")
+                return@hookMethod result
             val config = readConfig()
             if (config != null && config.active) {
                 result = getJitteredAccuracy()
@@ -59,7 +62,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "hasAccuracy"
+            "hasAccuracy",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
@@ -72,11 +75,12 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "getSpeed"
+            "getSpeed",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
 
-            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer") return@hookMethod result
+            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer")
+                return@hookMethod result
             val motion = getCurrentSpoofedMotion()
             if (motion != null) {
                 result = motion.speed
@@ -88,7 +92,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "hasSpeed"
+            "hasSpeed",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
@@ -101,11 +105,12 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "getBearing"
+            "getBearing",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
 
-            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer") return@hookMethod result
+            if (currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer")
+                return@hookMethod result
             val motion = getCurrentSpoofedMotion()
             if (motion != null) {
                 result = motion.bearing
@@ -117,7 +122,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "hasBearing"
+            "hasBearing",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
@@ -130,7 +135,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "getAltitude"
+            "getAltitude",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
 
@@ -138,11 +143,12 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             if (config != null && config.active) {
                 val baseAlt = RouteEngine.realisticAltitude(config)
                 val enableJitter = config.enableJitter
-                result = if (enableJitter && baseAlt > 0.0) {
-                    baseAlt + (rng.nextDouble() - 0.5)
-                } else {
-                    baseAlt
-                }
+                result =
+                    if (enableJitter && baseAlt > 0.0) {
+                        baseAlt + (rng.nextDouble() - 0.5)
+                    } else {
+                        baseAlt
+                    }
             }
 
             return@hookMethod result
@@ -151,7 +157,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "hasAltitude"
+            "hasAltitude",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
@@ -162,40 +168,74 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         }
 
         try {
-            XposedHelpers.hookMethod("android.location.Location", classLoader, "getSpeedAccuracyMetersPerSecond") { chain, _ ->
+            XposedHelpers.hookMethod(
+                "android.location.Location",
+                classLoader,
+                "getSpeedAccuracyMetersPerSecond",
+            ) { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.active) getJitteredSpeedAccuracy() else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) getJitteredSpeedAccuracy()
+                else chain.proceed(chain.args.toTypedArray())
             }
-            XposedHelpers.hookMethod("android.location.Location", classLoader, "hasSpeedAccuracy") { chain, _ ->
+            XposedHelpers.hookMethod(
+                "android.location.Location",
+                classLoader,
+                "hasSpeedAccuracy",
+            ) { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true
+                else chain.proceed(chain.args.toTypedArray())
             }
-            XposedHelpers.hookMethod("android.location.Location", classLoader, "getBearingAccuracyDegrees") { chain, _ ->
+            XposedHelpers.hookMethod(
+                "android.location.Location",
+                classLoader,
+                "getBearingAccuracyDegrees",
+            ) { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.active) getJitteredBearingAccuracy() else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) getJitteredBearingAccuracy()
+                else chain.proceed(chain.args.toTypedArray())
             }
-            XposedHelpers.hookMethod("android.location.Location", classLoader, "hasBearingAccuracy") { chain, _ ->
+            XposedHelpers.hookMethod(
+                "android.location.Location",
+                classLoader,
+                "hasBearingAccuracy",
+            ) { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true
+                else chain.proceed(chain.args.toTypedArray())
             }
-            XposedHelpers.hookMethod("android.location.Location", classLoader, "getVerticalAccuracyMeters") { chain, _ ->
+            XposedHelpers.hookMethod(
+                "android.location.Location",
+                classLoader,
+                "getVerticalAccuracyMeters",
+            ) { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.active) getJitteredVerticalAccuracy() else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) getJitteredVerticalAccuracy()
+                else chain.proceed(chain.args.toTypedArray())
             }
-            XposedHelpers.hookMethod("android.location.Location", classLoader, "hasVerticalAccuracy") { chain, _ ->
+            XposedHelpers.hookMethod(
+                "android.location.Location",
+                classLoader,
+                "hasVerticalAccuracy",
+            ) { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
+                if (config != null && config.active) true
+                else chain.proceed(chain.args.toTypedArray())
             }
         } catch (_: Throwable) {}
 
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "getTime"
+            "getTime",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
             val config = readConfig()
-            if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+            if (
+                config != null &&
+                    config.active &&
+                    currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer"
+            ) {
                 result = System.currentTimeMillis()
             }
             return@hookMethod result
@@ -205,11 +245,15 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             XposedHelpers.hookMethod(
                 "android.location.Location",
                 classLoader,
-                "getElapsedRealtimeNanos"
+                "getElapsedRealtimeNanos",
             ) { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (
+                    config != null &&
+                        config.active &&
+                        currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer"
+                ) {
                     result = SystemClock.elapsedRealtimeNanos()
                 }
                 return@hookMethod result
@@ -220,11 +264,15 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             XposedHelpers.hookMethod(
                 "android.location.Location",
                 classLoader,
-                "getElapsedRealtimeMillis"
+                "getElapsedRealtimeMillis",
             ) { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (
+                    config != null &&
+                        config.active &&
+                        currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer"
+                ) {
                     result = SystemClock.elapsedRealtime()
                 }
                 return@hookMethod result
@@ -235,10 +283,16 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             XposedHelpers.hookMethod(
                 "android.location.Location",
                 classLoader,
-                "getElapsedRealtimeAgeMillis"
+                "getElapsedRealtimeAgeMillis",
             ) { chain, method ->
                 val config = readConfig()
-                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") 0L else chain.proceed(chain.args.toTypedArray())
+                if (
+                    config != null &&
+                        config.active &&
+                        currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer"
+                )
+                    0L
+                else chain.proceed(chain.args.toTypedArray())
             }
         } catch (_: Throwable) {}
 
@@ -246,11 +300,15 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             XposedHelpers.hookMethod(
                 "android.location.Location",
                 classLoader,
-                "getExtras"
+                "getExtras",
             ) { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
-                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (
+                    config != null &&
+                        config.active &&
+                        currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer"
+                ) {
                     val bundle = (result as? Bundle) ?: Bundle()
                     putSatelliteExtras(bundle, config.satelliteCount)
                     result = bundle
@@ -262,7 +320,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
         XposedHelpers.hookMethod(
             "android.location.Location",
             classLoader,
-            "isFromMockProvider"
+            "isFromMockProvider",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
 
@@ -277,7 +335,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
             XposedHelpers.hookMethod(
                 "android.location.Location",
                 classLoader,
-                "isMock"
+                "isMock",
             ) { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
 
@@ -288,20 +346,22 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
 
                 return@hookMethod result
             }
-        } catch (e: Throwable) {
-        }
+        } catch (e: Throwable) {}
 
         XposedHelpers.hookMethod(
-            "android.location.Location", classLoader, "getProvider"
+            "android.location.Location",
+            classLoader,
+            "getProvider",
         ) { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
 
             val config = readConfig()
             if (config != null && config.active) {
                 val provider = result as? String ?: return@hookMethod result
-                if (provider.contains("mock", ignoreCase = true) ||
-                    provider.contains("test", ignoreCase = true) ||
-                    provider.contains("fake", ignoreCase = true)
+                if (
+                    provider.contains("mock", ignoreCase = true) ||
+                        provider.contains("test", ignoreCase = true) ||
+                        provider.contains("fake", ignoreCase = true)
                 ) {
                     result = LocationManager.GPS_PROVIDER
                 }

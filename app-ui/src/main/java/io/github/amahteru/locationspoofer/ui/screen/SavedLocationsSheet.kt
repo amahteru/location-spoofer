@@ -21,17 +21,17 @@ fun SavedLocationsSheet(
     onDismiss: () -> Unit,
     onSelect: (SavedLocation) -> Unit,
     onDelete: (SavedLocation) -> Unit,
-    onRename: (SavedLocation) -> Unit
+    onRename: (SavedLocation) -> Unit,
 ) {
     AppBottomSheet(
         title = stringResource(R.string.saved_locations),
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
     ) {
         if (savedLocations.isEmpty()) {
             EmptyState(
                 icon = Icons.Rounded.StarOutline,
                 title = stringResource(R.string.no_saved_locations),
-                description = stringResource(R.string.map_save_location_hint)
+                description = stringResource(R.string.map_save_location_hint),
             )
         } else {
             LazyColumn {
@@ -41,7 +41,7 @@ fun SavedLocationsSheet(
                             location = loc,
                             onSelect = { onSelect(loc) },
                             onRename = { onRename(loc) },
-                            onDelete = { onDelete(loc) }
+                            onDelete = { onDelete(loc) },
                         )
                     }
                 }

@@ -40,7 +40,10 @@ object AppDefaults {
 
     @Composable
     fun listItemColors(): ListItemColors =
-        ListItemDefaults.colors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
+        ListItemDefaults.colors(
+            containerColor = Color.Transparent,
+            disabledContainerColor = Color.Transparent,
+        )
 
     @Composable
     fun mapPanelColors(): CardColors =
@@ -48,9 +51,13 @@ object AppDefaults {
 
     @Composable
     fun mapOverlayColors(): CardColors =
-        CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+        CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        )
 
     @Composable
     fun mapToolbarColors(): FloatingToolbarColors =
-        FloatingToolbarDefaults.standardFloatingToolbarColors(toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
+        FloatingToolbarDefaults.standardFloatingToolbarColors(
+            toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        )
 }

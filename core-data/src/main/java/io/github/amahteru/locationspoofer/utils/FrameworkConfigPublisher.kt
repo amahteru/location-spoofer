@@ -1,14 +1,18 @@
 package io.github.amahteru.locationspoofer.utils
 
 import io.github.amahteru.locationspoofer.model.ConfigEnvelope
-import kotlinx.serialization.json.Json
 import java.util.*
+import kotlinx.serialization.json.Json
 
 internal interface FrameworkConfigStore {
     fun commit(snapshot: String): Boolean
+
     fun writeFile(name: String, payload: ByteArray)
+
     fun writeHead(snapshot: String)
+
     fun listFiles(): List<String>
+
     fun deleteFile(name: String)
 }
 
@@ -18,22 +22,24 @@ internal class FrameworkConfigPublisher {
     fun publish(payload: String, store: FrameworkConfigStore): Long {
         val bytes = payload.toByteArray(Charsets.UTF_8)
         val publishedAt = System.currentTimeMillis()
-        val file = if (bytes.size > FrameworkConfigChannel.INLINE_LIMIT_BYTES) {
-            "${FrameworkConfigChannel.FILE_PREFIX}${UUID.randomUUID()}.json"
-        } else null
+        val file =
+            if (bytes.size > FrameworkConfigChannel.INLINE_LIMIT_BYTES) {
+                "${FrameworkConfigChannel.FILE_PREFIX}${UUID.randomUUID()}.json"
+            } else null
         var commitAttempted = false
         val snapshot: String
         try {
             if (file != null) store.writeFile(file, bytes)
-            snapshot = Json.encodeToString(
-                ConfigEnvelope(
-                    version = FrameworkConfigChannel.VERSION,
-                    id = UUID.randomUUID().toString(),
-                    publishedAt = publishedAt,
-                    payload = if (file == null) payload else null,
-                    file = file
+            snapshot =
+                Json.encodeToString(
+                    ConfigEnvelope(
+                        version = FrameworkConfigChannel.VERSION,
+                        id = UUID.randomUUID().toString(),
+                        publishedAt = publishedAt,
+                        payload = if (file == null) payload else null,
+                        file = file,
+                    )
                 )
-            )
             commitAttempted = true
             check(store.commit(snapshot)) { "Framework rejected config publication" }
         } catch (error: Exception) {
@@ -42,13 +48,18 @@ internal class FrameworkConfigPublisher {
             throw error
         }
         runCatching { store.writeHead(snapshot) }
-        if (cleanupNeeded || file != null) runCatching {
-            store.listFiles().filter { FrameworkConfigChannel.isConfigFile(it) && it != file }
-                .forEach { store.deleteFile(it) }
-            cleanupNeeded = file != null
-        }
+        if (cleanupNeeded || file != null)
+            runCatching {
+                store
+                    .listFiles()
+                    .filter { FrameworkConfigChannel.isConfigFile(it) && it != file }
+                    .forEach { store.deleteFile(it) }
+                cleanupNeeded = file != null
+            }
         return publishedAt
     }
 
-    fun onReconnect() { cleanupNeeded = true }
+    fun onReconnect() {
+        cleanupNeeded = true
+    }
 }

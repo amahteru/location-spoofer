@@ -11,27 +11,32 @@ class MapRouteLayer {
         points: List<RoutePoint>,
         palette: MapPalette,
         showWaypoints: Boolean = true,
-        extraMarkers: Map<Any, MapMarkerSpec> = emptyMap()
+        extraMarkers: Map<Any, MapMarkerSpec> = emptyMap(),
     ) {
         val path = points.map { it.lat to it.lng }
         if (path.size >= 2) {
-            line?.setPoints(path) ?: run { line = map.addPolyline(path, palette.route, MAP_LINE_WIDTH_DP) }
+            line?.setPoints(path)
+                ?: run { line = map.addPolyline(path, palette.route, MAP_LINE_WIDTH_DP) }
         } else {
             line?.remove()
             line = null
         }
-        markers.update(map, buildMap {
-            points.forEachIndexed { index, point ->
-                val style = when {
-                    index == 0 -> palette.start
-                    index == points.lastIndex -> palette.end
-                    !showWaypoints -> return@forEachIndexed
-                    else -> palette.waypoint(index + 1)
+        markers.update(
+            map,
+            buildMap {
+                points.forEachIndexed { index, point ->
+                    val style =
+                        when {
+                            index == 0 -> palette.start
+                            index == points.lastIndex -> palette.end
+                            !showWaypoints -> return@forEachIndexed
+                            else -> palette.waypoint(index + 1)
+                        }
+                    put(index, MapMarkerSpec(point.lat, point.lng, style))
                 }
-                put(index, MapMarkerSpec(point.lat, point.lng, style))
-            }
-            putAll(extraMarkers)
-        })
+                putAll(extraMarkers)
+            },
+        )
     }
 
     fun reset() {

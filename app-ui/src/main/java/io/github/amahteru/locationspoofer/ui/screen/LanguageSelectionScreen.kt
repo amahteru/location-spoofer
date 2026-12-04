@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
@@ -15,55 +14,61 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.selectLanguage
 
 data class LanguageOption(val name: String, val code: String, val nativeName: String)
 
-val LANGUAGES = listOf(
-    LanguageOption("英语", "en", "English"),
-    LanguageOption("Chinese", "zh", "简体中文")
-)
+val LANGUAGES =
+    listOf(
+        LanguageOption("英语", "en", "English"),
+        LanguageOption("Chinese", "zh", "简体中文"),
+    )
 
 @Composable
 fun LanguageSelectionScreen(viewModel: MainViewModel) {
     val systemLocale = LocalLocale.current.platformLocale.language
 
-    val defaultLang = when {
-        systemLocale.startsWith("zh") -> "zh"
-        else -> "en"
-    }
+    val defaultLang =
+        when {
+            systemLocale.startsWith("zh") -> "zh"
+            else -> "en"
+        }
 
     var selectedLang by remember { mutableStateOf(defaultLang) }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .safeDrawingPadding()
-            .padding(start = AppSpacing.lg, top = AppSpacing.xl, end = AppSpacing.lg, bottom = AppSpacing.md),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier =
+            Modifier.fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+                .safeDrawingPadding()
+                .padding(
+                    start = AppSpacing.lg,
+                    top = AppSpacing.xl,
+                    end = AppSpacing.lg,
+                    bottom = AppSpacing.md,
+                ),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.xl, Alignment.CenterVertically)
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.xl, Alignment.CenterVertically),
         ) {
             Box(
-                modifier = Modifier
-                    .size(72.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier.size(72.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     Icons.Rounded.Language,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(40.dp),
                 )
             }
 
@@ -71,7 +76,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
                 text = "Select Language / 选择语言",
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
 
             Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
@@ -80,7 +85,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
                         LanguageItem(
                             option = lang,
                             isSelected = selectedLang == lang.code,
-                            onClick = { selectedLang = lang.code }
+                            onClick = { selectedLang = lang.code },
                         )
                     }
                 }
@@ -91,13 +96,14 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
             onClick = {
                 viewModel.selectLanguage(selectedLang)
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                text = when (selectedLang) {
-                    "zh" -> "继续"
-                    else -> "Continue"
-                }
+                text =
+                    when (selectedLang) {
+                        "zh" -> "继续"
+                        else -> "Continue"
+                    }
             )
         }
     }
@@ -107,14 +113,14 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
 fun LanguageItem(
     option: LanguageOption,
     isSelected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     ListItem(
         selected = isSelected,
         onClick = onClick,
         leadingContent = { RadioButton(selected = isSelected, onClick = null) },
         supportingContent = { Text(option.name) },
-        colors = AppDefaults.listItemColors()
+        colors = AppDefaults.listItemColors(),
     ) {
         Text(option.nativeName)
     }

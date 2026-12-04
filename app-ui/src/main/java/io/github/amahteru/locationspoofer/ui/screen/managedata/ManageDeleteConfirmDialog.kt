@@ -10,7 +10,7 @@ fun ManageDeleteConfirmDialog(
     message: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
-    title: String = stringResource(R.string.delete)
+    title: String = stringResource(R.string.delete),
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -19,7 +19,8 @@ fun ManageDeleteConfirmDialog(
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                colors =
+                    ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
                 Text(stringResource(R.string.delete))
             }
@@ -28,6 +29,6 @@ fun ManageDeleteConfirmDialog(
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
-        }
+        },
     )
 }

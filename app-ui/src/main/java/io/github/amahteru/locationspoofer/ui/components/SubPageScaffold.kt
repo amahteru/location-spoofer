@@ -16,7 +16,7 @@ fun SubPageLayout(
     title: String,
     onBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
-    content: @Composable (PaddingValues) -> Unit
+    content: @Composable (PaddingValues) -> Unit,
 ) {
     BackHandler(onBack = onBack)
     Scaffold(
@@ -26,10 +26,10 @@ fun SubPageLayout(
             AppTopBar(
                 title = title,
                 onBack = onBack,
-                actions = actions
+                actions = actions,
             )
         },
-        content = content
+        content = content,
     )
 }
 
@@ -39,25 +39,27 @@ fun SubPageScaffold(
     onBack: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {},
     scrollable: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     SubPageLayout(
         title = title,
         onBack = onBack,
-        actions = actions
+        actions = actions,
     ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                .padding(
-                    start = AppSpacing.lg,
-                    top = innerPadding.calculateTopPadding() + AppSpacing.sm,
-                    end = AppSpacing.lg,
-                    bottom = innerPadding.calculateBottomPadding() + AppSpacing.lg
-                ),
+            modifier =
+                Modifier.fillMaxSize()
+                    .then(
+                        if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier
+                    )
+                    .padding(
+                        start = AppSpacing.lg,
+                        top = innerPadding.calculateTopPadding() + AppSpacing.sm,
+                        end = AppSpacing.lg,
+                        bottom = innerPadding.calculateBottomPadding() + AppSpacing.lg,
+                    ),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
-            content = content
+            content = content,
         )
     }
 }
@@ -68,6 +70,6 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = AppSpacing.xs, top = AppSpacing.sm)
+        modifier = modifier.padding(start = AppSpacing.xs, top = AppSpacing.sm),
     )
 }

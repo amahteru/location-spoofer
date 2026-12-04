@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import android.app.DownloadManager
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
@@ -21,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.ui.theme.success
 import io.github.amahteru.locationspoofer.viewmodel.LatestBuild
@@ -30,7 +30,7 @@ import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 @Composable
 fun UpdateScreen(
     updateViewModel: UpdateViewModel,
-    onClose: () -> Unit
+    onClose: () -> Unit,
 ) {
     val resources = LocalResources.current
     val uiState by updateViewModel.uiState.collectAsStateWithLifecycle()
@@ -46,7 +46,7 @@ fun UpdateScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.software_update),
-        onBack = onClose
+        onBack = onClose,
     ) {
         CurrentVersionHeroCard(
             uiState = uiState,
@@ -58,7 +58,7 @@ fun UpdateScreen(
             onIgnore = { sha ->
                 updateViewModel.ignoreBuild(sha)
                 onClose()
-            }
+            },
         )
 
         NavigationCard(
@@ -67,13 +67,15 @@ fun UpdateScreen(
             onClick = { showTokenDialog = true },
             trailing = {
                 Text(
-                    text = stringResource(
-                        if (uiState.hasGithubToken) R.string.github_token_set else R.string.github_token_unset
-                    ),
+                    text =
+                        stringResource(
+                            if (uiState.hasGithubToken) R.string.github_token_set
+                            else R.string.github_token_unset
+                        ),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
+            },
         )
     }
 
@@ -85,7 +87,7 @@ fun UpdateScreen(
                 updateViewModel.saveGithubToken(token)
                 showTokenDialog = false
                 AppSnackbar.show(resources.getString(R.string.save_success))
-            }
+            },
         )
     }
 }
@@ -94,7 +96,7 @@ fun UpdateScreen(
 private fun GithubTokenDialog(
     initialToken: String,
     onDismiss: () -> Unit,
-    onSave: (String) -> Unit
+    onSave: (String) -> Unit,
 ) {
     var token by remember { mutableStateOf(initialToken) }
 
@@ -108,13 +110,13 @@ private fun GithubTokenDialog(
                 label = stringResource(R.string.github_token_title),
                 value = token,
                 onValueChange = { token = it },
-                placeholder = stringResource(R.string.github_token_hint)
+                placeholder = stringResource(R.string.github_token_hint),
             )
         },
         confirmButton = {
             TextButton(
                 onClick = { onSave(token) },
-                enabled = token.trim() != initialToken
+                enabled = token.trim() != initialToken,
             ) {
                 Text(stringResource(R.string.save))
             }
@@ -123,7 +125,7 @@ private fun GithubTokenDialog(
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
-        }
+        },
     )
 }
 
@@ -135,55 +137,60 @@ private fun CurrentVersionHeroCard(
     onUpdate: () -> Unit,
     onInstall: () -> Unit,
     onCancelDownload: () -> Unit,
-    onIgnore: (String) -> Unit
+    onIgnore: (String) -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = stringResource(R.string.app_name),
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(Modifier.height(AppSpacing.xs))
                     Text(
-                        text = stringResource(R.string.current_version_format, BuildConfig.VERSION_NAME),
+                        text =
+                            stringResource(
+                                R.string.current_version_format,
+                                BuildConfig.VERSION_NAME,
+                            ),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                val buildStatus = when {
-                    uiState.isLoading -> 0
-                    uiState.error != null -> 1
-                    latestBuild?.isUncomparable == true -> 4
-                    latestBuild?.hasUpdate == true -> 2
-                    else -> 3
-                }
+                val buildStatus =
+                    when {
+                        uiState.isLoading -> 0
+                        uiState.error != null -> 1
+                        latestBuild?.isUncomparable == true -> 4
+                        latestBuild?.hasUpdate == true -> 2
+                        else -> 3
+                    }
                 AnimatedContent(
                     targetState = buildStatus,
-                    label = "build_status"
+                    label = "build_status",
                 ) { status ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                     ) {
                         when (status) {
                             0 -> {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(20.dp),
-                                    strokeWidth = 2.dp
+                                    strokeWidth = 2.dp,
                                 )
                                 Text(
                                     text = stringResource(R.string.checking_latest_release),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             1 -> {
@@ -191,12 +198,12 @@ private fun CurrentVersionHeroCard(
                                     Icons.Rounded.ErrorOutline,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(20.dp),
                                 )
                                 Text(
                                     text = stringResource(R.string.check_failed_network),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.error
+                                    color = MaterialTheme.colorScheme.error,
                                 )
                             }
                             2 -> {
@@ -205,12 +212,16 @@ private fun CurrentVersionHeroCard(
                                     Icons.Rounded.NewReleases,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(20.dp),
                                 )
                                 Text(
-                                    text = stringResource(R.string.new_version_found_format, build.shortSha),
+                                    text =
+                                        stringResource(
+                                            R.string.new_version_found_format,
+                                            build.shortSha,
+                                        ),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
                                 )
                             }
                             4 -> {
@@ -218,12 +229,12 @@ private fun CurrentVersionHeroCard(
                                     Icons.AutoMirrored.Rounded.HelpOutline,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(20.dp),
                                 )
                                 Text(
                                     text = stringResource(R.string.build_compare_unknown),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             else -> {
@@ -231,12 +242,12 @@ private fun CurrentVersionHeroCard(
                                     Icons.Rounded.CheckCircle,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.success,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(20.dp),
                                 )
                                 Text(
                                     text = stringResource(R.string.already_latest_version),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.success
+                                    color = MaterialTheme.colorScheme.success,
                                 )
                             }
                         }
@@ -252,17 +263,21 @@ private fun CurrentVersionHeroCard(
                     } else {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                            verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = stringResource(R.string.downloading_progress, uiState.downloadProgress),
+                                    text =
+                                        stringResource(
+                                            R.string.downloading_progress,
+                                            uiState.downloadProgress,
+                                        ),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 TextButton(onClick = onCancelDownload) {
                                     Text(stringResource(R.string.cancel))
@@ -270,30 +285,30 @@ private fun CurrentVersionHeroCard(
                             }
                             LinearProgressIndicator(
                                 progress = { uiState.downloadProgress / 100f },
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
-                } else if (latestBuild != null && (latestBuild.hasUpdate || latestBuild.isUncomparable)) {
+                } else if (
+                    latestBuild != null && (latestBuild.hasUpdate || latestBuild.isUncomparable)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.End)
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.End),
                     ) {
                         TextButton(onClick = { onIgnore(latestBuild.sha) }) {
                             Text(stringResource(R.string.ignore))
                         }
                         Button(
                             onClick = onUpdate,
-                            enabled = !uiState.isResolvingDownload
+                            enabled = !uiState.isResolvingDownload,
                         ) {
                             Text(stringResource(R.string.download))
                         }
                     }
                 } else {
-                    OutlinedButton(
-                        onClick = onCheckAgain
-                    ) {
+                    OutlinedButton(onClick = onCheckAgain) {
                         Text(stringResource(R.string.recheck))
                     }
                 }

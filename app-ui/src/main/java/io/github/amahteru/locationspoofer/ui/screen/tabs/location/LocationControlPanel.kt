@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.location
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -28,6 +27,7 @@ import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.screen.ActionButtons
 import io.github.amahteru.locationspoofer.ui.screen.CoordinateInputCard
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import kotlin.math.roundToInt
 
@@ -47,95 +47,109 @@ fun LocationControlPanel(
     onDeleteSavedLocation: (SavedLocation) -> Unit,
     onClearPinnedLocation: () -> Unit,
     modifier: Modifier = Modifier,
-    searchBar: @Composable (Modifier) -> Unit
+    searchBar: @Composable (Modifier) -> Unit,
 ) {
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
 
-    val dragGestureModifier = Modifier.pointerInput(panelState) {
-        val threshold = viewConfiguration.touchSlop
-        detectVerticalDragGestures(
-            onDragStart = { dragAccumulator = 0f },
-            onVerticalDrag = { _, dragAmount ->
-                dragAccumulator += dragAmount
-            },
-            onDragEnd = {
-                if (dragAccumulator > threshold) {
-                    when (panelState) {
-                        LocationPanelState.EXPANDED -> onPanelStateChange(LocationPanelState.DEFAULT)
-                        LocationPanelState.DEFAULT -> onPanelStateChange(LocationPanelState.COLLAPSED)
-                        LocationPanelState.COLLAPSED -> {}
+    val dragGestureModifier =
+        Modifier.pointerInput(panelState) {
+            val threshold = viewConfiguration.touchSlop
+            detectVerticalDragGestures(
+                onDragStart = { dragAccumulator = 0f },
+                onVerticalDrag = { _, dragAmount ->
+                    dragAccumulator += dragAmount
+                },
+                onDragEnd = {
+                    if (dragAccumulator > threshold) {
+                        when (panelState) {
+                            LocationPanelState.EXPANDED ->
+                                onPanelStateChange(LocationPanelState.DEFAULT)
+                            LocationPanelState.DEFAULT ->
+                                onPanelStateChange(LocationPanelState.COLLAPSED)
+                            LocationPanelState.COLLAPSED -> {}
+                        }
+                    } else if (dragAccumulator < -threshold) {
+                        when (panelState) {
+                            LocationPanelState.COLLAPSED ->
+                                onPanelStateChange(LocationPanelState.DEFAULT)
+                            LocationPanelState.DEFAULT ->
+                                onPanelStateChange(LocationPanelState.EXPANDED)
+                            LocationPanelState.EXPANDED -> {}
+                        }
                     }
-                } else if (dragAccumulator < -threshold) {
-                    when (panelState) {
-                        LocationPanelState.COLLAPSED -> onPanelStateChange(LocationPanelState.DEFAULT)
-                        LocationPanelState.DEFAULT -> onPanelStateChange(LocationPanelState.EXPANDED)
-                        LocationPanelState.EXPANDED -> {}
-                    }
-                }
-                dragAccumulator = 0f
-            },
-            onDragCancel = { dragAccumulator = 0f }
-        )
-    }
+                    dragAccumulator = 0f
+                },
+                onDragCancel = { dragAccumulator = 0f },
+            )
+        }
 
-    val drawerProgress by animateFloatAsState(
-        targetValue = when (panelState) {
-            LocationPanelState.EXPANDED -> 0f
-            LocationPanelState.DEFAULT -> 1f
-            LocationPanelState.COLLAPSED -> 2f
-        },
-        label = "drawer_progress"
-    )
+    val drawerProgress by
+        animateFloatAsState(
+            targetValue =
+                when (panelState) {
+                    LocationPanelState.EXPANDED -> 0f
+                    LocationPanelState.DEFAULT -> 1f
+                    LocationPanelState.COLLAPSED -> 2f
+                },
+            label = "drawer_progress",
+        )
 
     Layout(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = AppSpacing.lg)
-            .padding(bottom = bottomBarHeight + AppSpacing.sm),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = AppSpacing.lg)
+                .padding(bottom = bottomBarHeight + AppSpacing.sm),
         content = {
-            val handleDescription = stringResource(
-                if (panelState == LocationPanelState.EXPANDED) R.string.collapse else R.string.expand
-            )
+            val handleDescription =
+                stringResource(
+                    if (panelState == LocationPanelState.EXPANDED) R.string.collapse
+                    else R.string.expand
+                )
             Box(
-                modifier = Modifier
-                    .width(96.dp)
-                    .clip(CircleShape)
-                    .then(dragGestureModifier)
-                    .semantics { contentDescription = handleDescription }
-                    .clickable(role = Role.Button) {
-                        val next = when (panelState) {
-                            LocationPanelState.COLLAPSED -> LocationPanelState.DEFAULT
-                            LocationPanelState.DEFAULT -> LocationPanelState.EXPANDED
-                            LocationPanelState.EXPANDED -> LocationPanelState.DEFAULT
-                        }
-                        onPanelStateChange(next)
-                    },
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier.width(96.dp)
+                        .clip(CircleShape)
+                        .then(dragGestureModifier)
+                        .semantics { contentDescription = handleDescription }
+                        .clickable(role = Role.Button) {
+                            val next =
+                                when (panelState) {
+                                    LocationPanelState.COLLAPSED -> LocationPanelState.DEFAULT
+                                    LocationPanelState.DEFAULT -> LocationPanelState.EXPANDED
+                                    LocationPanelState.EXPANDED -> LocationPanelState.DEFAULT
+                                }
+                            onPanelStateChange(next)
+                        },
+                contentAlignment = Alignment.Center,
             ) {
                 BottomSheetDefaults.DragHandle()
             }
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(dragGestureModifier),
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth().then(dragGestureModifier),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                searchBar(
-                    Modifier
-                        .weight(1f)
-                        .height(SearchBarDefaults.InputFieldHeight)
-                )
+                searchBar(Modifier.weight(1f).height(SearchBarDefaults.InputFieldHeight))
 
-                AnimatedVisibility(
-                    visible = panelState == LocationPanelState.COLLAPSED,
-                ) {
+                AnimatedVisibility(visible = panelState == LocationPanelState.COLLAPSED) {
                     val spoofing = uiState.isSpoofingActive
-                    val containerColor by animateColorAsState(if (spoofing) MaterialTheme.colorScheme.errorContainer else FloatingActionButtonDefaults.containerColor, MaterialTheme.motionScheme.defaultEffectsSpec())
-                    val contentColor by animateColorAsState(if (spoofing) MaterialTheme.colorScheme.onErrorContainer else contentColorFor(FloatingActionButtonDefaults.containerColor), MaterialTheme.motionScheme.defaultEffectsSpec())
+                    val containerColor by
+                        animateColorAsState(
+                            if (spoofing) MaterialTheme.colorScheme.errorContainer
+                            else FloatingActionButtonDefaults.containerColor,
+                            MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        )
+                    val contentColor by
+                        animateColorAsState(
+                            if (spoofing) MaterialTheme.colorScheme.onErrorContainer
+                            else contentColorFor(FloatingActionButtonDefaults.containerColor),
+                            MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        )
                     ExtendedFloatingActionButton(
                         onClick = {
-                            if (spoofing) onStopSpoofing() else if (!uiState.isSavingConfig) onStartFixedSpoofing()
+                            if (spoofing) onStopSpoofing()
+                            else if (!uiState.isSavingConfig) onStartFixedSpoofing()
                         },
                         icon = {
                             if (spoofing) {
@@ -144,20 +158,23 @@ fun LocationControlPanel(
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(24.dp),
                                     color = LocalContentColor.current,
-                                    strokeWidth = 2.dp
+                                    strokeWidth = 2.dp,
                                 )
                             } else {
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                             }
                         },
                         text = {
-                            Text(stringResource(if (spoofing) R.string.stop_simulation else R.string.fixed_simulation))
+                            Text(
+                                stringResource(
+                                    if (spoofing) R.string.stop_simulation
+                                    else R.string.fixed_simulation
+                                )
+                            )
                         },
                         containerColor = containerColor,
                         contentColor = contentColor,
-                        modifier = Modifier
-                            .padding(start = AppSpacing.sm)
-                            .animateContentSize()
+                        modifier = Modifier.padding(start = AppSpacing.sm).animateContentSize(),
                     )
                 }
             }
@@ -165,21 +182,15 @@ fun LocationControlPanel(
             ElevatedCard(
                 colors = AppDefaults.mapPanelColors(),
                 shape = AppDefaults.mapPanelShape,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(dragGestureModifier)
+                modifier = Modifier.fillMaxWidth().then(dragGestureModifier),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = AppSpacing.lg)
-                ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(bottom = AppSpacing.lg)) {
                     CoordinateInputCard(
                         uiState = uiState,
                         onSaveClick = onSaveClick,
                         onCustomClick = onCustomClick,
                         onRemoveSavedLocation = onDeleteSavedLocation,
-                        onClearPinnedLocation = onClearPinnedLocation
+                        onClearPinnedLocation = onClearPinnedLocation,
                     )
 
                     Spacer(Modifier.height(AppSpacing.md))
@@ -188,7 +199,7 @@ fun LocationControlPanel(
                         ActionButtons(
                             uiState = uiState,
                             onStartFixedSpoofing = onStartFixedSpoofing,
-                            onStopSpoofing = onStopSpoofing
+                            onStopSpoofing = onStopSpoofing,
                         )
                     }
                 }
@@ -201,26 +212,31 @@ fun LocationControlPanel(
                 onRename = onRenameSavedLocation,
                 onDelete = onDeleteSavedLocation,
                 onToggleExpand = {
-                    val next = if (panelState == LocationPanelState.EXPANDED) {
-                        LocationPanelState.DEFAULT
-                    } else {
-                        LocationPanelState.EXPANDED
-                    }
+                    val next =
+                        if (panelState == LocationPanelState.EXPANDED) {
+                            LocationPanelState.DEFAULT
+                        } else {
+                            LocationPanelState.EXPANDED
+                        }
                     onPanelStateChange(next)
                 },
-                dragGestureModifier = dragGestureModifier
+                dragGestureModifier = dragGestureModifier,
             )
-        }
+        },
     ) { measurables, constraints ->
         val gap = AppSpacing.sm.roundToPx()
-        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val placeables = measurables.map {
+            it.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        }
         val defaultOffset = placeables[3].height + gap
         val collapsedOffset = defaultOffset + placeables[2].height + gap
-        val offsetY = if (drawerProgress <= 1f) {
-            defaultOffset * drawerProgress
-        } else {
-            defaultOffset + (collapsedOffset - defaultOffset) * (drawerProgress - 1f)
-        }.roundToInt()
+        val offsetY =
+            if (drawerProgress <= 1f) {
+                    defaultOffset * drawerProgress
+                } else {
+                    defaultOffset + (collapsedOffset - defaultOffset) * (drawerProgress - 1f)
+                }
+                .roundToInt()
 
         layout(constraints.maxWidth, placeables.sumOf { it.height } + gap * (placeables.size - 2)) {
             var y = offsetY

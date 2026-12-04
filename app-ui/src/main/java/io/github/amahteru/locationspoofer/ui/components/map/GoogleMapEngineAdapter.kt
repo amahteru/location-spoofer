@@ -14,24 +14,24 @@ import androidx.core.animation.doOnEnd
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
+import com.google.android.gms.maps.CameraUpdateFactory as GCameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMapOptions
+import com.google.android.gms.maps.MapView as GMapView
 import com.google.android.gms.maps.model.*
+import com.google.android.gms.maps.model.BitmapDescriptorFactory as GBitmapDescriptorFactory
+import com.google.android.gms.maps.model.LatLng as GLatLng
 import com.google.android.gms.maps.model.MapStyleOptions.loadRawResourceStyle
+import com.google.android.gms.maps.model.MarkerOptions as GMarkerOptions
+import com.google.android.gms.maps.model.PolylineOptions as GPolylineOptions
 import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
-import com.google.android.gms.maps.CameraUpdateFactory as GCameraUpdateFactory
-import com.google.android.gms.maps.MapView as GMapView
-import com.google.android.gms.maps.model.BitmapDescriptorFactory as GBitmapDescriptorFactory
-import com.google.android.gms.maps.model.LatLng as GLatLng
-import com.google.android.gms.maps.model.MarkerOptions as GMarkerOptions
-import com.google.android.gms.maps.model.PolylineOptions as GPolylineOptions
 
 class GMapControllerImpl(
     private val map: GoogleMap,
     private val mapView: View,
-    private val context: Context
+    private val context: Context,
 ) : AppMapController {
     private var currentMapType: AppMapType = AppMapType.NORMAL
 
@@ -41,7 +41,7 @@ class GMapControllerImpl(
                 map.setMapStyle(
                     loadRawResourceStyle(
                         context,
-                        R.raw.map_style_dark
+                        R.raw.map_style_dark,
                     )
                 )
             } else {
@@ -56,19 +56,34 @@ class GMapControllerImpl(
     private val markerAnimators = mutableSetOf<ValueAnimator>()
 
     override fun clear() {
-        markerAnimators.forEach { it.removeAllListeners(); it.removeAllUpdateListeners(); it.cancel() }
+        markerAnimators.forEach {
+            it.removeAllListeners()
+            it.removeAllUpdateListeners()
+            it.cancel()
+        }
         markerAnimators.clear()
         map.clear()
     }
 
     private val density = context.resources.displayMetrics.density
 
-    override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapPolyline {
-        val polyline = map.addPolyline(
-            GPolylineOptions().color(colorInt).width(widthDp * density).startCap(RoundCap()).endCap(RoundCap()).jointType(JointType.ROUND).apply {
-                points.forEach { add(GLatLng(it.first, it.second)) }
-            }
-        )
+    override fun addPolyline(
+        points: List<Pair<Double, Double>>,
+        colorInt: Int,
+        widthDp: Float,
+    ): AppMapPolyline {
+        val polyline =
+            map.addPolyline(
+                GPolylineOptions()
+                    .color(colorInt)
+                    .width(widthDp * density)
+                    .startCap(RoundCap())
+                    .endCap(RoundCap())
+                    .jointType(JointType.ROUND)
+                    .apply {
+                        points.forEach { add(GLatLng(it.first, it.second)) }
+                    }
+            )
         return object : AppMapPolyline {
             override fun setPoints(points: List<Pair<Double, Double>>) {
                 polyline.points = points.map { GLatLng(it.first, it.second) }
@@ -86,7 +101,7 @@ class GMapControllerImpl(
         radius: Double,
         fillColorInt: Int,
         strokeColorInt: Int,
-        strokeWidthDp: Float
+        strokeWidthDp: Float,
     ) {
         map.addCircle(
             CircleOptions()
@@ -98,14 +113,20 @@ class GMapControllerImpl(
         )
     }
 
-    override fun addMarker(lat: Double, lng: Double, style: MapMarkerStyle, animate: Boolean): AppMapMarker {
-        val marker = map.addMarker(
-            GMarkerOptions()
-                .position(GLatLng(lat, lng))
-                .icon(icon(style))
-                .anchor(0.5f, MapMarkerIcons.ANCHOR_Y)
-                .zIndex(style.zIndex.toFloat())
-        )!!
+    override fun addMarker(
+        lat: Double,
+        lng: Double,
+        style: MapMarkerStyle,
+        animate: Boolean,
+    ): AppMapMarker {
+        val marker =
+            map.addMarker(
+                GMarkerOptions()
+                    .position(GLatLng(lat, lng))
+                    .icon(icon(style))
+                    .anchor(0.5f, MapMarkerIcons.ANCHOR_Y)
+                    .zIndex(style.zIndex.toFloat())
+            )!!
         if (animate) marker.play(MarkerTransition.Enter)
         return object : AppMapMarker {
             var current = style
@@ -126,7 +147,8 @@ class GMapControllerImpl(
         }
     }
 
-    private fun icon(style: MapMarkerStyle) = GBitmapDescriptorFactory.fromBitmap(MapMarkerIcons.marker(context, style))
+    private fun icon(style: MapMarkerStyle) =
+        GBitmapDescriptorFactory.fromBitmap(MapMarkerIcons.marker(context, style))
 
     private fun Marker.play(transition: MarkerTransition, onEnd: () -> Unit = {}) {
         alpha = transition.alphaFrom
@@ -144,7 +166,8 @@ class GMapControllerImpl(
     }
 
     override fun animateCamera(lat: Double, lng: Double, zoom: Float?) {
-        if (zoom != null) map.animateCamera(GCameraUpdateFactory.newLatLngZoom(GLatLng(lat, lng), zoom))
+        if (zoom != null)
+            map.animateCamera(GCameraUpdateFactory.newLatLngZoom(GLatLng(lat, lng), zoom))
         else map.animateCamera(GCameraUpdateFactory.newLatLng(GLatLng(lat, lng)))
     }
 
@@ -153,7 +176,7 @@ class GMapControllerImpl(
         paddingLeft: Int,
         paddingTop: Int,
         paddingRight: Int,
-        paddingBottom: Int
+        paddingBottom: Int,
     ) {
         if (points.isEmpty()) return
         val builder = LatLngBounds.Builder()
@@ -165,8 +188,9 @@ class GMapControllerImpl(
                 GCameraUpdateFactory.newLatLngBounds(bounds, 0),
                 object : GoogleMap.CancelableCallback {
                     override fun onFinish() = clearPaddingKeepingView()
+
                     override fun onCancel() = clearPaddingKeepingView()
-                }
+                },
             )
         } catch (e: Exception) {
             map.setPadding(0, 0, 0, 0)
@@ -175,23 +199,28 @@ class GMapControllerImpl(
     }
 
     private fun clearPaddingKeepingView() {
-        val center = map.projection.fromScreenLocation(
-            Point(mapView.width / 2, mapView.height / 2)
-        )
+        val center = map.projection.fromScreenLocation(Point(mapView.width / 2, mapView.height / 2))
         map.setPadding(0, 0, 0, 0)
         map.moveCamera(GCameraUpdateFactory.newLatLng(center))
     }
 
-    override fun screenLocation(lat: Double, lng: Double): Point? = map.projection.toScreenLocation(GLatLng(lat, lng))
+    override fun screenLocation(lat: Double, lng: Double): Point? =
+        map.projection.toScreenLocation(GLatLng(lat, lng))
 
     override fun moveCamera(lat: Double, lng: Double, zoom: Float?) {
-        if (zoom != null) map.moveCamera(GCameraUpdateFactory.newLatLngZoom(GLatLng(lat, lng), zoom))
+        if (zoom != null)
+            map.moveCamera(GCameraUpdateFactory.newLatLngZoom(GLatLng(lat, lng), zoom))
         else map.moveCamera(GCameraUpdateFactory.newLatLng(GLatLng(lat, lng)))
     }
 
-    override val cameraTargetLat: Double? get() = map.cameraPosition.target.latitude
-    override val cameraTargetLng: Double? get() = map.cameraPosition.target.longitude
-    override val cameraZoom: Float? get() = map.cameraPosition.zoom
+    override val cameraTargetLat: Double?
+        get() = map.cameraPosition.target.latitude
+
+    override val cameraTargetLng: Double?
+        get() = map.cameraPosition.target.longitude
+
+    override val cameraZoom: Float?
+        get() = map.cameraPosition.zoom
 
     private var cameraFinishListener: ((Double, Double) -> Unit)? = null
     private var cameraMoveListener: ((Double, Double) -> Unit)? = null
@@ -232,7 +261,9 @@ class GMapControllerImpl(
 
     override fun setMapType(type: AppMapType) {
         currentMapType = type
-        map.mapType = if (type == AppMapType.SATELLITE) GoogleMap.MAP_TYPE_HYBRID else GoogleMap.MAP_TYPE_NORMAL
+        map.mapType =
+            if (type == AppMapType.SATELLITE) GoogleMap.MAP_TYPE_HYBRID
+            else GoogleMap.MAP_TYPE_NORMAL
         val tilt = if (type == AppMapType.MAP_3D) 45f else 0f
         val newCam = CameraPosition.builder(map.cameraPosition).tilt(tilt).build()
         map.moveCamera(GCameraUpdateFactory.newCameraPosition(newCam))
@@ -246,17 +277,20 @@ fun GoogleMapViewContainer(
     isDark: Boolean,
     initialCamera: MapCamera?,
     modifier: Modifier,
-    onMapReady: (AppMapController) -> Unit
+    onMapReady: (AppMapController) -> Unit,
 ) {
     val gmapView = remember {
         GMapView(
-            context,
-            GoogleMapOptions()
-                .backgroundColor(if (isDark) 0xFF242F3E.toInt() else null)
-                .apply { initialCamera?.let { camera(CameraPosition(GLatLng(it.lat, it.lng), it.zoom, 0f, 0f)) } }
-        ).apply {
-            onCreate(Bundle())
-        }
+                context,
+                GoogleMapOptions().backgroundColor(if (isDark) 0xFF242F3E.toInt() else null).apply {
+                    initialCamera?.let {
+                        camera(CameraPosition(GLatLng(it.lat, it.lng), it.zoom, 0f, 0f))
+                    }
+                },
+            )
+            .apply {
+                onCreate(Bundle())
+            }
     }
 
     DisposableEffect(lifecycleOwner.lifecycle, gmapView) {

@@ -31,26 +31,26 @@ import kotlinx.coroutines.launch
 private fun DiagnosticItemRow(label: String, ok: Boolean, detail: String? = null) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.Top,
     ) {
         Icon(
             if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
             contentDescription = null,
             tint = if (ok) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(20.dp),
         )
         Spacer(Modifier.width(AppSpacing.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
             )
             if (!detail.isNullOrBlank()) {
                 Text(
                     text = detail,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -60,7 +60,7 @@ private fun DiagnosticItemRow(label: String, ok: Boolean, detail: String? = null
 @Composable
 fun RootSetupTestResultDialog(
     result: RootSetupTestResult,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -73,34 +73,36 @@ fun RootSetupTestResultDialog(
             Icon(
                 if (overallOk) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
                 contentDescription = null,
-                tint = if (overallOk) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.error
+                tint =
+                    if (overallOk) MaterialTheme.colorScheme.success
+                    else MaterialTheme.colorScheme.error,
             )
         },
         title = { Text(stringResource(R.string.root_test_result_title)) },
         text = {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
                 DiagnosticItemRow(
                     label = stringResource(R.string.root_test_item_root),
                     ok = result.hasRoot,
-                    detail = result.idOutput.take(120)
+                    detail = result.idOutput.take(120),
                 )
                 DiagnosticItemRow(
                     label = stringResource(R.string.root_test_item_framework),
-                    ok = result.frameworkConnected
+                    ok = result.frameworkConnected,
                 )
                 DiagnosticItemRow(
                     label = stringResource(R.string.root_test_item_remote_config),
-                    ok = result.remoteConfigAccessible
+                    ok = result.remoteConfigAccessible,
                 )
                 DiagnosticItemRow(
                     label = stringResource(R.string.root_test_item_config_published),
                     ok = result.configPublished,
-                    detail = if (result.configPublished) null else stringResource(R.string.root_test_config_not_published)
+                    detail =
+                        if (result.configPublished) null
+                        else stringResource(R.string.root_test_config_not_published),
                 )
             }
         },
@@ -130,7 +132,7 @@ fun RootSetupTestResultDialog(
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.close))
             }
-        }
+        },
     )
 }
 
@@ -138,7 +140,7 @@ fun RootSetupTestResultDialog(
 fun RestartHookedAppsConfirmDialog(
     apps: List<AppInfoItem>,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -149,10 +151,16 @@ fun RestartHookedAppsConfirmDialog(
                 Text(stringResource(R.string.restart_hooked_apps_empty))
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                    Text(pluralStringResource(R.plurals.restart_hooked_apps_confirm_message, apps.size, apps.size))
+                    Text(
+                        pluralStringResource(
+                            R.plurals.restart_hooked_apps_confirm_message,
+                            apps.size,
+                            apps.size,
+                        )
+                    )
                     Text(
                         text = apps.joinToString("、") { it.appName },
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
@@ -165,18 +173,23 @@ fun RestartHookedAppsConfirmDialog(
             } else {
                 TextButton(
                     onClick = onConfirm,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    colors =
+                        ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
                 ) {
                     Text(stringResource(R.string.restart_hooked_apps_confirm_button))
                 }
             }
         },
-        dismissButton = if (apps.isEmpty()) null else {
-            {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.cancel))
+        dismissButton =
+            if (apps.isEmpty()) null
+            else {
+                {
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(R.string.cancel))
+                    }
                 }
-            }
-        }
+            },
     )
 }

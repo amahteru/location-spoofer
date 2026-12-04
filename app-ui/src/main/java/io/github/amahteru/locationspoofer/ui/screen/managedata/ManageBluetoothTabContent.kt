@@ -12,7 +12,7 @@ fun ManageBluetoothTabContent(
     onSelectAddress: (String?) -> Unit,
     onAddBluetooth: () -> Unit,
     onEditBluetooth: (EditableBluetoothItem) -> Unit,
-    onDeleteBluetooth: (String) -> Unit
+    onDeleteBluetooth: (String) -> Unit,
 ) {
     val designatedLabel = stringResource(R.string.designated_bt_badge)
     DesignatedDeviceList(
@@ -31,13 +31,13 @@ fun ManageBluetoothTabContent(
         details = { bt ->
             listOfNotNull(
                 "${bt.address}  •  ${bt.rssi} dBm",
-                bt.scanRecordHex.takeIf { it.isNotBlank() }?.let { "Hex: $it" }
+                bt.scanRecordHex.takeIf { it.isNotBlank() }?.let { "Hex: $it" },
             )
         },
         onSelectAuto = { onSelectAddress(null) },
         onSelect = { onSelectAddress(it.address) },
         onAdd = onAddBluetooth,
         onEdit = onEditBluetooth,
-        onDelete = { onDeleteBluetooth(it.address) }
+        onDelete = { onDeleteBluetooth(it.address) },
     )
 }

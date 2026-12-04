@@ -24,10 +24,10 @@ import io.github.amahteru.locationspoofer.model.BluetoothBeacon
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.WifiAccessPoint
 import io.github.amahteru.locationspoofer.model.WifiEnvironment
-import kotlinx.coroutines.*
-import kotlinx.coroutines.CoroutineScope
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
+import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
 
 @SuppressLint("MissingPermission")
 class EnvironmentScanner(private val context: Context) {
@@ -39,16 +39,23 @@ class EnvironmentScanner(private val context: Context) {
             withTimeoutOrNull(WIFI_INFO_TIMEOUT_MS) {
                 suspendCancellableCoroutine { continuation ->
                     val networkCallback =
-                        object : ConnectivityManager.NetworkCallback(ConnectivityManager.NetworkCallback.FLAG_INCLUDE_LOCATION_INFO) {
-                            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+                        object :
+                            ConnectivityManager.NetworkCallback(
+                                ConnectivityManager.NetworkCallback.FLAG_INCLUDE_LOCATION_INFO
+                            ) {
+                            override fun onCapabilitiesChanged(
+                                network: Network,
+                                caps: NetworkCapabilities,
+                            ) {
                                 val info = caps.transportInfo as? WifiInfo ?: return
                                 if (continuation.isActive) continuation.resume(info)
                             }
                         }
                     callback = networkCallback
-                    val request = NetworkRequest.Builder()
-                        .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
-                        .build()
+                    val request =
+                        NetworkRequest.Builder()
+                            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                            .build()
                     connectivityManager.registerNetworkCallback(request, networkCallback)
                 }
             }
@@ -61,23 +68,28 @@ class EnvironmentScanner(private val context: Context) {
 
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
-    private suspend fun freshScanResults(wifiManager: WifiManager): List<android.net.wifi.ScanResult> {
+    private suspend fun freshScanResults(
+        wifiManager: WifiManager
+    ): List<android.net.wifi.ScanResult> {
         val scanStart = SystemClock.elapsedRealtime()
         var receiver: BroadcastReceiver? = null
         try {
             withTimeoutOrNull(WIFI_SCAN_TIMEOUT_MS) {
                 suspendCancellableCoroutine { continuation ->
                     val finished = AtomicBoolean(false)
-                    val finish = { if (finished.compareAndSet(false, true)) continuation.resume(Unit) }
-                    val scanReceiver = object : BroadcastReceiver() {
-                        override fun onReceive(context: Context, intent: Intent) {
-                            finish()
-                        }
+                    val finish = {
+                        if (finished.compareAndSet(false, true)) continuation.resume(Unit)
                     }
+                    val scanReceiver =
+                        object : BroadcastReceiver() {
+                            override fun onReceive(context: Context, intent: Intent) {
+                                finish()
+                            }
+                        }
                     context.applicationContext.registerReceiver(
                         scanReceiver,
                         IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION),
-                        Context.RECEIVER_NOT_EXPORTED
+                        Context.RECEIVER_NOT_EXPORTED,
                     )
                     receiver = scanReceiver
                     if (!wifiManager.startScan()) finish()
@@ -91,283 +103,306 @@ class EnvironmentScanner(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun scanWifi(): WifiEnvironment = withContext(Dispatchers.IO) {
-        val wifiManager =
-            context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        val connectivityManager =
-            context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        try {
-            val connectionInfo = connectedWifiInfo(connectivityManager)
-            val isWifiConnected = connectionInfo != null
+    suspend fun scanWifi(): WifiEnvironment =
+        withContext(Dispatchers.IO) {
+            val wifiManager =
+                context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            val connectivityManager =
+                context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE)
+                    as ConnectivityManager
+            try {
+                val connectionInfo = connectedWifiInfo(connectivityManager)
+                val isWifiConnected = connectionInfo != null
 
-            val connectedBssid = connectionInfo?.bssid
-            val results = freshScanResults(wifiManager)
+                val connectedBssid = connectionInfo?.bssid
+                val results = freshScanResults(wifiManager)
 
-            val connected = if (connectionInfo != null && connectedBssid != null && connectedBssid != "02:00:00:00:00:00") {
-                val rawSsid = connectionInfo.ssid
-                var cleanSsid =
-                    if (rawSsid != null && rawSsid.startsWith("\"") && rawSsid.endsWith("\"")) {
-                        rawSsid.substring(1, rawSsid.length - 1)
-                    } else {
-                        rawSsid ?: ""
-                    }
+                val connected =
+                    if (
+                        connectionInfo != null &&
+                            connectedBssid != null &&
+                            connectedBssid != "02:00:00:00:00:00"
+                    ) {
+                        val rawSsid = connectionInfo.ssid
+                        var cleanSsid =
+                            if (
+                                rawSsid != null &&
+                                    rawSsid.startsWith("\"") &&
+                                    rawSsid.endsWith("\"")
+                            ) {
+                                rawSsid.substring(1, rawSsid.length - 1)
+                            } else {
+                                rawSsid ?: ""
+                            }
 
-                val match = results.find { it.BSSID == connectedBssid }
-                if (cleanSsid == "<unknown ssid>" || cleanSsid.isEmpty()) {
-                    val matchSsid = match?.ssidText()
-                    if (!matchSsid.isNullOrEmpty()) {
-                        cleanSsid = matchSsid
-                    }
+                        val match = results.find { it.BSSID == connectedBssid }
+                        if (cleanSsid == "<unknown ssid>" || cleanSsid.isEmpty()) {
+                            val matchSsid = match?.ssidText()
+                            if (!matchSsid.isNullOrEmpty()) {
+                                cleanSsid = matchSsid
+                            }
+                        }
+
+                        WifiAccessPoint(
+                            bssid = connectedBssid,
+                            ssid = if (cleanSsid == "<unknown ssid>") "" else cleanSsid,
+                            vendor = MacVendorHelper.getVendor(connectedBssid),
+                            level = connectionInfo.rssi,
+                            frequency = connectionInfo.frequency,
+                            channel = MacVendorHelper.frequencyToChannel(connectionInfo.frequency),
+                            capabilities = match?.capabilities ?: "[WPA2-PSK-CCMP][ESS]",
+                            macAddress = "02:00:00:00:00:00",
+                            linkSpeed = connectionInfo.linkSpeed,
+                            networkId = connectionInfo.networkId,
+                            wifiStandard = connectionInfo.wifiStandard,
+                        )
+                    } else null
+
+                val seenBssids = mutableSetOf<String>()
+                if (isWifiConnected && connectedBssid != null) {
+                    seenBssids.add(connectedBssid)
                 }
-
-                WifiAccessPoint(
-                    bssid = connectedBssid,
-                    ssid = if (cleanSsid == "<unknown ssid>") "" else cleanSsid,
-                    vendor = MacVendorHelper.getVendor(connectedBssid),
-                    level = connectionInfo.rssi,
-                    frequency = connectionInfo.frequency,
-                    channel = MacVendorHelper.frequencyToChannel(connectionInfo.frequency),
-                    capabilities = match?.capabilities ?: "[WPA2-PSK-CCMP][ESS]",
-                    macAddress = "02:00:00:00:00:00",
-                    linkSpeed = connectionInfo.linkSpeed,
-                    networkId = connectionInfo.networkId,
-                    wifiStandard = connectionInfo.wifiStandard
+                val nearby = results.mapNotNull { scanResult ->
+                    val bssid = scanResult.BSSID
+                    if (bssid == null || !seenBssids.add(bssid)) return@mapNotNull null
+                    WifiAccessPoint(
+                        bssid = bssid,
+                        ssid = scanResult.ssidText(),
+                        vendor = MacVendorHelper.getVendor(bssid),
+                        level = scanResult.level,
+                        capabilities = scanResult.capabilities ?: "",
+                        frequency = scanResult.frequency,
+                        channel = MacVendorHelper.frequencyToChannel(scanResult.frequency),
+                    )
+                }
+                WifiEnvironment(
+                    isConnected = isWifiConnected,
+                    connected = connected,
+                    nearby = nearby,
                 )
-            } else null
-
-            val seenBssids = mutableSetOf<String>()
-            if (isWifiConnected && connectedBssid != null) {
-                seenBssids.add(connectedBssid)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                WifiEnvironment()
             }
-            val nearby = results.mapNotNull { scanResult ->
-                val bssid = scanResult.BSSID
-                if (bssid == null || !seenBssids.add(bssid)) return@mapNotNull null
-                WifiAccessPoint(
-                    bssid = bssid,
-                    ssid = scanResult.ssidText(),
-                    vendor = MacVendorHelper.getVendor(bssid),
-                    level = scanResult.level,
-                    capabilities = scanResult.capabilities ?: "",
-                    frequency = scanResult.frequency,
-                    channel = MacVendorHelper.frequencyToChannel(scanResult.frequency)
-                )
-            }
-            WifiEnvironment(isConnected = isWifiConnected, connected = connected, nearby = nearby)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            WifiEnvironment()
         }
-    }
 
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
-    suspend fun scanCell(): List<CellTower> = withContext(Dispatchers.IO) {
-        val telephonyManager =
-            context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-        val cells = mutableListOf<CellTower>()
-        try {
-            val allCellInfo =
-                try {
-                    withTimeoutOrNull(3000L) {
-                        suspendCancellableCoroutine { continuation ->
-                            telephonyManager.requestCellInfoUpdate(
-                                context.mainExecutor,
-                                object : TelephonyManager.CellInfoCallback() {
-                                    override fun onCellInfo(cellInfo: MutableList<CellInfo>) {
-                                        if (continuation.isActive) continuation.resume(cellInfo)
-                                    }
+    suspend fun scanCell(): List<CellTower> =
+        withContext(Dispatchers.IO) {
+            val telephonyManager =
+                context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+            val cells = mutableListOf<CellTower>()
+            try {
+                val allCellInfo =
+                    try {
+                        withTimeoutOrNull(3000L) {
+                            suspendCancellableCoroutine { continuation ->
+                                telephonyManager.requestCellInfoUpdate(
+                                    context.mainExecutor,
+                                    object : TelephonyManager.CellInfoCallback() {
+                                        override fun onCellInfo(cellInfo: MutableList<CellInfo>) {
+                                            if (continuation.isActive) continuation.resume(cellInfo)
+                                        }
 
-                                    override fun onError(errorCode: Int, detail: Throwable?) {
-                                        if (continuation.isActive) continuation.resume(
-                                            telephonyManager.allCellInfo ?: emptyList()
-                                        )
-                                    }
-                                }
-                            )
+                                        override fun onError(errorCode: Int, detail: Throwable?) {
+                                            if (continuation.isActive)
+                                                continuation.resume(
+                                                    telephonyManager.allCellInfo ?: emptyList()
+                                                )
+                                        }
+                                    },
+                                )
+                            }
+                        } ?: (telephonyManager.allCellInfo ?: emptyList())
+                    } catch (e: Exception) {
+                        telephonyManager.allCellInfo ?: emptyList()
+                    }
+
+                if (allCellInfo.isEmpty()) {
+                    val cellLoc =
+                        try {
+                            telephonyManager.cellLocation
+                        } catch (e: Exception) {
+                            null
                         }
-                    } ?: (telephonyManager.allCellInfo ?: emptyList())
-                } catch (e: Exception) {
-                    telephonyManager.allCellInfo ?: emptyList()
+                    if (cellLoc is GsmCellLocation) {
+                        cells +=
+                            CellTower(
+                                isRegistered = true,
+                                type = "GSM",
+                                lac = cellLoc.lac,
+                                cid = cellLoc.cid,
+                                psc = cellLoc.psc,
+                                dbm = -85,
+                                mcc = 460,
+                                mnc = 0,
+                            )
+                    } else if (cellLoc is CdmaCellLocation) {
+                        cells +=
+                            CellTower(
+                                isRegistered = true,
+                                type = "CDMA",
+                                networkId = cellLoc.networkId,
+                                systemId = cellLoc.systemId,
+                                basestationId = cellLoc.baseStationId,
+                                dbm = -85,
+                            )
+                    }
                 }
 
-            if (allCellInfo.isEmpty()) {
-                val cellLoc = try {
-                    telephonyManager.cellLocation
-                } catch (e: Exception) {
-                    null
+                allCellInfo.forEach { cellInfo ->
+                    val registered = cellInfo.isRegistered
+                    cells +=
+                        when (cellInfo) {
+                            is CellInfoLte -> {
+                                val id = cellInfo.cellIdentity
+                                CellTower(
+                                    isRegistered = registered,
+                                    type = "LTE",
+                                    mcc = id.mccString?.toIntOrNull() ?: 460,
+                                    mnc = id.mncString?.toIntOrNull() ?: 0,
+                                    tac = id.tac,
+                                    ci = id.ci,
+                                    pci = id.pci,
+                                    dbm = cellInfo.cellSignalStrength.dbm,
+                                )
+                            }
+
+                            is CellInfoGsm -> {
+                                val id = cellInfo.cellIdentity
+                                CellTower(
+                                    isRegistered = registered,
+                                    type = "GSM",
+                                    mcc = id.mccString?.toIntOrNull() ?: 460,
+                                    mnc = id.mncString?.toIntOrNull() ?: 0,
+                                    lac = id.lac,
+                                    cid = id.cid,
+                                    dbm = cellInfo.cellSignalStrength.dbm,
+                                )
+                            }
+
+                            is CellInfoWcdma -> {
+                                val id = cellInfo.cellIdentity
+                                CellTower(
+                                    isRegistered = registered,
+                                    type = "WCDMA",
+                                    mcc = id.mccString?.toIntOrNull() ?: 460,
+                                    mnc = id.mncString?.toIntOrNull() ?: 0,
+                                    lac = id.lac,
+                                    cid = id.cid,
+                                    psc = id.psc,
+                                    dbm = cellInfo.cellSignalStrength.dbm,
+                                )
+                            }
+
+                            is CellInfoNr -> {
+                                val id = cellInfo.cellIdentity as? CellIdentityNr
+                                val signal = cellInfo.cellSignalStrength as? CellSignalStrengthNr
+                                CellTower(
+                                    isRegistered = registered,
+                                    type = "NR",
+                                    mcc = id?.mccString?.toIntOrNull() ?: 460,
+                                    mnc = id?.mncString?.toIntOrNull() ?: 0,
+                                    tac = id?.tac ?: Int.MAX_VALUE,
+                                    nci = id?.nci ?: Long.MAX_VALUE,
+                                    pci = id?.pci ?: Int.MAX_VALUE,
+                                    dbm = signal?.dbm ?: 0,
+                                )
+                            }
+
+                            is CellInfoCdma -> {
+                                val id = cellInfo.cellIdentity
+                                CellTower(
+                                    isRegistered = registered,
+                                    type = "CDMA",
+                                    networkId = id.networkId,
+                                    systemId = id.systemId,
+                                    basestationId = id.basestationId,
+                                    dbm = cellInfo.cellSignalStrength.dbm,
+                                )
+                            }
+
+                            else -> CellTower(isRegistered = registered, type = "UNKNOWN")
+                        }
                 }
-                if (cellLoc is GsmCellLocation) {
-                    cells += CellTower(
-                        isRegistered = true,
-                        type = "GSM",
-                        lac = cellLoc.lac,
-                        cid = cellLoc.cid,
-                        psc = cellLoc.psc,
-                        dbm = -85,
-                        mcc = 460,
-                        mnc = 0
-                    )
-                } else if (cellLoc is CdmaCellLocation) {
-                    cells += CellTower(
-                        isRegistered = true,
-                        type = "CDMA",
-                        networkId = cellLoc.networkId,
-                        systemId = cellLoc.systemId,
-                        basestationId = cellLoc.baseStationId,
-                        dbm = -85
-                    )
-                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-
-            allCellInfo.forEach { cellInfo ->
-                val registered = cellInfo.isRegistered
-                cells += when (cellInfo) {
-                    is CellInfoLte -> {
-                        val id = cellInfo.cellIdentity
-                        CellTower(
-                            isRegistered = registered,
-                            type = "LTE",
-                            mcc = id.mccString?.toIntOrNull() ?: 460,
-                            mnc = id.mncString?.toIntOrNull() ?: 0,
-                            tac = id.tac,
-                            ci = id.ci,
-                            pci = id.pci,
-                            dbm = cellInfo.cellSignalStrength.dbm
-                        )
-                    }
-
-                    is CellInfoGsm -> {
-                        val id = cellInfo.cellIdentity
-                        CellTower(
-                            isRegistered = registered,
-                            type = "GSM",
-                            mcc = id.mccString?.toIntOrNull() ?: 460,
-                            mnc = id.mncString?.toIntOrNull() ?: 0,
-                            lac = id.lac,
-                            cid = id.cid,
-                            dbm = cellInfo.cellSignalStrength.dbm
-                        )
-                    }
-
-                    is CellInfoWcdma -> {
-                        val id = cellInfo.cellIdentity
-                        CellTower(
-                            isRegistered = registered,
-                            type = "WCDMA",
-                            mcc = id.mccString?.toIntOrNull() ?: 460,
-                            mnc = id.mncString?.toIntOrNull() ?: 0,
-                            lac = id.lac,
-                            cid = id.cid,
-                            psc = id.psc,
-                            dbm = cellInfo.cellSignalStrength.dbm
-                        )
-                    }
-
-                    is CellInfoNr -> {
-                        val id = cellInfo.cellIdentity as? CellIdentityNr
-                        val signal =
-                            cellInfo.cellSignalStrength as? CellSignalStrengthNr
-                        CellTower(
-                            isRegistered = registered,
-                            type = "NR",
-                            mcc = id?.mccString?.toIntOrNull() ?: 460,
-                            mnc = id?.mncString?.toIntOrNull() ?: 0,
-                            tac = id?.tac ?: Int.MAX_VALUE,
-                            nci = id?.nci ?: Long.MAX_VALUE,
-                            pci = id?.pci ?: Int.MAX_VALUE,
-                            dbm = signal?.dbm ?: 0
-                        )
-                    }
-
-                    is CellInfoCdma -> {
-                        val id = cellInfo.cellIdentity
-                        CellTower(
-                            isRegistered = registered,
-                            type = "CDMA",
-                            networkId = id.networkId,
-                            systemId = id.systemId,
-                            basestationId = id.basestationId,
-                            dbm = cellInfo.cellSignalStrength.dbm
-                        )
-                    }
-
-                    else -> CellTower(isRegistered = registered, type = "UNKNOWN")
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
+            cells
         }
-        cells
-    }
 
     @SuppressLint("MissingPermission")
-    suspend fun scanBluetooth(): List<BluetoothBeacon> = withContext(Dispatchers.IO) {
-        val bluetoothManager =
-            context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-        val adapter = bluetoothManager?.adapter
-        val scanner = adapter?.bluetoothLeScanner
+    suspend fun scanBluetooth(): List<BluetoothBeacon> =
+        withContext(Dispatchers.IO) {
+            val bluetoothManager =
+                context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
+            val adapter = bluetoothManager?.adapter
+            val scanner = adapter?.bluetoothLeScanner
 
-        val beacons = mutableListOf<BluetoothBeacon>()
-        if (scanner == null || !adapter.isEnabled) {
-            return@withContext beacons
-        }
-
-        try {
-            suspendCancellableCoroutine<Unit> { cont ->
-                val resultsList = mutableListOf<ScanResult>()
-                val callback = object : ScanCallback() {
-                    override fun onScanResult(callbackType: Int, result: ScanResult?) {
-                        if (result != null) {
-                            resultsList.add(result)
-                        }
-                    }
-
-                    override fun onBatchScanResults(results: MutableList<ScanResult>?) {
-                        if (results != null) {
-                            resultsList.addAll(results)
-                        }
-                    }
-
-                    override fun onScanFailed(errorCode: Int) {
-                    }
-                }
-
-                scanner.startScan(callback)
-
-                CoroutineScope(cont.context).launch {
-                    delay(2000)
-                    try {
-                        scanner.stopScan(callback)
-                    } catch (e: Exception) {
-                    }
-
-                    val deduped = resultsList.distinctBy { it.device.address }
-                    deduped.forEach { res ->
-                        beacons += BluetoothBeacon(
-                            address = res.device.address,
-                            name = res.device.name ?: "",
-                            rssi = res.rssi,
-                            scanRecordHex = res.scanRecord?.bytes?.joinToString("") { "%02X".format(it) } ?: ""
-                        )
-                    }
-                    if (cont.isActive) {
-                        cont.resume(Unit)
-                    }
-                }
-
-                cont.invokeOnCancellation {
-                    try {
-                        scanner.stopScan(callback)
-                    } catch (e: Exception) {
-                    }
-                }
+            val beacons = mutableListOf<BluetoothBeacon>()
+            if (scanner == null || !adapter.isEnabled) {
+                return@withContext beacons
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
 
-        beacons
-    }
+            try {
+                suspendCancellableCoroutine<Unit> { cont ->
+                    val resultsList = mutableListOf<ScanResult>()
+                    val callback =
+                        object : ScanCallback() {
+                            override fun onScanResult(callbackType: Int, result: ScanResult?) {
+                                if (result != null) {
+                                    resultsList.add(result)
+                                }
+                            }
+
+                            override fun onBatchScanResults(results: MutableList<ScanResult>?) {
+                                if (results != null) {
+                                    resultsList.addAll(results)
+                                }
+                            }
+
+                            override fun onScanFailed(errorCode: Int) {}
+                        }
+
+                    scanner.startScan(callback)
+
+                    CoroutineScope(cont.context).launch {
+                        delay(2000)
+                        try {
+                            scanner.stopScan(callback)
+                        } catch (e: Exception) {}
+
+                        val deduped = resultsList.distinctBy { it.device.address }
+                        deduped.forEach { res ->
+                            beacons +=
+                                BluetoothBeacon(
+                                    address = res.device.address,
+                                    name = res.device.name ?: "",
+                                    rssi = res.rssi,
+                                    scanRecordHex =
+                                        res.scanRecord?.bytes?.joinToString("") {
+                                            "%02X".format(it)
+                                        } ?: "",
+                                )
+                        }
+                        if (cont.isActive) {
+                            cont.resume(Unit)
+                        }
+                    }
+
+                    cont.invokeOnCancellation {
+                        try {
+                            scanner.stopScan(callback)
+                        } catch (e: Exception) {}
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
+            beacons
+        }
 
     private fun android.net.wifi.ScanResult.ssidText(): String =
         wifiSsid?.toString()?.removeSurrounding("\"").orEmpty()

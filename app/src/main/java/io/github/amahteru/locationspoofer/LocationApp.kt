@@ -63,16 +63,15 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
             modules(appModules)
         }
 
-        KoinJavaComponent.get<ConfigManager>(
-            ConfigManager::class.java
-        )
+        KoinJavaComponent.get<ConfigManager>(ConfigManager::class.java)
         Thread {
             try {
                 XposedServiceHelper.registerListener(this@LocationApp)
             } catch (e: Throwable) {
                 e.printStackTrace()
             }
-        }.start()
+        }
+            .start()
     }
 
     override fun onServiceBind(service: XposedService) {

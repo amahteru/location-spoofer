@@ -28,11 +28,14 @@ private class MapTouchFilterLayout(context: Context) : FrameLayout(context) {
                 blocked.add(ev.getPointerId(ev.actionIndex))
             }
         }
-        val handled = if (blocked.isEmpty()) {
-            super.dispatchTouchEvent(ev)
-        } else {
-            withoutBlocked(ev)?.let { filtered -> super.dispatchTouchEvent(filtered).also { filtered.recycle() } } ?: true
-        }
+        val handled =
+            if (blocked.isEmpty()) {
+                super.dispatchTouchEvent(ev)
+            } else {
+                withoutBlocked(ev)?.let { filtered ->
+                    super.dispatchTouchEvent(filtered).also { filtered.recycle() }
+                } ?: true
+            }
         if (action == MotionEvent.ACTION_POINTER_UP) blocked.remove(ev.getPointerId(ev.actionIndex))
         return handled
     }
@@ -41,28 +44,44 @@ private class MapTouchFilterLayout(context: Context) : FrameLayout(context) {
         val keep = (0 until ev.pointerCount).filter { ev.getPointerId(it) !in blocked }
         if (keep.isEmpty()) return null
         val masked = ev.actionMasked
-        val action = when (masked) {
-            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_POINTER_UP -> {
-                val index = keep.indexOf(ev.actionIndex)
-                if (index < 0) return null
-                when {
-                    keep.size > 1 -> masked or (index shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
-                    masked == MotionEvent.ACTION_POINTER_DOWN -> MotionEvent.ACTION_DOWN
-                    else -> MotionEvent.ACTION_UP
+        val action =
+            when (masked) {
+                MotionEvent.ACTION_POINTER_DOWN,
+                MotionEvent.ACTION_POINTER_UP -> {
+                    val index = keep.indexOf(ev.actionIndex)
+                    if (index < 0) return null
+                    when {
+                        keep.size > 1 ->
+                            masked or (index shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
+                        masked == MotionEvent.ACTION_POINTER_DOWN -> MotionEvent.ACTION_DOWN
+                        else -> MotionEvent.ACTION_UP
+                    }
                 }
+                else -> masked
             }
-            else -> masked
-        }
-        val properties = Array(keep.size) { i ->
-            MotionEvent.PointerProperties().also { ev.getPointerProperties(keep[i], it) }
-        }
-        val coords = Array(keep.size) { i ->
-            MotionEvent.PointerCoords().also { ev.getPointerCoords(keep[i], it) }
-        }
+        val properties =
+            Array(keep.size) { i ->
+                MotionEvent.PointerProperties().also { ev.getPointerProperties(keep[i], it) }
+            }
+        val coords =
+            Array(keep.size) { i ->
+                MotionEvent.PointerCoords().also { ev.getPointerCoords(keep[i], it) }
+            }
         return MotionEvent.obtain(
-            ev.downTime, ev.eventTime, action, keep.size, properties, coords,
-            ev.metaState, ev.buttonState, ev.xPrecision, ev.yPrecision,
-            ev.deviceId, ev.edgeFlags, ev.source, ev.flags
+            ev.downTime,
+            ev.eventTime,
+            action,
+            keep.size,
+            properties,
+            coords,
+            ev.metaState,
+            ev.buttonState,
+            ev.xPrecision,
+            ev.yPrecision,
+            ev.deviceId,
+            ev.edgeFlags,
+            ev.source,
+            ev.flags,
         )
     }
 }
@@ -72,12 +91,14 @@ internal fun <T : View> MapAndroidView(mapView: T, modifier: Modifier, setup: T.
     val layout = remember(mapView) { MapTouchFilterLayout(mapView.context) }
     AndroidView(
         factory = { layout.apply { addView(mapView.apply(setup)) } },
-        modifier = modifier.pointerInput(layout) {
-            awaitPointerEventScope {
-                while (true) {
-                    layout.routedPositions = awaitPointerEvent(PointerEventPass.Initial).changes.map { it.position }
+        modifier =
+            modifier.pointerInput(layout) {
+                awaitPointerEventScope {
+                    while (true) {
+                        layout.routedPositions =
+                            awaitPointerEvent(PointerEventPass.Initial).changes.map { it.position }
+                    }
                 }
-            }
-        }
+            },
     )
 }

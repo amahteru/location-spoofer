@@ -7,7 +7,8 @@ data class RootSetupTestResult(
     val frameworkConnected: Boolean,
     val remoteConfigAccessible: Boolean,
     val configPublished: Boolean,
-    val frameworkDetail: String
+    val frameworkDetail: String,
 ) {
-    val overallVerified: Boolean get() = hasRoot && frameworkConnected && remoteConfigAccessible
+    val overallVerified: Boolean
+        get() = hasRoot && frameworkConnected && remoteConfigAccessible
 }

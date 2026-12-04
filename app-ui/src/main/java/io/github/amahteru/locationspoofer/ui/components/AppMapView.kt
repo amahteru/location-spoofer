@@ -27,6 +27,7 @@ interface AppMapPolyline : AppMapOverlay {
 
 interface AppMapMarker : AppMapOverlay {
     fun setPosition(lat: Double, lng: Double)
+
     fun setStyle(style: MapMarkerStyle)
 }
 
@@ -38,17 +39,29 @@ const val STREET_ZOOM = 17f
 
 interface AppMapController {
     fun clear()
-    fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapPolyline
+
+    fun addPolyline(
+        points: List<Pair<Double, Double>>,
+        colorInt: Int,
+        widthDp: Float,
+    ): AppMapPolyline
+
     fun addCircle(
         lat: Double,
         lng: Double,
         radius: Double,
         fillColorInt: Int,
         strokeColorInt: Int,
-        strokeWidthDp: Float
+        strokeWidthDp: Float,
     )
 
-    fun addMarker(lat: Double, lng: Double, style: MapMarkerStyle, animate: Boolean = false): AppMapMarker
+    fun addMarker(
+        lat: Double,
+        lng: Double,
+        style: MapMarkerStyle,
+        animate: Boolean = false,
+    ): AppMapMarker
+
     fun animateCamera(lat: Double, lng: Double, zoom: Float? = null)
 
     fun fitBounds(
@@ -56,21 +69,29 @@ interface AppMapController {
         paddingLeft: Int,
         paddingTop: Int,
         paddingRight: Int,
-        paddingBottom: Int
+        paddingBottom: Int,
     )
 
     fun moveCamera(lat: Double, lng: Double, zoom: Float? = null)
+
     fun screenLocation(lat: Double, lng: Double): Point?
+
     val cameraTargetLat: Double?
     val cameraTargetLng: Double?
     val cameraZoom: Float?
+
     fun focusOn(lat: Double, lng: Double) {
         animateCamera(lat, lng, maxOf(cameraZoom ?: 0f, STREET_ZOOM))
     }
+
     fun setOnCameraChangeListener(onFinish: (lat: Double, lng: Double) -> Unit)
+
     fun setOnCameraMoveListener(onMove: (lat: Double, lng: Double) -> Unit)
+
     fun disableUiControls()
+
     fun setMapType(type: AppMapType)
+
     fun setDarkMode(isDark: Boolean, context: Context)
 }
 
@@ -79,7 +100,7 @@ fun AppMapView(
     mapEngine: MapEngine,
     onMapReady: (AppMapController) -> Unit,
     modifier: Modifier = Modifier,
-    initialCamera: MapCamera? = null
+    initialCamera: MapCamera? = null,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -90,25 +111,29 @@ fun AppMapView(
         mapController?.setDarkMode(isDark, context)
     }
 
-    val activeEngine = if (mapEngine == MapEngine.AUTO) {
-        MapEngine.AMAP
-    } else {
-        mapEngine
-    }
+    val activeEngine =
+        if (mapEngine == MapEngine.AUTO) {
+            MapEngine.AMAP
+        } else {
+            mapEngine
+        }
     var settledEngine by remember { mutableStateOf(activeEngine) }
     var renderedEngine by remember { mutableStateOf<MapEngine?>(null) }
 
     Box(modifier = modifier) {
         listOf(settledEngine, activeEngine).distinct().forEach { engine ->
             key(engine) {
-                val alpha = animateFloatAsState(
-                    targetValue = if (engine == renderedEngine || engine != activeEngine) 1f else 0f,
-                    label = "map_reveal",
-                    finishedListener = { if (it == 1f && engine == activeEngine) settledEngine = engine }
-                )
-                val engineModifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer { this.alpha = alpha.value }
+                val alpha =
+                    animateFloatAsState(
+                        targetValue =
+                            if (engine == renderedEngine || engine != activeEngine) 1f else 0f,
+                        label = "map_reveal",
+                        finishedListener = {
+                            if (it == 1f && engine == activeEngine) settledEngine = engine
+                        },
+                    )
+                val engineModifier =
+                    Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value }
                 val onEngineReady = { controller: AppMapController ->
                     mapController = controller
                     renderedEngine = engine
@@ -116,32 +141,35 @@ fun AppMapView(
                 }
 
                 when (engine) {
-                    MapEngine.BAIDU -> BaiduMapViewContainer(
-                        context = context,
-                        lifecycleOwner = lifecycleOwner,
-                        isDark = isDark,
-                        initialCamera = initialCamera,
-                        modifier = engineModifier,
-                        onMapReady = onEngineReady
-                    )
+                    MapEngine.BAIDU ->
+                        BaiduMapViewContainer(
+                            context = context,
+                            lifecycleOwner = lifecycleOwner,
+                            isDark = isDark,
+                            initialCamera = initialCamera,
+                            modifier = engineModifier,
+                            onMapReady = onEngineReady,
+                        )
 
-                    MapEngine.GOOGLE -> GoogleMapViewContainer(
-                        context = context,
-                        lifecycleOwner = lifecycleOwner,
-                        isDark = isDark,
-                        initialCamera = initialCamera,
-                        modifier = engineModifier,
-                        onMapReady = onEngineReady
-                    )
+                    MapEngine.GOOGLE ->
+                        GoogleMapViewContainer(
+                            context = context,
+                            lifecycleOwner = lifecycleOwner,
+                            isDark = isDark,
+                            initialCamera = initialCamera,
+                            modifier = engineModifier,
+                            onMapReady = onEngineReady,
+                        )
 
-                    else -> AMapViewContainer(
-                        context = context,
-                        lifecycleOwner = lifecycleOwner,
-                        isDark = isDark,
-                        initialCamera = initialCamera,
-                        modifier = engineModifier,
-                        onMapReady = onEngineReady
-                    )
+                    else ->
+                        AMapViewContainer(
+                            context = context,
+                            lifecycleOwner = lifecycleOwner,
+                            isDark = isDark,
+                            initialCamera = initialCamera,
+                            modifier = engineModifier,
+                            onMapReady = onEngineReady,
+                        )
                 }
             }
         }

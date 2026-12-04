@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.annotation.RawRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +20,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -31,35 +31,48 @@ fun LicensesScreen(@RawRes librariesRes: Int, onClose: () -> Unit) {
     SubPageScaffold(
         title = stringResource(R.string.licenses_title),
         onBack = onClose,
-        scrollable = false
+        scrollable = false,
     ) {
         LibrariesContainer(
             libraries = libraries,
             modifier = Modifier.weight(1f),
-            actionLabels = LibraryActionBadges(
-                source = stringResource(R.string.licenses_action_source),
-                website = stringResource(R.string.licenses_action_website),
-                sponsor = stringResource(R.string.licenses_action_sponsor),
-                viewLicense = stringResource(R.string.licenses_action_view_license)
-            ),
+            actionLabels =
+                LibraryActionBadges(
+                    source = stringResource(R.string.licenses_action_source),
+                    website = stringResource(R.string.licenses_action_website),
+                    sponsor = stringResource(R.string.licenses_action_sponsor),
+                    viewLicense = stringResource(R.string.licenses_action_view_license),
+                ),
             header = {
                 item {
                     SectionTitle(stringResource(R.string.licenses_project_section))
                 }
                 item {
-                    Card(modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.sm), colors = AppDefaults.cardColors()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.sm),
+                        colors = AppDefaults.cardColors(),
+                    ) {
                         NavigationListItem(
                             icon = Icons.Rounded.Gavel,
                             title = stringResource(R.string.licenses_project_title),
-                            onClick = { uriHandler.openUri("https://github.com/amahteru/location-spoofer/blob/main/LICENSE") },
-                            trailing = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) }
+                            onClick = {
+                                uriHandler.openUri(
+                                    "https://github.com/amahteru/location-spoofer/blob/main/LICENSE"
+                                )
+                            },
+                            trailing = {
+                                Icon(
+                                    Icons.AutoMirrored.Rounded.OpenInNew,
+                                    contentDescription = null,
+                                )
+                            },
                         )
                     }
                 }
                 item {
                     SectionTitle(stringResource(R.string.licenses_third_party_section))
                 }
-            }
+            },
         )
     }
 }

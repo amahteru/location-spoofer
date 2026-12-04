@@ -14,7 +14,7 @@ fun <T> SingleChoiceSegmentedRow(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     icon: (@Composable (T) -> Unit)? = null,
-    content: @Composable (T) -> Unit
+    content: @Composable (T) -> Unit,
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
@@ -23,11 +23,17 @@ fun <T> SingleChoiceSegmentedRow(
                 selected = active,
                 onClick = { onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                icon = if (icon != null) {
-                    { SegmentedButtonDefaults.Icon(active = active, inactiveContent = { icon(option) }) }
-                } else {
-                    { SegmentedButtonDefaults.Icon(active) }
-                }
+                icon =
+                    if (icon != null) {
+                        {
+                            SegmentedButtonDefaults.Icon(
+                                active = active,
+                                inactiveContent = { icon(option) },
+                            )
+                        }
+                    } else {
+                        { SegmentedButtonDefaults.Icon(active) }
+                    },
             ) {
                 content(option)
             }

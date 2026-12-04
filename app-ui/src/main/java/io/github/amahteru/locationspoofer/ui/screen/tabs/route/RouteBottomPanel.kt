@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.route
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -14,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.util.Locale
 
@@ -34,16 +34,20 @@ fun RouteBottomPanel(
     onHoldPosition: () -> Unit,
     onReplanRoute: () -> Unit,
     modifier: Modifier = Modifier,
-    searchBar: @Composable (Modifier) -> Unit
+    searchBar: @Composable (Modifier) -> Unit,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         AnimatedVisibility(
-            visible = stage == RoutePlanStage.IDLE || stage == RoutePlanStage.SELECTING,
+            visible = stage == RoutePlanStage.IDLE || stage == RoutePlanStage.SELECTING
         ) {
             searchBar(Modifier.fillMaxWidth().padding(bottom = AppSpacing.sm))
         }
 
-        ElevatedCard(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.mapPanelColors(), shape = AppDefaults.mapPanelShape) {
+        ElevatedCard(
+            modifier = Modifier.fillMaxWidth(),
+            colors = AppDefaults.mapPanelColors(),
+            shape = AppDefaults.mapPanelShape,
+        ) {
             AnimatedContent(
                 targetState = if (uiState.isFetchingRoute) null else stage,
                 modifier = Modifier.padding(AppSpacing.lg),
@@ -55,25 +59,25 @@ fun RouteBottomPanel(
                     }
                 },
                 contentAlignment = Alignment.BottomCenter,
-                label = "route_panel_stage"
+                label = "route_panel_stage",
             ) { panelStage ->
                 when (panelStage) {
                     null -> {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp
+                                strokeWidth = 2.dp,
                             )
                             Text(
                                 text = stringResource(R.string.planning_route_trajectory),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                             TextButton(onClick = onCancelPlanning) {
                                 Text(stringResource(R.string.cancel))
@@ -81,42 +85,49 @@ fun RouteBottomPanel(
                         }
                     }
 
-                    RoutePlanStage.IDLE, RoutePlanStage.SELECTING -> {
+                    RoutePlanStage.IDLE,
+                    RoutePlanStage.SELECTING -> {
                         val size = ButtonDefaults.MediumContainerHeight
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Button(
                                 onClick = onConfirmPoint,
-                                contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(size)
+                                contentPadding =
+                                    ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
+                                modifier = Modifier.weight(1f).heightIn(size),
                             ) {
                                 Icon(
                                     Icons.Rounded.AddLocation,
                                     contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size))
+                                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
                                 )
                                 Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
                                 Text(
-                                    text = if (routePoints.isEmpty()) stringResource(R.string.add_start_point) else stringResource(R.string.add_nth_point, routePoints.size + 1),
+                                    text =
+                                        if (routePoints.isEmpty())
+                                            stringResource(R.string.add_start_point)
+                                        else
+                                            stringResource(
+                                                R.string.add_nth_point,
+                                                routePoints.size + 1,
+                                            ),
                                     style = ButtonDefaults.textStyleFor(size),
-                                    maxLines = 1
+                                    maxLines = 1,
                                 )
                             }
 
                             FilledTonalIconButton(
                                 onClick = onFinishSelecting,
                                 enabled = routePoints.size >= 2,
-                                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
+                                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
                             ) {
                                 Icon(
                                     Icons.Rounded.Check,
                                     contentDescription = stringResource(R.string.finish_selecting),
-                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
+                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                                 )
                             }
                         }
@@ -127,47 +138,46 @@ fun RouteBottomPanel(
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             FilledTonalIconButton(
                                 onClick = onRestartSelecting,
-                                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
+                                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
                             ) {
                                 Icon(
                                     Icons.Rounded.Refresh,
                                     contentDescription = stringResource(R.string.reselect),
-                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
+                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                                 )
                             }
 
                             FilledTonalIconButton(
                                 onClick = onSaveRoute,
-                                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
+                                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
                             ) {
                                 Icon(
                                     Icons.Rounded.StarBorder,
                                     contentDescription = stringResource(R.string.bookmark),
-                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
+                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                                 )
                             }
 
                             Button(
                                 onClick = onStartPlanning,
-                                contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(size)
+                                contentPadding =
+                                    ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
+                                modifier = Modifier.weight(1f).heightIn(size),
                             ) {
                                 Icon(
                                     Icons.Rounded.PlayArrow,
                                     contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size))
+                                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
                                 )
                                 Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
                                 Text(
                                     text = stringResource(R.string.start_simulation),
                                     style = ButtonDefaults.textStyleFor(size),
-                                    maxLines = 1
+                                    maxLines = 1,
                                 )
                             }
                         }
@@ -180,7 +190,7 @@ fun RouteBottomPanel(
                             onResumeRoute = onResumeRoute,
                             onHoldPosition = onHoldPosition,
                             onReplanRoute = onReplanRoute,
-                            onStopRoute = onStopRoute
+                            onStopRoute = onStopRoute,
                         )
                     }
                 }
@@ -196,7 +206,7 @@ private fun RouteRunningControls(
     onResumeRoute: () -> Unit,
     onHoldPosition: () -> Unit,
     onReplanRoute: () -> Unit,
-    onStopRoute: () -> Unit
+    onStopRoute: () -> Unit,
 ) {
     var showEndMenu by remember { mutableStateOf(false) }
     val paused = uiState.isRoutePaused
@@ -204,38 +214,46 @@ private fun RouteRunningControls(
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         ) {
             Icon(
-                if (paused && !isManual) Icons.Rounded.PersonPinCircle else Icons.Rounded.Navigation,
+                if (paused && !isManual) Icons.Rounded.PersonPinCircle
+                else Icons.Rounded.Navigation,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.width(AppSpacing.md))
             Column {
                 Text(
-                    text = stringResource(
-                        when {
-                            isManual -> R.string.joystick_controlling_active
-                            paused -> R.string.route_paused
-                            else -> R.string.route_cruising
-                        }
-                    ),
+                    text =
+                        stringResource(
+                            when {
+                                isManual -> R.string.joystick_controlling_active
+                                paused -> R.string.route_paused
+                                else -> R.string.route_cruising
+                            }
+                        ),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1
+                    maxLines = 1,
                 )
                 if (!isManual) {
-                    val speedMs = if (uiState.routeSimMode == SimMode.CUSTOM) uiState.customSpeedMs else uiState.routeSimMode.speedMs
+                    val speedMs =
+                        if (uiState.routeSimMode == SimMode.CUSTOM) uiState.customSpeedMs
+                        else uiState.routeSimMode.speedMs
                     Text(
-                        text = stringResource(R.string.route_speed_format, String.format(Locale.US, "%.1f", speedMs)),
+                        text =
+                            stringResource(
+                                R.string.route_speed_format,
+                                String.format(Locale.US, "%.1f", speedMs),
+                            ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
+                        maxLines = 1,
                     )
                 }
             }
@@ -243,34 +261,36 @@ private fun RouteRunningControls(
 
         FilledTonalIconButton(
             onClick = if (paused) onResumeRoute else onPauseRoute,
-            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
+            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
         ) {
             Icon(
                 if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                contentDescription = stringResource(if (paused) R.string.route_resume else R.string.route_pause),
-                modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
+                contentDescription =
+                    stringResource(if (paused) R.string.route_resume else R.string.route_pause),
+                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
             )
         }
 
         Box {
             FilledIconButton(
                 onClick = { showEndMenu = true },
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                ),
-                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize())
+                colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
             ) {
                 Icon(
                     Icons.Rounded.Stop,
                     contentDescription = stringResource(R.string.route_end),
-                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
+                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
                 )
             }
             DropdownMenu(
                 expanded = showEndMenu,
                 onDismissRequest = { showEndMenu = false },
-                shape = AppDefaults.menuShape
+                shape = AppDefaults.menuShape,
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.route_hold_here)) },
@@ -278,28 +298,31 @@ private fun RouteRunningControls(
                     onClick = {
                         showEndMenu = false
                         onHoldPosition()
-                    }
+                    },
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.route_replan_from_here)) },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.AltRoute, contentDescription = null) },
+                    leadingIcon = {
+                        Icon(Icons.AutoMirrored.Rounded.AltRoute, contentDescription = null)
+                    },
                     onClick = {
                         showEndMenu = false
                         onReplanRoute()
-                    }
+                    },
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = AppSpacing.xs))
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.route_stop_restore_real)) },
                     leadingIcon = { Icon(Icons.Rounded.StopCircle, contentDescription = null) },
-                    colors = MenuDefaults.itemColors(
-                        textColor = MaterialTheme.colorScheme.error,
-                        leadingIconColor = MaterialTheme.colorScheme.error
-                    ),
+                    colors =
+                        MenuDefaults.itemColors(
+                            textColor = MaterialTheme.colorScheme.error,
+                            leadingIconColor = MaterialTheme.colorScheme.error,
+                        ),
                     onClick = {
                         showEndMenu = false
                         onStopRoute()
-                    }
+                    },
                 )
             }
         }

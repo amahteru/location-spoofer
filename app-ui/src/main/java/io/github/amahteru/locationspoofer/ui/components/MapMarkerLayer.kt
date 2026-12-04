@@ -11,7 +11,10 @@ class MapMarkerLayer {
             markers[key]?.run {
                 setPosition(spec.lat, spec.lng)
                 setStyle(spec.style)
-            } ?: run { markers[key] = map.addMarker(spec.lat, spec.lng, spec.style, animate = true) }
+            }
+                ?: run {
+                    markers[key] = map.addMarker(spec.lat, spec.lng, spec.style, animate = true)
+                }
         }
     }
 

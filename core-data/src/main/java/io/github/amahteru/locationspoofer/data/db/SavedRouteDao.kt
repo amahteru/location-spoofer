@@ -23,6 +23,5 @@ interface SavedRouteDao {
     @Query("UPDATE saved_routes SET name = :name WHERE id = :id")
     suspend fun renameSavedRoute(id: Long, name: String)
 
-    @Query("DELETE FROM saved_routes WHERE id = :id")
-    suspend fun deleteSavedRoute(id: Long)
+    @Query("DELETE FROM saved_routes WHERE id = :id") suspend fun deleteSavedRoute(id: Long)
 }

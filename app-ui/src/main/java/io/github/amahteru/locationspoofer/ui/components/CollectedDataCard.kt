@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -17,6 +16,7 @@ import io.github.amahteru.locationspoofer.data.db.coordinateText
 import io.github.amahteru.locationspoofer.data.db.displayName
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -26,7 +26,7 @@ import java.util.Locale
 fun CollectedLocationCard(
     item: CompleteLocation,
     onClick: () -> Unit,
-    trailing: @Composable () -> Unit
+    trailing: @Composable () -> Unit,
 ) {
     val placeName = item.location.placeName
     val remark = item.location.remark
@@ -37,7 +37,7 @@ fun CollectedLocationCard(
         detail = "${item.location.coordinateText}\n${formatTime(item.location.timestamp)}",
         records = listOf(item),
         onClick = onClick,
-        trailing = trailing
+        trailing = trailing,
     )
 }
 
@@ -45,9 +45,15 @@ fun CollectedLocationCard(
 fun CollectedRouteCard(
     item: CompleteCollectionRoute,
     onClick: () -> Unit,
-    trailing: (@Composable () -> Unit)? = null
+    trailing: (@Composable () -> Unit)? = null,
 ) {
-    val summary = pluralStringResource(R.plurals.collection_route_summary, item.samples.size, item.samples.size, item.route.halfWidthM.toInt())
+    val summary =
+        pluralStringResource(
+            R.plurals.collection_route_summary,
+            item.samples.size,
+            item.samples.size,
+            item.route.halfWidthM.toInt(),
+        )
     CollectedDataCard(
         icon = Icons.Rounded.Route,
         title = item.route.name.ifBlank { stringResource(R.string.collection_route_unnamed) },
@@ -55,7 +61,7 @@ fun CollectedRouteCard(
         detail = "$summary\n${formatTime(item.route.timestamp)}",
         records = item.samples,
         onClick = onClick,
-        trailing = trailing
+        trailing = trailing,
     )
 }
 
@@ -64,24 +70,38 @@ fun CollectedDataMenu(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     favorited: Boolean? = null,
-    onFavorite: () -> Unit = {}
+    onFavorite: () -> Unit = {},
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, shape = AppDefaults.menuShape) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = AppDefaults.menuShape,
+        ) {
             if (favorited != null) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(if (favorited) R.string.remove_from_favorites else R.string.add_to_favorites)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                if (favorited) R.string.remove_from_favorites
+                                else R.string.add_to_favorites
+                            )
+                        )
+                    },
                     leadingIcon = {
-                        Icon(if (favorited) Icons.Rounded.Star else Icons.Rounded.StarOutline, contentDescription = null)
+                        Icon(
+                            if (favorited) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                            contentDescription = null,
+                        )
                     },
                     onClick = {
                         expanded = false
                         onFavorite()
-                    }
+                    },
                 )
             }
             DropdownMenuItem(
@@ -90,17 +110,23 @@ fun CollectedDataMenu(
                 onClick = {
                     expanded = false
                     onEdit()
-                }
+                },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+                text = {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                },
                 leadingIcon = {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                    Icon(
+                        Icons.Rounded.DeleteOutline,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                    )
                 },
                 onClick = {
                     expanded = false
                     onDelete()
-                }
+                },
             )
         }
     }
@@ -114,28 +140,43 @@ private fun CollectedDataCard(
     detail: String,
     records: List<CompleteLocation>,
     onClick: () -> Unit,
-    trailing: (@Composable () -> Unit)?
+    trailing: (@Composable () -> Unit)?,
 ) {
     val counts = remember(records) { EnvironmentResolver.signalCounts(records) }
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         ListItem(
-            leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            leadingContent = {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            },
             supportingContent = {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                    if (subtitle != null) Text(subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (subtitle != null)
+                        Text(subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(detail)
                     Row(
                         modifier = Modifier.padding(top = AppSpacing.xs),
-                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                     ) {
-                        StatusLabel(text = "${counts.wifi}", icon = Icons.Rounded.Wifi, tone = LabelTone.Primary)
-                        StatusLabel(text = "${counts.cell}", icon = Icons.Rounded.CellTower, tone = LabelTone.Warning)
-                        StatusLabel(text = "${counts.bluetooth}", icon = Icons.Rounded.Bluetooth, tone = LabelTone.Tertiary)
+                        StatusLabel(
+                            text = "${counts.wifi}",
+                            icon = Icons.Rounded.Wifi,
+                            tone = LabelTone.Primary,
+                        )
+                        StatusLabel(
+                            text = "${counts.cell}",
+                            icon = Icons.Rounded.CellTower,
+                            tone = LabelTone.Warning,
+                        )
+                        StatusLabel(
+                            text = "${counts.bluetooth}",
+                            icon = Icons.Rounded.Bluetooth,
+                            tone = LabelTone.Tertiary,
+                        )
                     }
                 }
             },
             trailingContent = trailing,
-            colors = AppDefaults.listItemColors()
+            colors = AppDefaults.listItemColors(),
         ) {
             Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }

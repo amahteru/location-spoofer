@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -12,6 +11,7 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 
@@ -19,7 +19,7 @@ import io.github.amahteru.locationspoofer.viewmodel.*
 fun MapEngineSettingsScreen(
     viewModel: MainViewModel,
     uiState: AppState,
-    onClose: () -> Unit
+    onClose: () -> Unit,
 ) {
     val resources = LocalResources.current
     var localAmapApiKey by remember(uiState.amapApiKey) { mutableStateOf(uiState.amapApiKey) }
@@ -28,21 +28,22 @@ fun MapEngineSettingsScreen(
 
     SubPageScaffold(
         title = stringResource(R.string.map_config),
-        onBack = onClose
+        onBack = onClose,
     ) {
         SectionTitle(stringResource(R.string.current_engine))
         Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             Column(modifier = Modifier.padding(AppSpacing.lg)) {
-                val engines = listOf(
-                    MapEngine.AUTO to stringResource(R.string.engine_auto_short),
-                    MapEngine.AMAP to stringResource(R.string.engine_amap_short),
-                    MapEngine.BAIDU to stringResource(R.string.engine_baidu_short),
-                    MapEngine.GOOGLE to stringResource(R.string.engine_google_short)
-                )
+                val engines =
+                    listOf(
+                        MapEngine.AUTO to stringResource(R.string.engine_auto_short),
+                        MapEngine.AMAP to stringResource(R.string.engine_amap_short),
+                        MapEngine.BAIDU to stringResource(R.string.engine_baidu_short),
+                        MapEngine.GOOGLE to stringResource(R.string.engine_google_short),
+                    )
                 SingleChoiceSegmentedRow(
                     options = engines,
                     selected = { (engine, _) -> uiState.mapEngine == engine },
-                    onSelect = { (engine, _) -> viewModel.setMapEngine(engine) }
+                    onSelect = { (engine, _) -> viewModel.setMapEngine(engine) },
                 ) { (_, label) ->
                     Text(text = label, maxLines = 1)
                 }
@@ -50,22 +51,24 @@ fun MapEngineSettingsScreen(
                 val lastKeyEngine = remember { arrayOf(uiState.mapEngine) }
                 if (uiState.mapEngine != MapEngine.AUTO) lastKeyEngine[0] = uiState.mapEngine
                 val keyEngine = lastKeyEngine[0]
-                AnimatedVisibility(
-                    visible = uiState.mapEngine != MapEngine.AUTO,
-                ) {
-                    val (label, hint) = when (keyEngine) {
-                        MapEngine.BAIDU -> R.string.custom_baidu_key to R.string.custom_baidu_key_hint
-                        MapEngine.GOOGLE -> R.string.custom_google_key to R.string.custom_google_key_hint
-                        else -> R.string.custom_amap_key to R.string.custom_amap_key_hint
-                    }
+                AnimatedVisibility(visible = uiState.mapEngine != MapEngine.AUTO) {
+                    val (label, hint) =
+                        when (keyEngine) {
+                            MapEngine.BAIDU ->
+                                R.string.custom_baidu_key to R.string.custom_baidu_key_hint
+                            MapEngine.GOOGLE ->
+                                R.string.custom_google_key to R.string.custom_google_key_hint
+                            else -> R.string.custom_amap_key to R.string.custom_amap_key_hint
+                        }
                     SecretTextField(
                         modifier = Modifier.padding(top = AppSpacing.lg),
                         label = stringResource(label),
-                        value = when (keyEngine) {
-                            MapEngine.BAIDU -> localBaiduApiKey
-                            MapEngine.GOOGLE -> localGoogleApiKey
-                            else -> localAmapApiKey
-                        },
+                        value =
+                            when (keyEngine) {
+                                MapEngine.BAIDU -> localBaiduApiKey
+                                MapEngine.GOOGLE -> localGoogleApiKey
+                                else -> localAmapApiKey
+                            },
                         onValueChange = { value ->
                             when (keyEngine) {
                                 MapEngine.BAIDU -> localBaiduApiKey = value
@@ -73,7 +76,7 @@ fun MapEngineSettingsScreen(
                                 else -> localAmapApiKey = value
                             }
                         },
-                        placeholder = stringResource(hint)
+                        placeholder = stringResource(hint),
                     )
                 }
             }
@@ -86,7 +89,7 @@ fun MapEngineSettingsScreen(
                 viewModel.setGoogleApiKey(localGoogleApiKey)
                 AppSnackbar.show(resources.getString(R.string.restart_required_hint))
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.save))
         }
@@ -96,7 +99,7 @@ fun MapEngineSettingsScreen(
                 title = stringResource(R.string.keep_last_map_position_title),
                 summary = stringResource(R.string.keep_last_map_position_desc),
                 checked = uiState.keepLastMapPosition,
-                onCheckedChange = { viewModel.setKeepLastMapPosition(it) }
+                onCheckedChange = { viewModel.setKeepLastMapPosition(it) },
             )
         }
     }

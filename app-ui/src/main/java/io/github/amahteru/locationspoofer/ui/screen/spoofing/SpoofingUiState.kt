@@ -5,5 +5,5 @@ data class SpoofingUiState(
     val showSavedLocationsDialog: Boolean = false,
     val showMapTypeDialog: Boolean = false,
     val showCustomCoordDialog: Boolean = false,
-    val showStartSpoofingDialog: Boolean = false
+    val showStartSpoofingDialog: Boolean = false,
 )

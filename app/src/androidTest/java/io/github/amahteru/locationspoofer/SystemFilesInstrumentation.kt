@@ -37,22 +37,29 @@ class SystemFilesInstrumentation : Instrumentation() {
         try {
             val service = runBlocking {
                 repeat(150) {
-                    XposedModuleStatus.mService?.let { return@runBlocking it }
+                    XposedModuleStatus.mService?.let {
+                        return@runBlocking it
+                    }
                     delay(100)
                 }
                 error("Framework did not connect; enable the module and restart the device")
             }
-            val text = service.getRemotePreferences(FrameworkConfigChannel.GROUP)
-                .getString(FrameworkConfigChannel.SNAPSHOT_KEY, null)
-                ?: error("No framework configuration; start a simulation first")
+            val text =
+                service
+                    .getRemotePreferences(FrameworkConfigChannel.GROUP)
+                    .getString(FrameworkConfigChannel.SNAPSHOT_KEY, null)
+                    ?: error("No framework configuration; start a simulation first")
             val envelope = Json.decodeFromString<ConfigEnvelope>(text)
             check(envelope.version == FrameworkConfigChannel.VERSION)
             val file = envelope.file
-            val payload = if (file == null) checkNotNull(envelope.payload) else {
-                check(FrameworkConfigChannel.isConfigFile(file))
-                ParcelFileDescriptor.AutoCloseInputStream(service.openRemoteFile(file))
-                    .bufferedReader(Charsets.UTF_8).use { it.readText() }
-            }
+            val payload =
+                if (file == null) checkNotNull(envelope.payload)
+                else {
+                    check(FrameworkConfigChannel.isConfigFile(file))
+                    ParcelFileDescriptor.AutoCloseInputStream(service.openRemoteFile(file))
+                        .bufferedReader(Charsets.UTF_8)
+                        .use { it.readText() }
+                }
             Json.decodeFromString<SpoofConfig>(payload)
             output.putString("transport", if (file == null) "remote-preferences" else "remote-file")
             output.putString("result", "PASS")

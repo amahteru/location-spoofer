@@ -21,7 +21,7 @@ fun ImportExportSelectionDialog(
     isExport: Boolean,
     counts: ImportExportCounts,
     onConfirm: (ImportExportSelection) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     var selection by remember { mutableStateOf(ImportExportSelection()) }
 
@@ -29,58 +29,62 @@ fun ImportExportSelectionDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.ImportExport, contentDescription = null) },
         title = {
-            Text(stringResource(if (isExport) R.string.export_select_title else R.string.import_select_title))
+            Text(
+                stringResource(
+                    if (isExport) R.string.export_select_title else R.string.import_select_title
+                )
+            )
         },
         text = {
             Column(
-                modifier = Modifier
-                    .heightIn(max = 380.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)
+                modifier = Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
             ) {
                 SelectionRow(
                     label = stringResource(R.string.category_collected_data),
                     count = counts.locations,
                     checked = selection.locations,
-                    onCheckedChange = { selection = selection.copy(locations = it) }
+                    onCheckedChange = { selection = selection.copy(locations = it) },
                 )
                 SelectionRow(
                     label = stringResource(R.string.category_saved_locations),
                     count = counts.savedLocations,
                     checked = selection.savedLocations,
-                    onCheckedChange = { selection = selection.copy(savedLocations = it) }
+                    onCheckedChange = { selection = selection.copy(savedLocations = it) },
                 )
                 SelectionRow(
                     label = stringResource(R.string.category_saved_routes),
                     count = counts.savedRoutes,
                     checked = selection.savedRoutes,
-                    onCheckedChange = { selection = selection.copy(savedRoutes = it) }
+                    onCheckedChange = { selection = selection.copy(savedRoutes = it) },
                 )
                 SelectionRow(
                     label = stringResource(R.string.category_app_settings),
                     count = counts.settings,
                     showCount = false,
                     checked = selection.settings,
-                    onCheckedChange = { selection = selection.copy(settings = it) }
+                    onCheckedChange = { selection = selection.copy(settings = it) },
                 )
                 SelectionRow(
                     label = stringResource(R.string.category_api_keys),
                     count = counts.apiKeys,
                     checked = selection.apiKeys,
-                    onCheckedChange = { selection = selection.copy(apiKeys = it) }
+                    onCheckedChange = { selection = selection.copy(apiKeys = it) },
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(selection) }, enabled = selection.hasAny) {
-                Text(stringResource(if (isExport) R.string.export_action else R.string.import_action))
+                Text(
+                    stringResource(if (isExport) R.string.export_action else R.string.import_action)
+                )
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
-        }
+        },
     )
 }
 
@@ -90,17 +94,26 @@ private fun SelectionRow(
     count: Int,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    showCount: Boolean = true
+    showCount: Boolean = true,
 ) {
     val enabled = count > 0
     ListItem(
         checked = checked && enabled,
         onCheckedChange = onCheckedChange,
         enabled = enabled,
-        leadingContent = { Checkbox(checked = checked && enabled, onCheckedChange = null, enabled = enabled) },
-        supportingContent = if (enabled) null else { { Text(stringResource(R.string.category_empty)) } },
-        colors = AppDefaults.listItemColors()
+        leadingContent = {
+            Checkbox(checked = checked && enabled, onCheckedChange = null, enabled = enabled)
+        },
+        supportingContent =
+            if (enabled) null
+            else {
+                { Text(stringResource(R.string.category_empty)) }
+            },
+        colors = AppDefaults.listItemColors(),
     ) {
-        Text(if (showCount && enabled) stringResource(R.string.category_with_count, label, count) else label)
+        Text(
+            if (showCount && enabled) stringResource(R.string.category_with_count, label, count)
+            else label
+        )
     }
 }

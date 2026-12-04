@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.ui.screen.settings
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.Settings
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AppSettingsAlt
@@ -20,6 +19,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 
 @SuppressLint("BatteryLife")
@@ -27,14 +27,14 @@ import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 fun BackgroundKeepAliveScreen(
     viewModel: MainViewModel,
     uiState: AppState,
-    onClose: () -> Unit
+    onClose: () -> Unit,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
 
     SubPageScaffold(
         title = stringResource(R.string.background_keep_alive_title),
-        onBack = onClose
+        onBack = onClose,
     ) {
         Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             NavigationListItem(
@@ -44,11 +44,9 @@ fun BackgroundKeepAliveScreen(
                 onClick = {
                     try {
                         val intent =
-                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                                .apply {
-                                    data =
-                                        "package:${context.packageName}".toUri()
-                                }
+                            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = "package:${context.packageName}".toUri()
+                            }
                         context.startActivity(intent)
                     } catch (_: Exception) {
                         try {
@@ -56,10 +54,13 @@ fun BackgroundKeepAliveScreen(
                                 Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                             context.startActivity(intent)
                         } catch (_: Exception) {
-                            AppSnackbar.show(resources.getString(R.string.open_battery_opt_failed), long = true)
+                            AppSnackbar.show(
+                                resources.getString(R.string.open_battery_opt_failed),
+                                long = true,
+                            )
                         }
                     }
-                }
+                },
             )
             NavigationListItem(
                 icon = Icons.Rounded.AppSettingsAlt,
@@ -68,16 +69,17 @@ fun BackgroundKeepAliveScreen(
                 onClick = {
                     try {
                         val intent =
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                                .apply {
-                                    data =
-                                        "package:${context.packageName}".toUri()
-                                }
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = "package:${context.packageName}".toUri()
+                            }
                         context.startActivity(intent)
                     } catch (_: Exception) {
-                        AppSnackbar.show(resources.getString(R.string.open_app_info_failed), long = true)
+                        AppSnackbar.show(
+                            resources.getString(R.string.open_app_info_failed),
+                            long = true,
+                        )
                     }
-                }
+                },
             )
         }
     }

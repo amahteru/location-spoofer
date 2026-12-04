@@ -5,11 +5,10 @@ data class ImportExportSelection(
     val savedLocations: Boolean = true,
     val savedRoutes: Boolean = true,
     val settings: Boolean = true,
-    val apiKeys: Boolean = false
+    val apiKeys: Boolean = false,
 ) {
     val hasAny: Boolean
-        get() = locations || savedLocations || savedRoutes ||
-                settings || apiKeys
+        get() = locations || savedLocations || savedRoutes || settings || apiKeys
 }
 
 data class ImportExportCounts(
@@ -17,5 +16,5 @@ data class ImportExportCounts(
     val savedLocations: Int = 0,
     val savedRoutes: Int = 0,
     val settings: Int = 0,
-    val apiKeys: Int = 0
+    val apiKeys: Int = 0,
 )

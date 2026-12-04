@@ -34,7 +34,7 @@ fun FeaturesTab(
     uiState: AppState,
     bottomBarHeight: Dp,
     onNavigateToScanner: () -> Unit,
-    onNavigateToManageData: () -> Unit
+    onNavigateToManageData: () -> Unit,
 ) {
     val resources = LocalResources.current
 
@@ -44,27 +44,34 @@ fun FeaturesTab(
         mutableStateOf<LocationSpooferDataPackage?>(null)
     }
 
-    val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        uri?.let {
-            viewModel.exportEnvironmentData(it, exportSelection) { success ->
-                AppSnackbar.show(resources.getString(if (success) R.string.export_success else R.string.export_failed), long = !success)
+    val exportLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json")
+        ) { uri ->
+            uri?.let {
+                viewModel.exportEnvironmentData(it, exportSelection) { success ->
+                    AppSnackbar.show(
+                        resources.getString(
+                            if (success) R.string.export_success else R.string.export_failed
+                        ),
+                        long = !success,
+                    )
+                }
             }
         }
-    }
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        uri?.let {
-            viewModel.parseImportPackage(
-                it,
-                onError = { message -> AppSnackbar.show(resources.getString(message), long = true) }
-            ) { pkg ->
-                pendingImportPackage = pkg
+    val importLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri?.let {
+                viewModel.parseImportPackage(
+                    it,
+                    onError = { message ->
+                        AppSnackbar.show(resources.getString(message), long = true)
+                    },
+                ) { pkg ->
+                    pendingImportPackage = pkg
+                }
             }
         }
-    }
 
     exportCounts?.let { counts ->
         ImportExportSelectionDialog(
@@ -73,50 +80,42 @@ fun FeaturesTab(
             onConfirm = { selection ->
                 exportSelection = selection
                 exportCounts = null
-                val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
-                    .format(Date())
+                val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
                 exportLauncher.launch("environment_data_$stamp.json")
             },
-            onDismiss = { exportCounts = null }
+            onDismiss = { exportCounts = null },
         )
     }
 
     pendingImportPackage?.let { pkg ->
         ImportExportSelectionDialog(
             isExport = false,
-            counts = ImportExportCounts(
-                locations = pkg.locations.size + pkg.collectionRoutes.size,
-                savedLocations = pkg.savedLocations.size,
-                savedRoutes = pkg.savedRoutes.size,
-                settings = if (pkg.settings != null) 1 else 0,
-                apiKeys = if (pkg.apiKeys != null) 1 else 0
-            ),
+            counts =
+                ImportExportCounts(
+                    locations = pkg.locations.size + pkg.collectionRoutes.size,
+                    savedLocations = pkg.savedLocations.size,
+                    savedRoutes = pkg.savedRoutes.size,
+                    settings = if (pkg.settings != null) 1 else 0,
+                    apiKeys = if (pkg.apiKeys != null) 1 else 0,
+                ),
             onConfirm = { selection ->
                 pendingImportPackage = null
                 viewModel.applyImportPackage(pkg, selection) { message ->
                     AppSnackbar.show(resources.getString(message))
                 }
             },
-            onDismiss = { pendingImportPackage = null }
+            onDismiss = { pendingImportPackage = null },
         )
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-    ) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            AppTopBar(
-                title = stringResource(R.string.features_tab_title)
-            )
+            AppTopBar(title = stringResource(R.string.features_tab_title))
 
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = AppSpacing.lg),
+                modifier = Modifier.fillMaxSize().padding(horizontal = AppSpacing.lg),
                 contentPadding = PaddingValues(bottom = bottomBarHeight + AppSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
             ) {
                 item {
                     SectionTitle(stringResource(R.string.features_group_local_data))
@@ -125,7 +124,7 @@ fun FeaturesTab(
                     LocalDataGroupCard(
                         uiState = uiState,
                         onScannerClick = onNavigateToScanner,
-                        onManageDataClick = onNavigateToManageData
+                        onManageDataClick = onNavigateToManageData,
                     )
                 }
                 item {
@@ -138,7 +137,7 @@ fun FeaturesTab(
                         },
                         onExportClick = {
                             viewModel.collectExportCounts { counts -> exportCounts = counts }
-                        }
+                        },
                     )
                 }
             }

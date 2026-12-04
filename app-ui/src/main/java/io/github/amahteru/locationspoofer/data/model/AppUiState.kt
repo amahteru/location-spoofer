@@ -12,29 +12,25 @@ enum class SimMode(val speedMs: Double) {
     RUNNING(3.0),
     CYCLING(5.5),
     DRIVING(15.0),
-    CUSTOM(0.0)
+    CUSTOM(0.0),
 }
 
 enum class RoutePlanStage {
     IDLE,
-
     SELECTING,
-
     READY,
-
-    RUNNING
+    RUNNING,
 }
 
 enum class RouteRunMode {
     MANUAL,
-
-    LOOP
+    LOOP,
 }
 
 enum class AppMapType {
     NORMAL,
     SATELLITE,
-    MAP_3D
+    MAP_3D,
 }
 
 data class AppState(
@@ -101,15 +97,20 @@ data class AppState(
     val canMockWifi: Boolean = false,
     val canMockCell: Boolean = false,
     val canMockBluetooth: Boolean = false,
-
     val pinnedCollectedLocationId: Long? = null,
-    val pinnedLocationName: String? = null
+    val pinnedLocationName: String? = null,
 )
 
-val AppState.simulatedWifi: Boolean get() = mockWifi && canMockWifi
+val AppState.simulatedWifi: Boolean
+    get() = mockWifi && canMockWifi
 
-val AppState.simulatedCell: Boolean get() = mockCell && canMockCell
+val AppState.simulatedCell: Boolean
+    get() = mockCell && canMockCell
 
-val AppState.simulatedBluetooth: Boolean get() = mockBluetooth && canMockBluetooth
+val AppState.simulatedBluetooth: Boolean
+    get() = mockBluetooth && canMockBluetooth
 
-enum class CollectionIssue { NO_LOCATION, OFF_ROUTE }
+enum class CollectionIssue {
+    NO_LOCATION,
+    OFF_ROUTE,
+}

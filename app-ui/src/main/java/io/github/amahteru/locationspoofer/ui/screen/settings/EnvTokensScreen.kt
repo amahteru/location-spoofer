@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -14,6 +13,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.SecretTextField
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.setOpencellidApiToken
@@ -23,15 +23,16 @@ import io.github.amahteru.locationspoofer.viewmodel.setWigleApiToken
 fun EnvTokensScreen(
     viewModel: MainViewModel,
     uiState: AppState,
-    onClose: () -> Unit
+    onClose: () -> Unit,
 ) {
     val resources = LocalResources.current
     var localWigleToken by remember(uiState.wigleToken) { mutableStateOf(uiState.wigleToken) }
-    var localOpencellidToken by remember(uiState.opencellidToken) { mutableStateOf(uiState.opencellidToken) }
+    var localOpencellidToken by
+        remember(uiState.opencellidToken) { mutableStateOf(uiState.opencellidToken) }
 
     SubPageScaffold(
         title = stringResource(R.string.env_datasource_tokens_title),
-        onBack = onClose
+        onBack = onClose,
     ) {
         Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             Column(modifier = Modifier.padding(AppSpacing.lg)) {
@@ -40,14 +41,14 @@ fun EnvTokensScreen(
                         label = stringResource(R.string.custom_wigle_token),
                         value = localWigleToken,
                         onValueChange = { localWigleToken = it },
-                        placeholder = stringResource(R.string.custom_wigle_token_hint)
+                        placeholder = stringResource(R.string.custom_wigle_token_hint),
                     )
 
                     SecretTextField(
                         label = stringResource(R.string.custom_opencellid_token),
                         value = localOpencellidToken,
                         onValueChange = { localOpencellidToken = it },
-                        placeholder = stringResource(R.string.custom_opencellid_token_hint)
+                        placeholder = stringResource(R.string.custom_opencellid_token_hint),
                     )
                 }
             }
@@ -59,7 +60,7 @@ fun EnvTokensScreen(
                 viewModel.setOpencellidApiToken(localOpencellidToken)
                 AppSnackbar.show(resources.getString(R.string.save_success))
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.save))
         }

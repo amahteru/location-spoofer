@@ -31,26 +31,26 @@ fun StartSpoofingSheet(
     onToggleRestartApps: () -> Unit,
     onAltitudeChange: (String) -> Unit,
     onAltitudeVariationChange: (Int) -> Unit,
-    onSatelliteCountChange: (String) -> Unit
+    onSatelliteCountChange: (String) -> Unit,
 ) {
     AppBottomSheet(
         title = stringResource(R.string.spoofing_options_title),
         onDismiss = onDismiss,
-        skipPartiallyExpanded = true
+        skipPartiallyExpanded = true,
     ) {
         Column(
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .imePadding()
-                .padding(horizontal = AppSpacing.screenMargin),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+            modifier =
+                Modifier.weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
+                    .padding(horizontal = AppSpacing.screenMargin),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
         ) {
             EnvSimulationSection(
                 uiState = uiState,
                 onToggleWifi = onToggleWifi,
                 onToggleCell = onToggleCell,
-                onToggleBluetooth = onToggleBluetooth
+                onToggleBluetooth = onToggleBluetooth,
             )
 
             SectionTitle(stringResource(R.string.location_params_section))
@@ -60,14 +60,14 @@ fun StartSpoofingSheet(
                     title = stringResource(R.string.enable_slight_jitter),
                     icon = Icons.Rounded.GraphicEq,
                     checked = uiState.enableJitter,
-                    onCheckedChange = { onToggleJitter() }
+                    onCheckedChange = { onToggleJitter() },
                 )
                 SwitchListItem(
                     modifier = Modifier.listItemBleed(),
                     title = stringResource(R.string.restart_apps_on_spoof),
                     icon = Icons.Rounded.RestartAlt,
                     checked = uiState.restartAppsOnSpoof,
-                    onCheckedChange = { onToggleRestartApps() }
+                    onCheckedChange = { onToggleRestartApps() },
                 )
             }
 
@@ -75,7 +75,7 @@ fun StartSpoofingSheet(
                 altitudeInput = uiState.altitudeInput,
                 variationM = uiState.altitudeVariationM,
                 onAltitudeChange = onAltitudeChange,
-                onVariationChange = onAltitudeVariationChange
+                onVariationChange = onAltitudeVariationChange,
             )
             OutlinedTextField(
                 value = uiState.satelliteCountInput,
@@ -83,18 +83,26 @@ fun StartSpoofingSheet(
                 label = { Text(stringResource(R.string.satellite_count)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         }
 
         Button(
             onClick = onConfirm,
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = AppSpacing.lg)
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(
+                        start = AppSpacing.screenMargin,
+                        end = AppSpacing.screenMargin,
+                        top = AppSpacing.lg,
+                    ),
         ) {
-            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Icon(
+                Icons.Rounded.PlayArrow,
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
             Text(stringResource(R.string.start_simulation))
         }
@@ -106,7 +114,7 @@ internal fun EnvSimulationSection(
     uiState: AppState,
     onToggleWifi: () -> Unit,
     onToggleCell: () -> Unit,
-    onToggleBluetooth: () -> Unit
+    onToggleBluetooth: () -> Unit,
 ) {
     val showWifi = uiState.canMockWifi || uiState.wigleToken.isNotBlank()
     val showCell = uiState.canMockCell || uiState.opencellidToken.isNotBlank()
@@ -122,7 +130,7 @@ internal fun EnvSimulationSection(
                     title = stringResource(R.string.mock_wifi_data),
                     icon = Icons.Rounded.Wifi,
                     checked = uiState.mockWifi,
-                    onCheckedChange = { onToggleWifi() }
+                    onCheckedChange = { onToggleWifi() },
                 )
             }
             if (showCell) {
@@ -131,7 +139,7 @@ internal fun EnvSimulationSection(
                     title = stringResource(R.string.mock_cell_data),
                     icon = Icons.Rounded.CellTower,
                     checked = uiState.mockCell,
-                    onCheckedChange = { onToggleCell() }
+                    onCheckedChange = { onToggleCell() },
                 )
             }
             if (showBluetooth) {
@@ -140,7 +148,7 @@ internal fun EnvSimulationSection(
                     title = stringResource(R.string.mock_bluetooth_data),
                     icon = Icons.Rounded.Bluetooth,
                     checked = uiState.mockBluetooth,
-                    onCheckedChange = { onToggleBluetooth() }
+                    onCheckedChange = { onToggleBluetooth() },
                 )
             }
         }

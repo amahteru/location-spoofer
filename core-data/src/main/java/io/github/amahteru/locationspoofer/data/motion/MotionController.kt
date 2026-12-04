@@ -6,22 +6,29 @@ import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 import io.github.amahteru.locationspoofer.utils.RoutePath
+import kotlin.math.abs
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlin.math.abs
 
 class MotionController(
     private val sink: MotionSink,
     private val realismParams: () -> Pair<Int, Int>,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val autoTick: Boolean = true
+    private val autoTick: Boolean = true,
 ) {
     interface MotionSink {
-        suspend fun writeManual(lat: Double, lng: Double, bearing: Float, speedMs: Double, timestamp: Long)
+        suspend fun writeManual(
+            lat: Double,
+            lng: Double,
+            bearing: Float,
+            speedMs: Double,
+            timestamp: Long,
+        )
+
         suspend fun writeRoute(
             lat: Double,
             lng: Double,
@@ -30,8 +37,9 @@ class MotionController(
             points: List<RoutePoint>,
             startTimestamp: Long,
             distanceOffset: Double,
-            stopAtDestination: Boolean
+            stopAtDestination: Boolean,
         )
+
         suspend fun saveRoute(name: String, points: List<RoutePoint>)
     }
 
@@ -39,7 +47,7 @@ class MotionController(
         IDLE,
         STATIC,
         ROUTE,
-        MANUAL
+        MANUAL,
     }
 
     data class SpeedPreset(val name: String, val speedMs: Double)
@@ -55,10 +63,13 @@ class MotionController(
         val preset: SpeedPreset = PRESETS.first(),
         val recording: Boolean = false,
         val recordedDistanceM: Double = 0.0,
-        val hasPendingRecording: Boolean = false
+        val hasPendingRecording: Boolean = false,
     ) {
-        val active: Boolean get() = mode != Mode.IDLE
-        val joystickEnabled: Boolean get() = active && mode != Mode.ROUTE && !returning
+        val active: Boolean
+            get() = mode != Mode.IDLE
+
+        val joystickEnabled: Boolean
+            get() = active && mode != Mode.ROUTE && !returning
     }
 
     private val _state = MutableStateFlow(State())
@@ -94,8 +105,7 @@ class MotionController(
                 pendingWrite = null
                 try {
                     job()
-                } catch (_: Exception) {
-                }
+                } catch (_: Exception) {}
             }
         }
     }
@@ -104,7 +114,16 @@ class MotionController(
         clearRoute()
         joyIntensity = 0f
         pendingWrite = null
-        _state.update { it.copy(mode = Mode.STATIC, lat = lat, lng = lng, hasRoute = false, paused = false, returning = false) }
+        _state.update {
+            it.copy(
+                mode = Mode.STATIC,
+                lat = lat,
+                lng = lng,
+                hasRoute = false,
+                paused = false,
+                returning = false,
+            )
+        }
         tickJob?.cancel()
         tickJob = null
     }
@@ -115,7 +134,7 @@ class MotionController(
         stopAtDestination: Boolean,
         startTimestamp: Long,
         startPaused: Boolean = false,
-        distanceOffset: Double = 0.0
+        distanceOffset: Double = 0.0,
     ) {
         val routePath = RoutePath(points.map { LatLng(it.lat, it.lng) })
         if (!routePath.isValid) return
@@ -139,7 +158,7 @@ class MotionController(
                 hasRoute = true,
                 paused = startPaused,
                 returning = false,
-                preset = preset
+                preset = preset,
             )
         }
         ensureTicking()
@@ -150,13 +169,17 @@ class MotionController(
         joyIntensity = 0f
         pendingWrite = null
         if (_state.value.recording) finishRecording()
-        _state.update { it.copy(mode = Mode.IDLE, hasRoute = false, paused = false, returning = false) }
+        _state.update {
+            it.copy(mode = Mode.IDLE, hasRoute = false, paused = false, returning = false)
+        }
         tickJob?.cancel()
         tickJob = null
     }
 
     fun syncFromSpoofingStateIfIdle() {
-        if (_state.value.mode == Mode.IDLE && SpoofingState.isActive && !SpoofingState.isRouteMode) {
+        if (
+            _state.value.mode == Mode.IDLE && SpoofingState.isActive && !SpoofingState.isRouteMode
+        ) {
             onStaticStarted(SpoofingState.latitude, SpoofingState.longitude)
         }
     }
@@ -187,7 +210,15 @@ class MotionController(
         pauseDistance = traveled
         pausePoint = LatLng(pos.lat, pos.lng)
         joyIntensity = 0f
-        _state.update { it.copy(mode = Mode.MANUAL, lat = pos.lat, lng = pos.lng, bearing = pos.bearing, paused = true) }
+        _state.update {
+            it.copy(
+                mode = Mode.MANUAL,
+                lat = pos.lat,
+                lng = pos.lng,
+                bearing = pos.bearing,
+                paused = true,
+            )
+        }
         requestManualWrite(pos.lat, pos.lng, pos.bearing, 0.0, now)
     }
 
@@ -221,7 +252,9 @@ class MotionController(
         if (!s.active || s.recording) return
         recorded.clear()
         recorded += LatLng(s.lat, s.lng)
-        _state.update { it.copy(recording = true, recordedDistanceM = 0.0, hasPendingRecording = false) }
+        _state.update {
+            it.copy(recording = true, recordedDistanceM = 0.0, hasPendingRecording = false)
+        }
     }
 
     fun stopRecording() {
@@ -238,7 +271,9 @@ class MotionController(
 
     fun discardRecording() {
         recorded.clear()
-        _state.update { it.copy(recording = false, hasPendingRecording = false, recordedDistanceM = 0.0) }
+        _state.update {
+            it.copy(recording = false, hasPendingRecording = false, recordedDistanceM = 0.0)
+        }
     }
 
     private fun clearRoute() {
@@ -305,7 +340,8 @@ class MotionController(
                 moveBy(LatLng(s.lat, s.lng), joyBearing.toFloat(), speed * dt, speed, now)
             }
         }
-        if (_state.value.recording) appendRecordedPoint(LatLng(_state.value.lat, _state.value.lng), force = false)
+        if (_state.value.recording)
+            appendRecordedPoint(LatLng(_state.value.lat, _state.value.lng), force = false)
     }
 
     private fun moveBy(from: LatLng, bearing: Float, meters: Double, speed: Double, now: Long) {
@@ -314,7 +350,10 @@ class MotionController(
         val bearingChanged = angleDiff(bearing, lastWrittenBearing) >= 20f
         val speedChanged = abs(speed - lastWrittenSpeed) > maxOf(0.3 * lastWrittenSpeed, 0.2)
         val interval = now - lastWriteTs
-        if (interval >= WRITE_INTERVAL_MS || ((bearingChanged || speedChanged) && interval >= MIN_WRITE_INTERVAL_MS)) {
+        if (
+            interval >= WRITE_INTERVAL_MS ||
+                ((bearingChanged || speedChanged) && interval >= MIN_WRITE_INTERVAL_MS)
+        ) {
             requestManualWrite(next.lat, next.lng, bearing, speed, now)
         }
     }
@@ -324,11 +363,25 @@ class MotionController(
         routeOffset = pauseDistance
         routeStartTs = now
         pausePoint = null
-        _state.update { it.copy(mode = Mode.ROUTE, paused = false, returning = false, lat = target.lat, lng = target.lng) }
+        _state.update {
+            it.copy(
+                mode = Mode.ROUTE,
+                paused = false,
+                returning = false,
+                lat = target.lat,
+                lng = target.lng,
+            )
+        }
         requestRouteWrite(now)
     }
 
-    private fun requestManualWrite(lat: Double, lng: Double, bearing: Float, speed: Double, now: Long) {
+    private fun requestManualWrite(
+        lat: Double,
+        lng: Double,
+        bearing: Float,
+        speed: Double,
+        now: Long,
+    ) {
         lastWriteTs = now
         lastWrittenBearing = bearing
         lastWrittenSpeed = speed
@@ -349,7 +402,9 @@ class MotionController(
         SpoofingState.isRouteMode = true
         val points = routePath.points.map { RoutePoint(it.lat, it.lng) }
         val stop = stopAtDestination
-        enqueueWrite { sink.writeRoute(s.lat, s.lng, s.bearing, s.preset, points, start, offset, stop) }
+        enqueueWrite {
+            sink.writeRoute(s.lat, s.lng, s.bearing, s.preset, points, start, offset, stop)
+        }
     }
 
     private fun enqueueWrite(block: suspend () -> Unit) {
@@ -363,8 +418,12 @@ class MotionController(
             recorded += p
         } else {
             val d = GeoMath.distance(last, p)
-            val turned = recorded.size >= 2 &&
-                angleDiff(GeoMath.bearing(recorded[recorded.size - 2], last), GeoMath.bearing(last, p)) >= 25f
+            val turned =
+                recorded.size >= 2 &&
+                    angleDiff(
+                        GeoMath.bearing(recorded[recorded.size - 2], last),
+                        GeoMath.bearing(last, p),
+                    ) >= 25f
             if (!(d >= 5.0 || (d >= 2.0 && turned) || (force && d >= 0.5))) return
             recorded += p
             _state.update { it.copy(recordedDistanceM = it.recordedDistanceM + d) }
@@ -381,11 +440,12 @@ class MotionController(
         private const val WRITE_INTERVAL_MS = 1000L
         private const val MIN_WRITE_INTERVAL_MS = 250L
 
-        val PRESETS = listOf(
-            SpeedPreset("WALKING", 1.4),
-            SpeedPreset("RUNNING", 3.0),
-            SpeedPreset("CYCLING", 5.5),
-            SpeedPreset("DRIVING", 15.0)
-        )
+        val PRESETS =
+            listOf(
+                SpeedPreset("WALKING", 1.4),
+                SpeedPreset("RUNNING", 3.0),
+                SpeedPreset("CYCLING", 5.5),
+                SpeedPreset("DRIVING", 15.0),
+            )
     }
 }

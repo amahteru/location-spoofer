@@ -11,7 +11,7 @@ data class SpoofedMotion(
     val lat: Double,
     val lng: Double,
     val bearing: Float,
-    val speed: Float
+    val speed: Float,
 )
 
 object RouteEngine {
@@ -29,7 +29,12 @@ object RouteEngine {
         }
     }
 
-    private fun extrapolateJoystick(config: SpoofConfig, now: Long, base: LatLng, bearing: Float): SpoofedMotion {
+    private fun extrapolateJoystick(
+        config: SpoofConfig,
+        now: Long,
+        base: LatLng,
+        bearing: Float,
+    ): SpoofedMotion {
         val speed = config.speedMs
         val startTime = config.startTimestamp
         if (speed <= 0.0 || startTime <= 0L) return SpoofedMotion(base.lat, base.lng, bearing, 0f)
@@ -39,7 +44,10 @@ object RouteEngine {
         return SpoofedMotion(pos.lat, pos.lng, bearing, speed.toFloat())
     }
 
-    fun calculateCurrentPosition(config: SpoofConfig, now: Long = System.currentTimeMillis()): SpoofedMotion {
+    fun calculateCurrentPosition(
+        config: SpoofConfig,
+        now: Long = System.currentTimeMillis(),
+    ): SpoofedMotion {
         val base = LatLng(config.lat, config.lng)
         val baseBearing = config.simBearing.toFloat()
         val routeArray = config.routePoints
@@ -76,10 +84,13 @@ object RouteEngine {
         return AltitudeModel.altitude(base, variation, drift, pos.lat, pos.lng, now)
     }
 
-    fun realismSession(config: SpoofConfig, startTimestamp: Long = config.startTimestamp): MotionRealism.Session =
+    fun realismSession(
+        config: SpoofConfig,
+        startTimestamp: Long = config.startTimestamp,
+    ): MotionRealism.Session =
         MotionRealism.session(
             startTimestamp,
             config.realismLevel,
-            config.speedFluctuationPct
+            config.speedFluctuationPct,
         )
 }

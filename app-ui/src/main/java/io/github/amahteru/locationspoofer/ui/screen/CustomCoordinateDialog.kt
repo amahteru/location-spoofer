@@ -22,7 +22,7 @@ fun CustomCoordinateDialog(
     initialLat: String,
     initialLng: String,
     onDismiss: () -> Unit,
-    onConfirm: (String, String) -> Unit
+    onConfirm: (String, String) -> Unit,
 ) {
     var lat by remember { mutableStateOf(initialLat) }
     var lng by remember { mutableStateOf(initialLng) }
@@ -46,11 +46,12 @@ fun CustomCoordinateDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     isError = lngError,
-                    supportingText = if (lngError) {
-                        { Text(stringResource(R.string.longitude_range_error)) }
-                    } else {
-                        null
-                    }
+                    supportingText =
+                        if (lngError) {
+                            { Text(stringResource(R.string.longitude_range_error)) }
+                        } else {
+                            null
+                        },
                 )
                 OutlinedTextField(
                     value = lat,
@@ -62,18 +63,19 @@ fun CustomCoordinateDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     isError = latError,
-                    supportingText = if (latError) {
-                        { Text(stringResource(R.string.latitude_range_error)) }
-                    } else {
-                        null
-                    }
+                    supportingText =
+                        if (latError) {
+                            { Text(stringResource(R.string.latitude_range_error)) }
+                        } else {
+                            null
+                        },
                 )
             }
         },
         confirmButton = {
             TextButton(
                 onClick = { onConfirm(lat, lng) },
-                enabled = lat.isValidLatitude() && lng.isValidLongitude()
+                enabled = lat.isValidLatitude() && lng.isValidLongitude(),
             ) {
                 Text(stringResource(R.string.confirm))
             }
@@ -82,10 +84,12 @@ fun CustomCoordinateDialog(
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
-        }
+        },
     )
 }
 
-internal fun String.isValidLatitude(): Boolean = trim().toDoubleOrNull()?.let { it in -90.0..90.0 } == true
+internal fun String.isValidLatitude(): Boolean =
+    trim().toDoubleOrNull()?.let { it in -90.0..90.0 } == true
 
-internal fun String.isValidLongitude(): Boolean = trim().toDoubleOrNull()?.let { it in -180.0..180.0 } == true
+internal fun String.isValidLongitude(): Boolean =
+    trim().toDoubleOrNull()?.let { it in -180.0..180.0 } == true

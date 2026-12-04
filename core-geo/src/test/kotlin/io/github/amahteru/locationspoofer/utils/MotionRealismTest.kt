@@ -1,11 +1,11 @@
 package io.github.amahteru.locationspoofer.utils
 
+import java.util.*
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.*
-import kotlin.math.abs
 
 class MotionRealismTest {
     private val start = 1_789_398_037_217L
@@ -75,7 +75,9 @@ class MotionRealismTest {
             for (i in 0 until n) {
                 val stepsFloat = i * 40.0 / n
                 val a = s.accelerometer(stepsFloat, speed, rnd)
-                sx += a[0]; sy += a[1]; sz += a[2]
+                sx += a[0]
+                sy += a[1]
+                sz += a[2]
             }
             assertEquals(0.0, sx / n, 0.05)
             assertEquals(0.0, sy / n, 0.05)

@@ -1,11 +1,11 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 
 @Composable
 fun NavigationListItem(
@@ -14,7 +14,7 @@ fun NavigationListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     summary: String? = null,
-    trailing: (@Composable () -> Unit)? = null
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     ListItem(
         onClick = onClick,
@@ -24,7 +24,7 @@ fun NavigationListItem(
         },
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = trailing,
-        colors = AppDefaults.listItemColors()
+        colors = AppDefaults.listItemColors(),
     ) {
         Text(title)
     }
@@ -36,7 +36,7 @@ fun NavigationCard(
     title: String,
     onClick: () -> Unit,
     summary: String? = null,
-    trailing: (@Composable () -> Unit)? = null
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         NavigationListItem(
@@ -44,7 +44,7 @@ fun NavigationCard(
             title = title,
             onClick = onClick,
             summary = summary,
-            trailing = trailing
+            trailing = trailing,
         )
     }
 }

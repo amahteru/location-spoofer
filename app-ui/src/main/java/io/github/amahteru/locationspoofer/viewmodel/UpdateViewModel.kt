@@ -31,11 +31,16 @@ data class LatestBuild(
     val runId: Long,
     val runUrl: String,
     val createdAt: String,
-    val compareStatus: String
+    val compareStatus: String,
 ) {
-    val shortSha: String get() = sha.take(7)
-    val hasUpdate: Boolean get() = compareStatus == "ahead" || compareStatus == "diverged"
-    val isUncomparable: Boolean get() = compareStatus == "unknown"
+    val shortSha: String
+        get() = sha.take(7)
+
+    val hasUpdate: Boolean
+        get() = compareStatus == "ahead" || compareStatus == "diverged"
+
+    val isUncomparable: Boolean
+        get() = compareStatus == "unknown"
 }
 
 data class UpdateUiState(
@@ -46,7 +51,7 @@ data class UpdateUiState(
     val isResolvingDownload: Boolean = false,
     val activeDownloadId: Long? = null,
     val downloadProgress: Int = 0,
-    val downloadStatus: Int = DownloadManager.STATUS_PENDING
+    val downloadStatus: Int = DownloadManager.STATUS_PENDING,
 )
 
 @Serializable
@@ -59,11 +64,10 @@ private data class WorkflowRun(
     val id: Long,
     @SerialName("head_sha") val headSha: String,
     @SerialName("html_url") val htmlUrl: String = "",
-    @SerialName("created_at") val createdAt: String = ""
+    @SerialName("created_at") val createdAt: String = "",
 )
 
-@Serializable
-private data class CompareResponse(val status: String = "unknown")
+@Serializable private data class CompareResponse(val status: String = "unknown")
 
 @Serializable
 private data class ArtifactsResponse(val artifacts: List<WorkflowArtifact> = emptyList())
@@ -73,17 +77,20 @@ private data class WorkflowArtifact(
     val id: Long = -1L,
     val name: String = "",
     val expired: Boolean = false,
-    @SerialName("archive_download_url") val archiveDownloadUrl: String = ""
+    @SerialName("archive_download_url") val archiveDownloadUrl: String = "",
 )
 
 class UpdateViewModel(
     application: Application,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
 ) : AndroidViewModel(application) {
-    private val context: Context get() = getApplication()
-    private val mutableUiState = MutableStateFlow(
-        UpdateUiState(hasGithubToken = settingsRepository.githubToken.isNotBlank())
-    )
+    private val context: Context
+        get() = getApplication()
+
+    private val mutableUiState =
+        MutableStateFlow(
+            UpdateUiState(hasGithubToken = settingsRepository.githubToken.isNotBlank())
+        )
     val uiState: StateFlow<UpdateUiState> = mutableUiState.asStateFlow()
 
     private val updateManager = UpdateManager(context)
@@ -91,7 +98,8 @@ class UpdateViewModel(
     private val noRedirectClient = okHttpClient.newBuilder().followRedirects(false).build()
     private val apiJson = Json { ignoreUnknownKeys = true }
 
-    val githubToken: String get() = settingsRepository.githubToken
+    val githubToken: String
+        get() = settingsRepository.githubToken
 
     fun fetchLatestBuild() {
         mutableUiState.update { it.copy(isLoading = true, error = null) }
@@ -110,25 +118,30 @@ class UpdateViewModel(
     }
 
     private fun loadLatestBuild(): LatestBuild {
-        val runs = getJson("$API/actions/workflows/$WORKFLOW/runs?branch=main&event=push&status=success&per_page=1")
-            ?: throw Exception("Failed to fetch builds")
-        val run = apiJson.decodeFromString<WorkflowRunsResponse>(runs).workflowRuns.firstOrNull()
-            ?: throw Exception("No successful build")
+        val runs =
+            getJson(
+                "$API/actions/workflows/$WORKFLOW/runs?branch=main&event=push&status=success&per_page=1"
+            ) ?: throw Exception("Failed to fetch builds")
+        val run =
+            apiJson.decodeFromString<WorkflowRunsResponse>(runs).workflowRuns.firstOrNull()
+                ?: throw Exception("No successful build")
         val headSha = run.headSha
 
-        val compareStatus = if (headSha == BuildConfig.COMMIT_SHA) {
-            "identical"
-        } else {
-            getJson("$API/compare/${BuildConfig.COMMIT_SHA}...$headSha?per_page=1")
-                ?.let { apiJson.decodeFromString<CompareResponse>(it).status } ?: "unknown"
-        }
+        val compareStatus =
+            if (headSha == BuildConfig.COMMIT_SHA) {
+                "identical"
+            } else {
+                getJson("$API/compare/${BuildConfig.COMMIT_SHA}...$headSha?per_page=1")?.let {
+                    apiJson.decodeFromString<CompareResponse>(it).status
+                } ?: "unknown"
+            }
 
         return LatestBuild(
             sha = headSha,
             runId = run.id,
             runUrl = run.htmlUrl,
             createdAt = run.createdAt,
-            compareStatus = compareStatus
+            compareStatus = compareStatus,
         )
     }
 
@@ -140,10 +153,8 @@ class UpdateViewModel(
     }
 
     private fun getJson(url: String): String? {
-        val request = Request.Builder()
-            .url(url)
-            .header("Accept", "application/vnd.github+json")
-            .build()
+        val request =
+            Request.Builder().url(url).header("Accept", "application/vnd.github+json").build()
         okHttpClient.newCall(request).execute().use { response ->
             if (response.code == 404) return null
             if (!response.isSuccessful) throw Exception("GitHub API ${response.code}")
@@ -172,23 +183,29 @@ class UpdateViewModel(
         mutableUiState.update { it.copy(isResolvingDownload = true) }
         viewModelScope.launch(Dispatchers.IO) {
             val artifact = runCatching { findArtifact(build.runId) }.getOrNull()
-            val browserUrl = artifact?.id?.takeIf { it > 0L }
-                ?.let { "${build.runUrl.trimEnd('/')}/artifacts/$it" }
-                ?: build.runUrl
-            val downloadUrl = if (token.isNotBlank()) {
-                artifact?.let {
-                    runCatching { resolveArtifactUrl(it.archiveDownloadUrl, token) }.getOrNull()
+            val browserUrl =
+                artifact
+                    ?.id
+                    ?.takeIf { it > 0L }
+                    ?.let { "${build.runUrl.trimEnd('/')}/artifacts/$it" } ?: build.runUrl
+            val downloadUrl =
+                if (token.isNotBlank()) {
+                    artifact?.let {
+                        runCatching { resolveArtifactUrl(it.archiveDownloadUrl, token) }.getOrNull()
+                    }
+                } else {
+                    null
                 }
-            } else {
-                null
-            }
             withContext(Dispatchers.Main) {
                 mutableUiState.update { it.copy(isResolvingDownload = false) }
                 if (artifact != null && downloadUrl != null) {
                     startDownload(downloadUrl, artifact.name)
                 } else {
                     if (token.isNotBlank()) {
-                        AppSnackbar.show(context.getString(R.string.github_token_download_failed), long = true)
+                        AppSnackbar.show(
+                            context.getString(R.string.github_token_download_failed),
+                            long = true,
+                        )
                     }
                     openInBrowser(browserUrl)
                 }
@@ -197,11 +214,12 @@ class UpdateViewModel(
     }
 
     private fun resolveArtifactUrl(artifactUrl: String, token: String): String? {
-        val request = Request.Builder()
-            .url(artifactUrl)
-            .header("Accept", "application/vnd.github+json")
-            .header("Authorization", "Bearer $token")
-            .build()
+        val request =
+            Request.Builder()
+                .url(artifactUrl)
+                .header("Accept", "application/vnd.github+json")
+                .header("Authorization", "Bearer $token")
+                .build()
         noRedirectClient.newCall(request).execute().use { response ->
             return if (response.isRedirect) response.header("Location") else null
         }
@@ -218,7 +236,7 @@ class UpdateViewModel(
             it.copy(
                 activeDownloadId = downloadId,
                 downloadProgress = 0,
-                downloadStatus = DownloadManager.STATUS_PENDING
+                downloadStatus = DownloadManager.STATUS_PENDING,
             )
         }
         monitorDownload(downloadId)
@@ -234,12 +252,15 @@ class UpdateViewModel(
                     mutableUiState.update {
                         it.copy(
                             downloadStatus = status,
-                            downloadProgress = progress
+                            downloadProgress = progress,
                         )
                     }
                 }
 
-                if (status == DownloadManager.STATUS_SUCCESSFUL || status == DownloadManager.STATUS_FAILED) {
+                if (
+                    status == DownloadManager.STATUS_SUCCESSFUL ||
+                        status == DownloadManager.STATUS_FAILED
+                ) {
                     break
                 }
                 delay(500)
@@ -260,7 +281,7 @@ class UpdateViewModel(
                 it.copy(
                     activeDownloadId = null,
                     downloadProgress = 0,
-                    downloadStatus = DownloadManager.STATUS_PENDING
+                    downloadStatus = DownloadManager.STATUS_PENDING,
                 )
             }
         }

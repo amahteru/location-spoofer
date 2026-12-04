@@ -9,12 +9,12 @@ import java.util.concurrent.ConcurrentHashMap
 
 interface HookReporter {
     fun methodHooked(className: String, methodName: String, count: Int)
+
     fun error(name: String, t: Throwable)
 }
 
 object XposedHelpers {
-    @Volatile
-    var hookReporter: HookReporter? = null
+    @Volatile var hookReporter: HookReporter? = null
 
     lateinit var module: XposedModule
 
@@ -56,38 +56,38 @@ object XposedHelpers {
     }
 
     fun getObjectField(obj: Any, fieldName: String): Any? {
-        val field = findFieldInternal(obj.javaClass, fieldName)
-            ?: throw NoSuchFieldException(fieldName)
+        val field =
+            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
         return field.get(obj)
     }
 
     fun setObjectField(obj: Any, fieldName: String, value: Any?) {
-        val field = findFieldInternal(obj.javaClass, fieldName)
-            ?: throw NoSuchFieldException(fieldName)
+        val field =
+            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
         field.set(obj, value)
     }
 
     fun setIntField(obj: Any, fieldName: String, value: Int) {
-        val field = findFieldInternal(obj.javaClass, fieldName)
-            ?: throw NoSuchFieldException(fieldName)
+        val field =
+            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
         field.setInt(obj, value)
     }
 
     fun setDoubleField(obj: Any, fieldName: String, value: Double) {
-        val field = findFieldInternal(obj.javaClass, fieldName)
-            ?: throw NoSuchFieldException(fieldName)
+        val field =
+            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
         field.setDouble(obj, value)
     }
 
     fun setBooleanField(obj: Any, fieldName: String, value: Boolean) {
-        val field = findFieldInternal(obj.javaClass, fieldName)
-            ?: throw NoSuchFieldException(fieldName)
+        val field =
+            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
         field.setBoolean(obj, value)
     }
 
     fun setLongField(obj: Any, fieldName: String, value: Long) {
-        val field = findFieldInternal(obj.javaClass, fieldName)
-            ?: throw NoSuchFieldException(fieldName)
+        val field =
+            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
         field.setLong(obj, value)
     }
 
@@ -120,9 +120,10 @@ object XposedHelpers {
         var c: Class<*>? = clazz
         while (c != null) {
             for (m in c.declaredMethods) {
-                if (m.name == methodName && m.parameterCount == args.size && Modifier.isStatic(
-                        m.modifiers
-                    )
+                if (
+                    m.name == methodName &&
+                        m.parameterCount == args.size &&
+                        Modifier.isStatic(m.modifiers)
                 ) {
                     m.isAccessible = true
                     methodCache[key] = m
@@ -137,7 +138,7 @@ object XposedHelpers {
     fun findMethodExact(
         clazz: Class<*>,
         methodName: String,
-        vararg parameterTypes: Class<*>
+        vararg parameterTypes: Class<*>,
     ): Method {
         var c: Class<*>? = clazz
         while (c != null) {
@@ -167,44 +168,60 @@ object XposedHelpers {
         classLoader: ClassLoader?,
         methodName: String,
         vararg paramTypes: Any,
-        crossinline interceptor: (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?
+        crossinline interceptor:
+            (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?,
     ) {
         try {
             val clazz = findClass(className, classLoader)
-            val paramTypesClass = paramTypes.map {
-                when (it) {
-                    is Class<*> -> it
-                    is String -> findClass(it, clazz.classLoader)
-                    else -> throw IllegalArgumentException("Invalid argument type")
-                }
-            }.toTypedArray()
+            val paramTypesClass =
+                paramTypes
+                    .map {
+                        when (it) {
+                            is Class<*> -> it
+                            is String -> findClass(it, clazz.classLoader)
+                            else -> throw IllegalArgumentException("Invalid argument type")
+                        }
+                    }
+                    .toTypedArray()
 
             val method = findMethodExact(clazz, methodName, *paramTypesClass)
-            module.hook(method).intercept(object : io.github.libxposed.api.XposedInterface.Hooker {
-                override fun intercept(chain: io.github.libxposed.api.XposedInterface.Chain): Any? {
-                    return interceptor(chain, method)
-                }
-            })
-        } catch (e: Throwable) {
-        }
+            module
+                .hook(method)
+                .intercept(
+                    object : io.github.libxposed.api.XposedInterface.Hooker {
+                        override fun intercept(
+                            chain: io.github.libxposed.api.XposedInterface.Chain
+                        ): Any? {
+                            return interceptor(chain, method)
+                        }
+                    }
+                )
+        } catch (e: Throwable) {}
     }
 
     inline fun hookAllMethods(
         clazz: Class<*>,
         methodName: String,
-        crossinline interceptor: (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?
+        crossinline interceptor:
+            (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?,
     ): List<io.github.libxposed.api.XposedInterface.HookHandle> {
         val handles = mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
         var hooked = 0
         for (method in clazz.declaredMethods) {
             if (method.name == methodName && !Modifier.isAbstract(method.modifiers)) {
                 try {
-                    val handle = module.hook(method)
-                        .intercept(object : io.github.libxposed.api.XposedInterface.Hooker {
-                            override fun intercept(chain: io.github.libxposed.api.XposedInterface.Chain): Any? {
-                                return interceptor(chain, method)
-                            }
-                        })
+                    val handle =
+                        module
+                            .hook(method)
+                            .intercept(
+                                object : io.github.libxposed.api.XposedInterface.Hooker {
+                                    override fun intercept(
+                                        chain: io.github.libxposed.api.XposedInterface.Chain
+                                    ): Any? {
+                                        return interceptor(chain, method)
+                                    }
+                                }
+                            )
                     handles.add(handle)
                     hooked++
                 } catch (e: Throwable) {
@@ -219,18 +236,23 @@ object XposedHelpers {
 
     inline fun hookAllConstructors(
         clazz: Class<*>,
-        crossinline interceptor: (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?
+        crossinline interceptor:
+            (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?,
     ) {
         for (constructor in clazz.declaredConstructors) {
             try {
-                module.hook(constructor)
-                    .intercept(object : io.github.libxposed.api.XposedInterface.Hooker {
-                        override fun intercept(chain: io.github.libxposed.api.XposedInterface.Chain): Any? {
-                            return interceptor(chain, constructor)
+                module
+                    .hook(constructor)
+                    .intercept(
+                        object : io.github.libxposed.api.XposedInterface.Hooker {
+                            override fun intercept(
+                                chain: io.github.libxposed.api.XposedInterface.Chain
+                            ): Any? {
+                                return interceptor(chain, constructor)
+                            }
                         }
-                    })
-            } catch (e: Throwable) {
-            }
+                    )
+            } catch (e: Throwable) {}
         }
     }
 }
@@ -242,7 +264,8 @@ object XposedBridge {
 
     private fun logcat(priority: Int, msg: String, t: Throwable? = null) {
         try {
-            if (t != null) Log.println(priority, "LocationSpoofer", msg + "\n" + Log.getStackTraceString(t))
+            if (t != null)
+                Log.println(priority, "LocationSpoofer", msg + "\n" + Log.getStackTraceString(t))
             else Log.println(priority, "LocationSpoofer", msg)
         } catch (_: Throwable) {}
     }
@@ -256,13 +279,16 @@ object XposedBridge {
             }
         } catch (_: Throwable) {}
     }
+
     fun logOpenCellId(msg: String) {
         log(msg)
     }
+
     fun logOpenCellId(msg: String, t: Throwable) {
         if (!loggingEnabled) return
         logcat(Log.ERROR, msg, t)
     }
+
     fun logOpenCellIdEvery(key: String, msg: String, intervalMs: Long = 5_000L) {
         if (!loggingEnabled) return
         val now = System.currentTimeMillis()
@@ -272,6 +298,7 @@ object XposedBridge {
             logcat(Log.INFO, "[$key] $msg")
         }
     }
+
     fun log(t: Throwable) {
         if (!loggingEnabled) return
         logcat(Log.ERROR, "Exception", t)

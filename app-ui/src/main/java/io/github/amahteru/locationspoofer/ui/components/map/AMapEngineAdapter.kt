@@ -18,20 +18,20 @@ import com.amap.api.maps.CameraUpdateFactory
 import com.amap.api.maps.TextureMapView
 import com.amap.api.maps.model.BitmapDescriptorFactory
 import com.amap.api.maps.model.CameraPosition
+import com.amap.api.maps.model.LatLng as AMapLatLng
 import com.amap.api.maps.model.Marker
+import com.amap.api.maps.model.MarkerOptions as AMapMarkerOptions
+import com.amap.api.maps.model.PolylineOptions as AMapPolylineOptions
 import com.amap.api.maps.model.animation.AlphaAnimation
 import com.amap.api.maps.model.animation.Animation
 import com.amap.api.maps.model.animation.AnimationSet
 import com.amap.api.maps.model.animation.ScaleAnimation
 import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.ui.components.*
-import com.amap.api.maps.model.LatLng as AMapLatLng
-import com.amap.api.maps.model.MarkerOptions as AMapMarkerOptions
-import com.amap.api.maps.model.PolylineOptions as AMapPolylineOptions
 
 class AMapControllerImpl(
     private val map: AMap,
-    private val context: Context
+    private val context: Context,
 ) : AppMapController {
     private var isDarkMode: Boolean = false
     private var currentMapType: AppMapType = AppMapType.NORMAL
@@ -47,16 +47,23 @@ class AMapControllerImpl(
 
     private val density = context.resources.displayMetrics.density
 
-    override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapPolyline {
-        val polyline = map.addPolyline(
-            AMapPolylineOptions()
-                .width(widthDp * density * MapMarkerIcons.lineTextureScale)
-                .setUseTexture(true)
-                .lineCapType(AMapPolylineOptions.LineCapType.LineCapRound)
-                .lineJoinType(AMapPolylineOptions.LineJoinType.LineJoinRound)
-                .setCustomTexture(BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.line(colorInt)))
-                .apply { points.forEach { add(AMapLatLng(it.first, it.second)) } }
-        )
+    override fun addPolyline(
+        points: List<Pair<Double, Double>>,
+        colorInt: Int,
+        widthDp: Float,
+    ): AppMapPolyline {
+        val polyline =
+            map.addPolyline(
+                AMapPolylineOptions()
+                    .width(widthDp * density * MapMarkerIcons.lineTextureScale)
+                    .setUseTexture(true)
+                    .lineCapType(AMapPolylineOptions.LineCapType.LineCapRound)
+                    .lineJoinType(AMapPolylineOptions.LineJoinType.LineJoinRound)
+                    .setCustomTexture(
+                        BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.line(colorInt))
+                    )
+                    .apply { points.forEach { add(AMapLatLng(it.first, it.second)) } }
+            )
         return object : AppMapPolyline {
             override fun setPoints(points: List<Pair<Double, Double>>) {
                 polyline?.points = points.map { AMapLatLng(it.first, it.second) }
@@ -74,10 +81,11 @@ class AMapControllerImpl(
         radius: Double,
         fillColorInt: Int,
         strokeColorInt: Int,
-        strokeWidthDp: Float
+        strokeWidthDp: Float,
     ) {
         map.addCircle(
-            com.amap.api.maps.model.CircleOptions()
+            com.amap.api.maps.model
+                .CircleOptions()
                 .center(AMapLatLng(lat, lng))
                 .radius(radius)
                 .fillColor(fillColorInt)
@@ -86,14 +94,20 @@ class AMapControllerImpl(
         )
     }
 
-    override fun addMarker(lat: Double, lng: Double, style: MapMarkerStyle, animate: Boolean): AppMapMarker {
-        val marker = map.addMarker(
-            AMapMarkerOptions()
-                .position(AMapLatLng(lat, lng))
-                .icon(BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.marker(context, style)))
-                .anchor(0.5f, MapMarkerIcons.ANCHOR_Y)
-                .zIndex(style.zIndex.toFloat())
-        )
+    override fun addMarker(
+        lat: Double,
+        lng: Double,
+        style: MapMarkerStyle,
+        animate: Boolean,
+    ): AppMapMarker {
+        val marker =
+            map.addMarker(
+                AMapMarkerOptions()
+                    .position(AMapLatLng(lat, lng))
+                    .icon(BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.marker(context, style)))
+                    .anchor(0.5f, MapMarkerIcons.ANCHOR_Y)
+                    .zIndex(style.zIndex.toFloat())
+            )
         if (animate) marker.play(MarkerTransition.Enter)
         return object : AppMapMarker {
             var current = style
@@ -105,7 +119,9 @@ class AMapControllerImpl(
             override fun setStyle(style: MapMarkerStyle) {
                 if (style == current) return
                 current = style
-                marker.setIcon(BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.marker(context, style)))
+                marker.setIcon(
+                    BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.marker(context, style))
+                )
             }
 
             override fun remove() {
@@ -115,30 +131,42 @@ class AMapControllerImpl(
     }
 
     private fun Marker.play(transition: MarkerTransition, onEnd: () -> Unit = {}) {
-        setAnimation(AnimationSet(true).apply {
-            listOf(
-                ScaleAnimation(transition.scaleFrom, transition.scaleTo, transition.scaleFrom, transition.scaleTo),
-                AlphaAnimation(transition.alphaFrom, transition.alphaTo)
-            ).forEach {
-                it.setDuration(transition.durationMs)
-                it.setInterpolator(transition.interpolator())
-                addAnimation(it)
+        setAnimation(
+            AnimationSet(true).apply {
+                listOf(
+                        ScaleAnimation(
+                            transition.scaleFrom,
+                            transition.scaleTo,
+                            transition.scaleFrom,
+                            transition.scaleTo,
+                        ),
+                        AlphaAnimation(transition.alphaFrom, transition.alphaTo),
+                    )
+                    .forEach {
+                        it.setDuration(transition.durationMs)
+                        it.setInterpolator(transition.interpolator())
+                        addAnimation(it)
+                    }
+                setAnimationListener(
+                    object : Animation.AnimationListener {
+                        override fun onAnimationStart() {}
+
+                        override fun onAnimationEnd() = onEnd()
+                    }
+                )
             }
-            setAnimationListener(object : Animation.AnimationListener {
-                override fun onAnimationStart() {}
-                override fun onAnimationEnd() = onEnd()
-            })
-        })
+        )
         startAnimation()
     }
 
     override fun animateCamera(lat: Double, lng: Double, zoom: Float?) {
-        if (zoom != null) map.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(
-                AMapLatLng(lat, lng),
-                zoom
+        if (zoom != null)
+            map.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    AMapLatLng(lat, lng),
+                    zoom,
+                )
             )
-        )
         else map.animateCamera(CameraUpdateFactory.newLatLng(AMapLatLng(lat, lng)))
     }
 
@@ -147,7 +175,7 @@ class AMapControllerImpl(
         paddingLeft: Int,
         paddingTop: Int,
         paddingRight: Int,
-        paddingBottom: Int
+        paddingBottom: Int,
     ) {
         if (points.isEmpty()) return
         val builder = com.amap.api.maps.model.LatLngBounds.Builder()
@@ -161,14 +189,14 @@ class AMapControllerImpl(
                         paddingLeft,
                         paddingRight,
                         paddingTop,
-                        paddingBottom
+                        paddingBottom,
                     )
                 )
             } catch (t: Throwable) {
                 map.animateCamera(
                     CameraUpdateFactory.newLatLngBounds(
                         bounds,
-                        maxOf(paddingLeft, paddingRight, paddingTop, paddingBottom)
+                        maxOf(paddingLeft, paddingRight, paddingTop, paddingBottom),
                     )
                 )
             }
@@ -177,21 +205,28 @@ class AMapControllerImpl(
         }
     }
 
-    override fun screenLocation(lat: Double, lng: Double): Point? = map.projection?.toScreenLocation(AMapLatLng(lat, lng))
+    override fun screenLocation(lat: Double, lng: Double): Point? =
+        map.projection?.toScreenLocation(AMapLatLng(lat, lng))
 
     override fun moveCamera(lat: Double, lng: Double, zoom: Float?) {
-        if (zoom != null) map.moveCamera(
-            CameraUpdateFactory.newLatLngZoom(
-                AMapLatLng(lat, lng),
-                zoom
+        if (zoom != null)
+            map.moveCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    AMapLatLng(lat, lng),
+                    zoom,
+                )
             )
-        )
         else map.moveCamera(CameraUpdateFactory.newLatLng(AMapLatLng(lat, lng)))
     }
 
-    override val cameraTargetLat: Double? get() = map.cameraPosition?.target?.latitude
-    override val cameraTargetLng: Double? get() = map.cameraPosition?.target?.longitude
-    override val cameraZoom: Float? get() = map.cameraPosition?.zoom
+    override val cameraTargetLat: Double?
+        get() = map.cameraPosition?.target?.latitude
+
+    override val cameraTargetLng: Double?
+        get() = map.cameraPosition?.target?.longitude
+
+    override val cameraZoom: Float?
+        get() = map.cameraPosition?.zoom
 
     private var cameraFinishListener: ((Double, Double) -> Unit)? = null
     private var cameraMoveListener: ((Double, Double) -> Unit)? = null
@@ -201,19 +236,22 @@ class AMapControllerImpl(
     init {
         map.setOnMarkerClickListener { true }
         map.setOnMapTouchListener { event ->
-            isTouching = event.actionMasked != MotionEvent.ACTION_UP &&
-                event.actionMasked != MotionEvent.ACTION_CANCEL
+            isTouching =
+                event.actionMasked != MotionEvent.ACTION_UP &&
+                    event.actionMasked != MotionEvent.ACTION_CANCEL
         }
-        map.setOnCameraChangeListener(object : AMap.OnCameraChangeListener {
-            override fun onCameraChange(p0: CameraPosition?) {
-                if (!isTouching) return
-                p0?.target?.let { cameraMoveListener?.invoke(it.latitude, it.longitude) }
-            }
+        map.setOnCameraChangeListener(
+            object : AMap.OnCameraChangeListener {
+                override fun onCameraChange(p0: CameraPosition?) {
+                    if (!isTouching) return
+                    p0?.target?.let { cameraMoveListener?.invoke(it.latitude, it.longitude) }
+                }
 
-            override fun onCameraChangeFinish(p0: CameraPosition?) {
-                p0?.target?.let { cameraFinishListener?.invoke(it.latitude, it.longitude) }
+                override fun onCameraChangeFinish(p0: CameraPosition?) {
+                    p0?.target?.let { cameraFinishListener?.invoke(it.latitude, it.longitude) }
+                }
             }
-        })
+        )
     }
 
     override fun setOnCameraChangeListener(onFinish: (lat: Double, lng: Double) -> Unit) {
@@ -260,15 +298,20 @@ fun AMapViewContainer(
     isDark: Boolean,
     initialCamera: MapCamera?,
     modifier: Modifier,
-    onMapReady: (AppMapController) -> Unit
+    onMapReady: (AppMapController) -> Unit,
 ) {
     val amapView = remember {
-        val view = TextureMapView(
-            context,
-            AMapOptions()
-                .mapType(if (isDark) AMap.MAP_TYPE_NIGHT else AMap.MAP_TYPE_NORMAL)
-                .apply { initialCamera?.let { camera(CameraPosition(AMapLatLng(it.lat, it.lng), it.zoom, 0f, 0f)) } }
-        )
+        val view =
+            TextureMapView(
+                context,
+                AMapOptions()
+                    .mapType(if (isDark) AMap.MAP_TYPE_NIGHT else AMap.MAP_TYPE_NORMAL)
+                    .apply {
+                        initialCamera?.let {
+                            camera(CameraPosition(AMapLatLng(it.lat, it.lng), it.zoom, 0f, 0f))
+                        }
+                    },
+            )
         view.onCreate(Bundle())
         view
     }

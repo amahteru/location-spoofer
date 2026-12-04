@@ -37,7 +37,7 @@ internal fun MainViewModel.restartSelectingPoints() {
         it.copy(
             routePoints = emptyList(),
             routePlanStage = RoutePlanStage.SELECTING,
-            selectedCollectionRouteId = null
+            selectedCollectionRouteId = null,
         )
     }
 }
@@ -57,7 +57,11 @@ internal fun MainViewModel.toggleCollectedRouteFavorite(route: CollectionRouteRe
     val points = route.routePoints()
     val existing = mutableUiState.value.savedRoutes.firstOrNull { it.points == points }
     if (existing != null) deleteSavedRoute(existing)
-    else saveRoute(route.name.ifBlank { context.getString(R.string.collection_route_unnamed) }, points)
+    else
+        saveRoute(
+            route.name.ifBlank { context.getString(R.string.collection_route_unnamed) },
+            points,
+        )
 }
 
 internal fun MainViewModel.deleteSavedRoute(route: SavedRoute) {
@@ -67,7 +71,11 @@ internal fun MainViewModel.deleteSavedRoute(route: SavedRoute) {
         AppSnackbar.show(
             context.getString(R.string.favorite_removed, route.name),
             actionLabel = context.getString(R.string.undo),
-            onAction = { viewModelScope.launch(Dispatchers.IO) { locationRepository.insertSavedRouteEntity(entity) } }
+            onAction = {
+                viewModelScope.launch(Dispatchers.IO) {
+                    locationRepository.insertSavedRouteEntity(entity)
+                }
+            },
         )
     }
 }
@@ -99,17 +107,26 @@ internal fun MainViewModel.joystickMaxSpeedMs(): Float =
 internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging: Boolean = false) {
     if (motionController.state.value.hasRoute) return
     val before = mutableUiState.value
-    val currentLat = (if (before.isSpoofingActive) settingsRepository.lastSpoofedLat else before.latitudeInput).toDoubleOrNull()
-    val currentLng = (if (before.isSpoofingActive) settingsRepository.lastSpoofedLng else before.longitudeInput).toDoubleOrNull()
-    val unchanged = currentLat != null && currentLng != null &&
-        GeoMath.distance(CoordinateUtils.LatLng(currentLat, currentLng), CoordinateUtils.LatLng(lat, lng)) < 1.0
+    val currentLat =
+        (if (before.isSpoofingActive) settingsRepository.lastSpoofedLat else before.latitudeInput)
+            .toDoubleOrNull()
+    val currentLng =
+        (if (before.isSpoofingActive) settingsRepository.lastSpoofedLng else before.longitudeInput)
+            .toDoubleOrNull()
+    val unchanged =
+        currentLat != null &&
+            currentLng != null &&
+            GeoMath.distance(
+                CoordinateUtils.LatLng(currentLat, currentLng),
+                CoordinateUtils.LatLng(lat, lng),
+            ) < 1.0
     if (unchanged && (isDragging || !mapDragPending)) return
     mapDragPending = isDragging
     mutableUiState.update {
         it.copy(
             latitudeInput = CoordinateUtils.format(lat),
             longitudeInput = CoordinateUtils.format(lng),
-            showCoordinateError = false
+            showCoordinateError = false,
         )
     }
     evaluateMockCapabilities()
@@ -118,8 +135,13 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
         settingsRepository.lastSpoofedLat = lat.toString()
         settingsRepository.lastSpoofedLng = lng.toString()
         viewModelScope.launch {
-            val fetched = !isDragging && fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
-            evaluateMockCapabilitiesSuspend(state.latitudeInput.toDouble(), state.longitudeInput.toDouble(), fetched)
+            val fetched =
+                !isDragging && fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
+            evaluateMockCapabilitiesSuspend(
+                state.latitudeInput.toDouble(),
+                state.longitudeInput.toDouble(),
+                fetched,
+            )
             val updatedState = mutableUiState.value
             locationRepository.updateConfig(
                 lat = lat,
@@ -133,7 +155,7 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
                 mockWifi = updatedState.simulatedWifi,
                 mockCell = updatedState.simulatedCell,
                 mockBluetooth = updatedState.simulatedBluetooth,
-                enableJitter = updatedState.enableJitter
+                enableJitter = updatedState.enableJitter,
             )
             motionController.onStaticStarted(lat, lng)
         }
@@ -177,85 +199,99 @@ internal fun MainViewModel.cancelRoutePlanning() {
 @Suppress("DEPRECATION")
 private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
     routeFetchJob?.cancel()
-    routeFetchJob = viewModelScope.launch(Dispatchers.IO) {
-        try {
-            com.amap.api.services.core.ServiceSettings.updatePrivacyShow(context, true, true)
-            com.amap.api.services.core.ServiceSettings.updatePrivacyAgree(context, true)
+    routeFetchJob =
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                com.amap.api.services.core.ServiceSettings.updatePrivacyShow(context, true, true)
+                com.amap.api.services.core.ServiceSettings.updatePrivacyAgree(context, true)
 
-            val routeSearch = com.amap.api.services.route.RouteSearch(context)
-            val allRealPoints = mutableListOf<RoutePoint>()
-            var hasError = false
+                val routeSearch = com.amap.api.services.route.RouteSearch(context)
+                val allRealPoints = mutableListOf<RoutePoint>()
+                var hasError = false
 
-            for (i in 0 until points.size - 1) {
+                for (i in 0 until points.size - 1) {
+                    ensureActive()
+                    val start = com.amap.api.services.core.LatLonPoint(points[i].lat, points[i].lng)
+                    val end =
+                        com.amap.api.services.core.LatLonPoint(points[i + 1].lat, points[i + 1].lng)
+                    val fromAndTo = com.amap.api.services.route.RouteSearch.FromAndTo(start, end)
+
+                    val query =
+                        com.amap.api.services.route.RouteSearch.DriveRouteQuery(
+                            fromAndTo,
+                            com.amap.api.services.route.RouteSearch.DrivingDefault,
+                            null,
+                            null,
+                            "",
+                        )
+
+                    val result = routeSearch.calculateDriveRoute(query)
+                    ensureActive()
+                    if (result != null && result.paths.isNotEmpty()) {
+                        val path = result.paths[0]
+                        val segmentPoints = mutableListOf<RoutePoint>()
+                        for (step in path.steps) {
+                            for (polyline in step.polyline) {
+                                segmentPoints.add(RoutePoint(polyline.latitude, polyline.longitude))
+                            }
+                        }
+                        allRealPoints.addAll(segmentPoints)
+                    } else {
+                        hasError = true
+                        break
+                    }
+                }
+
                 ensureActive()
-                val start = com.amap.api.services.core.LatLonPoint(points[i].lat, points[i].lng)
-                val end =
-                    com.amap.api.services.core.LatLonPoint(points[i + 1].lat, points[i + 1].lng)
-                val fromAndTo = com.amap.api.services.route.RouteSearch.FromAndTo(start, end)
-
-                val query = com.amap.api.services.route.RouteSearch.DriveRouteQuery(
-                    fromAndTo,
-                    com.amap.api.services.route.RouteSearch.DrivingDefault,
-                    null,
-                    null,
-                    ""
-                )
-
-                val result = routeSearch.calculateDriveRoute(query)
-                ensureActive()
-                if (result != null && result.paths.isNotEmpty()) {
-                    val path = result.paths[0]
-                    val segmentPoints = mutableListOf<RoutePoint>()
-                    for (step in path.steps) {
-                        for (polyline in step.polyline) {
-                            segmentPoints.add(RoutePoint(polyline.latitude, polyline.longitude))
+                if (!hasError && allRealPoints.isNotEmpty()) {
+                    withContext(Dispatchers.Main) {
+                        mutableUiState.update { it.copy(isFetchingRoute = false) }
+                        startSimulationWithPoints(allRealPoints, realRoute = true)
+                    }
+                } else {
+                    withContext(Dispatchers.Main) {
+                        mutableUiState.update { it.copy(isFetchingRoute = false) }
+                        AppSnackbar.show(
+                            context.getString(R.string.route_plan_failed_fallback_straight),
+                            long = true,
+                        )
+                        startSimulationWithPoints(points, realRoute = false)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    mutableUiState.update { it.copy(isFetchingRoute = false) }
+                    var msg = context.getString(R.string.route_request_exception, e.message ?: "")
+                    if (e is com.amap.api.services.core.AMapException) {
+                        val errCode = e.errorCode
+                        val errMsg = e.errorMessage ?: ""
+                        msg = context.getString(R.string.amap_api_exception_format, errCode, errMsg)
+                        if (
+                            errCode == 10003 ||
+                                errCode == 10012 ||
+                                errCode == 10013 ||
+                                errCode == 1800 ||
+                                errCode == 18000 ||
+                                errMsg.contains("额度") ||
+                                errMsg.contains("limit", ignoreCase = true)
+                        ) {
+                            msg = context.getString(R.string.amap_quota_exhausted_fallback_format)
                         }
                     }
-                    allRealPoints.addAll(segmentPoints)
-                } else {
-                    hasError = true
-                    break
-                }
-            }
-
-            ensureActive()
-            if (!hasError && allRealPoints.isNotEmpty()) {
-                withContext(Dispatchers.Main) {
-                    mutableUiState.update { it.copy(isFetchingRoute = false) }
-                    startSimulationWithPoints(allRealPoints, realRoute = true)
-                }
-            } else {
-                withContext(Dispatchers.Main) {
-                    mutableUiState.update { it.copy(isFetchingRoute = false) }
-                    AppSnackbar.show(context.getString(R.string.route_plan_failed_fallback_straight), long = true)
+                    AppSnackbar.show(msg, long = true)
                     startSimulationWithPoints(points, realRoute = false)
                 }
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            e.printStackTrace()
-            withContext(Dispatchers.Main) {
-                mutableUiState.update { it.copy(isFetchingRoute = false) }
-                var msg = context.getString(R.string.route_request_exception, e.message ?: "")
-                if (e is com.amap.api.services.core.AMapException) {
-                    val errCode = e.errorCode
-                    val errMsg = e.errorMessage ?: ""
-                    msg = context.getString(R.string.amap_api_exception_format, errCode, errMsg)
-                    if (errCode == 10003 || errCode == 10012 || errCode == 10013 || errCode == 1800 || errCode == 18000 ||
-                        errMsg.contains("额度") || errMsg.contains("limit", ignoreCase = true)
-                    ) {
-                        msg = context.getString(R.string.amap_quota_exhausted_fallback_format)
-                    }
-                }
-                AppSnackbar.show(msg, long = true)
-                startSimulationWithPoints(points, realRoute = false)
-            }
         }
-    }
 }
 
-private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint>, realRoute: Boolean) {
+private fun MainViewModel.startSimulationWithPoints(
+    pointsToRun: List<RoutePoint>,
+    realRoute: Boolean,
+) {
     val startPoint = pointsToRun.first()
 
     mutableUiState.update {
@@ -263,7 +299,7 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
             latitudeInput = CoordinateUtils.format(startPoint.lat),
             longitudeInput = CoordinateUtils.format(startPoint.lng),
             routePlanStage = RoutePlanStage.RUNNING,
-            routePoints = pointsToRun
+            routePoints = pointsToRun,
         )
     }
 
@@ -279,7 +315,11 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
     settingsRepository.lastSpoofedLng = startPoint.lng.toString()
 
     viewModelScope.launch {
-        applyEnvironment(environmentRecordsAt(startPoint.lat, startPoint.lng), startPoint.lat, startPoint.lng)
+        applyEnvironment(
+            environmentRecordsAt(startPoint.lat, startPoint.lng),
+            startPoint.lat,
+            startPoint.lng,
+        )
         locationRepository.startSpoofing(
             context,
             startPoint.lat,
@@ -296,10 +336,20 @@ private fun MainViewModel.startSimulationWithPoints(pointsToRun: List<RoutePoint
             mutableUiState.value.enableJitter,
             speedMs = speed,
             stopAtDestination = mutableUiState.value.stopAtDestination,
-            useRealRoute = realRoute
+            useRealRoute = realRoute,
         )
-        val preset = MotionController.SpeedPreset(mutableUiState.value.routeSimMode.name, joystickMaxSpeedMs().toDouble())
-        motionController.onRouteStarted(pointsToRun, preset, mutableUiState.value.stopAtDestination, now, startPaused = !isLoop)
+        val preset =
+            MotionController.SpeedPreset(
+                mutableUiState.value.routeSimMode.name,
+                joystickMaxSpeedMs().toDouble(),
+            )
+        motionController.onRouteStarted(
+            pointsToRun,
+            preset,
+            mutableUiState.value.stopAtDestination,
+            now,
+            startPaused = !isLoop,
+        )
         if (!isLoop) locationRepository.setFloatingJoystickVisible(context, true)
         mutableUiState.update {
             it.copy(isSpoofingActive = true)
@@ -315,7 +365,7 @@ internal fun MainViewModel.restoreActiveRoute(route: ActiveRoute) {
             preset,
             route.stopAtDestination,
             route.startTimestamp,
-            distanceOffset = route.distanceOffset
+            distanceOffset = route.distanceOffset,
         )
     }
     val simMode = SimMode.entries.firstOrNull { it.name == route.simMode }
@@ -328,7 +378,7 @@ internal fun MainViewModel.restoreActiveRoute(route: ActiveRoute) {
             useRealRoute = route.useRealRoute,
             stopAtDestination = route.stopAtDestination,
             routeSimMode = simMode ?: it.routeSimMode,
-            customSpeedMs = if (simMode == SimMode.CUSTOM) route.speedMs else it.customSpeedMs
+            customSpeedMs = if (simMode == SimMode.CUSTOM) route.speedMs else it.customSpeedMs,
         )
     }
 }
@@ -345,7 +395,7 @@ private fun MainViewModel.resetRouteState() {
         it.copy(
             routePlanStage = RoutePlanStage.IDLE,
             routePoints = emptyList(),
-            routeRunMode = RouteRunMode.LOOP
+            routeRunMode = RouteRunMode.LOOP,
         )
     }
 }
@@ -377,7 +427,7 @@ private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepSta
             routePlanStage = nextStage,
             routePoints = if (keepStartPoint) listOf(RoutePoint(lat, lng)) else emptyList(),
             routeRunMode = RouteRunMode.LOOP,
-            selectedCollectionRouteId = null
+            selectedCollectionRouteId = null,
         )
     }
     viewModelScope.launch {
@@ -393,7 +443,7 @@ private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepSta
             mockWifi = state.simulatedWifi,
             mockCell = state.simulatedCell,
             mockBluetooth = state.simulatedBluetooth,
-            enableJitter = state.enableJitter
+            enableJitter = state.enableJitter,
         )
     }
 }
@@ -409,9 +459,10 @@ internal fun MainViewModel.saveCurrentLocation(name: String) {
 internal fun MainViewModel.toggleCollectedLocationFavorite(locationId: Long) {
     viewModelScope.launch {
         favoriteToggleMutex.withLock {
-            val record = withContext(Dispatchers.IO) {
-                environmentDao.getCompleteLocationById(locationId)
-            }
+            val record =
+                withContext(Dispatchers.IO) {
+                    environmentDao.getCompleteLocationById(locationId)
+                }
             if (record == null) {
                 AppSnackbar.show(context.getString(R.string.favorite_failed), long = true)
                 return@withLock
@@ -425,16 +476,24 @@ internal fun MainViewModel.toggleCollectedLocationFavorite(locationId: Long) {
             } else {
                 val name = record.location.displayName()
                 settingsRepository.addSavedLocation(SavedLocation(name, lat, lng))
-                mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+                mutableUiState.update {
+                    it.copy(savedLocations = settingsRepository.getSavedLocations())
+                }
                 AppSnackbar.show(context.getString(R.string.favorite_added, name))
             }
         }
     }
 }
 
-internal fun MainViewModel.syncFavoriteCoordinateIfExists(oldLat: Double, oldLng: Double, newLat: Double, newLng: Double) {
+internal fun MainViewModel.syncFavoriteCoordinateIfExists(
+    oldLat: Double,
+    oldLng: Double,
+    newLat: Double,
+    newLng: Double,
+) {
     settingsRepository.setSavedLocations(
-        settingsRepository.getSavedLocations()
+        settingsRepository
+            .getSavedLocations()
             .map { if (it.isAt(oldLat, oldLng)) it.copy(lat = newLat, lng = newLng) else it }
             .distinctBy { it.lat to it.lng }
     )
@@ -452,7 +511,8 @@ internal fun MainViewModel.loadSavedLocation(loc: SavedLocation) {
 }
 
 internal fun MainViewModel.removeSavedLocation(location: SavedLocation) {
-    val index = settingsRepository.getSavedLocations().indexOfFirst { it.isAt(location.lat, location.lng) }
+    val index =
+        settingsRepository.getSavedLocations().indexOfFirst { it.isAt(location.lat, location.lng) }
     settingsRepository.removeSavedLocation(location)
     mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
     AppSnackbar.show(
@@ -465,13 +525,15 @@ internal fun MainViewModel.removeSavedLocation(location: SavedLocation) {
                 settingsRepository.setSavedLocations(saved)
                 mutableUiState.update { it.copy(savedLocations = saved) }
             }
-        }
+        },
     )
 }
 
 internal fun MainViewModel.renameSavedLocation(location: SavedLocation, name: String) {
     settingsRepository.setSavedLocations(
-        settingsRepository.getSavedLocations().map { if (it == location) it.copy(name = name) else it }
+        settingsRepository.getSavedLocations().map {
+            if (it == location) it.copy(name = name) else it
+        }
     )
     mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
     AppSnackbar.show(context.getString(R.string.save_success))
@@ -481,7 +543,7 @@ internal fun MainViewModel.loadSavedRoute(route: SavedRoute) {
     mutableUiState.update {
         it.copy(
             routePoints = route.points,
-            routePlanStage = RoutePlanStage.READY
+            routePlanStage = RoutePlanStage.READY,
         )
     }
 }
@@ -494,7 +556,8 @@ internal fun MainViewModel.observeMotionController() {
         motionController.state.collect { st ->
             if (wasActive != null && st.active != wasActive) {
                 if (mutableUiState.value.isFetchingRoute) cancelRoutePlanning()
-                if (st.active != mutableUiState.value.isSpoofingActive) mutableUiState.update { it.copy(isSpoofingActive = st.active) }
+                if (st.active != mutableUiState.value.isSpoofingActive)
+                    mutableUiState.update { it.copy(isSpoofingActive = st.active) }
             }
             wasActive = st.active
             val routeEnded = hadRoute && !st.hasRoute
@@ -505,8 +568,10 @@ internal fun MainViewModel.observeMotionController() {
             if (st.paused != mutableUiState.value.isRoutePaused) {
                 mutableUiState.update { it.copy(isRoutePaused = st.paused) }
             }
-            val staticPosition = if (st.mode == MotionController.Mode.STATIC) st.lat to st.lng else null
-            if (staticPosition != null && staticPosition != lastStaticPosition) syncStaticPosition(st.lat, st.lng)
+            val staticPosition =
+                if (st.mode == MotionController.Mode.STATIC) st.lat to st.lng else null
+            if (staticPosition != null && staticPosition != lastStaticPosition)
+                syncStaticPosition(st.lat, st.lng)
             lastStaticPosition = staticPosition
             if (!st.active) return@collect
             if (st.mode == MotionController.Mode.ROUTE || st.mode == MotionController.Mode.MANUAL) {
@@ -524,15 +589,21 @@ private fun MainViewModel.syncStaticPosition(lat: Double, lng: Double) {
     val state = mutableUiState.value
     val currentLat = state.latitudeInput.toDoubleOrNull()
     val currentLng = state.longitudeInput.toDoubleOrNull()
-    if (currentLat != null && currentLng != null &&
-        GeoMath.distance(CoordinateUtils.LatLng(currentLat, currentLng), CoordinateUtils.LatLng(lat, lng)) < 1.0
-    ) return
+    if (
+        currentLat != null &&
+            currentLng != null &&
+            GeoMath.distance(
+                CoordinateUtils.LatLng(currentLat, currentLng),
+                CoordinateUtils.LatLng(lat, lng),
+            ) < 1.0
+    )
+        return
     if (state.isFetchingRoute) cancelRoutePlanning()
     mutableUiState.update {
         it.copy(
             latitudeInput = CoordinateUtils.format(lat),
             longitudeInput = CoordinateUtils.format(lng),
-            showCoordinateError = false
+            showCoordinateError = false,
         )
     }
     evaluateMockCapabilities()
@@ -543,22 +614,26 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double) {
         it.copy(
             latitudeInput = CoordinateUtils.format(lat),
             longitudeInput = CoordinateUtils.format(lng),
-            showCoordinateError = false
+            showCoordinateError = false,
         )
     }
     SpoofingState.latitude = lat
     SpoofingState.longitude = lng
 
-    val distance = GeoMath.distance(
-        CoordinateUtils.LatLng(lastDbQueryLat, lastDbQueryLng),
-        CoordinateUtils.LatLng(lat, lng)
-    )
+    val distance =
+        GeoMath.distance(
+            CoordinateUtils.LatLng(lastDbQueryLat, lastDbQueryLng),
+            CoordinateUtils.LatLng(lat, lng),
+        )
 
-    val coveredRouteId = CollectionRouteMatcher.routeAt(
-        collectionRoutes.value,
-        CoordinateUtils.LatLng(lat, lng),
-        mutableUiState.value.selectedCollectionRouteId
-    )?.route?.id
+    val coveredRouteId =
+        CollectionRouteMatcher.routeAt(
+                collectionRoutes.value,
+                CoordinateUtils.LatLng(lat, lng),
+                mutableUiState.value.selectedCollectionRouteId,
+            )
+            ?.route
+            ?.id
     if (distance > 20.0 || coveredRouteId != lastEnvironmentRouteId) {
         lastEnvironmentRouteId = coveredRouteId
         lastDbQueryLat = lat
@@ -572,9 +647,8 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double) {
                 state.collectedEnvironment,
                 state.simulatedWifi,
                 state.simulatedCell,
-                state.simulatedBluetooth
+                state.simulatedBluetooth,
             )
         }
     }
 }
-

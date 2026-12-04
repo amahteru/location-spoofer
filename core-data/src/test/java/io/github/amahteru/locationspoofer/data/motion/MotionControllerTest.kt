@@ -3,30 +3,47 @@ package io.github.amahteru.locationspoofer.data.motion
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
+import java.util.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.*
 
 class MotionControllerTest {
 
     private class FakeSink : MotionController.MotionSink {
         data class Manual(val lat: Double, val lng: Double, val speed: Double)
-        data class Route(val offset: Double, val start: Long, val preset: MotionController.SpeedPreset)
+
+        data class Route(
+            val offset: Double,
+            val start: Long,
+            val preset: MotionController.SpeedPreset,
+        )
 
         val manual: MutableList<Manual> = Collections.synchronizedList(ArrayList())
         val routes: MutableList<Route> = Collections.synchronizedList(ArrayList())
         var saved: Pair<String, List<RoutePoint>>? = null
 
-        override suspend fun writeManual(lat: Double, lng: Double, bearing: Float, speedMs: Double, timestamp: Long) {
+        override suspend fun writeManual(
+            lat: Double,
+            lng: Double,
+            bearing: Float,
+            speedMs: Double,
+            timestamp: Long,
+        ) {
             manual += Manual(lat, lng, speedMs)
         }
 
         override suspend fun writeRoute(
-            lat: Double, lng: Double, bearing: Float, preset: MotionController.SpeedPreset,
-            points: List<RoutePoint>, startTimestamp: Long, distanceOffset: Double, stopAtDestination: Boolean
+            lat: Double,
+            lng: Double,
+            bearing: Float,
+            preset: MotionController.SpeedPreset,
+            points: List<RoutePoint>,
+            startTimestamp: Long,
+            distanceOffset: Double,
+            stopAtDestination: Boolean,
         ) {
             routes += Route(distanceOffset, startTimestamp, preset)
         }
@@ -45,7 +62,8 @@ class MotionControllerTest {
     private var now = 1_000_000L
     private val sink = FakeSink()
     private val walking = MotionController.SpeedPreset("WALKING", 2.0)
-    private val controller = MotionController(sink, realismParams = { 0 to 0 }, clock = { now }, autoTick = false)
+    private val controller =
+        MotionController(sink, realismParams = { 0 to 0 }, clock = { now }, autoTick = false)
 
     private val start = LatLng(30.0, 120.0)
     private val end = GeoMath.destination(start, 0.0, 1000.0)
@@ -55,7 +73,9 @@ class MotionControllerTest {
     private fun startRoute() {
         controller.onRouteStarted(
             listOf(RoutePoint(start.lat, start.lng), RoutePoint(end.lat, end.lng)),
-            walking, stopAtDestination = false, startTimestamp = now
+            walking,
+            stopAtDestination = false,
+            startTimestamp = now,
         )
         controller.tick(now)
     }
@@ -173,7 +193,10 @@ class MotionControllerTest {
     fun `manual route starts paused and Start walks to the route before following it`() {
         controller.onRouteStarted(
             listOf(RoutePoint(start.lat, start.lng), RoutePoint(end.lat, end.lng)),
-            walking, stopAtDestination = false, startTimestamp = now, startPaused = true
+            walking,
+            stopAtDestination = false,
+            startTimestamp = now,
+            startPaused = true,
         )
         controller.tick(now)
         assertTrue(controller.state.value.paused)

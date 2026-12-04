@@ -58,13 +58,22 @@ object AltitudeModel {
         return Terrain(minWavelength).also { cachedTerrain = amplitudeM to it }
     }
 
-    fun altitude(baseM: Double, variationM: Double, driftM: Double, lat: Double, lng: Double, epochMs: Long): Double {
+    fun altitude(
+        baseM: Double,
+        variationM: Double,
+        driftM: Double,
+        lat: Double,
+        lng: Double,
+        epochMs: Long,
+    ): Double {
         val range = variationM.coerceIn(0.0, MAX_VARIATION_M.toDouble())
         if (range <= 0.0) return baseM
         val driftAmp = min(driftM.coerceAtLeast(0.0), range / 2)
         val terrainAmp = range - driftAmp
         val x = lng * METERS_PER_DEG_LNG * cos(lat * PI / 180)
         val y = lat * METERS_PER_DEG_LAT
-        return baseM + terrainAmp * terrain(terrainAmp).value(x, y) + driftAmp * drift.value(epochMs / 1000.0)
+        return baseM +
+            terrainAmp * terrain(terrainAmp).value(x, y) +
+            driftAmp * drift.value(epochMs / 1000.0)
     }
 }

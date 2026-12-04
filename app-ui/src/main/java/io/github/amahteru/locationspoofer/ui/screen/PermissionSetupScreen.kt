@@ -1,8 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import android.annotation.SuppressLint
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -36,6 +35,7 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.completePermissionSetup
@@ -45,58 +45,72 @@ private enum class AppPermission(
     val icon: ImageVector,
     val titleRes: Int,
     val descRes: Int,
-    val runtime: List<String> = emptyList()
+    val runtime: List<String> = emptyList(),
 ) {
     LOCATION(
         Icons.Rounded.LocationOn,
-        R.string.perm_location_title, R.string.perm_location_desc,
-        listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        R.string.perm_location_title,
+        R.string.perm_location_desc,
+        listOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        ),
     ),
     NOTIFICATION(
         Icons.Rounded.Notifications,
-        R.string.perm_notification_title, R.string.perm_notification_desc,
-        listOf(Manifest.permission.POST_NOTIFICATIONS)
+        R.string.perm_notification_title,
+        R.string.perm_notification_desc,
+        listOf(Manifest.permission.POST_NOTIFICATIONS),
     ),
     NEARBY(
         Icons.Rounded.Bluetooth,
-        R.string.perm_nearby_title, R.string.perm_nearby_desc,
-        listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        R.string.perm_nearby_title,
+        R.string.perm_nearby_desc,
+        listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT),
     ),
     PHONE(
         Icons.Rounded.Phone,
-        R.string.perm_phone_title, R.string.perm_phone_desc,
-        listOf(Manifest.permission.READ_PHONE_STATE)
+        R.string.perm_phone_title,
+        R.string.perm_phone_desc,
+        listOf(Manifest.permission.READ_PHONE_STATE),
     ),
     BACKGROUND_LOCATION(
         Icons.Rounded.MyLocation,
-        R.string.perm_background_location_title, R.string.perm_background_location_desc,
-        listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        R.string.perm_background_location_title,
+        R.string.perm_background_location_desc,
+        listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
     ),
     OVERLAY(
         Icons.Rounded.Gamepad,
-        R.string.perm_overlay_title, R.string.perm_overlay_desc
+        R.string.perm_overlay_title,
+        R.string.perm_overlay_desc,
     ),
     BATTERY(
         Icons.Rounded.BatteryChargingFull,
-        R.string.ignore_battery_optimizations_title, R.string.perm_battery_desc
+        R.string.ignore_battery_optimizations_title,
+        R.string.perm_battery_desc,
     );
 
-    fun isGranted(context: Context): Boolean = when (this) {
-        OVERLAY -> Settings.canDrawOverlays(context)
-        BATTERY -> (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)
-            ?.isIgnoringBatteryOptimizations(context.packageName) == true
-        else -> runtime.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
-    }
+    fun isGranted(context: Context): Boolean =
+        when (this) {
+            OVERLAY -> Settings.canDrawOverlays(context)
+            BATTERY ->
+                (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)
+                    ?.isIgnoringBatteryOptimizations(context.packageName) == true
+            else ->
+                runtime.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+        }
 }
 
 private val CORE_PERMISSIONS = listOf(AppPermission.LOCATION, AppPermission.NOTIFICATION)
-private val OPTIONAL_PERMISSIONS = listOf(
-    AppPermission.NEARBY,
-    AppPermission.PHONE,
-    AppPermission.BACKGROUND_LOCATION,
-    AppPermission.OVERLAY,
-    AppPermission.BATTERY
-)
+private val OPTIONAL_PERMISSIONS =
+    listOf(
+        AppPermission.NEARBY,
+        AppPermission.PHONE,
+        AppPermission.BACKGROUND_LOCATION,
+        AppPermission.OVERLAY,
+        AppPermission.BATTERY,
+    )
 
 @Composable
 fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
@@ -113,41 +127,56 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
 
     LifecycleResumeEffect(Unit) {
         granted = snapshot()
-        onPauseOrDispose { }
+        onPauseOrDispose {}
     }
 
-    val runtimeLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) {
-        granted = snapshot()
-    }
+    val runtimeLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            granted = snapshot()
+        }
 
     fun openSettings(intent: Intent) {
         try {
             context.startActivity(intent)
         } catch (_: Exception) {
             context.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    "package:${context.packageName}".toUri(),
+                )
             )
         }
     }
 
     fun isBlocked(permission: AppPermission): Boolean =
-        permission.runtime.isNotEmpty() && permission.name in requested &&
+        permission.runtime.isNotEmpty() &&
+            permission.name in requested &&
             permission.runtime.none { activity?.shouldShowRequestPermissionRationale(it) == true }
 
     @SuppressLint("BatteryLife")
     fun request(permission: AppPermission) {
         when {
-            permission == AppPermission.OVERLAY -> openSettings(
-                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri())
-            )
-            permission == AppPermission.BATTERY -> openSettings(
-                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:${context.packageName}".toUri())
-            )
-            isBlocked(permission) -> openSettings(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
-            )
+            permission == AppPermission.OVERLAY ->
+                openSettings(
+                    Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        "package:${context.packageName}".toUri(),
+                    )
+                )
+            permission == AppPermission.BATTERY ->
+                openSettings(
+                    Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        "package:${context.packageName}".toUri(),
+                    )
+                )
+            isBlocked(permission) ->
+                openSettings(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        "package:${context.packageName}".toUri(),
+                    )
+                )
             else -> {
                 requested = requested + permission.name
                 runtimeLauncher.launch(permission.runtime.toTypedArray())
@@ -162,49 +191,47 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
             Button(
                 onClick = { viewModel.completePermissionSetup() },
                 enabled = environmentReady,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md)
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md),
             ) {
                 Text(stringResource(R.string.permission_continue))
             }
-        }
+        },
     ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)
+            modifier =
+                Modifier.fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = AppSpacing.sm),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.sm),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
                 Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
+                    modifier =
+                        Modifier.size(72.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         Icons.Rounded.Shield,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(40.dp)
+                        modifier = Modifier.size(40.dp),
                     )
                 }
                 Text(
                     text = stringResource(R.string.permission_setup_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
             }
 
@@ -217,31 +244,35 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
                     viewModel.recheckRootAccess { root ->
                         checkingRoot = false
                         if (!root) {
-                            AppSnackbar.show(resources.getString(R.string.env_root_denied), long = true)
+                            AppSnackbar.show(
+                                resources.getString(R.string.env_root_denied),
+                                long = true,
+                            )
                         }
                     }
                 },
                 onRestart = {
-                    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+                    val launch =
+                        context.packageManager.getLaunchIntentForPackage(context.packageName)
                     if (launch?.component != null) {
                         context.startActivity(Intent.makeRestartActivityTask(launch.component))
                         Runtime.getRuntime().exit(0)
                     }
-                }
+                },
             )
             PermissionGroup(
                 title = stringResource(R.string.permission_group_core),
                 permissions = CORE_PERMISSIONS,
                 granted = granted,
                 isBlocked = ::isBlocked,
-                onRequest = ::request
+                onRequest = ::request,
             )
             PermissionGroup(
                 title = stringResource(R.string.permission_group_optional),
                 permissions = OPTIONAL_PERMISSIONS,
                 granted = granted,
                 isBlocked = ::isBlocked,
-                onRequest = ::request
+                onRequest = ::request,
             )
         }
     }
@@ -253,11 +284,17 @@ private fun EnvironmentGroup(
     isLSPosedActive: Boolean,
     checkingRoot: Boolean,
     onCheckRoot: () -> Unit,
-    onRestart: () -> Unit
+    onRestart: () -> Unit,
 ) {
     GroupCard(title = stringResource(R.string.permission_group_environment)) {
         ListItem(
-            leadingContent = { Icon(Icons.Rounded.Tag, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            leadingContent = {
+                Icon(
+                    Icons.Rounded.Tag,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
             supportingContent = { Text(stringResource(R.string.env_root_desc)) },
             trailingContent = {
                 if (hasRoot) {
@@ -268,12 +305,18 @@ private fun EnvironmentGroup(
                     }
                 }
             },
-            colors = AppDefaults.listItemColors()
+            colors = AppDefaults.listItemColors(),
         ) {
             Text(stringResource(R.string.env_root_title))
         }
         ListItem(
-            leadingContent = { Icon(Icons.Rounded.Extension, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            leadingContent = {
+                Icon(
+                    Icons.Rounded.Extension,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
             supportingContent = { Text(stringResource(R.string.env_lsposed_desc)) },
             trailingContent = {
                 if (isLSPosedActive) {
@@ -284,7 +327,7 @@ private fun EnvironmentGroup(
                     }
                 }
             },
-            colors = AppDefaults.listItemColors()
+            colors = AppDefaults.listItemColors(),
         ) {
             Text(stringResource(R.string.env_lsposed_title))
         }
@@ -295,7 +338,11 @@ private fun EnvironmentGroup(
 private fun GroupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
         SectionTitle(title)
-        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors(), content = content)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = AppDefaults.cardColors(),
+            content = content,
+        )
     }
 }
 
@@ -304,7 +351,7 @@ private fun GrantedIcon() {
     Icon(
         Icons.Rounded.CheckCircle,
         contentDescription = stringResource(R.string.permission_granted),
-        tint = MaterialTheme.colorScheme.primary
+        tint = MaterialTheme.colorScheme.primary,
     )
 }
 
@@ -314,18 +361,18 @@ private fun PermissionGroup(
     permissions: List<AppPermission>,
     granted: Set<AppPermission>,
     isBlocked: (AppPermission) -> Boolean,
-    onRequest: (AppPermission) -> Unit
+    onRequest: (AppPermission) -> Unit,
 ) {
     GroupCard(title = title) {
         permissions.forEach { permission ->
-            val enabled = permission != AppPermission.BACKGROUND_LOCATION ||
-                AppPermission.LOCATION in granted
+            val enabled =
+                permission != AppPermission.BACKGROUND_LOCATION || AppPermission.LOCATION in granted
             PermissionItem(
                 permission = permission,
                 isGranted = permission in granted,
                 isBlocked = isBlocked(permission),
                 enabled = enabled,
-                onRequest = { onRequest(permission) }
+                onRequest = { onRequest(permission) },
             )
         }
     }
@@ -337,12 +384,22 @@ private fun PermissionItem(
     isGranted: Boolean,
     isBlocked: Boolean,
     enabled: Boolean,
-    onRequest: () -> Unit
+    onRequest: () -> Unit,
 ) {
     ListItem(
-        leadingContent = { Icon(permission.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        leadingContent = {
+            Icon(
+                permission.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        },
         supportingContent = {
-            Text(stringResource(if (enabled) permission.descRes else R.string.perm_background_location_requires))
+            Text(
+                stringResource(
+                    if (enabled) permission.descRes else R.string.perm_background_location_requires
+                )
+            )
         },
         trailingContent = {
             if (isGranted) {
@@ -350,12 +407,14 @@ private fun PermissionItem(
             } else {
                 FilledTonalButton(onClick = onRequest, enabled = enabled) {
                     Text(
-                        stringResource(if (isBlocked) R.string.go_to_settings else R.string.permission_allow)
+                        stringResource(
+                            if (isBlocked) R.string.go_to_settings else R.string.permission_allow
+                        )
                     )
                 }
             }
         },
-        colors = AppDefaults.listItemColors()
+        colors = AppDefaults.listItemColors(),
     ) {
         Text(stringResource(permission.titleRes))
     }

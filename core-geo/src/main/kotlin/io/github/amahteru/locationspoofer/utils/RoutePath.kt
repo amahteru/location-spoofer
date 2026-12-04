@@ -9,7 +9,9 @@ object GeoMath {
     fun distance(a: LatLng, b: LatLng): Double {
         val dLat = Math.toRadians(b.lat - a.lat)
         val dLng = Math.toRadians(b.lng - a.lng)
-        val h = sin(dLat / 2).pow(2) + cos(Math.toRadians(a.lat)) * cos(Math.toRadians(b.lat)) * sin(dLng / 2).pow(2)
+        val h =
+            sin(dLat / 2).pow(2) +
+                cos(Math.toRadians(a.lat)) * cos(Math.toRadians(b.lat)) * sin(dLng / 2).pow(2)
         return 2 * EARTH_RADIUS_M * atan2(sqrt(h), sqrt(1 - h))
     }
 
@@ -28,7 +30,12 @@ object GeoMath {
         val lat1 = Math.toRadians(start.lat)
         val lng1 = Math.toRadians(start.lng)
         val lat2 = asin(sin(lat1) * cos(angular) + cos(lat1) * sin(angular) * cos(bearingRad))
-        val lng2 = lng1 + atan2(sin(bearingRad) * sin(angular) * cos(lat1), cos(angular) - sin(lat1) * sin(lat2))
+        val lng2 =
+            lng1 +
+                atan2(
+                    sin(bearingRad) * sin(angular) * cos(lat1),
+                    cos(angular) - sin(lat1) * sin(lat2),
+                )
         return LatLng(Math.toDegrees(lat2), Math.toDegrees(lng2))
     }
 }
@@ -37,17 +44,22 @@ class RoutePath(val points: List<LatLng>) {
 
     data class Position(val lat: Double, val lng: Double, val bearing: Float, val arrived: Boolean)
 
-    private val closingGap: Double = if (points.size >= 2) GeoMath.distance(points.first(), points.last()) else 0.0
+    private val closingGap: Double =
+        if (points.size >= 2) GeoMath.distance(points.first(), points.last()) else 0.0
     val isClosedLoop: Boolean = points.size >= 2 && closingGap <= CLOSED_LOOP_MAX_GAP_M
-    private val track: List<LatLng> = if (isClosedLoop && closingGap > 0.0) points + points.first() else points
+    private val track: List<LatLng> =
+        if (isClosedLoop && closingGap > 0.0) points + points.first() else points
 
-    private val cumulative: DoubleArray = DoubleArray(track.size).also { cum ->
-        for (i in 1 until track.size) cum[i] = cum[i - 1] + GeoMath.distance(track[i - 1], track[i])
-    }
+    private val cumulative: DoubleArray =
+        DoubleArray(track.size).also { cum ->
+            for (i in 1 until track.size) cum[i] =
+                cum[i - 1] + GeoMath.distance(track[i - 1], track[i])
+        }
 
     val totalDistance: Double = if (points.isEmpty()) 0.0 else cumulative[points.lastIndex]
     private val loopDistance: Double = if (track.isEmpty()) 0.0 else cumulative.last()
-    val isValid: Boolean get() = points.size >= 2 && totalDistance > 0.0
+    val isValid: Boolean
+        get() = points.size >= 2 && totalDistance > 0.0
 
     fun positionAt(distanceTraveled: Double, stopAtDestination: Boolean): Position {
         require(isValid) { "route needs at least two distinct points" }
@@ -55,7 +67,12 @@ class RoutePath(val points: List<LatLng>) {
 
         if (stopAtDestination && traveled >= totalDistance) {
             val last = points.last()
-            return Position(last.lat, last.lng, GeoMath.bearing(points[points.size - 2], last), arrived = true)
+            return Position(
+                last.lat,
+                last.lng,
+                GeoMath.bearing(points[points.size - 2], last),
+                arrived = true,
+            )
         }
 
         val forward: Boolean
@@ -81,7 +98,7 @@ class RoutePath(val points: List<LatLng>) {
             from.lat + (to.lat - from.lat) * ratio,
             from.lng + (to.lng - from.lng) * ratio,
             bearing,
-            arrived = false
+            arrived = false,
         )
     }
 

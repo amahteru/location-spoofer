@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -26,6 +25,7 @@ import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -38,30 +38,28 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
 
     SubPageScaffold(
         title = stringResource(R.string.about_title),
-        onBack = onClose
+        onBack = onClose,
     ) {
         Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(AppSpacing.xl),
+                modifier = Modifier.fillMaxWidth().padding(AppSpacing.xl),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
             ) {
                 Image(
                     bitmap = appIcon,
                     contentDescription = null,
-                    modifier = Modifier.size(72.dp)
+                    modifier = Modifier.size(72.dp),
                 )
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(top = AppSpacing.sm)
+                    modifier = Modifier.padding(top = AppSpacing.sm),
                 )
                 Text(
                     text = stringResource(R.string.about_version_format, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -71,12 +69,14 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
                 icon = ImageVector.vectorResource(R.drawable.ic_github),
                 title = stringResource(R.string.brand_github),
                 onClick = { uriHandler.openUri("https://github.com/amahteru/location-spoofer") },
-                trailing = { Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null) }
+                trailing = {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
+                },
             )
             NavigationListItem(
                 icon = Icons.Rounded.Gavel,
                 title = stringResource(R.string.licenses_title),
-                onClick = onOpenLicenses
+                onClick = onOpenLicenses,
             )
         }
     }

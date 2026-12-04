@@ -40,7 +40,7 @@ fun LocationTab(
     panelState: LocationPanelState,
     onPanelStateChange: (LocationPanelState) -> Unit,
     manageDataViewModel: ManageDataViewModel = koinViewModel(),
-    onCollectionRouteSelect: () -> Unit = {}
+    onCollectionRouteSelect: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -49,25 +49,26 @@ fun LocationTab(
     var showLocalDataDialog by remember { mutableStateOf(false) }
     var renamingLocation by remember { mutableStateOf<SavedLocation?>(null) }
 
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        uri?.let {
-            viewModel.importEnvironmentData(it) { message ->
-                AppSnackbar.show(resources.getString(message))
+    val importLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri?.let {
+                viewModel.importEnvironmentData(it) { message ->
+                    AppSnackbar.show(resources.getString(message))
+                }
             }
         }
-    }
 
     var tabBottom by remember { mutableFloatStateOf(0f) }
     var panelSearchTop by remember { mutableFloatStateOf(0f) }
     val density = LocalDensity.current
-    if (panelSearchTop > 0f) AppSnackbar.BottomInset(with(density) { (tabBottom - panelSearchTop).toDp() } - bottomBarHeight)
+    if (panelSearchTop > 0f)
+        AppSnackbar.BottomInset(
+            with(density) { (tabBottom - panelSearchTop).toDp() } - bottomBarHeight
+        )
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .onGloballyPositioned { tabBottom = it.boundsInRoot().bottom }
+        modifier =
+            Modifier.fillMaxSize().onGloballyPositioned { tabBottom = it.boundsInRoot().bottom }
     ) {
         LocationControlPanel(
             modifier = Modifier.align(Alignment.BottomCenter),
@@ -98,11 +99,12 @@ fun LocationTab(
                         viewModel.updateLongitude(poi.lng.toString())
                         mapController?.animateCamera(poi.lat, poi.lng, STREET_ZOOM)
                     },
-                    modifier = slotModifier.onGloballyPositioned {
-                        panelSearchTop = it.boundsInRoot().top
-                    }
+                    modifier =
+                        slotModifier.onGloballyPositioned {
+                            panelSearchTop = it.boundsInRoot().top
+                        },
                 )
-            }
+            },
         )
 
         MapControlToolbar(
@@ -114,22 +116,22 @@ fun LocationTab(
                 viewModel.fetchCurrentLocation(context) { lat, lng ->
                     mapController?.focusOn(lat, lng)
                 }
-            }
+            },
         ) {
             MapControlGroupItem(
                 icon = Icons.Rounded.Layers,
                 contentDescription = stringResource(R.string.map_layers),
-                onClick = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(true)) }
+                onClick = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(true)) },
             )
             MapControlGroupItem(
                 icon = Icons.Rounded.Star,
                 contentDescription = stringResource(R.string.saved_locations),
-                onClick = { onIntent(SpoofingIntent.SetSavedLocationsVisible(true)) }
+                onClick = { onIntent(SpoofingIntent.SetSavedLocationsVisible(true)) },
             )
             MapControlGroupItem(
                 icon = Icons.Rounded.Storage,
                 contentDescription = stringResource(R.string.local_collected_datasource),
-                onClick = { showLocalDataDialog = true }
+                onClick = { showLocalDataDialog = true },
             )
         }
     }
@@ -163,7 +165,7 @@ fun LocationTab(
             onImportClick = {
                 importLauncher.launch(arrayOf("application/json", "*/*"))
             },
-            onDismiss = { showLocalDataDialog = false }
+            onDismiss = { showLocalDataDialog = false },
         )
     }
 
@@ -177,7 +179,7 @@ fun LocationTab(
                 onIntent(SpoofingIntent.SetSavedLocationsVisible(false))
             },
             onDelete = viewModel::removeSavedLocation,
-            onRename = { renamingLocation = it }
+            onRename = { renamingLocation = it },
         )
     }
 
@@ -188,7 +190,7 @@ fun LocationTab(
                 viewModel.renameSavedLocation(target, name)
                 renamingLocation = null
             },
-            onDismiss = { renamingLocation = null }
+            onDismiss = { renamingLocation = null },
         )
     }
 
@@ -199,7 +201,7 @@ fun LocationTab(
                 viewModel.saveCurrentLocation(name)
                 onIntent(SpoofingIntent.SetSaveDialogVisible(false))
             },
-            onDismiss = { onIntent(SpoofingIntent.SetSaveDialogVisible(false)) }
+            onDismiss = { onIntent(SpoofingIntent.SetSaveDialogVisible(false)) },
         )
     }
 
@@ -218,7 +220,7 @@ fun LocationTab(
             onToggleRestartApps = viewModel::toggleRestartAppsOnSpoof,
             onAltitudeChange = viewModel::setAltitude,
             onAltitudeVariationChange = viewModel::setAltitudeVariation,
-            onSatelliteCountChange = viewModel::setSatelliteCount
+            onSatelliteCountChange = viewModel::setSatelliteCount,
         )
     }
 
@@ -236,7 +238,7 @@ fun LocationTab(
                     }
                 }
                 onIntent(SpoofingIntent.SetCustomCoordDialogVisible(false))
-            }
+            },
         )
     }
 
@@ -246,7 +248,7 @@ fun LocationTab(
             onMapTypeChange = viewModel::setMapType,
             currentMapEngine = uiState.mapEngine,
             onMapEngineChange = viewModel::setMapEngine,
-            onDismiss = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(false)) }
+            onDismiss = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(false)) },
         )
     }
 }

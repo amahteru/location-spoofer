@@ -30,9 +30,11 @@ class MainViewModel(
     internal val wifiRepository: WifiRepository,
     internal val opencellidClient: OpenCellIdClient,
     internal val motionController: MotionController,
-    application: Application
+    application: Application,
 ) : AndroidViewModel(application) {
-    internal val context: Context get() = getApplication()
+    internal val context: Context
+        get() = getApplication()
+
     internal var lastMapMoveTime = 0L
     internal var mapMoveJob: Job? = null
     internal var mapDragPending = false
@@ -40,52 +42,57 @@ class MainViewModel(
     internal var environmentUpdateJob: Job? = null
     internal var routeFetchJob: Job? = null
 
-    val collectionRoutes = environmentDao.observeCollectionRoutes().distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val collectionRoutes =
+        environmentDao
+            .observeCollectionRoutes()
+            .distinctUntilChanged()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val environmentLocations: StateFlow<List<CompleteLocation>> = environmentDao
-        .observeAllCompleteLocations()
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val environmentLocations: StateFlow<List<CompleteLocation>> =
+        environmentDao
+            .observeAllCompleteLocations()
+            .distinctUntilChanged()
+            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    internal val mutableUiState = MutableStateFlow(
-        AppState(
-            mapType = try {
-                AppMapType.valueOf(settingsRepository.getMapType())
-            } catch (e: Exception) {
-                AppMapType.NORMAL
-            },
-            mapEngine = try {
-                MapEngine.valueOf(settingsRepository.getMapEngine())
-            } catch (e: Exception) {
-                MapEngine.AUTO
-            },
-            realismLevel = settingsRepository.realismLevel,
-            speedFluctuationPct = settingsRepository.speedFluctuationPct,
-            stepSimulationEnabled = settingsRepository.stepSimulationEnabled,
-            keepLastMapPosition = settingsRepository.keepLastMapPosition,
-            savedLocations = settingsRepository.getSavedLocations(),
-            savedRoutes = emptyList(),
-            isLanguageSet = settingsRepository.isLanguageSet(),
-            isPermissionSetupDone = settingsRepository.isPermissionSetupDone(),
-            mockWifi = settingsRepository.mockWifi,
-            mockCell = settingsRepository.mockCell,
-            mockBluetooth = settingsRepository.mockBluetooth,
-            enableJitter = settingsRepository.enableJitter,
-            restartAppsOnSpoof = settingsRepository.restartAppsOnSpoof,
-            altitudeInput = settingsRepository.altitude,
-            altitudeVariationM = settingsRepository.altitudeVariationM,
-            satelliteCountInput = settingsRepository.satelliteCount,
-            wigleToken = settingsRepository.getWigleApiToken(),
-            opencellidToken = settingsRepository.getOpencellidApiToken()
+    internal val mutableUiState =
+        MutableStateFlow(
+            AppState(
+                mapType =
+                    try {
+                        AppMapType.valueOf(settingsRepository.getMapType())
+                    } catch (e: Exception) {
+                        AppMapType.NORMAL
+                    },
+                mapEngine =
+                    try {
+                        MapEngine.valueOf(settingsRepository.getMapEngine())
+                    } catch (e: Exception) {
+                        MapEngine.AUTO
+                    },
+                realismLevel = settingsRepository.realismLevel,
+                speedFluctuationPct = settingsRepository.speedFluctuationPct,
+                stepSimulationEnabled = settingsRepository.stepSimulationEnabled,
+                keepLastMapPosition = settingsRepository.keepLastMapPosition,
+                savedLocations = settingsRepository.getSavedLocations(),
+                savedRoutes = emptyList(),
+                isLanguageSet = settingsRepository.isLanguageSet(),
+                isPermissionSetupDone = settingsRepository.isPermissionSetupDone(),
+                mockWifi = settingsRepository.mockWifi,
+                mockCell = settingsRepository.mockCell,
+                mockBluetooth = settingsRepository.mockBluetooth,
+                enableJitter = settingsRepository.enableJitter,
+                restartAppsOnSpoof = settingsRepository.restartAppsOnSpoof,
+                altitudeInput = settingsRepository.altitude,
+                altitudeVariationM = settingsRepository.altitudeVariationM,
+                satelliteCountInput = settingsRepository.satelliteCount,
+                wigleToken = settingsRepository.getWigleApiToken(),
+                opencellidToken = settingsRepository.getOpencellidApiToken(),
+            )
         )
-    )
     val uiState: StateFlow<AppState> = mutableUiState.asStateFlow()
 
-    internal val mutableSpoofingUiState =
-        MutableStateFlow(SpoofingUiState())
-    val spoofingUiState: StateFlow<SpoofingUiState> =
-        mutableSpoofingUiState.asStateFlow()
+    internal val mutableSpoofingUiState = MutableStateFlow(SpoofingUiState())
+    val spoofingUiState: StateFlow<SpoofingUiState> = mutableSpoofingUiState.asStateFlow()
 
     internal var locationSyncJob: Job? = null
     internal var continuousScanJob: Job? = null

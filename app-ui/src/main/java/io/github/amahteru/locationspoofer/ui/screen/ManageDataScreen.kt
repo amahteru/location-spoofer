@@ -1,10 +1,9 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Storage
@@ -26,6 +25,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.managedata.EditLocationDataDialog
 import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDeleteConfirmDialog
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 import kotlinx.coroutines.delay
@@ -36,7 +36,7 @@ fun ManageDataScreen(
     viewModel: MainViewModel,
     uiState: AppState,
     onClose: () -> Unit,
-    manageDataViewModel: ManageDataViewModel = koinViewModel()
+    manageDataViewModel: ManageDataViewModel = koinViewModel(),
 ) {
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
     var editingItem by remember { mutableStateOf<CompleteLocation?>(null) }
@@ -48,7 +48,8 @@ fun ManageDataScreen(
     var editingRoute by remember { mutableStateOf<CollectionRouteRecord?>(null) }
     var deletingRoute by remember { mutableStateOf<CollectionRouteRecord?>(null) }
 
-    val favoritedRoutes = remember(uiState.savedRoutes) { uiState.savedRoutes.mapTo(HashSet()) { it.points } }
+    val favoritedRoutes =
+        remember(uiState.savedRoutes) { uiState.savedRoutes.mapTo(HashSet()) { it.points } }
 
     LaunchedEffect(mapController, uiState.mapType) {
         mapController?.setMapType(uiState.mapType)
@@ -80,47 +81,44 @@ fun ManageDataScreen(
         actions = {
             IconButton(
                 onClick = { manageDataViewModel.loadManageData() },
-                enabled = !manageDataUiState.isLoading
+                enabled = !manageDataUiState.isLoading,
             ) {
-                Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.refresh_data))
+                Icon(
+                    Icons.Rounded.Refresh,
+                    contentDescription = stringResource(R.string.refresh_data),
+                )
             }
-        }
+        },
     ) { innerPadding ->
         if (manageDataUiState.isLoading) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
             }
         } else if (dataList.isEmpty() && collectionRoutes.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center,
             ) {
                 EmptyState(
                     icon = Icons.Rounded.Storage,
                     title = stringResource(R.string.no_data_collected),
-                    description = stringResource(R.string.manage_data_empty_desc)
+                    description = stringResource(R.string.manage_data_empty_desc),
                 )
             }
         } else {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = innerPadding.calculateTopPadding())
+                modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding())
             ) {
                 Card(
                     colors = AppDefaults.cardColors(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.36f)
-                        .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
-                    shape = MaterialTheme.shapes.large
+                    modifier =
+                        Modifier.fillMaxWidth()
+                            .weight(0.36f)
+                            .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
+                    shape = MaterialTheme.shapes.large,
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         AppMapView(
@@ -129,42 +127,52 @@ fun ManageDataScreen(
                             onMapReady = { controller ->
                                 mapController = controller
                                 controller.disableUiControls()
-                            }
+                            },
                         )
 
                         ElevatedCard(
                             shape = CircleShape,
                             colors = AppDefaults.mapOverlayColors(),
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(AppSpacing.md)
+                            modifier = Modifier.align(Alignment.TopEnd).padding(AppSpacing.md),
                         ) {
                             Text(
-                                text = stringResource(
-                                    R.string.local_collection_records_count,
-                                    pluralStringResource(R.plurals.local_collection_points_count, dataList.size, dataList.size),
-                                    pluralStringResource(R.plurals.local_collection_routes_count, collectionRoutes.size, collectionRoutes.size)
-                                ),
+                                text =
+                                    stringResource(
+                                        R.string.local_collection_records_count,
+                                        pluralStringResource(
+                                            R.plurals.local_collection_points_count,
+                                            dataList.size,
+                                            dataList.size,
+                                        ),
+                                        pluralStringResource(
+                                            R.plurals.local_collection_routes_count,
+                                            collectionRoutes.size,
+                                            collectionRoutes.size,
+                                        ),
+                                    ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
-                                modifier = Modifier.padding(horizontal = AppSpacing.md, vertical = AppSpacing.sm)
+                                modifier =
+                                    Modifier.padding(
+                                        horizontal = AppSpacing.md,
+                                        vertical = AppSpacing.sm,
+                                    ),
                             )
                         }
                     }
                 }
 
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(0.64f),
-                    contentPadding = PaddingValues(
-                        start = AppSpacing.lg,
-                        end = AppSpacing.lg,
-                        top = AppSpacing.sm,
-                        bottom = innerPadding.calculateBottomPadding() + AppSpacing.xl
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+                    modifier = Modifier.fillMaxWidth().weight(0.64f),
+                    contentPadding =
+                        PaddingValues(
+                            start = AppSpacing.lg,
+                            end = AppSpacing.lg,
+                            top = AppSpacing.sm,
+                            bottom = innerPadding.calculateBottomPadding() + AppSpacing.xl,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
                 ) {
                     items(collectionRoutes, key = { "collection-route-${it.route.id}" }) { route ->
                         Box(Modifier.animateItem()) {
@@ -172,14 +180,18 @@ fun ManageDataScreen(
                                 route,
                                 onClick = {
                                     viewModel.selectCollectedRoute(route.route.id)
-                                    mapController?.let { CollectionRouteMapHelper.show(it, route.route, palette, 120) }
-                                }
+                                    mapController?.let {
+                                        CollectionRouteMapHelper.show(it, route.route, palette, 120)
+                                    }
+                                },
                             ) {
                                 CollectedDataMenu(
                                     onEdit = { editingRoute = route.route },
                                     onDelete = { deletingRoute = route.route },
                                     favorited = route.route.routePoints() in favoritedRoutes,
-                                    onFavorite = { viewModel.toggleCollectedRouteFavorite(route.route) }
+                                    onFavorite = {
+                                        viewModel.toggleCollectedRouteFavorite(route.route)
+                                    },
                                 )
                             }
                         }
@@ -189,19 +201,27 @@ fun ManageDataScreen(
                             CollectedLocationCard(
                                 item,
                                 onClick = {
-                                    viewModel.selectCollectedLocation(item.location.id, announce = true)
+                                    viewModel.selectCollectedLocation(
+                                        item.location.id,
+                                        announce = true,
+                                    )
                                     mapController?.animateCamera(
                                         item.location.lat,
                                         item.location.lng,
-                                        STREET_ZOOM
+                                        STREET_ZOOM,
                                     )
-                                }
+                                },
                             ) {
                                 CollectedDataMenu(
                                     onEdit = { editingItem = item },
                                     onDelete = { itemToDelete = item },
-                                    favorited = uiState.savedLocations.any { it.isAt(item.location.lat, item.location.lng) },
-                                    onFavorite = { viewModel.toggleCollectedLocationFavorite(item.location.id) }
+                                    favorited =
+                                        uiState.savedLocations.any {
+                                            it.isAt(item.location.lat, item.location.lng)
+                                        },
+                                    onFavorite = {
+                                        viewModel.toggleCollectedLocationFavorite(item.location.id)
+                                    },
                                 )
                             }
                         }
@@ -216,7 +236,14 @@ fun ManageDataScreen(
         EditLocationDataDialog(
             item = currentItem,
             onDismiss = { editingItem = null },
-            onSave = { lat, lng, placeName, remark, selectedWifiBssid, selectedBluetoothAddress, selectedCellKey ->
+            onSave = {
+                lat,
+                lng,
+                placeName,
+                remark,
+                selectedWifiBssid,
+                selectedBluetoothAddress,
+                selectedCellKey ->
                 manageDataViewModel.updateManageDataMetadata(
                     currentItem.location.id,
                     lat,
@@ -225,9 +252,14 @@ fun ManageDataScreen(
                     remark,
                     selectedWifiBssid,
                     selectedBluetoothAddress,
-                    selectedCellKey
+                    selectedCellKey,
                 ) {
-                    viewModel.syncFavoriteCoordinateIfExists(currentItem.location.lat, currentItem.location.lng, lat, lng)
+                    viewModel.syncFavoriteCoordinateIfExists(
+                        currentItem.location.lat,
+                        currentItem.location.lng,
+                        lat,
+                        lng,
+                    )
                     viewModel.selectCollectedLocation(currentItem.location.id)
                 }
                 editingItem = null
@@ -242,13 +274,13 @@ fun ManageDataScreen(
                     capabilities = wifi.capabilities,
                     vendor = wifi.vendor,
                     isConnected = wifi.isConnected,
-                    isDesignatedSimulation = wifi.isDesignated
+                    isDesignatedSimulation = wifi.isDesignated,
                 )
             },
             onDeleteWifi = { bssid ->
                 manageDataViewModel.deleteLocationWifi(
                     locationId = currentItem.location.id,
-                    bssid = bssid
+                    bssid = bssid,
                 )
             },
             onSaveCell = { cell ->
@@ -270,13 +302,13 @@ fun ManageDataScreen(
                     basestationId = cell.basestationId,
                     dbm = cell.dbm,
                     isRegistered = cell.isRegistered,
-                    isDesignated = cell.isDesignated
+                    isDesignated = cell.isDesignated,
                 )
             },
             onDeleteCell = { cellKey ->
                 manageDataViewModel.deleteLocationCell(
                     locationId = currentItem.location.id,
-                    cellKey = cellKey
+                    cellKey = cellKey,
                 )
             },
             onSaveBluetooth = { bt ->
@@ -286,24 +318,34 @@ fun ManageDataScreen(
                     name = bt.name,
                     scanRecordHex = bt.scanRecordHex,
                     rssi = bt.rssi,
-                    isDesignated = bt.isDesignated
+                    isDesignated = bt.isDesignated,
                 )
             },
             onDeleteBluetooth = { address ->
                 manageDataViewModel.deleteLocationBluetooth(
                     locationId = currentItem.location.id,
-                    address = address
+                    address = address,
                 )
-            }
+            },
         )
     }
 
     editingRoute?.let { route ->
-        CollectionRouteInfoDialog(route, uiState.isSavingCollectionInfo, editing = true,
+        CollectionRouteInfoDialog(
+            route,
+            uiState.isSavingCollectionInfo,
+            editing = true,
             onDismiss = { editingRoute = null },
             onSave = { name, remark ->
-                viewModel.saveCollectionRouteInfo(route.id, name, remark, closePending = false, onSaved = { editingRoute = null })
-            })
+                viewModel.saveCollectionRouteInfo(
+                    route.id,
+                    name,
+                    remark,
+                    closePending = false,
+                    onSaved = { editingRoute = null },
+                )
+            },
+        )
     }
     deletingRoute?.let { route ->
         ManageDeleteConfirmDialog(
@@ -313,19 +355,23 @@ fun ManageDataScreen(
             onConfirm = {
                 viewModel.deleteCollectedRoute(route.id)
                 deletingRoute = null
-            }
+            },
         )
     }
 
     itemToDelete?.let { targetItem ->
         ManageDeleteConfirmDialog(
             title = stringResource(R.string.delete_data_title),
-            message = stringResource(R.string.delete_data_confirm_format, targetItem.location.displayName()),
+            message =
+                stringResource(
+                    R.string.delete_data_confirm_format,
+                    targetItem.location.displayName(),
+                ),
             onDismiss = { itemToDelete = null },
             onConfirm = {
                 manageDataViewModel.deleteManageDataSingle(targetItem.location.id)
                 itemToDelete = null
-            }
+            },
         )
     }
 }

@@ -10,6 +10,8 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
+import java.security.MessageDigest
+import java.util.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
@@ -18,8 +20,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import java.security.MessageDigest
-import java.util.*
 
 @OptIn(FlowPreview::class)
 internal fun MainViewModel.initialize() {
@@ -37,11 +37,13 @@ internal fun MainViewModel.initialize() {
         val activeRoute = locationRepository.activeRoute()
         motionController.syncFromSpoofingStateIfIdle()
 
-        val restoredPosition = when {
-            settingsRepository.isSpoofingActive -> settingsRepository.lastSpoofedLat to settingsRepository.lastSpoofedLng
-            settingsRepository.keepLastMapPosition -> settingsRepository.getLastMapPosition()
-            else -> null
-        }
+        val restoredPosition =
+            when {
+                settingsRepository.isSpoofingActive ->
+                    settingsRepository.lastSpoofedLat to settingsRepository.lastSpoofedLng
+                settingsRepository.keepLastMapPosition -> settingsRepository.getLastMapPosition()
+                else -> null
+            }
         mutableUiState.update {
             it.copy(
                 isInitializing = false,
@@ -53,7 +55,7 @@ internal fun MainViewModel.initialize() {
                 amapApiKey = settingsRepository.getAmapApiKey(),
                 baiduApiKey = settingsRepository.getBaiduApiKey(),
                 googleApiKey = settingsRepository.getGoogleApiKey(),
-                appSha1 = getAppSignatureSHA1()
+                appSha1 = getAppSignatureSHA1(),
             )
         }
         activeRoute?.let { restoreActiveRoute(it) }
@@ -66,9 +68,10 @@ internal fun MainViewModel.initialize() {
     observeMotionController()
 
     viewModelScope.launch {
-        combine(environmentLocations, collectionRoutes) { locations, routes -> locations to routes }.collect {
-            evaluateMockCapabilities()
-        }
+        combine(environmentLocations, collectionRoutes) { locations, routes -> locations to routes }
+            .collect {
+                evaluateMockCapabilities()
+            }
     }
 
     viewModelScope.launch {
@@ -86,9 +89,7 @@ internal fun MainViewModel.initialize() {
     viewModelScope.launch {
         XposedModuleStatus.isModuleActive.collect { active ->
             mutableUiState.update {
-                it.copy(
-                    isLSPosedActive = active
-                )
+                it.copy(isLSPosedActive = active)
             }
         }
     }
@@ -96,12 +97,13 @@ internal fun MainViewModel.initialize() {
     viewModelScope.launch {
         locationRepository.getSavedRoutes().collect { entities ->
             val routes = entities.map { entity ->
-                val points = try {
-                    Json.decodeFromString<List<RoutePoint>>(entity.pointsJson)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    emptyList()
-                }
+                val points =
+                    try {
+                        Json.decodeFromString<List<RoutePoint>>(entity.pointsJson)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        emptyList()
+                    }
                 SavedRoute(entity.name, points, entity.id)
             }
             mutableUiState.update { it.copy(savedRoutes = routes) }
@@ -151,7 +153,8 @@ internal fun MainViewModel.confirmRestartHookedApps(onDone: (Int) -> Unit) {
 }
 
 internal fun MainViewModel.selectLanguage(languageCode: String) {
-    context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(languageCode)
+    context.getSystemService(LocaleManager::class.java).applicationLocales =
+        LocaleList.forLanguageTags(languageCode)
     settingsRepository.setLanguageSet(true)
     mutableUiState.update { it.copy(isLanguageSet = true) }
 }
@@ -170,7 +173,12 @@ internal fun MainViewModel.completePermissionSetup() {
 }
 
 fun MainViewModel.getSavedLanguage(): String =
-    context.getSystemService(LocaleManager::class.java).applicationLocales.get(0)?.language.orEmpty()
+    context
+        .getSystemService(LocaleManager::class.java)
+        .applicationLocales
+        .get(0)
+        ?.language
+        .orEmpty()
 
 internal fun MainViewModel.setAltitude(altitude: String) {
     settingsRepository.altitude = altitude
@@ -215,12 +223,13 @@ internal fun MainViewModel.setOpencellidApiToken(token: String) {
 
 private fun MainViewModel.getAppSignatureSHA1(): String {
     try {
-        val info = context.packageManager.getPackageInfo(
-            context.packageName,
-            PackageManager.PackageInfoFlags.of(
-                PackageManager.GET_SIGNING_CERTIFICATES.toLong()
+        val info =
+            context.packageManager.getPackageInfo(
+                context.packageName,
+                PackageManager.PackageInfoFlags.of(
+                    PackageManager.GET_SIGNING_CERTIFICATES.toLong()
+                ),
             )
-        )
         val signatures = info.signingInfo?.apkContentsSigners ?: return "Unknown"
         if (signatures.isEmpty()) return "Unknown"
         val cert = signatures[0].toByteArray()
@@ -242,29 +251,25 @@ private fun MainViewModel.getAppSignatureSHA1(): String {
 
 internal fun MainViewModel.handleSpoofingIntent(intent: SpoofingIntent) {
     when (intent) {
-        is SpoofingIntent.SetSaveDialogVisible -> mutableSpoofingUiState.update {
-            it.copy(
-                showSaveDialog = intent.visible
-            )
-        }
+        is SpoofingIntent.SetSaveDialogVisible ->
+            mutableSpoofingUiState.update {
+                it.copy(showSaveDialog = intent.visible)
+            }
 
-        is SpoofingIntent.SetSavedLocationsVisible -> mutableSpoofingUiState.update {
-            it.copy(
-                showSavedLocationsDialog = intent.visible
-            )
-        }
+        is SpoofingIntent.SetSavedLocationsVisible ->
+            mutableSpoofingUiState.update {
+                it.copy(showSavedLocationsDialog = intent.visible)
+            }
 
-        is SpoofingIntent.SetMapTypeDialogVisible -> mutableSpoofingUiState.update {
-            it.copy(
-                showMapTypeDialog = intent.visible
-            )
-        }
+        is SpoofingIntent.SetMapTypeDialogVisible ->
+            mutableSpoofingUiState.update {
+                it.copy(showMapTypeDialog = intent.visible)
+            }
 
-        is SpoofingIntent.SetCustomCoordDialogVisible -> mutableSpoofingUiState.update {
-            it.copy(
-                showCustomCoordDialog = intent.visible
-            )
-        }
+        is SpoofingIntent.SetCustomCoordDialogVisible ->
+            mutableSpoofingUiState.update {
+                it.copy(showCustomCoordDialog = intent.visible)
+            }
 
         is SpoofingIntent.SetStartSpoofingDialogVisible -> {
             mutableSpoofingUiState.update { it.copy(showStartSpoofingDialog = intent.visible) }

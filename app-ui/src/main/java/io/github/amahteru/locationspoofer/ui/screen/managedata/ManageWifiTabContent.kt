@@ -12,7 +12,7 @@ fun ManageWifiTabContent(
     onSelectBssid: (String?) -> Unit,
     onAddWifi: () -> Unit,
     onEditWifi: (EditableWifiItem) -> Unit,
-    onDeleteWifi: (String) -> Unit
+    onDeleteWifi: (String) -> Unit,
 ) {
     val designatedLabel = stringResource(R.string.designated_simulation_badge)
     val connectedLabel = stringResource(R.string.connected_wifi_badge)
@@ -26,20 +26,21 @@ fun ManageWifiTabContent(
         headline = { it.ssid.ifBlank { "<Hidden SSID>" } },
         badges = { wifi ->
             buildList {
-                if (selectedWifiBssid?.equals(wifi.bssid, ignoreCase = true) == true) add(DeviceBadge(designatedLabel, LabelTone.Primary))
+                if (selectedWifiBssid?.equals(wifi.bssid, ignoreCase = true) == true)
+                    add(DeviceBadge(designatedLabel, LabelTone.Primary))
                 if (wifi.isConnected) add(DeviceBadge(connectedLabel, LabelTone.Success))
             }
         },
         details = { wifi ->
             listOfNotNull(
                 "${wifi.bssid}  •  ${wifi.level} dBm  •  ${wifi.frequency} MHz",
-                wifi.capabilities.takeIf { it.isNotBlank() }
+                wifi.capabilities.takeIf { it.isNotBlank() },
             )
         },
         onSelectAuto = { onSelectBssid(null) },
         onSelect = { onSelectBssid(it.bssid) },
         onAdd = onAddWifi,
         onEdit = onEditWifi,
-        onDelete = { onDeleteWifi(it.bssid) }
+        onDelete = { onDeleteWifi(it.bssid) },
     )
 }

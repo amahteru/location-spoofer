@@ -10,24 +10,32 @@ object MapCoverageHelper {
         locations: List<LocationRecord>,
         palette: MapPalette,
         centerLat: Double? = null,
-        centerLng: Double? = null
+        centerLng: Double? = null,
     ) {
         if (locations.isEmpty()) return
 
-        val targetList = if (locations.size > 180) {
-            downsampleLocations(
-                locations = locations,
-                centerLat = centerLat,
-                centerLng = centerLng,
-                maxCircles = 180,
-                minDistanceMeters = 30.0
-            )
-        } else {
-            locations
-        }
+        val targetList =
+            if (locations.size > 180) {
+                downsampleLocations(
+                    locations = locations,
+                    centerLat = centerLat,
+                    centerLng = centerLng,
+                    maxCircles = 180,
+                    minDistanceMeters = 30.0,
+                )
+            } else {
+                locations
+            }
 
         targetList.forEach { loc ->
-            controller.addCircle(loc.lat, loc.lng, EnvironmentResolver.COVERAGE_RADIUS_M, palette.coverageFill, palette.coverageStroke, 1f)
+            controller.addCircle(
+                loc.lat,
+                loc.lng,
+                EnvironmentResolver.COVERAGE_RADIUS_M,
+                palette.coverageFill,
+                palette.coverageStroke,
+                1f,
+            )
         }
     }
 
@@ -36,17 +44,18 @@ object MapCoverageHelper {
         centerLat: Double?,
         centerLng: Double?,
         maxCircles: Int,
-        minDistanceMeters: Double
+        minDistanceMeters: Double,
     ): List<LocationRecord> {
-        val sortedList = if (centerLat != null && centerLng != null) {
-            locations.sortedBy { loc ->
-                val dLat = loc.lat - centerLat
-                val dLng = loc.lng - centerLng
-                dLat * dLat + dLng * dLng
+        val sortedList =
+            if (centerLat != null && centerLng != null) {
+                locations.sortedBy { loc ->
+                    val dLat = loc.lat - centerLat
+                    val dLng = loc.lng - centerLng
+                    dLat * dLat + dLng * dLng
+                }
+            } else {
+                locations.reversed()
             }
-        } else {
-            locations.reversed()
-        }
 
         val result = ArrayList<LocationRecord>(maxCircles)
         val minDistanceSq = (minDistanceMeters / 111320.0).let { it * it }

@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -31,6 +30,7 @@ import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.PlaceSearchBar
 import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog
 import io.github.amahteru.locationspoofer.ui.screen.tabs.route.*
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 import org.koin.androidx.compose.koinViewModel
@@ -43,7 +43,7 @@ fun RouteTab(
     bottomBarHeight: Dp,
     onNavigateToLocation: () -> Unit,
     isActive: Boolean = true,
-    manageDataViewModel: ManageDataViewModel = koinViewModel()
+    manageDataViewModel: ManageDataViewModel = koinViewModel(),
 ) {
     val collectionRoutes by viewModel.collectionRoutes.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -72,21 +72,38 @@ fun RouteTab(
     val palette = rememberMapPalette()
     val routeLayer = remember { MapRouteLayer() }
     var baseLayerVersion by remember { mutableIntStateOf(0) }
-    LaunchedEffect(mapController, manageDataList, isActive, collectionRoutes, uiState.selectedCollectionRouteId, palette) {
+    LaunchedEffect(
+        mapController,
+        manageDataList,
+        isActive,
+        collectionRoutes,
+        uiState.selectedCollectionRouteId,
+        palette,
+    ) {
         if (!isActive) return@LaunchedEffect
         val map = mapController ?: return@LaunchedEffect
         map.clear()
         routeLayer.reset()
-        collectionRoutes.firstOrNull { it.route.id == uiState.selectedCollectionRouteId }?.let {
-            CollectionRouteMapHelper.draw(map, it.route, palette)
-        }
+        collectionRoutes
+            .firstOrNull { it.route.id == uiState.selectedCollectionRouteId }
+            ?.let {
+                CollectionRouteMapHelper.draw(map, it.route, palette)
+            }
         MapCoverageHelper.drawCoverage(map, manageDataList.map { it.location }, palette)
         baseLayerVersion++
     }
 
     val lat = uiState.latitudeInput.toDoubleOrNull()
     val lng = uiState.longitudeInput.toDoubleOrNull()
-    LaunchedEffect(routePoints, baseLayerVersion, stage, uiState.useRealRoute, uiState.isSpoofingActive, lat, lng) {
+    LaunchedEffect(
+        routePoints,
+        baseLayerVersion,
+        stage,
+        uiState.useRealRoute,
+        uiState.isSpoofingActive,
+        lat,
+        lng,
+    ) {
         if (!isActive) return@LaunchedEffect
         val map = mapController ?: return@LaunchedEffect
         routeLayer.update(
@@ -94,29 +111,48 @@ fun RouteTab(
             routePoints,
             palette,
             showWaypoints = !(uiState.useRealRoute && stage == RoutePlanStage.RUNNING),
-            extraMarkers = if (uiState.isSpoofingActive && lat != null && lng != null) {
-                mapOf(CURRENT_MARKER to MapMarkerSpec(lat, lng, palette.current))
-            } else emptyMap()
+            extraMarkers =
+                if (uiState.isSpoofingActive && lat != null && lng != null) {
+                    mapOf(CURRENT_MARKER to MapMarkerSpec(lat, lng, palette.current))
+                } else emptyMap(),
         )
     }
 
-    LaunchedEffect(uiState.routePlanStage, routePoints, isActive, mapController, uiState.selectedCollectionRouteId) {
+    LaunchedEffect(
+        uiState.routePlanStage,
+        routePoints,
+        isActive,
+        mapController,
+        uiState.selectedCollectionRouteId,
+    ) {
         if (!isActive) return@LaunchedEffect
-        if ((uiState.routePlanStage == RoutePlanStage.RUNNING ||
-                (uiState.routePlanStage == RoutePlanStage.READY && uiState.selectedCollectionRouteId != null)) && routePoints.size >= 2) {
+        if (
+            (uiState.routePlanStage == RoutePlanStage.RUNNING ||
+                (uiState.routePlanStage == RoutePlanStage.READY &&
+                    uiState.selectedCollectionRouteId != null)) && routePoints.size >= 2
+        ) {
             mapController?.fitRoute(routePoints, density, bottomActionHeightDp, bottomBarHeight)
         }
     }
 
     var followArmed by remember(stage) { mutableStateOf(false) }
     LaunchedEffect(lat, lng) {
-        if (!isActive || stage != RoutePlanStage.RUNNING || !uiState.isSpoofingActive || lat == null || lng == null) return@LaunchedEffect
+        if (
+            !isActive ||
+                stage != RoutePlanStage.RUNNING ||
+                !uiState.isSpoofingActive ||
+                lat == null ||
+                lng == null
+        )
+            return@LaunchedEffect
         val map = mapController ?: return@LaunchedEffect
         val point = map.screenLocation(lat, lng) ?: return@LaunchedEffect
-        val inside = with(density) {
-            point.x in RouteCameraLeft.roundToPx()..(tabRight - RouteCameraRight.toPx()).toInt() &&
-                point.y in RouteCameraTop.roundToPx()..panelTop.toInt()
-        }
+        val inside =
+            with(density) {
+                point.x in
+                    RouteCameraLeft.roundToPx()..(tabRight - RouteCameraRight.toPx()).toInt() &&
+                    point.y in RouteCameraTop.roundToPx()..panelTop.toInt()
+            }
         when {
             uiState.routeRunMode == RouteRunMode.MANUAL -> map.moveCamera(lat, lng)
             inside -> followArmed = true
@@ -125,9 +161,8 @@ fun RouteTab(
     }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .onGloballyPositioned { coordinates ->
+        modifier =
+            Modifier.fillMaxSize().onGloballyPositioned { coordinates ->
                 coordinates.boundsInRoot().let {
                     tabBottom = it.bottom
                     tabRight = it.right
@@ -135,41 +170,48 @@ fun RouteTab(
             }
     ) {
         AnimatedContent(
-            targetState = routePoints.size.takeIf { it > 0 && (stage == RoutePlanStage.IDLE || stage == RoutePlanStage.SELECTING) },
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = AppSpacing.md),
+            targetState =
+                routePoints.size.takeIf {
+                    it > 0 && (stage == RoutePlanStage.IDLE || stage == RoutePlanStage.SELECTING)
+                },
+            modifier =
+                Modifier.align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(top = AppSpacing.md),
             contentKey = { it != null },
             contentAlignment = Alignment.Center,
             transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
-            label = "waypoint_count"
+            label = "waypoint_count",
         ) { count ->
             if (count == null) return@AnimatedContent
             HorizontalFloatingToolbar(
                 expanded = true,
                 colors = AppDefaults.mapToolbarColors(),
                 contentPadding = AppDefaults.MapToolbarPadding,
-                modifier = Modifier
-                    .height(AppDefaults.MapControlSize)
-                    .animateContentSize()
+                modifier = Modifier.height(AppDefaults.MapControlSize).animateContentSize(),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         pluralStringResource(R.plurals.selected_waypoints_count, count, count),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.sm)
+                        modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.sm),
                     )
 
                     VerticalDivider(modifier = Modifier.height(24.dp))
 
                     IconButton(onClick = { viewModel.undoLastRoutePoint() }) {
-                        Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = stringResource(R.string.undo))
+                        Icon(
+                            Icons.AutoMirrored.Rounded.Undo,
+                            contentDescription = stringResource(R.string.undo),
+                        )
                     }
 
                     IconButton(onClick = { viewModel.restartSelectingPoints() }) {
-                        Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.reselect))
+                        Icon(
+                            Icons.Rounded.DeleteSweep,
+                            contentDescription = stringResource(R.string.reselect),
+                        )
                     }
                 }
             }
@@ -184,28 +226,32 @@ fun RouteTab(
                 viewModel.fetchCurrentLocation(context) { lat, lng ->
                     mapController?.focusOn(lat, lng)
                 }
-            }
+            },
         ) {
             MapControlGroupItem(
                 icon = Icons.Rounded.Layers,
                 contentDescription = stringResource(R.string.map_layers),
-                onClick = { showMapTypeDialog = true }
+                onClick = { showMapTypeDialog = true },
             )
             MapControlGroupItem(
                 icon = Icons.Rounded.Star,
                 contentDescription = stringResource(R.string.route_library),
-                onClick = { showSavedRoutesDialog = true }
+                onClick = { showSavedRoutesDialog = true },
             )
         }
 
         RouteBottomPanel(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = bottomBarHeight + AppSpacing.sm, start = AppSpacing.lg, end = AppSpacing.lg)
-                .onGloballyPositioned { coordinates ->
-                    bottomActionHeightPx = coordinates.size.height
-                    panelTop = coordinates.boundsInRoot().top
-                },
+            modifier =
+                Modifier.align(Alignment.BottomCenter)
+                    .padding(
+                        bottom = bottomBarHeight + AppSpacing.sm,
+                        start = AppSpacing.lg,
+                        end = AppSpacing.lg,
+                    )
+                    .onGloballyPositioned { coordinates ->
+                        bottomActionHeightPx = coordinates.size.height
+                        panelTop = coordinates.boundsInRoot().top
+                    },
             stage = stage,
             routePoints = routePoints,
             uiState = uiState,
@@ -229,7 +275,9 @@ fun RouteTab(
                 viewModel.restartSelectingPoints()
             },
             onSaveRoute = { showSaveRouteDialog = true },
-            onStartPlanning = { viewModel.prepareRouteSimulationOptions { showConfigDialog = true } },
+            onStartPlanning = {
+                viewModel.prepareRouteSimulationOptions { showConfigDialog = true }
+            },
             onCancelPlanning = { viewModel.cancelRoutePlanning() },
             onStopRoute = {
                 viewModel.stopRoutePlanning()
@@ -244,10 +292,12 @@ fun RouteTab(
             searchBar = { barModifier ->
                 PlaceSearchBar(
                     mapEngine = uiState.mapEngine,
-                    onResultClick = { poi -> mapController?.animateCamera(poi.lat, poi.lng, STREET_ZOOM) },
-                    modifier = barModifier
+                    onResultClick = { poi ->
+                        mapController?.animateCamera(poi.lat, poi.lng, STREET_ZOOM)
+                    },
+                    modifier = barModifier,
                 )
-            }
+            },
         )
     }
 
@@ -273,7 +323,7 @@ fun RouteTab(
             onToggleJitter = viewModel::toggleEnableJitter,
             onAltitudeChange = viewModel::setAltitude,
             onAltitudeVariationChange = viewModel::setAltitudeVariation,
-            onSatelliteCountChange = viewModel::setSatelliteCount
+            onSatelliteCountChange = viewModel::setSatelliteCount,
         )
     }
 
@@ -283,7 +333,7 @@ fun RouteTab(
             onMapTypeChange = { viewModel.setMapType(it) },
             currentMapEngine = uiState.mapEngine,
             onMapEngineChange = { viewModel.setMapEngine(it) },
-            onDismiss = { showMapTypeDialog = false }
+            onDismiss = { showMapTypeDialog = false },
         )
     }
 
@@ -291,12 +341,17 @@ fun RouteTab(
         SaveNameDialog(
             title = stringResource(R.string.bookmark_current_route),
             label = stringResource(R.string.route_name),
-            supportingText = pluralStringResource(R.plurals.selected_waypoints_count, routePoints.size, routePoints.size),
+            supportingText =
+                pluralStringResource(
+                    R.plurals.selected_waypoints_count,
+                    routePoints.size,
+                    routePoints.size,
+                ),
             onConfirm = { name ->
                 viewModel.saveRoute(name, routePoints)
                 showSaveRouteDialog = false
             },
-            onDismiss = { showSaveRouteDialog = false }
+            onDismiss = { showSaveRouteDialog = false },
         )
     }
 
@@ -307,7 +362,7 @@ fun RouteTab(
             mapController = mapController,
             bottomActionHeightDp = bottomActionHeightDp,
             bottomBarHeight = bottomBarHeight,
-            onDismiss = { showSavedRoutesDialog = false }
+            onDismiss = { showSavedRoutesDialog = false },
         )
     }
 }

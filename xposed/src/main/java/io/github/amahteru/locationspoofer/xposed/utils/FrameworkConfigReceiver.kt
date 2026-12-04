@@ -10,7 +10,7 @@ internal class FrameworkConfigReceiver(
     private val readFile: (String) -> String,
     private val onConfig: (FrameworkConfigSnapshot) -> Unit,
     private val onError: (Exception) -> Unit,
-    private val readHead: () -> String? = { null }
+    private val readHead: () -> String? = { null },
 ) : AutoCloseable {
     private val executor = Executors.newSingleThreadScheduledExecutor {
         Thread(it, "LocationSpoofer-ConfigReceiver").apply { isDaemon = true }
@@ -36,24 +36,31 @@ internal class FrameworkConfigReceiver(
     internal fun refresh() {
         if (closed) return
         try {
-            val prefs = preferences ?: getPreferences().also {
-                it.registerOnSharedPreferenceChangeListener(listener)
-                preferences = it
-            }
+            val prefs =
+                preferences
+                    ?: getPreferences().also {
+                        it.registerOnSharedPreferenceChangeListener(listener)
+                        preferences = it
+                    }
             val text = prefs.getString(FrameworkConfigChannel.SNAPSHOT_KEY, null)
             if (text != null && text != lastSnapshot) {
                 deliver(FrameworkConfigSnapshot.decode(text, readFile), requireNewer = false)
                 lastSnapshot = text
             }
         } catch (error: Exception) {
-            preferences?.let { runCatching { it.unregisterOnSharedPreferenceChangeListener(listener) } }
+            preferences?.let {
+                runCatching { it.unregisterOnSharedPreferenceChangeListener(listener) }
+            }
             preferences = null
             report(error)
         }
         try {
             val head = readHead() ?: return
             if (head == lastHead) return
-            deliver(FrameworkConfigSnapshot.decode(head, readFile).copy(source = HEAD_SOURCE), requireNewer = true)
+            deliver(
+                FrameworkConfigSnapshot.decode(head, readFile).copy(source = HEAD_SOURCE),
+                requireNewer = true,
+            )
             lastHead = head
         } catch (error: Exception) {
             report(error)

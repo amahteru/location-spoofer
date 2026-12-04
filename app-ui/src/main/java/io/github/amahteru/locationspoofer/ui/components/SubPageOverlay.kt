@@ -16,13 +16,9 @@ fun SubPageOverlay(visible: Boolean, content: @Composable () -> Unit) {
     AnimatedVisibility(
         visible = visible,
         enter = slideInHorizontally(motionScheme.slowEffectsSpec()) { it },
-        exit = slideOutHorizontally(motionScheme.slowEffectsSpec()) { it }
+        exit = slideOutHorizontally(motionScheme.slowEffectsSpec()) { it },
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
-        ) {
+        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
             content()
         }
     }

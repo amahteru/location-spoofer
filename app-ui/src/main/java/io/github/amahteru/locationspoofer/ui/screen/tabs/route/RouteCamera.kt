@@ -11,16 +11,33 @@ val RouteCameraLeft = 36.dp
 val RouteCameraTop = 80.dp
 val RouteCameraRight = 96.dp
 
-fun AppMapController.fitRoute(points: List<RoutePoint>, density: Density, bottomActionHeight: Dp, bottomBarHeight: Dp) {
-    val bottom = if (bottomActionHeight > 0.dp) bottomActionHeight + bottomBarHeight + 24.dp else bottomBarHeight + 160.dp
+fun AppMapController.fitRoute(
+    points: List<RoutePoint>,
+    density: Density,
+    bottomActionHeight: Dp,
+    bottomBarHeight: Dp,
+) {
+    val bottom =
+        if (bottomActionHeight > 0.dp) bottomActionHeight + bottomBarHeight + 24.dp
+        else bottomBarHeight + 160.dp
     val centerLat = (points.minOf { it.lat } + points.maxOf { it.lat }) / 2
     val centerLng = (points.minOf { it.lng } + points.maxOf { it.lng }) / 2
     val halfLat = MIN_ROUTE_SPAN_M / 2 / METERS_PER_DEGREE
     val halfLng = halfLat / cos(Math.toRadians(centerLat))
-    val area = points.map { it.lat to it.lng } +
-        listOf(centerLat - halfLat to centerLng - halfLng, centerLat + halfLat to centerLng + halfLng)
+    val area =
+        points.map { it.lat to it.lng } +
+            listOf(
+                centerLat - halfLat to centerLng - halfLng,
+                centerLat + halfLat to centerLng + halfLng,
+            )
     with(density) {
-        fitBounds(area, RouteCameraLeft.roundToPx(), RouteCameraTop.roundToPx(), RouteCameraRight.roundToPx(), bottom.roundToPx())
+        fitBounds(
+            area,
+            RouteCameraLeft.roundToPx(),
+            RouteCameraTop.roundToPx(),
+            RouteCameraRight.roundToPx(),
+            bottom.roundToPx(),
+        )
     }
 }
 

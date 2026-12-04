@@ -12,7 +12,7 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "addGpsStatusListener"
+                "addGpsStatusListener",
             ) { chain, method ->
                 val listener = chain.args[0]
                 if (listener != null) {
@@ -21,12 +21,13 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                         try {
                             XposedHelpers.hookAllMethods(
                                 clazz,
-                                "onGpsStatusChanged"
+                                "onGpsStatusChanged",
                             ) { innerChain, innerMethod ->
-                                return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
+                                return@hookAllMethods innerChain.proceed(
+                                    innerChain.args.toTypedArray()
+                                )
                             }
-                        } catch (_: Throwable) {
-                        }
+                        } catch (_: Throwable) {}
                     }
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -38,14 +39,16 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "registerGnssStatusCallback"
+                "registerGnssStatusCallback",
             ) { chain, method ->
                 var callbackObj: Any? = null
                 for (arg in chain.args) {
-                    if (arg != null && LocationHooker.hasTypeByName(
-                            arg.javaClass,
-                            "android.location.GnssStatus\$Callback"
-                        )
+                    if (
+                        arg != null &&
+                            LocationHooker.hasTypeByName(
+                                arg.javaClass,
+                                "android.location.GnssStatus\$Callback",
+                            )
                     ) {
                         callbackObj = arg
                         break
@@ -57,29 +60,31 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                         try {
                             XposedHelpers.hookAllMethods(
                                 clazz,
-                                "onSatelliteStatusChanged"
+                                "onSatelliteStatusChanged",
                             ) { innerChain, innerMethod ->
                                 val statusObj = innerChain.args[0]
                                 val config = readConfig()
                                 if (config != null && config.active) {
                                     val count = config.satelliteCount
                                     val enableJitter = config.enableJitter
-                                    val spoofedStatus = GnssFastMockEngine.getOrCreateSpoofedGnssStatus(
-                                        classLoader = clazz.classLoader ?: classLoader,
-                                        targetCount = count,
-                                        enableJitter = enableJitter,
-                                        fallbackOriginalObj = statusObj
-                                    )
+                                    val spoofedStatus =
+                                        GnssFastMockEngine.getOrCreateSpoofedGnssStatus(
+                                            classLoader = clazz.classLoader ?: classLoader,
+                                            targetCount = count,
+                                            enableJitter = enableJitter,
+                                            fallbackOriginalObj = statusObj,
+                                        )
                                     if (spoofedStatus != null) {
                                         val args = innerChain.args.toTypedArray()
                                         args[0] = spoofedStatus
                                         return@hookAllMethods innerChain.proceed(args)
                                     }
                                 }
-                                return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
+                                return@hookAllMethods innerChain.proceed(
+                                    innerChain.args.toTypedArray()
+                                )
                             }
-                        } catch (_: Throwable) {
-                        }
+                        } catch (_: Throwable) {}
                     }
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -100,24 +105,29 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                         }
                         return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
                     }
-                } catch (_: Throwable) {
-                }
+                } catch (_: Throwable) {}
             }
         }
 
         try {
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "registerGnssMeasurementsCallback"
+                "registerGnssMeasurementsCallback",
             ) { chain, method ->
-                val callback = chain.args.firstOrNull { arg ->
-                    arg != null && LocationHooker.hasTypeByName(
-                        arg.javaClass,
-                        "android.location.GnssMeasurementsEvent\$Callback"
-                    )
-                }
+                val callback =
+                    chain.args.firstOrNull { arg ->
+                        arg != null &&
+                            LocationHooker.hasTypeByName(
+                                arg.javaClass,
+                                "android.location.GnssMeasurementsEvent\$Callback",
+                            )
+                    }
                 if (callback != null) {
-                    suppressRealCallbackWhenActive(callback, "onGnssMeasurementsReceived", "onStatusChanged")
+                    suppressRealCallbackWhenActive(
+                        callback,
+                        "onGnssMeasurementsReceived",
+                        "onStatusChanged",
+                    )
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
@@ -128,16 +138,22 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "registerGnssNavigationMessageCallback"
+                "registerGnssNavigationMessageCallback",
             ) { chain, method ->
-                val callback = chain.args.firstOrNull { arg ->
-                    arg != null && LocationHooker.hasTypeByName(
-                        arg.javaClass,
-                        "android.location.GnssNavigationMessage\$Callback"
-                    )
-                }
+                val callback =
+                    chain.args.firstOrNull { arg ->
+                        arg != null &&
+                            LocationHooker.hasTypeByName(
+                                arg.javaClass,
+                                "android.location.GnssNavigationMessage\$Callback",
+                            )
+                    }
                 if (callback != null) {
-                    suppressRealCallbackWhenActive(callback, "onGnssNavigationMessageReceived", "onStatusChanged")
+                    suppressRealCallbackWhenActive(
+                        callback,
+                        "onGnssNavigationMessageReceived",
+                        "onStatusChanged",
+                    )
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
@@ -148,7 +164,7 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
         try {
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "getGpsStatus"
+                "getGpsStatus",
             ) { chain, method ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
@@ -157,26 +173,32 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                     val statusObj = result ?: chain.args.firstOrNull()
                     if (statusObj != null) {
                         try {
-                            val satellites = GnssFastMockEngine.getOrCreateSpoofedGpsSatellites(classLoader, count)
+                            val satellites =
+                                GnssFastMockEngine.getOrCreateSpoofedGpsSatellites(
+                                    classLoader,
+                                    count,
+                                )
                             XposedHelpers.setObjectField(statusObj, "mSatellites", satellites)
                         } catch (_: Throwable) {}
                     }
                 }
                 return@hookAllMethods result
             }
-        } catch (_: Throwable) {
-        }
+        } catch (_: Throwable) {}
 
         try {
             XposedHelpers.hookMethod(
                 "android.location.GpsStatus",
                 classLoader,
-                "getSatellites"
+                "getSatellites",
             ) { chain, method ->
                 val config = readConfig()
                 if (config != null && config.active) {
                     val count = config.satelliteCount
-                    return@hookMethod GnssFastMockEngine.getOrCreateSpoofedGpsSatellites(classLoader, count)
+                    return@hookMethod GnssFastMockEngine.getOrCreateSpoofedGpsSatellites(
+                        classLoader,
+                        count,
+                    )
                 }
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }

@@ -20,13 +20,21 @@ object AppSnackbar {
     var bottomInset by mutableStateOf(0.dp)
         private set
 
-    fun show(text: String, long: Boolean = false, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
+    fun show(
+        text: String,
+        long: Boolean = false,
+        actionLabel: String? = null,
+        onAction: (() -> Unit)? = null,
+    ) {
         scope.launch {
-            val result = state.showSnackbar(
-                text,
-                actionLabel = actionLabel,
-                duration = if (long || actionLabel != null) SnackbarDuration.Long else SnackbarDuration.Short
-            )
+            val result =
+                state.showSnackbar(
+                    text,
+                    actionLabel = actionLabel,
+                    duration =
+                        if (long || actionLabel != null) SnackbarDuration.Long
+                        else SnackbarDuration.Short,
+                )
             if (result == SnackbarResult.ActionPerformed) onAction?.invoke()
         }
     }

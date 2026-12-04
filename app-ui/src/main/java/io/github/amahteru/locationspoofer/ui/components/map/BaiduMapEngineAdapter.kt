@@ -22,7 +22,7 @@ import kotlin.math.pow
 class BaiduMapControllerImpl(
     private val map: BaiduMap,
     private val mapView: TextureMapView,
-    private val context: Context
+    private val context: Context,
 ) : AppMapController {
     private var currentMapType: AppMapType = AppMapType.NORMAL
     private var isDark = false
@@ -38,15 +38,25 @@ class BaiduMapControllerImpl(
 
     private val density = context.resources.displayMetrics.density
 
-    override fun addPolyline(points: List<Pair<Double, Double>>, colorInt: Int, widthDp: Float): AppMapPolyline {
-        val polyline = map.addOverlay(
-            com.baidu.mapapi.map.PolylineOptions()
-                .width(widthDp * density / TEXTURED_LINE_SCALE)
-                .lineCapType(com.baidu.mapapi.map.PolylineOptions.LineCapType.LineCapRound)
-                .lineJoinType(com.baidu.mapapi.map.PolylineOptions.LineJoinType.LineJoinRound)
-                .customTexture(com.baidu.mapapi.map.BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.line(colorInt)))
-                .points(points.map { LatLng(it.first, it.second) })
-        ) as? com.baidu.mapapi.map.Polyline
+    override fun addPolyline(
+        points: List<Pair<Double, Double>>,
+        colorInt: Int,
+        widthDp: Float,
+    ): AppMapPolyline {
+        val polyline =
+            map.addOverlay(
+                com.baidu.mapapi.map
+                    .PolylineOptions()
+                    .width(widthDp * density / TEXTURED_LINE_SCALE)
+                    .lineCapType(com.baidu.mapapi.map.PolylineOptions.LineCapType.LineCapRound)
+                    .lineJoinType(com.baidu.mapapi.map.PolylineOptions.LineJoinType.LineJoinRound)
+                    .customTexture(
+                        com.baidu.mapapi.map.BitmapDescriptorFactory.fromBitmap(
+                            MapMarkerIcons.line(colorInt)
+                        )
+                    )
+                    .points(points.map { LatLng(it.first, it.second) })
+            ) as? com.baidu.mapapi.map.Polyline
         return object : AppMapPolyline {
             override fun setPoints(points: List<Pair<Double, Double>>) {
                 polyline?.points = points.map { LatLng(it.first, it.second) }
@@ -64,10 +74,11 @@ class BaiduMapControllerImpl(
         radius: Double,
         fillColorInt: Int,
         strokeColorInt: Int,
-        strokeWidthDp: Float
+        strokeWidthDp: Float,
     ) {
         map.addOverlay(
-            com.baidu.mapapi.map.CircleOptions()
+            com.baidu.mapapi.map
+                .CircleOptions()
                 .center(LatLng(lat, lng))
                 .radius(radius.toInt())
                 .fillColor(fillColorInt)
@@ -75,14 +86,21 @@ class BaiduMapControllerImpl(
         )
     }
 
-    override fun addMarker(lat: Double, lng: Double, style: MapMarkerStyle, animate: Boolean): AppMapMarker {
-        val marker = map.addOverlay(
-            com.baidu.mapapi.map.MarkerOptions()
-                .position(LatLng(lat, lng))
-                .icon(icon(style))
-                .anchor(0.5f, MapMarkerIcons.ANCHOR_Y)
-                .zIndex(style.zIndex)
-        ) as Marker
+    override fun addMarker(
+        lat: Double,
+        lng: Double,
+        style: MapMarkerStyle,
+        animate: Boolean,
+    ): AppMapMarker {
+        val marker =
+            map.addOverlay(
+                com.baidu.mapapi.map
+                    .MarkerOptions()
+                    .position(LatLng(lat, lng))
+                    .icon(icon(style))
+                    .anchor(0.5f, MapMarkerIcons.ANCHOR_Y)
+                    .zIndex(style.zIndex)
+            ) as Marker
         if (animate) marker.play(MarkerTransition.Enter)
         return object : AppMapMarker {
             var current = style
@@ -104,32 +122,46 @@ class BaiduMapControllerImpl(
     }
 
     private fun icon(style: MapMarkerStyle) =
-        com.baidu.mapapi.map.BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.marker(context, style))
+        com.baidu.mapapi.map.BitmapDescriptorFactory.fromBitmap(
+            MapMarkerIcons.marker(context, style)
+        )
 
     private fun Marker.play(transition: MarkerTransition, onEnd: () -> Unit = {}) {
-        setAnimation(AnimationSet().apply {
-            listOf(ScaleAnimation(transition.scaleFrom, transition.scaleTo), AlphaAnimation(transition.alphaFrom, transition.alphaTo)).forEach {
-                it.setDuration(transition.durationMs)
-                it.setInterpolator(transition.interpolator())
-                addAnimation(it)
+        setAnimation(
+            AnimationSet().apply {
+                listOf(
+                        ScaleAnimation(transition.scaleFrom, transition.scaleTo),
+                        AlphaAnimation(transition.alphaFrom, transition.alphaTo),
+                    )
+                    .forEach {
+                        it.setDuration(transition.durationMs)
+                        it.setInterpolator(transition.interpolator())
+                        addAnimation(it)
+                    }
+                setAnimationListener(
+                    object : Animation.AnimationListener {
+                        override fun onAnimationStart() {}
+
+                        override fun onAnimationEnd() = onEnd()
+
+                        override fun onAnimationCancel() {}
+
+                        override fun onAnimationRepeat() {}
+                    }
+                )
             }
-            setAnimationListener(object : Animation.AnimationListener {
-                override fun onAnimationStart() {}
-                override fun onAnimationEnd() = onEnd()
-                override fun onAnimationCancel() {}
-                override fun onAnimationRepeat() {}
-            })
-        })
+        )
         startAnimation()
     }
 
     override fun animateCamera(lat: Double, lng: Double, zoom: Float?) {
-        val update = if (zoom != null) com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLngZoom(
-            LatLng(lat, lng), zoom
-        )
-        else com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLng(
-            LatLng(lat, lng)
-        )
+        val update =
+            if (zoom != null)
+                com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLngZoom(
+                    LatLng(lat, lng),
+                    zoom,
+                )
+            else com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLng(LatLng(lat, lng))
         map.animateMapStatus(update)
     }
 
@@ -138,46 +170,63 @@ class BaiduMapControllerImpl(
         paddingLeft: Int,
         paddingTop: Int,
         paddingRight: Int,
-        paddingBottom: Int
+        paddingBottom: Int,
     ) {
         val projection = map.projection ?: return
         if (points.isEmpty() || mapView.width == 0) return
-        val northEast = projection.toScreenLocation(LatLng(points.maxOf { it.first }, points.maxOf { it.second }))
-        val southWest = projection.toScreenLocation(LatLng(points.minOf { it.first }, points.minOf { it.second }))
+        val northEast =
+            projection.toScreenLocation(
+                LatLng(points.maxOf { it.first }, points.maxOf { it.second })
+            )
+        val southWest =
+            projection.toScreenLocation(
+                LatLng(points.minOf { it.first }, points.minOf { it.second })
+            )
         val width = mapView.width - paddingLeft - paddingRight
         val height = mapView.height - paddingTop - paddingBottom
-        val fit = minOf(width / maxOf(1f, abs(northEast.x - southWest.x).toFloat()), height / maxOf(1f, abs(northEast.y - southWest.y).toFloat()))
+        val fit =
+            minOf(
+                width / maxOf(1f, abs(northEast.x - southWest.x).toFloat()),
+                height / maxOf(1f, abs(northEast.y - southWest.y).toFloat()),
+            )
         val zoom = (map.mapStatus.zoom + log2(fit)).coerceAtMost(map.maxZoomLevel)
         val scale = 2f.pow(map.mapStatus.zoom - zoom)
         val offsetX = mapView.width / 2f - (paddingLeft + width / 2f)
         val offsetY = mapView.height / 2f - (paddingTop + height / 2f)
-        val target = projection.fromScreenLocation(
-            Point(
-                ((northEast.x + southWest.x) / 2f + offsetX * scale).toInt(),
-                ((northEast.y + southWest.y) / 2f + offsetY * scale).toInt()
+        val target =
+            projection.fromScreenLocation(
+                Point(
+                    ((northEast.x + southWest.x) / 2f + offsetX * scale).toInt(),
+                    ((northEast.y + southWest.y) / 2f + offsetY * scale).toInt(),
+                )
             )
-        )
         map.animateMapStatus(
-            com.baidu.mapapi.map.MapStatusUpdateFactory.newMapStatus(MapStatus.Builder().target(target).zoom(zoom).build())
+            com.baidu.mapapi.map.MapStatusUpdateFactory.newMapStatus(
+                MapStatus.Builder().target(target).zoom(zoom).build()
+            )
         )
     }
 
-    override fun screenLocation(lat: Double, lng: Double): Point? = map.projection?.toScreenLocation(LatLng(lat, lng))
+    override fun screenLocation(lat: Double, lng: Double): Point? =
+        map.projection?.toScreenLocation(LatLng(lat, lng))
 
     override fun moveCamera(lat: Double, lng: Double, zoom: Float?) {
-        val update = if (zoom != null) com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLngZoom(
-            LatLng(lat, lng), zoom
-        )
-        else com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLng(
-            LatLng(lat, lng)
-        )
+        val update =
+            if (zoom != null)
+                com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLngZoom(
+                    LatLng(lat, lng),
+                    zoom,
+                )
+            else com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLng(LatLng(lat, lng))
         map.setMapStatus(update)
     }
 
     override val cameraTargetLat: Double?
         get() = map.mapStatus?.target?.latitude
+
     override val cameraTargetLng: Double?
         get() = map.mapStatus?.target?.longitude
+
     override val cameraZoom: Float?
         get() = map.mapStatus?.zoom
 
@@ -185,28 +234,31 @@ class BaiduMapControllerImpl(
     private var cameraMoveListener: ((Double, Double) -> Unit)? = null
 
     init {
-        map.setOnMapStatusChangeListener(object :
-            BaiduMap.OnMapStatusChangeListener {
-            private var lastReason: Int = 0
-            override fun onMapStatusChangeStart(p0: com.baidu.mapapi.map.MapStatus?) {}
-            override fun onMapStatusChangeStart(p0: com.baidu.mapapi.map.MapStatus?, p1: Int) {
-                lastReason = p1
-            }
+        map.setOnMapStatusChangeListener(
+            object : BaiduMap.OnMapStatusChangeListener {
+                private var lastReason: Int = 0
 
-            override fun onMapStatusChange(p0: com.baidu.mapapi.map.MapStatus?) {
-                if (lastReason == BaiduMap.OnMapStatusChangeListener.REASON_GESTURE) {
+                override fun onMapStatusChangeStart(p0: com.baidu.mapapi.map.MapStatus?) {}
+
+                override fun onMapStatusChangeStart(p0: com.baidu.mapapi.map.MapStatus?, p1: Int) {
+                    lastReason = p1
+                }
+
+                override fun onMapStatusChange(p0: com.baidu.mapapi.map.MapStatus?) {
+                    if (lastReason == BaiduMap.OnMapStatusChangeListener.REASON_GESTURE) {
+                        p0?.target?.let {
+                            cameraMoveListener?.invoke(it.latitude, it.longitude)
+                        }
+                    }
+                }
+
+                override fun onMapStatusChangeFinish(p0: com.baidu.mapapi.map.MapStatus?) {
                     p0?.target?.let {
-                        cameraMoveListener?.invoke(it.latitude, it.longitude)
+                        cameraFinishListener?.invoke(it.latitude, it.longitude)
                     }
                 }
             }
-
-            override fun onMapStatusChangeFinish(p0: com.baidu.mapapi.map.MapStatus?) {
-                p0?.target?.let {
-                    cameraFinishListener?.invoke(it.latitude, it.longitude)
-                }
-            }
-        })
+        )
     }
 
     override fun setOnCameraChangeListener(onFinish: (lat: Double, lng: Double) -> Unit) {
@@ -255,14 +307,18 @@ fun BaiduMapViewContainer(
     isDark: Boolean,
     initialCamera: MapCamera?,
     modifier: Modifier,
-    onMapReady: (AppMapController) -> Unit
+    onMapReady: (AppMapController) -> Unit,
 ) {
     val baiduMapView = remember {
         TextureMapView(
             context,
             BaiduMapOptions().apply {
-                initialCamera?.let { mapStatus(MapStatus.Builder().target(LatLng(it.lat, it.lng)).zoom(it.zoom).build()) }
-            }
+                initialCamera?.let {
+                    mapStatus(
+                        MapStatus.Builder().target(LatLng(it.lat, it.lng)).zoom(it.zoom).build()
+                    )
+                }
+            },
         )
     }
 

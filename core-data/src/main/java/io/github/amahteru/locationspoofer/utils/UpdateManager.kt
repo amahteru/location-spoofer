@@ -8,13 +8,20 @@ import androidx.core.net.toUri
 
 class UpdateManager(private val context: Context) {
     fun downloadApk(url: String, fileName: String): Long {
-        val request = DownloadManager.Request(url.toUri())
-            .setTitle("LocationSpoofer $fileName")
-            .setDescription("Downloading update...")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, fileName)
-            .setAllowedOverMetered(true)
-            .setAllowedOverRoaming(true)
+        val request =
+            DownloadManager.Request(url.toUri())
+                .setTitle("LocationSpoofer $fileName")
+                .setDescription("Downloading update...")
+                .setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                )
+                .setDestinationInExternalFilesDir(
+                    context,
+                    Environment.DIRECTORY_DOWNLOADS,
+                    fileName,
+                )
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(true)
         val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         return dm.enqueue(request)
     }
@@ -25,9 +32,13 @@ class UpdateManager(private val context: Context) {
         dm.query(query)?.use { cursor ->
             if (cursor.moveToFirst()) {
                 val bytesDownloaded =
-                    cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                    cursor.getLong(
+                        cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
+                    )
                 val bytesTotal =
-                    cursor.getLong(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                    cursor.getLong(
+                        cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+                    )
                 if (bytesTotal > 0) {
                     return (bytesDownloaded * 100L / bytesTotal).toInt()
                 }
@@ -50,10 +61,11 @@ class UpdateManager(private val context: Context) {
     fun installApk(downloadId: Long) {
         val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val uri = dm.getUriForDownloadedFile(downloadId) ?: return
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
-        }
+        val intent =
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+            }
         context.startActivity(intent)
     }
 

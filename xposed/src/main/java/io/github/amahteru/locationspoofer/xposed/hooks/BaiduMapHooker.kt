@@ -8,7 +8,7 @@ import java.util.*
 private fun resolveBaiduCoordSystem(coorType: String?): Pair<String, Boolean> {
     XposedBridge.logOpenCellIdEvery(
         "baidu_coorType_${coorType ?: "null"}",
-        "resolveBaiduCoordSystem coorType=$coorType"
+        "resolveBaiduCoordSystem coorType=$coorType",
     )
     return when (coorType?.lowercase()) {
         "wgs84" -> "WGS-84" to false
@@ -39,187 +39,219 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                     val bdLoc = chain.thisObject
                     if (bdLoc != null) {
                         val config = readConfig()
-                    if (config != null && config.active) {
-                        val existingCoorType = try {
-                            XposedHelpers.callMethod(bdLoc, "getCoorType") as? String
-                        } catch (_: Throwable) { null }
-                        val (defaultSys, isMercator) = resolveBaiduCoordSystem(existingCoorType)
-                        val motion = getCurrentSpoofedMotion(defaultSys)
-                        if (motion != null) {
-                            val (injLat, injLng) = if (isMercator) {
-                                bd09llToBd09mc(motion.lat, motion.lng)
-                            } else {
-                                motion.lat to motion.lng
+                        if (config != null && config.active) {
+                            val existingCoorType =
+                                try {
+                                    XposedHelpers.callMethod(bdLoc, "getCoorType") as? String
+                                } catch (_: Throwable) {
+                                    null
+                                }
+                            val (defaultSys, isMercator) = resolveBaiduCoordSystem(existingCoorType)
+                            val motion = getCurrentSpoofedMotion(defaultSys)
+                            if (motion != null) {
+                                val (injLat, injLng) =
+                                    if (isMercator) {
+                                        bd09llToBd09mc(motion.lat, motion.lng)
+                                    } else {
+                                        motion.lat to motion.lng
+                                    }
+                                try {
+                                    XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat)
+                                } catch (_: Throwable) {}
+                                try {
+                                    XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng)
+                                } catch (_: Throwable) {}
+                                try {
+                                    XposedHelpers.setDoubleField(bdLoc, "latitude", injLat)
+                                } catch (_: Throwable) {}
+                                try {
+                                    XposedHelpers.setDoubleField(bdLoc, "longitude", injLng)
+                                } catch (_: Throwable) {}
+                                try {
+                                    XposedHelpers.setObjectField(
+                                        bdLoc,
+                                        "mCoorType",
+                                        determineBaiduInjCoorType(existingCoorType),
+                                    )
+                                } catch (_: Throwable) {}
+                                try {
+                                    XposedHelpers.setIntField(bdLoc, "mLocType", 61)
+                                } catch (_: Throwable) {}
+                                try {
+                                    XposedHelpers.setIntField(bdLoc, "locType", 61)
+                                } catch (_: Throwable) {}
                             }
-                            try { XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat) } catch (_: Throwable) {}
-                            try { XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng) } catch (_: Throwable) {}
-                            try { XposedHelpers.setDoubleField(bdLoc, "latitude", injLat) } catch (_: Throwable) {}
-                            try { XposedHelpers.setDoubleField(bdLoc, "longitude", injLng) } catch (_: Throwable) {}
-                            try { XposedHelpers.setObjectField(bdLoc, "mCoorType", determineBaiduInjCoorType(existingCoorType)) } catch (_: Throwable) {}
-                            try { XposedHelpers.setIntField(bdLoc, "mLocType", 61) } catch (_: Throwable) {}
-                            try { XposedHelpers.setIntField(bdLoc, "locType", 61) } catch (_: Throwable) {}
                         }
                     }
+                    return@hookAllConstructors result
                 }
-                return@hookAllConstructors result
-            }
-        } catch (_: Throwable) {}
+            } catch (_: Throwable) {}
 
-        XposedHelpers.hookAllMethods(baiduClazz, "getLatitude") { chain, method ->
-            var result = chain.proceed(chain.args.toTypedArray())
-            val coorType = try {
-                XposedHelpers.callMethod(chain.thisObject!!, "getCoorType") as? String
-            } catch (e: Throwable) {
-                null
+            XposedHelpers.hookAllMethods(baiduClazz, "getLatitude") { chain, method ->
+                var result = chain.proceed(chain.args.toTypedArray())
+                val coorType =
+                    try {
+                        XposedHelpers.callMethod(chain.thisObject!!, "getCoorType") as? String
+                    } catch (e: Throwable) {
+                        null
+                    }
+                val (defaultSys, isMercator) = resolveBaiduCoordSystem(coorType)
+                val motion = getCurrentSpoofedMotion(defaultSys)
+                if (motion != null) {
+                    result =
+                        if (isMercator) bd09llToBd09mc(motion.lat, motion.lng).first else motion.lat
+                }
+                return@hookAllMethods result
             }
-            val (defaultSys, isMercator) = resolveBaiduCoordSystem(coorType)
-            val motion = getCurrentSpoofedMotion(defaultSys)
-            if (motion != null) {
-                result = if (isMercator) bd09llToBd09mc(motion.lat, motion.lng).first else motion.lat
-            }
-            return@hookAllMethods result
-        }
 
-        XposedHelpers.hookAllMethods(baiduClazz, "getLongitude") { chain, method ->
-            var result = chain.proceed(chain.args.toTypedArray())
-            val coorType = try {
-                XposedHelpers.callMethod(chain.thisObject!!, "getCoorType") as? String
-            } catch (e: Throwable) {
-                null
+            XposedHelpers.hookAllMethods(baiduClazz, "getLongitude") { chain, method ->
+                var result = chain.proceed(chain.args.toTypedArray())
+                val coorType =
+                    try {
+                        XposedHelpers.callMethod(chain.thisObject!!, "getCoorType") as? String
+                    } catch (e: Throwable) {
+                        null
+                    }
+                val (defaultSys, isMercator) = resolveBaiduCoordSystem(coorType)
+                val motion = getCurrentSpoofedMotion(defaultSys)
+                if (motion != null) {
+                    result =
+                        if (isMercator) bd09llToBd09mc(motion.lat, motion.lng).second
+                        else motion.lng
+                }
+                return@hookAllMethods result
             }
-            val (defaultSys, isMercator) = resolveBaiduCoordSystem(coorType)
-            val motion = getCurrentSpoofedMotion(defaultSys)
-            if (motion != null) {
-                result = if (isMercator) bd09llToBd09mc(motion.lat, motion.lng).second else motion.lng
-            }
-            return@hookAllMethods result
-        }
 
-        try {
-            XposedHelpers.hookAllMethods(baiduClazz, "getCoorType") { chain, method ->
+            try {
+                XposedHelpers.hookAllMethods(baiduClazz, "getCoorType") { chain, method ->
+                    var result = chain.proceed(chain.args.toTypedArray())
+                    val config = readConfig()
+                    if (config != null && config.active) {
+                        val currentCoor = result as? String
+                        if (currentCoor.isNullOrEmpty() || currentCoor == "null") {
+                            result = "bd09ll"
+                        }
+                    }
+                    return@hookAllMethods result
+                }
+            } catch (_: Throwable) {}
+
+            XposedHelpers.hookAllMethods(baiduClazz, "getLocType") { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
                 if (config != null && config.active) {
-                    val currentCoor = result as? String
-                    if (currentCoor.isNullOrEmpty() || currentCoor == "null") {
-                        result = "bd09ll"
+                    val originalLocationType = result as? Int ?: 61
+                    if (originalLocationType == 161 || originalLocationType == 601) {
+                        result = originalLocationType
+                    } else {
+                        result = 61
                     }
                 }
                 return@hookAllMethods result
             }
-        } catch (_: Throwable) {
-        }
 
-        XposedHelpers.hookAllMethods(baiduClazz, "getLocType") { chain, method ->
-            var result = chain.proceed(chain.args.toTypedArray())
-            val config = readConfig()
-            if (config != null && config.active) {
-                val originalLocationType = result as? Int ?: 61
-                if (originalLocationType == 161 || originalLocationType == 601) {
-                    result = originalLocationType
-                } else {
-                    result = 61
+            try {
+                XposedHelpers.hookAllMethods(baiduClazz, "getRadius") { chain, method ->
+                    var result = chain.proceed(chain.args.toTypedArray())
+                    val config = readConfig()
+                    if (config != null && config.active) {
+                        result = getJitteredAccuracy()
+                    }
+                    return@hookAllMethods result
                 }
-            }
-            return@hookAllMethods result
-        }
+            } catch (e: Throwable) {}
 
-        try {
-            XposedHelpers.hookAllMethods(baiduClazz, "getRadius") { chain, method ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = getJitteredAccuracy()
+            try {
+                XposedHelpers.hookAllMethods(baiduClazz, "getSpeed") { chain, _ ->
+                    val config = readConfig()
+                    if (config != null && config.active) {
+                        val motion = RouteEngine.calculateCurrentPosition(config)
+                        motion.speed * 3.6f
+                    } else chain.proceed(chain.args.toTypedArray())
                 }
-                return@hookAllMethods result
-            }
-        } catch (e: Throwable) {
-        }
-
-        try {
-            XposedHelpers.hookAllMethods(baiduClazz, "getSpeed") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active) {
-                    val motion = RouteEngine.calculateCurrentPosition(config)
-                    motion.speed * 3.6f
-                } else chain.proceed(chain.args.toTypedArray())
-            }
-            XposedHelpers.hookAllMethods(baiduClazz, "hasSpeed") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
-            }
-            XposedHelpers.hookAllMethods(baiduClazz, "getDirection") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active) {
-                    val motion = RouteEngine.calculateCurrentPosition(config)
-                    motion.bearing
-                } else chain.proceed(chain.args.toTypedArray())
-            }
-            XposedHelpers.hookAllMethods(baiduClazz, "getGpsCheckStatus") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active) 1 else chain.proceed(chain.args.toTypedArray())
-            }
-            XposedHelpers.hookAllMethods(baiduClazz, "getGpsAccuracyStatus") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active) 1 else chain.proceed(chain.args.toTypedArray())
-            }
-            XposedHelpers.hookAllMethods(baiduClazz, "hasAddr") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
-            }
-            XposedHelpers.hookAllMethods(baiduClazz, "hasAddress") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active) true else chain.proceed(chain.args.toTypedArray())
-            }
-            XposedHelpers.hookAllMethods(baiduClazz, "getTime") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active) {
-                    SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
-                } else chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (e: Throwable) {
-        }
-
-        try {
-            XposedHelpers.hookAllMethods(baiduClazz, "getMockGps") { chain, method ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = 0
+                XposedHelpers.hookAllMethods(baiduClazz, "hasSpeed") { chain, _ ->
+                    val config = readConfig()
+                    if (config != null && config.active) true
+                    else chain.proceed(chain.args.toTypedArray())
                 }
-                return@hookAllMethods result
-            }
-        } catch (e: Throwable) {
-        }
-
-        try {
-            XposedHelpers.hookAllMethods(baiduClazz, "getSatelliteNumber") { chain, method ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = config.satelliteCount
+                XposedHelpers.hookAllMethods(baiduClazz, "getDirection") { chain, _ ->
+                    val config = readConfig()
+                    if (config != null && config.active) {
+                        val motion = RouteEngine.calculateCurrentPosition(config)
+                        motion.bearing
+                    } else chain.proceed(chain.args.toTypedArray())
                 }
-                return@hookAllMethods result
-            }
+                XposedHelpers.hookAllMethods(baiduClazz, "getGpsCheckStatus") { chain, _ ->
+                    val config = readConfig()
+                    if (config != null && config.active) 1
+                    else chain.proceed(chain.args.toTypedArray())
+                }
+                XposedHelpers.hookAllMethods(baiduClazz, "getGpsAccuracyStatus") { chain, _ ->
+                    val config = readConfig()
+                    if (config != null && config.active) 1
+                    else chain.proceed(chain.args.toTypedArray())
+                }
+                XposedHelpers.hookAllMethods(baiduClazz, "hasAddr") { chain, _ ->
+                    val config = readConfig()
+                    if (config != null && config.active) true
+                    else chain.proceed(chain.args.toTypedArray())
+                }
+                XposedHelpers.hookAllMethods(baiduClazz, "hasAddress") { chain, _ ->
+                    val config = readConfig()
+                    if (config != null && config.active) true
+                    else chain.proceed(chain.args.toTypedArray())
+                }
+                XposedHelpers.hookAllMethods(baiduClazz, "getTime") { chain, _ ->
+                    val config = readConfig()
+                    if (config != null && config.active) {
+                        SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
+                    } else chain.proceed(chain.args.toTypedArray())
+                }
+            } catch (e: Throwable) {}
+
+            try {
+                XposedHelpers.hookAllMethods(baiduClazz, "getMockGps") { chain, method ->
+                    var result = chain.proceed(chain.args.toTypedArray())
+                    val config = readConfig()
+                    if (config != null && config.active) {
+                        result = 0
+                    }
+                    return@hookAllMethods result
+                }
+            } catch (e: Throwable) {}
+
+            try {
+                XposedHelpers.hookAllMethods(baiduClazz, "getSatelliteNumber") { chain, method ->
+                    var result = chain.proceed(chain.args.toTypedArray())
+                    val config = readConfig()
+                    if (config != null && config.active) {
+                        result = config.satelliteCount
+                    }
+                    return@hookAllMethods result
+                }
+            } catch (e: Throwable) {}
+
+            hookAddressFields(baiduClazz, classLoader)
+
+            XposedBridge.log("[LocationSpoofer] BDLocation method hooks installed")
         } catch (e: Throwable) {
+            XposedBridge.log("[LocationSpoofer] BDLocation method hook failed: $e")
         }
-
-        hookAddressFields(baiduClazz, classLoader)
-
-        XposedBridge.log("[LocationSpoofer] BDLocation method hooks installed")
-    } catch (e: Throwable) {
-        XposedBridge.log("[LocationSpoofer] BDLocation method hook failed: $e")
-    }
     }
 
-    val locationClientClass = XposedHelpers.findClassIfExists(
-        "com.baidu.location.LocationClient", classLoader
-    )
-    if (locationClientClass != null && hookedCallbackClasses.putIfAbsent(locationClientClass, true) == null) {
+    val locationClientClass =
+        XposedHelpers.findClassIfExists(
+            "com.baidu.location.LocationClient",
+            classLoader,
+        )
+    if (
+        locationClientClass != null &&
+            hookedCallbackClasses.putIfAbsent(locationClientClass, true) == null
+    ) {
         try {
             XposedHelpers.hookAllMethods(
                 locationClientClass,
-                "registerLocationListener"
+                "registerLocationListener",
             ) { chain, method ->
                 val listener = chain.args[0]
                 if (listener != null) {
@@ -227,33 +259,49 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                         val listenerClazz = listener.javaClass
                         if (hookedCallbackClasses.putIfAbsent(listenerClazz, true) == null) {
                             try {
-                                XposedHelpers.hookAllMethods(listenerClazz, "onReceiveLocation") { innerChain, innerMethod ->
-                                    val config = readConfig() ?: return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
-                                    if (!config.active || innerChain.args.isEmpty()) return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
-                                    val bdLoc = innerChain.args[0] ?: return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
+                                XposedHelpers.hookAllMethods(listenerClazz, "onReceiveLocation") {
+                                    innerChain,
+                                    innerMethod ->
+                                    val config =
+                                        readConfig()
+                                            ?: return@hookAllMethods innerChain.proceed(
+                                                innerChain.args.toTypedArray()
+                                            )
+                                    if (!config.active || innerChain.args.isEmpty())
+                                        return@hookAllMethods innerChain.proceed(
+                                            innerChain.args.toTypedArray()
+                                        )
+                                    val bdLoc =
+                                        innerChain.args[0]
+                                            ?: return@hookAllMethods innerChain.proceed(
+                                                innerChain.args.toTypedArray()
+                                            )
                                     spoofBdLocation(bdLoc)
-                                    return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
+                                    return@hookAllMethods innerChain.proceed(
+                                        innerChain.args.toTypedArray()
+                                    )
                                 }
                             } catch (_: Throwable) {}
                         }
-                        if (LocationHooker.hasTypeByName(
+                        if (
+                            LocationHooker.hasTypeByName(
                                 listener.javaClass,
-                                "com.baidu.location.BDAbstractLocationListener"
-                            ) || LocationHooker.hasTypeByName(
-                                listener.javaClass,
-                                "com.baidu.location.BDLocationListener"
-                            )
+                                "com.baidu.location.BDAbstractLocationListener",
+                            ) ||
+                                LocationHooker.hasTypeByName(
+                                    listener.javaClass,
+                                    "com.baidu.location.BDLocationListener",
+                                )
                         ) {
                             capturedBaiduListeners.addIfAbsent(listener)
                         }
-                    } catch (e: Throwable) {
-                    }
+                    } catch (e: Throwable) {}
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(
                 locationClientClass,
-                "unRegisterLocationListener"
+                "unRegisterLocationListener",
             ) { chain, method ->
                 val listener = chain.args[0]
                 if (listener != null) {
@@ -263,49 +311,87 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
             }
             XposedHelpers.hookAllMethods(
                 locationClientClass,
-                "getLastKnownLocation"
+                "getLastKnownLocation",
             ) { chain, method ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
                 if (config != null && config.active) {
-                    val existingCoorType = if (result != null) {
-                        try { XposedHelpers.callMethod(result, "getCoorType") as? String } catch (_: Throwable) { null }
-                    } else null
+                    val existingCoorType =
+                        if (result != null) {
+                            try {
+                                XposedHelpers.callMethod(result, "getCoorType") as? String
+                            } catch (_: Throwable) {
+                                null
+                            }
+                        } else null
                     val (defaultSys, isMercator) = resolveBaiduCoordSystem(existingCoorType)
                     val motion = getCurrentSpoofedMotion(defaultSys)
                     if (motion != null) {
-                        val (injLat, injLng) = if (isMercator) bd09llToBd09mc(motion.lat, motion.lng) else motion.lat to motion.lng
+                        val (injLat, injLng) =
+                            if (isMercator) bd09llToBd09mc(motion.lat, motion.lng)
+                            else motion.lat to motion.lng
                         val injCoorType = determineBaiduInjCoorType(existingCoorType)
-                        val bdLoc = result ?: try {
-                            val bdLocClass = XposedHelpers.findClass("com.baidu.location.BDLocation", classLoader)
-                            bdLocClass.getConstructor().newInstance()
-                        } catch (_: Throwable) { null }
+                        val bdLoc =
+                            result
+                                ?: try {
+                                    val bdLocClass =
+                                        XposedHelpers.findClass(
+                                            "com.baidu.location.BDLocation",
+                                            classLoader,
+                                        )
+                                    bdLocClass.getConstructor().newInstance()
+                                } catch (_: Throwable) {
+                                    null
+                                }
                         if (bdLoc != null) {
-                            try { XposedHelpers.callMethod(bdLoc, "setLatitude", injLat) } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(bdLoc, "setLongitude", injLng) } catch (_: Throwable) {}
-                            try { XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat) } catch (_: Throwable) {}
-                            try { XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng) } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(bdLoc, "setLocType", 61) } catch (_: Throwable) {}
-                            try { XposedHelpers.setIntField(bdLoc, "mLocType", 61) } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(bdLoc, "setCoorType", injCoorType) } catch (_: Throwable) {}
-                            try { XposedHelpers.setObjectField(bdLoc, "mCoorType", injCoorType) } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(bdLoc, "setRadius", getJitteredAccuracy()) } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", 20) } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.callMethod(bdLoc, "setLatitude", injLat)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.callMethod(bdLoc, "setLongitude", injLng)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.callMethod(bdLoc, "setLocType", 61)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.setIntField(bdLoc, "mLocType", 61)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.callMethod(bdLoc, "setCoorType", injCoorType)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.setObjectField(bdLoc, "mCoorType", injCoorType)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.callMethod(bdLoc, "setRadius", getJitteredAccuracy())
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", 20)
+                            } catch (_: Throwable) {}
                             return@hookAllMethods bdLoc
                         }
                     }
                 }
                 return@hookAllMethods result
             }
-        } catch (e: Throwable) {
-        }
+        } catch (e: Throwable) {}
     }
 
-    val myLocationDataClass = XposedHelpers.findClassIfExists("com.baidu.mapapi.map.MyLocationData", classLoader)
+    val myLocationDataClass =
+        XposedHelpers.findClassIfExists("com.baidu.mapapi.map.MyLocationData", classLoader)
     XposedBridge.log(
         "[LocationSpoofer] MyLocationData class found=${myLocationDataClass != null} classLoader=$classLoader"
     )
-    if (myLocationDataClass != null && hookedCallbackClasses.putIfAbsent(myLocationDataClass, true) == null) {
+    if (
+        myLocationDataClass != null &&
+            hookedCallbackClasses.putIfAbsent(myLocationDataClass, true) == null
+    ) {
         try {
             XposedHelpers.hookAllConstructors(myLocationDataClass) { chain, _ ->
                 val result = chain.proceed(chain.args.toTypedArray())
@@ -317,10 +403,14 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                         if (motion != null) {
                             XposedBridge.logOpenCellIdEvery(
                                 "baidu_myLocationData_ctor",
-                                "MyLocationData constructor inject lat=${motion.lat} lng=${motion.lng}"
+                                "MyLocationData constructor inject lat=${motion.lat} lng=${motion.lng}",
                             )
-                            try { XposedHelpers.setDoubleField(obj, "latitude", motion.lat) } catch (_: Throwable) {}
-                            try { XposedHelpers.setDoubleField(obj, "longitude", motion.lng) } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.setDoubleField(obj, "latitude", motion.lat)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.setDoubleField(obj, "longitude", motion.lng)
+                            } catch (_: Throwable) {}
                         }
                     }
                 }
@@ -329,7 +419,8 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
         } catch (_: Throwable) {}
     }
 
-    val baiduMapClass = XposedHelpers.findClassIfExists("com.baidu.mapapi.map.BaiduMap", classLoader)
+    val baiduMapClass =
+        XposedHelpers.findClassIfExists("com.baidu.mapapi.map.BaiduMap", classLoader)
     XposedBridge.log(
         "[LocationSpoofer] BaiduMap class found=${baiduMapClass != null} classLoader=$classLoader"
     )
@@ -342,14 +433,28 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                     if (data != null) {
                         val motion = getCurrentSpoofedMotion("BD-09")
                         if (motion != null) {
-                            val beforeLat = try { XposedHelpers.getObjectField(data, "latitude") } catch (_: Throwable) { null }
-                            val beforeLng = try { XposedHelpers.getObjectField(data, "longitude") } catch (_: Throwable) { null }
+                            val beforeLat =
+                                try {
+                                    XposedHelpers.getObjectField(data, "latitude")
+                                } catch (_: Throwable) {
+                                    null
+                                }
+                            val beforeLng =
+                                try {
+                                    XposedHelpers.getObjectField(data, "longitude")
+                                } catch (_: Throwable) {
+                                    null
+                                }
                             XposedBridge.logOpenCellIdEvery(
                                 "baidu_setMyLocationData",
-                                "setMyLocationData before=($beforeLat,$beforeLng) inject=(${motion.lat},${motion.lng})"
+                                "setMyLocationData before=($beforeLat,$beforeLng) inject=(${motion.lat},${motion.lng})",
                             )
-                            try { XposedHelpers.setDoubleField(data, "latitude", motion.lat) } catch (_: Throwable) {}
-                            try { XposedHelpers.setDoubleField(data, "longitude", motion.lng) } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.setDoubleField(data, "latitude", motion.lat)
+                            } catch (_: Throwable) {}
+                            try {
+                                XposedHelpers.setDoubleField(data, "longitude", motion.lng)
+                            } catch (_: Throwable) {}
                         }
                     }
                 }
@@ -361,34 +466,80 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
 
 internal fun LocationHooker.spoofBdLocation(bdLoc: Any) {
     val config = readConfig() ?: return
-    val coorType = try { XposedHelpers.callMethod(bdLoc, "getCoorType") as? String } catch (_: Throwable) { null }
+    val coorType =
+        try {
+            XposedHelpers.callMethod(bdLoc, "getCoorType") as? String
+        } catch (_: Throwable) {
+            null
+        }
     val (defaultSys, isMercator) = resolveBaiduCoordSystem(coorType)
     val motion = getCurrentSpoofedMotion(defaultSys) ?: return
-    val (injLat, injLng) = if (isMercator) bd09llToBd09mc(motion.lat, motion.lng) else motion.lat to motion.lng
+    val (injLat, injLng) =
+        if (isMercator) bd09llToBd09mc(motion.lat, motion.lng) else motion.lat to motion.lng
     val injCoorType = determineBaiduInjCoorType(coorType)
     XposedBridge.logOpenCellIdEvery(
         "baidu_onReceiveLocation",
-        "onReceiveLocation coorType=$coorType isMercator=$isMercator inject=($injLat,$injLng,$injCoorType)"
+        "onReceiveLocation coorType=$coorType isMercator=$isMercator inject=($injLat,$injLng,$injCoorType)",
     )
 
-    try { XposedHelpers.callMethod(bdLoc, "setLatitude", injLat) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setLongitude", injLng) } catch (_: Throwable) {}
-    try { XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat) } catch (_: Throwable) {}
-    try { XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng) } catch (_: Throwable) {}
-    try { XposedHelpers.setDoubleField(bdLoc, "latitude", injLat) } catch (_: Throwable) {}
-    try { XposedHelpers.setDoubleField(bdLoc, "longitude", injLng) } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setLatitude", injLat)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setLongitude", injLng)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.setDoubleField(bdLoc, "latitude", injLat)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.setDoubleField(bdLoc, "longitude", injLng)
+    } catch (_: Throwable) {}
 
-    try { XposedHelpers.callMethod(bdLoc, "setLocType", 61) } catch (_: Throwable) {}
-    try { XposedHelpers.setIntField(bdLoc, "mLocType", 61) } catch (_: Throwable) {}
-    try { XposedHelpers.setIntField(bdLoc, "locType", 61) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setCoorType", injCoorType) } catch (_: Throwable) {}
-    try { XposedHelpers.setObjectField(bdLoc, "mCoorType", injCoorType) } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setLocType", 61)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.setIntField(bdLoc, "mLocType", 61)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.setIntField(bdLoc, "locType", 61)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setCoorType", injCoorType)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.setObjectField(bdLoc, "mCoorType", injCoorType)
+    } catch (_: Throwable) {}
 
-    try { XposedHelpers.callMethod(bdLoc, "setRadius", getJitteredAccuracy()) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setSpeed", motion.speed * 3.6f) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setDirection", motion.bearing) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", config.satelliteCount) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setGpsCheckStatus", 1) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setMockGps", 0) } catch (_: Throwable) {}
-    try { XposedHelpers.callMethod(bdLoc, "setTime", SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())) } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setRadius", getJitteredAccuracy())
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setSpeed", motion.speed * 3.6f)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setDirection", motion.bearing)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", config.satelliteCount)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setGpsCheckStatus", 1)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(bdLoc, "setMockGps", 0)
+    } catch (_: Throwable) {}
+    try {
+        XposedHelpers.callMethod(
+            bdLoc,
+            "setTime",
+            SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()),
+        )
+    } catch (_: Throwable) {}
 }

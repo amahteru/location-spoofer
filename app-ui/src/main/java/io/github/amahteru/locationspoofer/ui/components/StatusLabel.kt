@@ -12,49 +12,63 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.amahteru.locationspoofer.ui.theme.*
 
-enum class LabelTone { Primary, Secondary, Tertiary, Success, Warning, Error, Neutral }
-
-fun ColorScheme.containerOf(tone: LabelTone): Color = when (tone) {
-    LabelTone.Primary -> primaryContainer
-    LabelTone.Secondary -> secondaryContainer
-    LabelTone.Tertiary -> tertiaryContainer
-    LabelTone.Success -> successContainer
-    LabelTone.Warning -> warningContainer
-    LabelTone.Error -> errorContainer
-    LabelTone.Neutral -> surfaceContainerHighest
+enum class LabelTone {
+    Primary,
+    Secondary,
+    Tertiary,
+    Success,
+    Warning,
+    Error,
+    Neutral,
 }
 
-fun ColorScheme.onContainerOf(tone: LabelTone): Color = when (tone) {
-    LabelTone.Primary -> onPrimaryContainer
-    LabelTone.Secondary -> onSecondaryContainer
-    LabelTone.Tertiary -> onTertiaryContainer
-    LabelTone.Success -> onSuccessContainer
-    LabelTone.Warning -> onWarningContainer
-    LabelTone.Error -> onErrorContainer
-    LabelTone.Neutral -> onSurfaceVariant
-}
+fun ColorScheme.containerOf(tone: LabelTone): Color =
+    when (tone) {
+        LabelTone.Primary -> primaryContainer
+        LabelTone.Secondary -> secondaryContainer
+        LabelTone.Tertiary -> tertiaryContainer
+        LabelTone.Success -> successContainer
+        LabelTone.Warning -> warningContainer
+        LabelTone.Error -> errorContainer
+        LabelTone.Neutral -> surfaceContainerHighest
+    }
+
+fun ColorScheme.onContainerOf(tone: LabelTone): Color =
+    when (tone) {
+        LabelTone.Primary -> onPrimaryContainer
+        LabelTone.Secondary -> onSecondaryContainer
+        LabelTone.Tertiary -> onTertiaryContainer
+        LabelTone.Success -> onSuccessContainer
+        LabelTone.Warning -> onWarningContainer
+        LabelTone.Error -> onErrorContainer
+        LabelTone.Neutral -> onSurfaceVariant
+    }
 
 @Composable
 fun StatusLabel(
     text: String,
     modifier: Modifier = Modifier,
     tone: LabelTone = LabelTone.Primary,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.small,
         color = colors.containerOf(tone),
-        contentColor = colors.onContainerOf(tone)
+        contentColor = colors.onContainerOf(tone),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs),
         ) {
             if (icon != null) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(AssistChipDefaults.IconSize),
+                )
             }
             Text(text = text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }

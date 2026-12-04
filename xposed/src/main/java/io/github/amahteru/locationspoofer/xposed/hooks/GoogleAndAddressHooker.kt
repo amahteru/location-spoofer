@@ -7,26 +7,27 @@ import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import java.lang.reflect.Method
 
 internal fun LocationHooker.hookAddressFields(clazz: Class<*>, classLoader: ClassLoader) {
-    val stringMethods = arrayOf(
-        "getCity",
-        "getProvince",
-        "getDistrict",
-        "getAddress",
-        "getAddrStr",
-        "getCountry",
-        "getNation",
-        "getStreet",
-        "getStreetNum",
-        "getStreetNumber",
-        "getStreetNo",
-        "getCityCode",
-        "getAdCode",
-        "getPoiName",
-        "getAoiName",
-        "getTown",
-        "getVillage",
-        "getLocationDescribe"
-    )
+    val stringMethods =
+        arrayOf(
+            "getCity",
+            "getProvince",
+            "getDistrict",
+            "getAddress",
+            "getAddrStr",
+            "getCountry",
+            "getNation",
+            "getStreet",
+            "getStreetNum",
+            "getStreetNumber",
+            "getStreetNo",
+            "getCityCode",
+            "getAdCode",
+            "getPoiName",
+            "getAoiName",
+            "getTown",
+            "getVillage",
+            "getLocationDescribe",
+        )
     for (methodName in stringMethods) {
         try {
             XposedHelpers.hookAllMethods(clazz, methodName) { chain, method ->
@@ -37,26 +38,37 @@ internal fun LocationHooker.hookAddressFields(clazz: Class<*>, classLoader: Clas
                 val config = readConfig()
                 if (config != null && config.active) {
                     val address = config.address
-                    val fakeValue = when (method.name) {
-                        "getCity" -> address.city
-                        "getProvince" -> address.province
-                        "getDistrict" -> address.district
-                        "getAddress", "getAddrStr" -> address.text
-                        "getCountry", "getNation" -> address.country
-                        "getStreet" -> address.street
-                        "getStreetNum", "getStreetNumber", "getStreetNo" -> address.streetNum
-                        "getCityCode" -> ""
-                        "getAdCode" -> ""
-                        "getPoiName", "getAoiName" -> address.poiName
-                        "getTown", "getVillage" -> ""
-                        "getLocationDescribe" -> if (address.poiName.isNotEmpty()) "在${address.poiName}附近" else ""
-                        else -> null
-                    }
+                    val fakeValue =
+                        when (method.name) {
+                            "getCity" -> address.city
+                            "getProvince" -> address.province
+                            "getDistrict" -> address.district
+                            "getAddress",
+                            "getAddrStr" -> address.text
+                            "getCountry",
+                            "getNation" -> address.country
+                            "getStreet" -> address.street
+                            "getStreetNum",
+                            "getStreetNumber",
+                            "getStreetNo" -> address.streetNum
+                            "getCityCode" -> ""
+                            "getAdCode" -> ""
+                            "getPoiName",
+                            "getAoiName" -> address.poiName
+                            "getTown",
+                            "getVillage" -> ""
+                            "getLocationDescribe" ->
+                                if (address.poiName.isNotEmpty()) "在${address.poiName}附近" else ""
+                            else -> null
+                        }
                     if (fakeValue != null) {
                         val res = result as? String
-                        val shouldOverride = fakeValue.isNotEmpty() ||
-                                (address.city.isNotEmpty() && (method.name == "getCityCode" || method.name == "getAdCode")) ||
-                                res.isNullOrEmpty() || res.contains("Unknown", ignoreCase = true)
+                        val shouldOverride =
+                            fakeValue.isNotEmpty() ||
+                                (address.city.isNotEmpty() &&
+                                    (method.name == "getCityCode" || method.name == "getAdCode")) ||
+                                res.isNullOrEmpty() ||
+                                res.contains("Unknown", ignoreCase = true)
                         if (shouldOverride) {
                             result = fakeValue
                         }
@@ -64,45 +76,54 @@ internal fun LocationHooker.hookAddressFields(clazz: Class<*>, classLoader: Clas
                 }
                 return@hookAllMethods result
             }
-        } catch (e: Throwable) {
-        }
+        } catch (e: Throwable) {}
     }
 }
 
 internal fun LocationHooker.hookGoogleFusedLocation(classLoader: ClassLoader) {
     try {
-        val clientClazz = XposedHelpers.findClass(
-            "com.google.android.gms.location.FusedLocationProviderClient", classLoader
-        )
+        val clientClazz =
+            XposedHelpers.findClass(
+                "com.google.android.gms.location.FusedLocationProviderClient",
+                classLoader,
+            )
         if (hookedCallbackClasses.putIfAbsent(clientClazz, true) != null) return
 
         XposedHelpers.hookAllMethods(clientClazz, "requestLocationUpdates") { chain, _ ->
             for (arg in chain.args) {
                 if (arg == null) continue
-                if (!LocationHooker.hasTypeByName(
+                if (
+                    !LocationHooker.hasTypeByName(
                         arg.javaClass,
-                        "com.google.android.gms.location.LocationCallback"
+                        "com.google.android.gms.location.LocationCallback",
                     )
-                ) continue
+                )
+                    continue
                 capturedFusedLocationCallbacks.addIfAbsent(arg)
                 val callbackClazz = arg.javaClass
                 if (hookedCallbackClasses.putIfAbsent(callbackClazz, true) == null) {
                     try {
-                        XposedHelpers.hookAllMethods(callbackClazz, "onLocationResult") { lChain, _ ->
+                        XposedHelpers.hookAllMethods(callbackClazz, "onLocationResult") { lChain, _
+                            ->
                             val config = readConfig()
-                            if (config != null && config.active &&
-                                currentPackageName.substringBefore(":") != "io.github.amahteru.locationspoofer"
+                            if (
+                                config != null &&
+                                    config.active &&
+                                    currentPackageName.substringBefore(":") !=
+                                        "io.github.amahteru.locationspoofer"
                             ) {
                                 val resultArg = lChain.args.getOrNull(0)
                                 if (resultArg != null) {
                                     try {
                                         @Suppress("UNCHECKED_CAST")
                                         val locations =
-                                            XposedHelpers.callMethod(resultArg, "getLocations") as? List<Any?>
+                                            XposedHelpers.callMethod(resultArg, "getLocations")
+                                                as? List<Any?>
                                         locations?.forEach { loc ->
                                             if (loc is Location) {
                                                 val motion = getCurrentSpoofedMotion("WGS-84")
-                                                if (motion != null) applySpoofedFix(loc, motion, config)
+                                                if (motion != null)
+                                                    applySpoofedFix(loc, motion, config)
                                             }
                                         }
                                     } catch (_: Throwable) {}

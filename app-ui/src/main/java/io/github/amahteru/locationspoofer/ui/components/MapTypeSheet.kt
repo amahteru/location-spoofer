@@ -22,40 +22,53 @@ fun MapTypeSheet(
     onMapTypeChange: (AppMapType) -> Unit,
     currentMapEngine: MapEngine,
     onMapEngineChange: (MapEngine) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
-    val mapTypes = listOf(
-        AppMapType.NORMAL to R.string.map_type_standard,
-        AppMapType.SATELLITE to R.string.map_type_satellite,
-        AppMapType.MAP_3D to R.string.map_type_3d
-    )
-    val engines = listOf(
-        Triple(MapEngine.AUTO, Icons.Rounded.AutoMode, R.string.auto_match),
-        Triple(MapEngine.AMAP, Icons.Rounded.Navigation, R.string.map_engine_amap),
-        Triple(MapEngine.BAIDU, Icons.Rounded.Explore, R.string.map_engine_baidu),
-        Triple(MapEngine.GOOGLE, Icons.Rounded.Public, R.string.map_engine_google)
-    )
+    val mapTypes =
+        listOf(
+            AppMapType.NORMAL to R.string.map_type_standard,
+            AppMapType.SATELLITE to R.string.map_type_satellite,
+            AppMapType.MAP_3D to R.string.map_type_3d,
+        )
+    val engines =
+        listOf(
+            Triple(MapEngine.AUTO, Icons.Rounded.AutoMode, R.string.auto_match),
+            Triple(MapEngine.AMAP, Icons.Rounded.Navigation, R.string.map_engine_amap),
+            Triple(MapEngine.BAIDU, Icons.Rounded.Explore, R.string.map_engine_baidu),
+            Triple(MapEngine.GOOGLE, Icons.Rounded.Public, R.string.map_engine_google),
+        )
 
     AppBottomSheet(
         title = stringResource(R.string.layers_and_engine_title),
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
     ) {
         SectionTitle(
             text = stringResource(R.string.map_layers),
-            modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.screenMargin, bottom = AppSpacing.sm)
+            modifier =
+                Modifier.padding(
+                    start = AppSpacing.md,
+                    end = AppSpacing.screenMargin,
+                    bottom = AppSpacing.sm,
+                ),
         )
         SingleChoiceSegmentedRow(
             options = mapTypes,
             selected = { (type, _) -> currentMapType == type },
             onSelect = { (type, _) -> onMapTypeChange(type) },
-            modifier = Modifier.padding(horizontal = AppSpacing.screenMargin)
+            modifier = Modifier.padding(horizontal = AppSpacing.screenMargin),
         ) { (_, label) ->
             Text(stringResource(label), maxLines = 1)
         }
 
         SectionTitle(
             text = stringResource(R.string.map_engine_service),
-            modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.screenMargin, top = AppSpacing.xl - AppSpacing.sm, bottom = AppSpacing.sm)
+            modifier =
+                Modifier.padding(
+                    start = AppSpacing.md,
+                    end = AppSpacing.screenMargin,
+                    top = AppSpacing.xl - AppSpacing.sm,
+                    bottom = AppSpacing.sm,
+                ),
         )
         Column(modifier = Modifier.selectableGroup()) {
             engines.forEach { (engine, icon, label) ->
@@ -66,7 +79,7 @@ fun MapTypeSheet(
                     modifier = Modifier.padding(horizontal = AppSpacing.sm),
                     leadingContent = { Icon(icon, contentDescription = null) },
                     trailingContent = { RadioButton(selected = selected, onClick = null) },
-                    colors = AppDefaults.listItemColors()
+                    colors = AppDefaults.listItemColors(),
                 ) {
                     Text(stringResource(label))
                 }

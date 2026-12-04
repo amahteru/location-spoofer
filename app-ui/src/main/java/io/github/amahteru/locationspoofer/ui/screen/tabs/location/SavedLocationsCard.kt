@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.location
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,6 +17,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.SectionHeader
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.util.Locale
 
@@ -30,20 +30,24 @@ fun SavedLocationsCard(
     onDelete: (SavedLocation) -> Unit,
     onToggleExpand: () -> Unit,
     modifier: Modifier = Modifier,
-    dragGestureModifier: Modifier = Modifier
+    dragGestureModifier: Modifier = Modifier,
 ) {
-    ElevatedCard(modifier = modifier.fillMaxWidth(), colors = AppDefaults.mapPanelColors(), shape = AppDefaults.mapPanelShape) {
+    ElevatedCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = AppDefaults.mapPanelColors(),
+        shape = AppDefaults.mapPanelShape,
+    ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = AppSpacing.lg, end = AppSpacing.sm, top = AppSpacing.sm)
-                    .then(dragGestureModifier),
-                verticalAlignment = Alignment.CenterVertically
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .padding(start = AppSpacing.lg, end = AppSpacing.sm, top = AppSpacing.sm)
+                        .then(dragGestureModifier),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 SectionHeader(
                     icon = Icons.Rounded.Star,
-                    title = stringResource(R.string.saved_locations)
+                    title = stringResource(R.string.saved_locations),
                 )
                 Spacer(Modifier.width(AppSpacing.sm))
                 StatusLabel(text = "${savedLocations.size}", tone = LabelTone.Secondary)
@@ -52,51 +56,57 @@ fun SavedLocationsCard(
 
                 IconButton(onClick = onToggleExpand) {
                     Icon(
-                        if (panelState == LocationPanelState.EXPANDED) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
-                        contentDescription = stringResource(
-                            if (panelState == LocationPanelState.EXPANDED) R.string.collapse else R.string.expand
-                        )
+                        if (panelState == LocationPanelState.EXPANDED)
+                            Icons.Rounded.KeyboardArrowDown
+                        else Icons.Rounded.KeyboardArrowUp,
+                        contentDescription =
+                            stringResource(
+                                if (panelState == LocationPanelState.EXPANDED) R.string.collapse
+                                else R.string.expand
+                            ),
                     )
                 }
             }
 
             if (savedLocations.isEmpty()) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = AppSpacing.lg, end = AppSpacing.lg, top = AppSpacing.sm, bottom = AppSpacing.lg)
-                        .then(dragGestureModifier),
+                    modifier =
+                        Modifier.fillMaxWidth()
+                            .padding(
+                                start = AppSpacing.lg,
+                                end = AppSpacing.lg,
+                                top = AppSpacing.sm,
+                                bottom = AppSpacing.lg,
+                            )
+                            .then(dragGestureModifier),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.CenterHorizontally)
+                    horizontalArrangement =
+                        Arrangement.spacedBy(AppSpacing.sm, Alignment.CenterHorizontally),
                 ) {
                     Icon(
                         Icons.Rounded.StarOutline,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(20.dp),
                     )
                     Text(
                         text = stringResource(R.string.no_saved_locations_card_hint),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 260.dp)
-                ) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 260.dp)) {
                     items(
                         items = savedLocations,
-                        key = { "${it.lat}_${it.lng}" }
+                        key = { "${it.lat}_${it.lng}" },
                     ) { loc ->
                         Box(Modifier.animateItem()) {
                             SavedLocationItemRow(
                                 location = loc,
                                 onSelect = { onSelect(loc) },
                                 onRename = { onRename(loc) },
-                                onDelete = { onDelete(loc) }
+                                onDelete = { onDelete(loc) },
                             )
                         }
                     }
@@ -111,26 +121,31 @@ fun SavedLocationItemRow(
     location: SavedLocation,
     onSelect: () -> Unit,
     onRename: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
 ) {
     val coordinates = String.format(Locale.US, "%.5f, %.5f", location.lng, location.lat)
     ListItem(
         onClick = onSelect,
         leadingContent = { Icon(Icons.Rounded.Place, contentDescription = null) },
-        supportingContent = if (location.name == "($coordinates)") null else {
-            { Text(coordinates) }
-        },
+        supportingContent =
+            if (location.name == "($coordinates)") null
+            else {
+                { Text(coordinates) }
+            },
         trailingContent = {
             Row {
                 IconButton(onClick = onRename) {
                     Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.rename))
                 }
                 IconButton(onClick = onDelete) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = stringResource(R.string.delete))
+                    Icon(
+                        Icons.Rounded.DeleteOutline,
+                        contentDescription = stringResource(R.string.delete),
+                    )
                 }
             }
         },
-        colors = AppDefaults.listItemColors()
+        colors = AppDefaults.listItemColors(),
     ) {
         Text(location.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

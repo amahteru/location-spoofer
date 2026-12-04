@@ -1,12 +1,12 @@
 package io.github.amahteru.locationspoofer.utils
 
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.IOException
 
 data class WigleNetwork(val ssid: String, val bssid: String, val channel: Int)
 
@@ -24,29 +24,31 @@ class WigleClient {
             val url =
                 "https://api.wigle.net/api/v2/network/search?latrange1=$latrange1&latrange2=$latrange2&longrange1=$longrange1&longrange2=$longrange2"
 
-            val request = Request.Builder()
-                .url(url)
-                .addHeader("Authorization", "Basic $token")
-                .addHeader("Accept", "application/json")
-                .build()
+            val request =
+                Request.Builder()
+                    .url(url)
+                    .addHeader("Authorization", "Basic $token")
+                    .addHeader("Accept", "application/json")
+                    .build()
 
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("WiGLE ${response.code}")
-                apiJson.decodeFromString<WigleResponse>(response.body.string()).results
+                apiJson
+                    .decodeFromString<WigleResponse>(response.body.string())
+                    .results
                     .take(MAX_RESULTS)
                     .filter { it.netid.isNotEmpty() && it.channel > 0 }
                     .map { WigleNetwork(it.ssid.orEmpty(), it.netid, it.channel) }
             }
         }
 
-    @Serializable
-    private data class WigleResponse(val results: List<WigleResult> = emptyList())
+    @Serializable private data class WigleResponse(val results: List<WigleResult> = emptyList())
 
     @Serializable
     private data class WigleResult(
         val netid: String = "",
         val ssid: String? = null,
-        val channel: Int = 0
+        val channel: Int = 0,
     )
 
     private companion object {

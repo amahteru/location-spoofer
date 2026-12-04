@@ -17,35 +17,37 @@ fun AppBottomSheet(
     onDismiss: () -> Unit,
     skipPartiallyExpanded: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = if (skipPartiallyExpanded) {
-                setOf(SheetValue.Hidden, SheetValue.Expanded)
-            } else {
-                SheetValue.entries.toSet()
-            }
-        )
+        sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues =
+                    if (skipPartiallyExpanded) {
+                        setOf(SheetValue.Hidden, SheetValue.Expanded)
+                    } else {
+                        SheetValue.entries.toSet()
+                    },
+            ),
     ) {
         Box {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = AppSpacing.lg)
-            ) {
+            Column(modifier = Modifier.fillMaxWidth().padding(bottom = AppSpacing.lg)) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = AppSpacing.screenMargin, end = AppSpacing.md, bottom = AppSpacing.md),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier =
+                        Modifier.fillMaxWidth()
+                            .padding(
+                                start = AppSpacing.screenMargin,
+                                end = AppSpacing.md,
+                                bottom = AppSpacing.md,
+                            ),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     )
                     actions()
                 }
@@ -62,32 +64,33 @@ fun EmptyState(
     title: String,
     modifier: Modifier = Modifier,
     description: String? = null,
-    action: (@Composable () -> Unit)? = null
+    action: (@Composable () -> Unit)? = null,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = AppSpacing.screenMargin, vertical = AppSpacing.xxl),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = AppSpacing.screenMargin, vertical = AppSpacing.xxl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(48.dp),
         )
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         if (description != null) {
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
         if (action != null) {

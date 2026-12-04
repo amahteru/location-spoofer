@@ -9,7 +9,7 @@ object MotionRealism {
         val cadenceVariation: Double,
         val altitudeAmplitudeM: Double,
         val stepAmplitudeVariation: Double,
-        val sensorNoise: Double
+        val sensorNoise: Double,
     ) {
         OFF(0, 0.0, 0.0, 0.0, 0.0),
         LOW(1, 0.015, 1.5, 0.05, 0.03),
@@ -40,7 +40,10 @@ object MotionRealism {
 
         init {
             val rnd = Random(seed)
-            periods = DoubleArray(components) { minPeriodSec * (maxPeriodSec / minPeriodSec).pow(rnd.nextDouble()) }
+            periods =
+                DoubleArray(components) {
+                    minPeriodSec * (maxPeriodSec / minPeriodSec).pow(rnd.nextDouble())
+                }
             phases = DoubleArray(components) { rnd.nextDouble() * 2 * PI }
             val raw = DoubleArray(components) { 0.5 + rnd.nextDouble() }
             val sum = raw.sum()
@@ -75,18 +78,20 @@ object MotionRealism {
         fun distance(baseSpeed: Double, elapsedSec: Double): Double =
             baseSpeed * (elapsedSec + fluctuation * speedNoise.integral(elapsedSec))
 
-        fun steps(baseCadenceSpm: Double, elapsedSec: Double): Double = baseCadenceSpm / 60.0 * (
-            elapsedSec + CADENCE_SHARE_OF_SPEED * fluctuation * speedNoise.integral(elapsedSec) +
-                level.cadenceVariation * cadenceNoise.integral(elapsedSec)
-            )
+        fun steps(baseCadenceSpm: Double, elapsedSec: Double): Double =
+            baseCadenceSpm / 60.0 *
+                (elapsedSec +
+                    CADENCE_SHARE_OF_SPEED * fluctuation * speedNoise.integral(elapsedSec) +
+                    level.cadenceVariation * cadenceNoise.integral(elapsedSec))
 
         private inline fun <T> withStepContext(
             stepsFloat: Double,
-            block: (stepPhase: Double, stepIndex: Long, strength: Double) -> T
+            block: (stepPhase: Double, stepIndex: Long, strength: Double) -> T,
         ): T {
             val stepIndex = floor(stepsFloat).toLong()
             val stepPhase = stepsFloat - stepIndex
-            val strength = 1 + level.stepAmplitudeVariation * hashUnit(startTimestamp xor STEP_SALT, stepIndex)
+            val strength =
+                1 + level.stepAmplitudeVariation * hashUnit(startTimestamp xor STEP_SALT, stepIndex)
             return block(stepPhase, stepIndex, strength)
         }
 
@@ -115,14 +120,19 @@ object MotionRealism {
             }
     }
 
-    @Volatile
-    private var cached: Session? = null
+    @Volatile private var cached: Session? = null
 
     fun session(startTimestamp: Long, levelId: Int, speedFluctuationPct: Int): Session {
         val level = Level.fromId(levelId)
         val pct = speedFluctuationPct.coerceIn(0, MAX_SPEED_FLUCTUATION_PCT)
         val c = cached
-        if (c != null && c.startTimestamp == startTimestamp && c.level == level && c.speedFluctuationPct == pct) return c
+        if (
+            c != null &&
+                c.startTimestamp == startTimestamp &&
+                c.level == level &&
+                c.speedFluctuationPct == pct
+        )
+            return c
         return Session(startTimestamp, level, pct).also { cached = it }
     }
 
@@ -142,7 +152,8 @@ object MotionRealism {
     }
 
     private val WALK_VERTICAL = zeroMeanTable { p ->
-        1.0 * bump(p, 0.00, 0.045) - 0.45 * bump(p, 0.13, 0.07) + 0.55 * bump(p, 0.42, 0.09) - 0.65 * bump(p, 0.72, 0.13)
+        1.0 * bump(p, 0.00, 0.045) - 0.45 * bump(p, 0.13, 0.07) + 0.55 * bump(p, 0.42, 0.09) -
+            0.65 * bump(p, 0.72, 0.13)
     }
     private val WALK_FORWARD = zeroMeanTable { p ->
         -0.5 * bump(p, 0.03, 0.05) + 0.45 * bump(p, 0.40, 0.09) - 0.15 * bump(p, 0.75, 0.15)
@@ -167,20 +178,22 @@ object MotionRealism {
         stepsFloat: Double,
         stepIndex: Long,
         speed: Double,
-        strength: Double
+        strength: Double,
     ): FloatArray {
         val running = speed >= RUN_SPEED_THRESHOLD
         val amplitude = if (running) 6.0 + 1.5 * speed else 2.0 + 1.0 * speed
         val vertical = lookup(if (running) RUN_VERTICAL else WALK_VERTICAL, stepPhase)
         val forward = lookup(if (running) RUN_FORWARD else WALK_FORWARD, stepPhase)
         val side = if (stepIndex % 2 == 0L) 1.0 else -1.0
-        val lateral = 0.12 * amplitude * sin(PI * stepsFloat) + 0.1 * amplitude * side * bump(stepPhase, 0.02, 0.05)
+        val lateral =
+            0.12 * amplitude * sin(PI * stepsFloat) +
+                0.1 * amplitude * side * bump(stepPhase, 0.02, 0.05)
 
         val z = (GRAVITY + strength * amplitude * vertical).coerceAtLeast(0.0)
         return floatArrayOf(
             (strength * lateral).toFloat(),
             (strength * 0.35 * amplitude * forward).toFloat(),
-            z.toFloat()
+            z.toFloat(),
         )
     }
 
@@ -189,7 +202,7 @@ object MotionRealism {
         stepsFloat: Double,
         stepIndex: Long,
         speed: Double,
-        strength: Double
+        strength: Double,
     ): FloatArray {
         if (speed <= 0.1) return floatArrayOf(0f, 0f, 0f)
         val running = speed >= RUN_SPEED_THRESHOLD
@@ -200,7 +213,7 @@ object MotionRealism {
         return floatArrayOf(
             (strength * pitchRate).toFloat(),
             (strength * rollRate).toFloat(),
-            (strength * yawRate).toFloat()
+            (strength * yawRate).toFloat(),
         )
     }
 
@@ -208,7 +221,7 @@ object MotionRealism {
         stepPhase: Double,
         stepsFloat: Double,
         speed: Double,
-        strength: Double
+        strength: Double,
     ): FloatArray {
         if (speed <= 0.1) {
             val pitch0 = 0.35
@@ -220,10 +233,18 @@ object MotionRealism {
         val roll = strength * swayScale * sin(PI * stepsFloat)
         val yaw = strength * swayScale * 1.2 * cos(PI * stepsFloat)
 
-        val qx = sin(pitch / 2) * cos(roll / 2) * cos(yaw / 2) - cos(pitch / 2) * sin(roll / 2) * sin(yaw / 2)
-        val qy = cos(pitch / 2) * sin(roll / 2) * cos(yaw / 2) + sin(pitch / 2) * cos(roll / 2) * sin(yaw / 2)
-        val qz = cos(pitch / 2) * cos(roll / 2) * sin(yaw / 2) - sin(pitch / 2) * sin(roll / 2) * cos(yaw / 2)
-        val qw = cos(pitch / 2) * cos(roll / 2) * cos(yaw / 2) + sin(pitch / 2) * sin(roll / 2) * sin(yaw / 2)
+        val qx =
+            sin(pitch / 2) * cos(roll / 2) * cos(yaw / 2) -
+                cos(pitch / 2) * sin(roll / 2) * sin(yaw / 2)
+        val qy =
+            cos(pitch / 2) * sin(roll / 2) * cos(yaw / 2) +
+                sin(pitch / 2) * cos(roll / 2) * sin(yaw / 2)
+        val qz =
+            cos(pitch / 2) * cos(roll / 2) * sin(yaw / 2) -
+                sin(pitch / 2) * sin(roll / 2) * cos(yaw / 2)
+        val qw =
+            cos(pitch / 2) * cos(roll / 2) * cos(yaw / 2) +
+                sin(pitch / 2) * sin(roll / 2) * sin(yaw / 2)
         return floatArrayOf(qx.toFloat(), qy.toFloat(), qz.toFloat(), qw.toFloat())
     }
 

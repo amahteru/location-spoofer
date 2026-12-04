@@ -20,33 +20,47 @@ object EnvironmentResolver {
         routes: List<CompleteCollectionRoute>,
         lat: Double,
         lng: Double,
-        preferredRouteId: Long? = null
+        preferredRouteId: Long? = null,
     ): List<CompleteLocation> {
         val position = LatLng(lat, lng)
         val route = CollectionRouteMatcher.routeAt(routes, position, preferredRouteId)
         if (route != null) return CollectionRouteMatcher.samplesAt(route, position)
         return locations
-            .filter { it.location.collectionRouteId == null && GeoMath.distance(position, LatLng(it.location.lat, it.location.lng)) <= COVERAGE_RADIUS_M }
+            .filter {
+                it.location.collectionRouteId == null &&
+                    GeoMath.distance(position, LatLng(it.location.lat, it.location.lng)) <=
+                        COVERAGE_RADIUS_M
+            }
             .sortedBy { GeoMath.distance(position, LatLng(it.location.lat, it.location.lng)) }
     }
 
-    fun hasWifi(records: List<CompleteLocation>) = records.any { it.wifis.isNotEmpty() || it.connectedWifi != null }
+    fun hasWifi(records: List<CompleteLocation>) = records.any {
+        it.wifis.isNotEmpty() || it.connectedWifi != null
+    }
 
     fun hasCell(records: List<CompleteLocation>) = records.any { it.cells.isNotEmpty() }
 
     fun hasBluetooth(records: List<CompleteLocation>) = records.any { it.bluetooths.isNotEmpty() }
 
-    fun signalCounts(records: List<CompleteLocation>) = SignalCounts(
-        wifi = records.flatMap { r -> r.wifis.map { it.device.bssid } + listOfNotNull(r.connectedWifi?.bssid) }.toSet().size,
-        cell = records.flatMap { r -> r.cells.map { it.device.cellKey } }.toSet().size,
-        bluetooth = records.flatMap { r -> r.bluetooths.map { it.device.address } }.toSet().size
-    )
+    fun signalCounts(records: List<CompleteLocation>) =
+        SignalCounts(
+            wifi =
+                records
+                    .flatMap { r ->
+                        r.wifis.map { it.device.bssid } + listOfNotNull(r.connectedWifi?.bssid)
+                    }
+                    .toSet()
+                    .size,
+            cell = records.flatMap { r -> r.cells.map { it.device.cellKey } }.toSet().size,
+            bluetooth =
+                records.flatMap { r -> r.bluetooths.map { it.device.address } }.toSet().size,
+        )
 
     fun resolve(
         records: List<CompleteLocation>,
         targetLat: Double,
         targetLng: Double,
-        pinnedId: Long? = null
+        pinnedId: Long? = null,
     ): SignalEnvironment {
         if (records.isEmpty()) return SignalEnvironment()
 
@@ -54,7 +68,11 @@ object EnvironmentResolver {
             if (i == 0 && (it.location.id == pinnedId || it.location.selectedWifiBssid != null)) {
                 1000.0
             } else {
-                val dist = GeoMath.distance(LatLng(targetLat, targetLng), LatLng(it.location.lat, it.location.lng))
+                val dist =
+                    GeoMath.distance(
+                        LatLng(targetLat, targetLng),
+                        LatLng(it.location.lat, it.location.lng),
+                    )
                 val safeDist = kotlin.math.max(dist, 1.0)
                 1.0 / (safeDist * safeDist)
             }
@@ -64,42 +82,49 @@ object EnvironmentResolver {
         val explicitWifiBssid = closestRecord.location.selectedWifiBssid
         val explicitWifi =
             if (explicitWifiBssid != null) {
-                closestRecord.wifis.find { it.device.bssid.equals(explicitWifiBssid, ignoreCase = true) }
+                closestRecord.wifis.find {
+                    it.device.bssid.equals(explicitWifiBssid, ignoreCase = true)
+                }
             } else null
 
         val closestConnectedWifi = closestRecord.connectedWifi
-        val connected = if (explicitWifi != null) {
-            WifiAccessPoint(
-                ssid = explicitWifi.device.ssid,
-                bssid = explicitWifi.device.bssid,
-                vendor = explicitWifi.device.vendor,
-                macAddress = explicitWifi.device.bssid,
-                frequency = explicitWifi.device.frequency,
-                channel = MacVendorHelper.frequencyToChannel(explicitWifi.device.frequency),
-                linkSpeed = 65,
-                level = explicitWifi.locationWifi.level,
-                capabilities = explicitWifi.device.capabilities,
-                networkId = 1,
-                wifiStandard = 6
-            )
-        } else if (closestConnectedWifi != null && (explicitWifiBssid == null || explicitWifiBssid.equals(closestConnectedWifi.bssid, ignoreCase = true))) {
-            val cw = closestConnectedWifi
-            WifiAccessPoint(
-                ssid = cw.ssid,
-                bssid = cw.bssid,
-                vendor = cw.vendor,
-                macAddress = cw.macAddress,
-                frequency = cw.frequency,
-                channel = MacVendorHelper.frequencyToChannel(cw.frequency),
-                linkSpeed = cw.linkSpeed,
-                level = cw.level,
-                capabilities = cw.capabilities,
-                networkId = cw.networkId,
-                wifiStandard = cw.wifiStandard
-            )
-        } else {
-            null
-        }
+        val connected =
+            if (explicitWifi != null) {
+                WifiAccessPoint(
+                    ssid = explicitWifi.device.ssid,
+                    bssid = explicitWifi.device.bssid,
+                    vendor = explicitWifi.device.vendor,
+                    macAddress = explicitWifi.device.bssid,
+                    frequency = explicitWifi.device.frequency,
+                    channel = MacVendorHelper.frequencyToChannel(explicitWifi.device.frequency),
+                    linkSpeed = 65,
+                    level = explicitWifi.locationWifi.level,
+                    capabilities = explicitWifi.device.capabilities,
+                    networkId = 1,
+                    wifiStandard = 6,
+                )
+            } else if (
+                closestConnectedWifi != null &&
+                    (explicitWifiBssid == null ||
+                        explicitWifiBssid.equals(closestConnectedWifi.bssid, ignoreCase = true))
+            ) {
+                val cw = closestConnectedWifi
+                WifiAccessPoint(
+                    ssid = cw.ssid,
+                    bssid = cw.bssid,
+                    vendor = cw.vendor,
+                    macAddress = cw.macAddress,
+                    frequency = cw.frequency,
+                    channel = MacVendorHelper.frequencyToChannel(cw.frequency),
+                    linkSpeed = cw.linkSpeed,
+                    level = cw.level,
+                    capabilities = cw.capabilities,
+                    networkId = cw.networkId,
+                    wifiStandard = cw.wifiStandard,
+                )
+            } else {
+                null
+            }
 
         val wifiMap = mutableMapOf<String, LocationWithWifi>()
         val wifiLevels = mutableMapOf<String, Double>()
@@ -123,11 +148,12 @@ object EnvironmentResolver {
                 frequency = rw.device.frequency,
                 channel = MacVendorHelper.frequencyToChannel(rw.device.frequency),
                 capabilities = rw.device.capabilities,
-                level = (wifiLevels[bssid]!! / w).toInt()
+                level = (wifiLevels[bssid]!! / w).toInt(),
             )
         }
 
-        val wifi = WifiEnvironment(isConnected = connected != null, connected = connected, nearby = nearby)
+        val wifi =
+            WifiEnvironment(isConnected = connected != null, connected = connected, nearby = nearby)
 
         val cellMap = mutableMapOf<String, LocationWithCell>()
         val cellDbms = mutableMapOf<String, Double>()
@@ -147,29 +173,30 @@ object EnvironmentResolver {
         cellMap.forEach { (cellKey, rc) ->
             val w = cellWeights[cellKey]!!
             val isReg =
-                if (explicitCellKey != null) cellKey.equals(explicitCellKey, ignoreCase = true) else rc.locationCell.isRegistered
-            val cell = CellTower(
-                type = rc.device.type,
-                mcc = rc.device.mcc,
-                mnc = rc.device.mnc,
-                tac = rc.device.tac,
-                ci = rc.device.ci,
-                pci = rc.device.pci,
-                lac = rc.device.lac,
-                cid = rc.device.cid,
-                psc = rc.device.psc,
-                nci = rc.device.nci,
-                networkId = rc.device.networkId,
-                systemId = rc.device.systemId,
-                basestationId = rc.device.basestationId,
-                dbm = (cellDbms[cellKey]!! / w).toInt(),
-                isRegistered = isReg
-            )
+                if (explicitCellKey != null) cellKey.equals(explicitCellKey, ignoreCase = true)
+                else rc.locationCell.isRegistered
+            val cell =
+                CellTower(
+                    type = rc.device.type,
+                    mcc = rc.device.mcc,
+                    mnc = rc.device.mnc,
+                    tac = rc.device.tac,
+                    ci = rc.device.ci,
+                    pci = rc.device.pci,
+                    lac = rc.device.lac,
+                    cid = rc.device.cid,
+                    psc = rc.device.psc,
+                    nci = rc.device.nci,
+                    networkId = rc.device.networkId,
+                    systemId = rc.device.systemId,
+                    basestationId = rc.device.basestationId,
+                    dbm = (cellDbms[cellKey]!! / w).toInt(),
+                    isRegistered = isReg,
+                )
             if (isReg) cellList.add(0, cell) else cellList.add(cell)
         }
 
-        val btMap =
-            mutableMapOf<String, LocationWithBluetooth>()
+        val btMap = mutableMapOf<String, LocationWithBluetooth>()
         val btRssis = mutableMapOf<String, Double>()
         val btWeights = mutableMapOf<String, Double>()
 
@@ -187,14 +214,16 @@ object EnvironmentResolver {
         val btList = mutableListOf<BluetoothBeacon>()
         btMap.forEach { (address, rb) ->
             val w = btWeights[address]!!
-            val isSelectedBt = explicitBtAddress != null && explicitBtAddress.equals(address, ignoreCase = true)
-            val beacon = BluetoothBeacon(
-                address = address,
-                name = rb.device.name,
-                scanRecordHex = rb.device.scanRecordHex,
-                rssi = (btRssis[address]!! / w).toInt(),
-                isConnected = isSelectedBt
-            )
+            val isSelectedBt =
+                explicitBtAddress != null && explicitBtAddress.equals(address, ignoreCase = true)
+            val beacon =
+                BluetoothBeacon(
+                    address = address,
+                    name = rb.device.name,
+                    scanRecordHex = rb.device.scanRecordHex,
+                    rssi = (btRssis[address]!! / w).toInt(),
+                    isConnected = isSelectedBt,
+                )
             if (isSelectedBt) btList.add(0, beacon) else btList.add(beacon)
         }
 

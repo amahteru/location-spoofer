@@ -29,7 +29,7 @@ fun SaveNameDialog(
     icon: ImageVector = Icons.Rounded.Star,
     confirmLabel: String = stringResource(R.string.bookmark),
     label: String = stringResource(R.string.name),
-    supportingText: String? = null
+    supportingText: String? = null,
 ) {
     var field by remember {
         mutableStateOf(TextFieldValue(initialName, TextRange(0, initialName.length)))
@@ -53,20 +53,21 @@ fun SaveNameDialog(
                 label = { Text(label) },
                 supportingText = supportingText?.let { { Text(it) } },
                 singleLine = true,
-                trailingIcon = if (field.text.isNotEmpty()) {
-                    {
-                        IconButton(onClick = { field = TextFieldValue() }) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear_text))
+                trailingIcon =
+                    if (field.text.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { field = TextFieldValue() }) {
+                                Icon(
+                                    Icons.Rounded.Close,
+                                    contentDescription = stringResource(R.string.clear_text),
+                                )
+                            }
                         }
-                    }
-                } else null,
+                    } else null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(
-                    onDone = { if (name.isNotEmpty()) onConfirm(name) }
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
+                keyboardActions =
+                    KeyboardActions(onDone = { if (name.isNotEmpty()) onConfirm(name) }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             )
         },
         confirmButton = {
@@ -78,7 +79,7 @@ fun SaveNameDialog(
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
-        }
+        },
     )
 }
 
@@ -90,6 +91,6 @@ fun RenameDialog(initialName: String, onConfirm: (String) -> Unit, onDismiss: ()
         onDismiss = onDismiss,
         initialName = initialName,
         icon = Icons.Rounded.Edit,
-        confirmLabel = stringResource(R.string.save)
+        confirmLabel = stringResource(R.string.save),
     )
 }

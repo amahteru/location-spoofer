@@ -7,7 +7,8 @@ class SettingsRepository(private val settingsManager: SettingsManager) {
 
     fun getSavedLocations(): List<SavedLocation> = settingsManager.getSavedLocations()
 
-    fun setSavedLocations(locations: List<SavedLocation>) = settingsManager.saveLocationList(locations)
+    fun setSavedLocations(locations: List<SavedLocation>) =
+        settingsManager.saveLocationList(locations)
 
     fun addSavedLocation(location: SavedLocation) = settingsManager.addSavedLocation(location)
 

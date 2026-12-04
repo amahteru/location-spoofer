@@ -6,17 +6,26 @@ import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 
 internal fun LocationHooker.hookWifiConnectionInfo(
     classLoader: ClassLoader,
-    isCoreSystemProcess: Boolean = false
+    isCoreSystemProcess: Boolean = false,
 ) {
     try {
-        val wifiInfoMethods = listOf(
-            "getBSSID", "getMacAddress", "getSSID", "getNetworkId",
-            "getRssi", "getLinkSpeed", "getFrequency", "getIpAddress"
-        )
+        val wifiInfoMethods =
+            listOf(
+                "getBSSID",
+                "getMacAddress",
+                "getSSID",
+                "getNetworkId",
+                "getRssi",
+                "getLinkSpeed",
+                "getFrequency",
+                "getIpAddress",
+            )
         for (method in wifiInfoMethods) {
             try {
                 XposedHelpers.hookMethod(
-                    "android.net.wifi.WifiInfo", classLoader, method
+                    "android.net.wifi.WifiInfo",
+                    classLoader,
+                    method,
                 ) { chain, method ->
                     val config =
                         readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
@@ -25,8 +34,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                     }
                     val wifiObj = config.environment.wifi
                     val isConnected = wifiObj.isConnected
-                    val connectedWifi =
-                        if (isConnected) wifiObj.connected else null
+                    val connectedWifi = if (isConnected) wifiObj.connected else null
                     if (!isConnected || connectedWifi == null) {
                         return@hookMethod chain.proceed(chain.args.toTypedArray())
                     }
@@ -39,8 +47,10 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                         "getSSID" -> {
                             val ssidVal = connectedWifi.ssid
                             val finalSsid =
-                                if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
-                            val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
+                                if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") ""
+                                else ssidVal
+                            val quotedSsid =
+                                if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
                             return@hookMethod quotedSsid
                         }
 
@@ -56,8 +66,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                     }
                     return@hookMethod chain.proceed(chain.args.toTypedArray())
                 }
-            } catch (e: Throwable) {
-            }
+            } catch (e: Throwable) {}
         }
     } catch (e: Throwable) {
         XposedBridge.log(e)
@@ -65,7 +74,9 @@ internal fun LocationHooker.hookWifiConnectionInfo(
 
     try {
         XposedHelpers.hookMethod(
-            "android.net.wifi.WifiInfo", classLoader, "getSupplicantState"
+            "android.net.wifi.WifiInfo",
+            classLoader,
+            "getSupplicantState",
         ) { chain, method ->
             val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
             if (!config.active || !config.mockWifi) {
@@ -73,26 +84,27 @@ internal fun LocationHooker.hookWifiConnectionInfo(
             }
             val wifiObj = config.environment.wifi
             val isConnected = wifiObj.isConnected
-            val connectedWifi =
-                if (isConnected) wifiObj.connected else null
+            val connectedWifi = if (isConnected) wifiObj.connected else null
             if (!isConnected || connectedWifi == null) {
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }
             try {
-                val enumClass = XposedHelpers.findClass(
-                    "android.net.wifi.SupplicantState", classLoader
-                )
+                val enumClass =
+                    XposedHelpers.findClass(
+                        "android.net.wifi.SupplicantState",
+                        classLoader,
+                    )
                 return@hookMethod enumClass.getField("COMPLETED").get(null)
-            } catch (e: Throwable) {
-            }
+            } catch (e: Throwable) {}
             return@hookMethod chain.proceed(chain.args.toTypedArray())
         }
-    } catch (e: Throwable) {
-    }
+    } catch (e: Throwable) {}
 
     try {
         XposedHelpers.hookMethod(
-            "android.net.wifi.WifiManager", classLoader, "getConnectionInfo"
+            "android.net.wifi.WifiManager",
+            classLoader,
+            "getConnectionInfo",
         ) { chain, method ->
             val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
             if (!config.active || !config.mockWifi) {
@@ -100,8 +112,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(
             }
             val wifiObj = config.environment.wifi
             val isConnected = wifiObj.isConnected
-            val connectedWifi =
-                if (isConnected) wifiObj.connected else null
+            val connectedWifi = if (isConnected) wifiObj.connected else null
             if (!isConnected || connectedWifi == null) {
                 return@hookMethod chain.proceed(chain.args.toTypedArray())
             }
@@ -109,163 +120,162 @@ internal fun LocationHooker.hookWifiConnectionInfo(
             val currentResult = chain.proceed(chain.args.toTypedArray())
             try {
                 val ssidVal = connectedWifi.ssid
-                    val finalSsid =
-                        if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
-                    val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
-                    val bssidVal = connectedWifi.bssid
-                    val freqVal = connectedWifi.frequency
-                    val macAddressVal = connectedWifi.macAddress
-                    val linkSpeedVal = connectedWifi.linkSpeed
-                    val standardVal = connectedWifi.wifiStandard
-                    val levelVal = connectedWifi.level
-                    val networkIdVal = connectedWifi.networkId
+                val finalSsid =
+                    if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
+                val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
+                val bssidVal = connectedWifi.bssid
+                val freqVal = connectedWifi.frequency
+                val macAddressVal = connectedWifi.macAddress
+                val linkSpeedVal = connectedWifi.linkSpeed
+                val standardVal = connectedWifi.wifiStandard
+                val levelVal = connectedWifi.level
+                val networkIdVal = connectedWifi.networkId
 
-                    if (currentResult != null) {
-                        try {
-                            XposedHelpers.setObjectField(
-                                currentResult,
-                                "mSSID",
-                                quotedSsid
-                            )
-                        } catch (e: Throwable) {
-                        }
-                        try {
-                            val wifiSsidClass = XposedHelpers.findClassIfExists(
+                if (currentResult != null) {
+                    try {
+                        XposedHelpers.setObjectField(
+                            currentResult,
+                            "mSSID",
+                            quotedSsid,
+                        )
+                    } catch (e: Throwable) {}
+                    try {
+                        val wifiSsidClass =
+                            XposedHelpers.findClassIfExists(
                                 "android.net.wifi.WifiSsid",
-                                classLoader
+                                classLoader,
                             )
-                            if (wifiSsidClass != null) {
-                                val createMethod = XposedHelpers.findMethodExact(
+                        if (wifiSsidClass != null) {
+                            val createMethod =
+                                XposedHelpers.findMethodExact(
                                     wifiSsidClass,
                                     "createFromAsciiEncoded",
-                                    String::class.java
+                                    String::class.java,
                                 )
-                                val wifiSsid = createMethod.invoke(null, finalSsid)
-                                XposedHelpers.setObjectField(
-                                    currentResult,
-                                    "mWifiSsid",
-                                    wifiSsid
-                                )
-                            }
-                        } catch (e: Throwable) {
-                        }
-                        try {
-                            XposedHelpers.setObjectField(currentResult, "mBSSID", bssidVal)
-                        } catch (e: Throwable) {
-                        }
-                        try {
+                            val wifiSsid = createMethod.invoke(null, finalSsid)
                             XposedHelpers.setObjectField(
                                 currentResult,
-                                "mMacAddress",
-                                macAddressVal
+                                "mWifiSsid",
+                                wifiSsid,
                             )
-                        } catch (e: Throwable) {
                         }
-                        try {
-                            XposedHelpers.setIntField(currentResult, "mRssi", levelVal)
-                        } catch (e: Throwable) {
-                        }
-                        try {
-                            XposedHelpers.setIntField(currentResult, "mFrequency", freqVal)
-                        } catch (e: Throwable) {
-                        }
-                        try {
-                            XposedHelpers.setIntField(
-                                currentResult,
-                                "mLinkSpeed",
-                                linkSpeedVal
-                            )
-                        } catch (e: Throwable) {
-                        }
-                        try {
-                            XposedHelpers.setIntField(
-                                currentResult,
-                                "mNetworkId",
-                                networkIdVal
-                            )
-                        } catch (e: Throwable) {
-                        }
-                        try {
-                            XposedHelpers.setIntField(
-                                currentResult,
-                                "mWifiStandard",
-                                standardVal
-                            )
-                        } catch (e: Throwable) {
-                        }
-                    } else {
-                        if (isCoreSystemProcess) return@hookMethod currentResult
+                    } catch (e: Throwable) {}
+                    try {
+                        XposedHelpers.setObjectField(currentResult, "mBSSID", bssidVal)
+                    } catch (e: Throwable) {}
+                    try {
+                        XposedHelpers.setObjectField(
+                            currentResult,
+                            "mMacAddress",
+                            macAddressVal,
+                        )
+                    } catch (e: Throwable) {}
+                    try {
+                        XposedHelpers.setIntField(currentResult, "mRssi", levelVal)
+                    } catch (e: Throwable) {}
+                    try {
+                        XposedHelpers.setIntField(currentResult, "mFrequency", freqVal)
+                    } catch (e: Throwable) {}
+                    try {
+                        XposedHelpers.setIntField(
+                            currentResult,
+                            "mLinkSpeed",
+                            linkSpeedVal,
+                        )
+                    } catch (e: Throwable) {}
+                    try {
+                        XposedHelpers.setIntField(
+                            currentResult,
+                            "mNetworkId",
+                            networkIdVal,
+                        )
+                    } catch (e: Throwable) {}
+                    try {
+                        XposedHelpers.setIntField(
+                            currentResult,
+                            "mWifiStandard",
+                            standardVal,
+                        )
+                    } catch (e: Throwable) {}
+                } else {
+                    if (isCoreSystemProcess) return@hookMethod currentResult
 
-                        var builtWithBuilder = false
-                        var builtInfo: Any? = null
-                        try {
-                            val builderClass = XposedHelpers.findClass(
+                    var builtWithBuilder = false
+                    var builtInfo: Any? = null
+                    try {
+                        val builderClass =
+                            XposedHelpers.findClass(
                                 "android.net.wifi.WifiInfo\$Builder",
-                                classLoader
+                                classLoader,
                             )
-                            val builder = XposedHelpers.newInstance(builderClass)
-                            try {
-                                XposedHelpers.callMethod(builder, "setSsid", finalSsid.toByteArray(Charsets.UTF_8))
-                            } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(builder, "setBssid", bssidVal) } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(builder, "setRssi", levelVal) } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(builder, "setFrequency", freqVal) } catch (_: Throwable) {}
-                            try { XposedHelpers.callMethod(builder, "setLinkSpeed", linkSpeedVal) } catch (_: Throwable) {}
-                            builtInfo = XposedHelpers.callMethod(builder, "build")
-                            builtWithBuilder = (builtInfo != null)
-                        } catch (e: Throwable) {
-                        }
+                        val builder = XposedHelpers.newInstance(builderClass)
+                        try {
+                            XposedHelpers.callMethod(
+                                builder,
+                                "setSsid",
+                                finalSsid.toByteArray(Charsets.UTF_8),
+                            )
+                        } catch (_: Throwable) {}
+                        try {
+                            XposedHelpers.callMethod(builder, "setBssid", bssidVal)
+                        } catch (_: Throwable) {}
+                        try {
+                            XposedHelpers.callMethod(builder, "setRssi", levelVal)
+                        } catch (_: Throwable) {}
+                        try {
+                            XposedHelpers.callMethod(builder, "setFrequency", freqVal)
+                        } catch (_: Throwable) {}
+                        try {
+                            XposedHelpers.callMethod(builder, "setLinkSpeed", linkSpeedVal)
+                        } catch (_: Throwable) {}
+                        builtInfo = XposedHelpers.callMethod(builder, "build")
+                        builtWithBuilder = (builtInfo != null)
+                    } catch (e: Throwable) {}
 
-                        val fakeWifiInfo = if (builtWithBuilder) {
+                    val fakeWifiInfo =
+                        if (builtWithBuilder) {
                             builtInfo!!
                         } else {
-                            val wifiInfoClass = XposedHelpers.findClass(
-                                "android.net.wifi.WifiInfo",
-                                classLoader
-                            )
+                            val wifiInfoClass =
+                                XposedHelpers.findClass(
+                                    "android.net.wifi.WifiInfo",
+                                    classLoader,
+                                )
                             val info = XposedHelpers.newInstance(wifiInfoClass)
                             try {
                                 XposedHelpers.setObjectField(
                                     info,
                                     "mSSID",
-                                    quotedSsid
+                                    quotedSsid,
                                 )
-                            } catch (e: Throwable) {
-                            }
+                            } catch (e: Throwable) {}
                             try {
                                 XposedHelpers.setObjectField(info, "mBSSID", bssidVal)
-                            } catch (e: Throwable) {
-                            }
+                            } catch (e: Throwable) {}
                             try {
                                 XposedHelpers.setObjectField(
                                     info,
                                     "mMacAddress",
-                                    macAddressVal
+                                    macAddressVal,
                                 )
-                            } catch (e: Throwable) {
-                            }
+                            } catch (e: Throwable) {}
                             try {
                                 XposedHelpers.setIntField(info, "mRssi", levelVal)
-                            } catch (e: Throwable) {
-                            }
+                            } catch (e: Throwable) {}
                             try {
                                 XposedHelpers.setIntField(info, "mFrequency", freqVal)
-                            } catch (e: Throwable) {
-                            }
+                            } catch (e: Throwable) {}
                             try {
                                 XposedHelpers.setIntField(info, "mLinkSpeed", linkSpeedVal)
-                            } catch (e: Throwable) {
-                            }
+                            } catch (e: Throwable) {}
                             try {
                                 XposedHelpers.setIntField(info, "mNetworkId", networkIdVal)
-                            } catch (e: Throwable) {
-                            }
+                            } catch (e: Throwable) {}
                             info
                         }
-                        return@hookMethod fakeWifiInfo
-                    }
-                } catch (e: Throwable) {
+                    return@hookMethod fakeWifiInfo
                 }
+            } catch (e: Throwable) {}
             return@hookMethod currentResult
         }
     } catch (e: Throwable) {

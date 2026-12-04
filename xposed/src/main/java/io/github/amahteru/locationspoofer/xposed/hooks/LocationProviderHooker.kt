@@ -16,35 +16,42 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 XposedHelpers.findClass("android.location.LocationManager", classLoader)
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "addNmeaListener"
+                "addNmeaListener",
             ) { chain, method ->
-
                 val args = chain.args.toTypedArray()
                 for (i in args.indices) {
                     val arg = args[i] ?: continue
 
-                    val isOnNmea = try {
-                        LocationHooker.hasTypeByName(
-                            arg.javaClass,
-                            "android.location.OnNmeaMessageListener"
-                        )
-                    } catch (e: Exception) {
-                        false
-                    }
+                    val isOnNmea =
+                        try {
+                            LocationHooker.hasTypeByName(
+                                arg.javaClass,
+                                "android.location.OnNmeaMessageListener",
+                            )
+                        } catch (e: Exception) {
+                            false
+                        }
 
-                    val isGpsNmea = try {
-                        LocationHooker.hasTypeByName(
-                            arg.javaClass,
-                            "android.location.GpsStatus\$NmeaListener"
-                        )
-                    } catch (e: Exception) {
-                        false
-                    }
+                    val isGpsNmea =
+                        try {
+                            LocationHooker.hasTypeByName(
+                                arg.javaClass,
+                                "android.location.GpsStatus\$NmeaListener",
+                            )
+                        } catch (e: Exception) {
+                            false
+                        }
 
                     if (isOnNmea) {
-                        args[i] = nmeaListenerProxies.getOrPut(arg) { createOnNmeaMessageListenerProxy(arg, classLoader) }
+                        args[i] =
+                            nmeaListenerProxies.getOrPut(arg) {
+                                createOnNmeaMessageListenerProxy(arg, classLoader)
+                            }
                     } else if (isGpsNmea) {
-                        args[i] = nmeaListenerProxies.getOrPut(arg) { createGpsStatusNmeaListenerProxy(arg, classLoader) }
+                        args[i] =
+                            nmeaListenerProxies.getOrPut(arg) {
+                                createGpsStatusNmeaListenerProxy(arg, classLoader)
+                            }
                     }
                 }
 
@@ -53,7 +60,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
 
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "removeNmeaListener"
+                "removeNmeaListener",
             ) { chain, method ->
                 val args = chain.args.toTypedArray()
                 for (i in args.indices) {
@@ -71,30 +78,52 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 XposedHelpers.findClass("android.location.LocationManager", classLoader)
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "requestLocationUpdates"
+                "requestLocationUpdates",
             ) { chain, method ->
-
                 for (arg in chain.args) {
                     if (arg == null) continue
                     val className = arg.javaClass.name
-                    if (className == "java.lang.String" || className == "android.os.Looper" || className == "android.location.Criteria" || className == "android.location.LocationRequest") continue
+                    if (
+                        className == "java.lang.String" ||
+                            className == "android.os.Looper" ||
+                            className == "android.location.Criteria" ||
+                            className == "android.location.LocationRequest"
+                    )
+                        continue
 
                     try {
-                        val isExcluded = LocationHooker.hasTypeByName(arg.javaClass, "com.amap.api.location.AMapLocationListener") ||
-                                LocationHooker.hasTypeByName(arg.javaClass, "com.baidu.location.BDLocationListener") ||
-                                LocationHooker.hasTypeByName(arg.javaClass, "com.baidu.location.BDAbstractLocationListener") ||
-                                LocationHooker.hasTypeByName(arg.javaClass, "com.tencent.map.geolocation.TencentLocationListener")
+                        val isExcluded =
+                            LocationHooker.hasTypeByName(
+                                arg.javaClass,
+                                "com.amap.api.location.AMapLocationListener",
+                            ) ||
+                                LocationHooker.hasTypeByName(
+                                    arg.javaClass,
+                                    "com.baidu.location.BDLocationListener",
+                                ) ||
+                                LocationHooker.hasTypeByName(
+                                    arg.javaClass,
+                                    "com.baidu.location.BDAbstractLocationListener",
+                                ) ||
+                                LocationHooker.hasTypeByName(
+                                    arg.javaClass,
+                                    "com.tencent.map.geolocation.TencentLocationListener",
+                                )
 
-                        val isListener = !isExcluded && (LocationHooker.hasTypeByName(
-                            arg.javaClass,
-                            "android.location.LocationListener"
-                        ) || LocationHooker.hasTypeByName(
-                            arg.javaClass,
-                            "java.util.function.Consumer"
-                        ) || LocationHooker.hasTypeByName(
-                            arg.javaClass,
-                            "androidx.core.util.Consumer"
-                        ))
+                        val isListener =
+                            !isExcluded &&
+                                (LocationHooker.hasTypeByName(
+                                    arg.javaClass,
+                                    "android.location.LocationListener",
+                                ) ||
+                                    LocationHooker.hasTypeByName(
+                                        arg.javaClass,
+                                        "java.util.function.Consumer",
+                                    ) ||
+                                    LocationHooker.hasTypeByName(
+                                        arg.javaClass,
+                                        "androidx.core.util.Consumer",
+                                    ))
 
                         if (isListener) {
                             capturedLocationListeners.addIfAbsent(arg)
@@ -102,76 +131,116 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                             val listenerClazz = arg.javaClass
                             if (hookedCallbackClasses.putIfAbsent(listenerClazz, true) == null) {
                                 try {
-                                    XposedHelpers.hookAllMethods(listenerClazz, "onLocationChanged") { lChain, _ ->
+                                    XposedHelpers.hookAllMethods(
+                                        listenerClazz,
+                                        "onLocationChanged",
+                                    ) { lChain, _ ->
                                         val config = readConfig()
-                                        if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
-                                            val locations = when (val firstArg = lChain.args.firstOrNull()) {
-                                                is Location -> listOf(firstArg)
-                                                is List<*> -> firstArg.filterIsInstance<Location>()
-                                                else -> emptyList()
-                                            }
+                                        if (
+                                            config != null &&
+                                                config.active &&
+                                                currentPkg.substringBefore(":") !=
+                                                    "io.github.amahteru.locationspoofer"
+                                        ) {
+                                            val locations =
+                                                when (val firstArg = lChain.args.firstOrNull()) {
+                                                    is Location -> listOf(firstArg)
+                                                    is List<*> ->
+                                                        firstArg.filterIsInstance<Location>()
+                                                    else -> emptyList()
+                                                }
                                             for (loc in locations) {
-                                                val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOf(loc)) ?: break
+                                                val motion =
+                                                    getCurrentSpoofedMotion(
+                                                        defaultCoordinateSystemOf(loc)
+                                                    ) ?: break
                                                 applySpoofedFix(loc, motion, config)
                                             }
                                         }
-                                        return@hookAllMethods lChain.proceed(lChain.args.toTypedArray())
+                                        return@hookAllMethods lChain.proceed(
+                                            lChain.args.toTypedArray()
+                                        )
                                     }
                                 } catch (_: Throwable) {}
 
                                 try {
-                                    XposedHelpers.hookAllMethods(listenerClazz, "accept") { lChain, _ ->
+                                    XposedHelpers.hookAllMethods(listenerClazz, "accept") {
+                                        lChain,
+                                        _ ->
                                         val config = readConfig()
-                                        if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                                        if (
+                                            config != null &&
+                                                config.active &&
+                                                currentPkg.substringBefore(":") !=
+                                                    "io.github.amahteru.locationspoofer"
+                                        ) {
                                             val firstArg = lChain.args.firstOrNull()
                                             if (firstArg is Location) {
-                                                val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOf(firstArg))
+                                                val motion =
+                                                    getCurrentSpoofedMotion(
+                                                        defaultCoordinateSystemOf(firstArg)
+                                                    )
                                                 if (motion != null) {
                                                     applySpoofedFix(firstArg, motion, config)
                                                 }
                                             }
                                         }
-                                        return@hookAllMethods lChain.proceed(lChain.args.toTypedArray())
+                                        return@hookAllMethods lChain.proceed(
+                                            lChain.args.toTypedArray()
+                                        )
                                     }
                                 } catch (_: Throwable) {}
                             }
                         }
-                    } catch (e: Throwable) {
-                    }
+                    } catch (e: Throwable) {}
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
 
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "removeUpdates"
+                "removeUpdates",
             ) { chain, method ->
-
                 for (arg in chain.args) {
                     if (arg == null) continue
                     try {
                         capturedLocationListeners.remove(arg)
-                    } catch (e: Throwable) {
-                    }
+                    } catch (e: Throwable) {}
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
 
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
-                "getCurrentLocation"
+                "getCurrentLocation",
             ) { chain, method ->
                 val config = readConfig()
-                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (
+                    config != null &&
+                        config.active &&
+                        currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer"
+                ) {
                     val provider = chain.args.getOrNull(0) as? String ?: "gps"
-                    val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOfProvider(provider))
+                    val motion =
+                        getCurrentSpoofedMotion(defaultCoordinateSystemOfProvider(provider))
                     if (motion != null) {
                         var consumerArg: Any? = null
                         var executorArg: Executor? = null
                         for (arg in chain.args) {
                             if (arg is Executor) {
                                 executorArg = arg
-                            } else if (arg != null && (arg.javaClass.name.contains("Consumer") || LocationHooker.hasTypeByName(arg.javaClass, "java.util.function.Consumer") || LocationHooker.hasTypeByName(arg.javaClass, "androidx.core.util.Consumer"))) {
+                            } else if (
+                                arg != null &&
+                                    (arg.javaClass.name.contains("Consumer") ||
+                                        LocationHooker.hasTypeByName(
+                                            arg.javaClass,
+                                            "java.util.function.Consumer",
+                                        ) ||
+                                        LocationHooker.hasTypeByName(
+                                            arg.javaClass,
+                                            "androidx.core.util.Consumer",
+                                        ))
+                            ) {
                                 consumerArg = arg
                             }
                         }
@@ -195,7 +264,9 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
         } catch (e: Throwable) {
-            XposedBridge.log("[LocationSpoofer] Failed to hook requestLocationUpdates/getCurrentLocation: $e")
+            XposedBridge.log(
+                "[LocationSpoofer] Failed to hook requestLocationUpdates/getCurrentLocation: $e"
+            )
         }
 
         try {
@@ -203,7 +274,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 XposedHelpers.findClass("android.location.LocationManager", classLoader)
             XposedHelpers.hookAllMethods(
                 locationManagerClazz2,
-                "getLastKnownLocation"
+                "getLastKnownLocation",
             ) { chain, method ->
                 var result = chain.proceed(chain.args.toTypedArray())
 
@@ -211,10 +282,11 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 if (hostPkg == "io.github.amahteru.locationspoofer") return@hookAllMethods result
 
                 val config = readConfig()
-                if (config == null || !config.active
-                ) return@hookAllMethods result
+                if (config == null || !config.active) return@hookAllMethods result
                 val provider = chain.args.getOrNull(0) as? String ?: "gps"
-                val motion = getCurrentSpoofedMotion(defaultCoordinateSystemOfProvider(provider)) ?: return@hookAllMethods result
+                val motion =
+                    getCurrentSpoofedMotion(defaultCoordinateSystemOfProvider(provider))
+                        ?: return@hookAllMethods result
                 try {
                     result = buildSpoofedLocation(provider, motion, config)
                 } catch (e2: Throwable) {
@@ -230,7 +302,11 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
             val lmClazz = XposedHelpers.findClass("android.location.LocationManager", classLoader)
             XposedHelpers.hookAllMethods(lmClazz, "isLocationEnabled") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (
+                    config != null &&
+                        config.active &&
+                        currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer"
+                ) {
                     return@hookAllMethods true
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -238,7 +314,11 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
 
             XposedHelpers.hookAllMethods(lmClazz, "isProviderEnabled") { chain, _ ->
                 val config = readConfig()
-                if (config != null && config.active && currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                if (
+                    config != null &&
+                        config.active &&
+                        currentPkg.substringBefore(":") != "io.github.amahteru.locationspoofer"
+                ) {
                     return@hookAllMethods true
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -248,15 +328,23 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                 XposedHelpers.hookAllMethods(lmClazz, methodName) { chain, _ ->
                     val result = chain.proceed(chain.args.toTypedArray())
                     val config = readConfig()
-                    if (config == null || !config.active || currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer") {
+                    if (
+                        config == null ||
+                            !config.active ||
+                            currentPkg.substringBefore(":") == "io.github.amahteru.locationspoofer"
+                    ) {
                         return@hookAllMethods result
                     }
                     val list = result as? List<*> ?: return@hookAllMethods result
-                    val cleaned = list.filterIsInstance<String>().filterNot {
-                        it.contains("mock", ignoreCase = true) ||
-                                it.contains("test", ignoreCase = true) ||
-                                it.contains("fake", ignoreCase = true)
-                    }.toMutableList()
+                    val cleaned =
+                        list
+                            .filterIsInstance<String>()
+                            .filterNot {
+                                it.contains("mock", ignoreCase = true) ||
+                                    it.contains("test", ignoreCase = true) ||
+                                    it.contains("fake", ignoreCase = true)
+                            }
+                            .toMutableList()
                     if (!cleaned.contains(LocationManager.GPS_PROVIDER)) {
                         cleaned.add(LocationManager.GPS_PROVIDER)
                     }

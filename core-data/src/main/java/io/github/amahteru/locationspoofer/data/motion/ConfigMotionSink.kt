@@ -7,17 +7,25 @@ import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 
 class ConfigMotionSink(
     private val locationRepository: LocationRepository,
-    private val configManager: ConfigManager
+    private val configManager: ConfigManager,
 ) : MotionController.MotionSink {
-    override suspend fun writeManual(lat: Double, lng: Double, bearing: Float, speedMs: Double, timestamp: Long) {
+    override suspend fun writeManual(
+        lat: Double,
+        lng: Double,
+        bearing: Float,
+        speedMs: Double,
+        timestamp: Long,
+    ) {
         locationRepository.patchConfig { config ->
-            configManager.withPosition(config, lat, lng).copy(
-                isRouteMode = false,
-                simMode = "JOYSTICK",
-                simBearing = bearing.toDouble(),
-                speedMs = speedMs,
-                startTimestamp = timestamp
-            )
+            configManager
+                .withPosition(config, lat, lng)
+                .copy(
+                    isRouteMode = false,
+                    simMode = "JOYSTICK",
+                    simBearing = bearing.toDouble(),
+                    speedMs = speedMs,
+                    startTimestamp = timestamp,
+                )
         }
     }
 
@@ -29,20 +37,22 @@ class ConfigMotionSink(
         points: List<RoutePoint>,
         startTimestamp: Long,
         distanceOffset: Double,
-        stopAtDestination: Boolean
+        stopAtDestination: Boolean,
     ) {
         val routePoints = points.map { LatLng(it.lat, it.lng) }
         locationRepository.patchConfig { config ->
-            configManager.withPosition(config, lat, lng).copy(
-                isRouteMode = true,
-                routePoints = routePoints,
-                simMode = preset.name,
-                simBearing = bearing.toDouble(),
-                speedMs = preset.speedMs,
-                startTimestamp = startTimestamp,
-                routeDistanceOffset = distanceOffset,
-                stopAtDestination = stopAtDestination
-            )
+            configManager
+                .withPosition(config, lat, lng)
+                .copy(
+                    isRouteMode = true,
+                    routePoints = routePoints,
+                    simMode = preset.name,
+                    simBearing = bearing.toDouble(),
+                    speedMs = preset.speedMs,
+                    startTimestamp = startTimestamp,
+                    routeDistanceOffset = distanceOffset,
+                    stopAtDestination = stopAtDestination,
+                )
         }
     }
 

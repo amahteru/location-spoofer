@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectableGroup
@@ -12,6 +11,7 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
 import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
 import io.github.amahteru.locationspoofer.viewmodel.selectLanguage
@@ -20,11 +20,11 @@ import io.github.amahteru.locationspoofer.viewmodel.selectLanguage
 fun LanguageSettingsScreen(
     viewModel: MainViewModel,
     uiState: AppState,
-    onClose: () -> Unit
+    onClose: () -> Unit,
 ) {
     SubPageScaffold(
         title = stringResource(R.string.select_language),
-        onBack = onClose
+        onBack = onClose,
     ) {
         Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             Column(modifier = Modifier.selectableGroup()) {
@@ -34,7 +34,7 @@ fun LanguageSettingsScreen(
                         selected = isSelected,
                         onClick = { viewModel.selectLanguage(lang.code) },
                         leadingContent = { RadioButton(selected = isSelected, onClick = null) },
-                        colors = AppDefaults.listItemColors()
+                        colors = AppDefaults.listItemColors(),
                     ) {
                         Text(lang.nativeName)
                     }

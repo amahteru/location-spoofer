@@ -48,23 +48,29 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
         settingsRepository.isSpoofingActive = true
         settingsRepository.lastSpoofedLat = loc.lat.toString()
         settingsRepository.lastSpoofedLng = loc.lng.toString()
-        val records = EnvironmentResolver.recordsAt(
-            environmentDao.getAllCompleteLocations(),
-            environmentDao.getCollectionRoutes(),
-            loc.lat,
-            loc.lng
-        )
+        val records =
+            EnvironmentResolver.recordsAt(
+                environmentDao.getAllCompleteLocations(),
+                environmentDao.getCollectionRoutes(),
+                loc.lat,
+                loc.lng,
+            )
         val environment = EnvironmentResolver.resolve(records, loc.lat, loc.lng)
         val now = System.currentTimeMillis()
         locationRepository.startSpoofing(
-            context, loc.lat, loc.lng,
-            "STILL", 0f, now,
-            emptyList(), false,
+            context,
+            loc.lat,
+            loc.lng,
+            "STILL",
+            0f,
+            now,
+            emptyList(),
+            false,
             environment,
             settingsRepository.mockWifi && EnvironmentResolver.hasWifi(records),
             settingsRepository.mockCell && EnvironmentResolver.hasCell(records),
             settingsRepository.mockBluetooth && EnvironmentResolver.hasBluetooth(records),
-            settingsRepository.enableJitter
+            settingsRepository.enableJitter,
         )
         motionController.onStaticStarted(loc.lat, loc.lng)
     }

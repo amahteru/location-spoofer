@@ -34,32 +34,38 @@ fun LocalEnvironmentDataSheet(
     collectionRoutes: List<CompleteCollectionRoute> = emptyList(),
     onSelectRoute: (CompleteCollectionRoute) -> Unit = {},
     savedRoutes: List<SavedRoute> = emptyList(),
-    onFavoriteRoute: (CompleteCollectionRoute) -> Unit = {}
+    onFavoriteRoute: (CompleteCollectionRoute) -> Unit = {},
 ) {
     val searchState = rememberTextFieldState()
     val searchQuery = searchState.text.toString()
 
     val favoritedRoutes = remember(savedRoutes) { savedRoutes.mapTo(HashSet()) { it.points } }
 
-    val filteredList = remember(dataList, searchQuery) {
-        if (searchQuery.isBlank()) {
-            dataList
-        } else {
-            val query = searchQuery.trim().lowercase()
-            dataList.filter { item ->
-                item.location.remark.lowercase().contains(query) ||
+    val filteredList =
+        remember(dataList, searchQuery) {
+            if (searchQuery.isBlank()) {
+                dataList
+            } else {
+                val query = searchQuery.trim().lowercase()
+                dataList.filter { item ->
+                    item.location.remark.lowercase().contains(query) ||
                         item.location.placeName.lowercase().contains(query) ||
                         item.location.lat.toString().contains(query) ||
                         item.location.lng.toString().contains(query) ||
                         "${item.location.lng},${item.location.lat}".contains(query)
+                }
             }
         }
-    }
 
-    val filteredRoutes = remember(collectionRoutes, searchQuery) {
-        val query = searchQuery.trim()
-        collectionRoutes.filter { query.isBlank() || it.route.name.contains(query, true) || it.route.remark.contains(query, true) }
-    }
+    val filteredRoutes =
+        remember(collectionRoutes, searchQuery) {
+            val query = searchQuery.trim()
+            collectionRoutes.filter {
+                query.isBlank() ||
+                    it.route.name.contains(query, true) ||
+                    it.route.remark.contains(query, true)
+            }
+        }
 
     AppBottomSheet(
         title = stringResource(R.string.local_collected_datasource),
@@ -68,94 +74,115 @@ fun LocalEnvironmentDataSheet(
         actions = {
             if (dataList.isNotEmpty() || collectionRoutes.isNotEmpty()) {
                 IconButton(onClick = onImportClick) {
-                    Icon(Icons.Rounded.FolderOpen, contentDescription = stringResource(R.string.import_external_data_json))
+                    Icon(
+                        Icons.Rounded.FolderOpen,
+                        contentDescription = stringResource(R.string.import_external_data_json),
+                    )
                 }
             }
-        }
+        },
     ) {
         if (dataList.isNotEmpty() || collectionRoutes.isNotEmpty()) {
             AppSearchField(
                 state = searchState,
                 placeholder = stringResource(R.string.search_remark_coord_hint),
-                modifier = Modifier.padding(start = AppSpacing.lg, end = AppSpacing.lg, bottom = AppSpacing.md)
+                modifier =
+                    Modifier.padding(
+                        start = AppSpacing.lg,
+                        end = AppSpacing.lg,
+                        bottom = AppSpacing.md,
+                    ),
             )
         }
 
-    val listState = when {
-        isLoading -> 0
-        dataList.isEmpty() && collectionRoutes.isEmpty() -> 1
-        filteredList.isEmpty() && filteredRoutes.isEmpty() -> 2
-        else -> 3
-    }
-    AnimatedContent(
-        targetState = listState,
-        modifier = Modifier.weight(1f, fill = false),
-        label = "local_data_list_state"
-    ) { state ->
-        when (state) {
-            0 -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+        val listState =
+            when {
+                isLoading -> 0
+                dataList.isEmpty() && collectionRoutes.isEmpty() -> 1
+                filteredList.isEmpty() && filteredRoutes.isEmpty() -> 2
+                else -> 3
             }
-            1 -> {
-                EmptyState(
-                    icon = Icons.Rounded.FolderOff,
-                    title = stringResource(R.string.no_local_env_data),
-                    description = stringResource(R.string.scan_or_import_hint),
-                    action = {
-                        FilledTonalButton(
-                            onClick = onImportClick,
-                            contentPadding = ButtonDefaults.ButtonWithIconContentPadding
-                        ) {
-                            Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                            Text(stringResource(R.string.import_external_data_json))
-                        }
+        AnimatedContent(
+            targetState = listState,
+            modifier = Modifier.weight(1f, fill = false),
+            label = "local_data_list_state",
+        ) { state ->
+            when (state) {
+                0 -> {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(180.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator()
                     }
-                )
-            }
-            2 -> {
-                EmptyState(
-                    icon = Icons.Rounded.SearchOff,
-                    title = stringResource(R.string.no_matching_collected_points)
-                )
-            }
-            else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = AppSpacing.lg, vertical = AppSpacing.xs),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)
-                ) {
-                    items(filteredRoutes, key = { "collection-route-${it.route.id}" }) { route ->
-                        Box(Modifier.animateItem()) {
-                            CollectedRouteCard(route, onClick = { onSelectRoute(route) }) {
-                                FavoriteToggle(route.route.routePoints() in favoritedRoutes) { onFavoriteRoute(route) }
+                }
+                1 -> {
+                    EmptyState(
+                        icon = Icons.Rounded.FolderOff,
+                        title = stringResource(R.string.no_local_env_data),
+                        description = stringResource(R.string.scan_or_import_hint),
+                        action = {
+                            FilledTonalButton(
+                                onClick = onImportClick,
+                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                            ) {
+                                Icon(
+                                    Icons.Rounded.FolderOpen,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                                )
+                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                                Text(stringResource(R.string.import_external_data_json))
+                            }
+                        },
+                    )
+                }
+                2 -> {
+                    EmptyState(
+                        icon = Icons.Rounded.SearchOff,
+                        title = stringResource(R.string.no_matching_collected_points),
+                    )
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding =
+                            PaddingValues(horizontal = AppSpacing.lg, vertical = AppSpacing.xs),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                    ) {
+                        items(filteredRoutes, key = { "collection-route-${it.route.id}" }) { route
+                            ->
+                            Box(Modifier.animateItem()) {
+                                CollectedRouteCard(route, onClick = { onSelectRoute(route) }) {
+                                    FavoriteToggle(route.route.routePoints() in favoritedRoutes) {
+                                        onFavoriteRoute(route)
+                                    }
+                                }
                             }
                         }
-                    }
-                    items(filteredList, key = { it.location.id }) { item ->
-                        Box(Modifier.animateItem()) {
-                            CollectedLocationCard(
-                                item,
-                                onClick = {
-                                    onSelectPoint(item)
-                                    onDismiss()
+                        items(filteredList, key = { it.location.id }) { item ->
+                            Box(Modifier.animateItem()) {
+                                CollectedLocationCard(
+                                    item,
+                                    onClick = {
+                                        onSelectPoint(item)
+                                        onDismiss()
+                                    },
+                                ) {
+                                    FavoriteToggle(
+                                        savedLocations.any {
+                                            it.isAt(item.location.lat, item.location.lng)
+                                        }
+                                    ) {
+                                        onFavorite(item)
+                                    }
                                 }
-                            ) {
-                                FavoriteToggle(savedLocations.any { it.isAt(item.location.lat, item.location.lng) }) { onFavorite(item) }
                             }
                         }
                     }
                 }
             }
         }
-    }
     }
 }
 
@@ -164,9 +191,10 @@ private fun FavoriteToggle(favorited: Boolean, onToggle: () -> Unit) {
     IconToggleButton(checked = favorited, onCheckedChange = { onToggle() }) {
         Icon(
             imageVector = if (favorited) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-            contentDescription = stringResource(
-                if (favorited) R.string.remove_from_favorites else R.string.add_to_favorites
-            )
+            contentDescription =
+                stringResource(
+                    if (favorited) R.string.remove_from_favorites else R.string.add_to_favorites
+                ),
         )
     }
 }

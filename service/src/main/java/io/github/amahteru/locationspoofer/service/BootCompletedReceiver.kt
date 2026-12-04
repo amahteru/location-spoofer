@@ -29,12 +29,13 @@ class BootCompletedReceiver : BroadcastReceiver(), KoinComponent {
                 val pendingResult = goAsync()
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
-                        val hasRoot = withTimeoutOrNull(RECOVERY_TIMEOUT_MS) {
-                            locationRepository.recoverAfterBoot(appContext)
-                        }
+                        val hasRoot =
+                            withTimeoutOrNull(RECOVERY_TIMEOUT_MS) {
+                                locationRepository.recoverAfterBoot(appContext)
+                            }
                         Log.i(
                             TAG,
-                            "BootCompletedReceiver: action=${intent.action}, recoverAfterBoot 结果 hasRoot=${hasRoot ?: "TIMEOUT"}"
+                            "BootCompletedReceiver: action=${intent.action}, recoverAfterBoot 结果 hasRoot=${hasRoot ?: "TIMEOUT"}",
                         )
                     } catch (e: Throwable) {
                         Log.w(TAG, "BootCompletedReceiver: 恢复流程异常", e)

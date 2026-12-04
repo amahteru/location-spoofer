@@ -20,7 +20,7 @@ class MapPalette(
     val start: MapMarkerStyle,
     val end: MapMarkerStyle,
     val current: MapMarkerStyle,
-    private val waypoint: MapMarkerStyle
+    private val waypoint: MapMarkerStyle,
 ) {
     fun waypoint(number: Int) = waypoint.copy(label = "$number")
 }
@@ -38,8 +38,14 @@ fun rememberMapPalette(): MapPalette {
             coverageStroke = scheme.success.copy(alpha = 0.4f).toArgb(),
             start = MapMarkerStyle(startLabel, scheme.success.toArgb(), scheme.onSuccess.toArgb()),
             end = MapMarkerStyle(endLabel, scheme.error.toArgb(), scheme.onError.toArgb()),
-            current = MapMarkerStyle(currentLabel, scheme.warning.toArgb(), scheme.onWarning.toArgb(), zIndex = 2),
-            waypoint = MapMarkerStyle("", scheme.tertiary.toArgb(), scheme.onTertiary.toArgb())
+            current =
+                MapMarkerStyle(
+                    currentLabel,
+                    scheme.warning.toArgb(),
+                    scheme.onWarning.toArgb(),
+                    zIndex = 2,
+                ),
+            waypoint = MapMarkerStyle("", scheme.tertiary.toArgb(), scheme.onTertiary.toArgb()),
         )
     }
 }

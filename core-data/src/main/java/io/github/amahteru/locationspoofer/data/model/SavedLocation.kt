@@ -1,7 +1,7 @@
 package io.github.amahteru.locationspoofer.data.model
 
-import kotlinx.serialization.Serializable
 import kotlin.math.abs
+import kotlinx.serialization.Serializable
 
 private const val SAME_COORDINATE_DEGREES = 0.00001
 
@@ -9,7 +9,7 @@ private const val SAME_COORDINATE_DEGREES = 0.00001
 data class SavedLocation(
     val name: String,
     val lat: Double,
-    val lng: Double
+    val lng: Double,
 )
 
 fun SavedLocation.isAt(lat: Double, lng: Double): Boolean =

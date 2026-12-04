@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -16,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 data class DeviceBadge(val text: String, val tone: LabelTone)
@@ -35,25 +35,29 @@ fun <T> DesignatedDeviceList(
     onSelect: (T) -> Unit,
     onAdd: () -> Unit,
     onEdit: (T) -> Unit,
-    onDelete: (T) -> Unit
+    onDelete: (T) -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = AppSpacing.lg, end = AppSpacing.sm, top = AppSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(start = AppSpacing.lg, end = AppSpacing.sm, top = AppSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             TextButton(
                 onClick = onAdd,
-                contentPadding = ButtonDefaults.TextButtonWithIconContentPadding
+                contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
             ) {
-                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                Icon(
+                    Icons.Rounded.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                )
                 Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                 Text(addLabel)
             }
@@ -64,7 +68,7 @@ fun <T> DesignatedDeviceList(
             DeviceRow(
                 selected = autoSelected,
                 onSelect = onSelectAuto,
-                headline = { Text(autoLabel) }
+                headline = { Text(autoLabel) },
             )
 
             if (items.isEmpty()) {
@@ -72,9 +76,7 @@ fun <T> DesignatedDeviceList(
                     text = emptyText,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(AppSpacing.lg)
+                    modifier = Modifier.fillMaxWidth().padding(AppSpacing.lg),
                 )
             }
 
@@ -88,10 +90,14 @@ fun <T> DesignatedDeviceList(
                     },
                     supporting = {
                         Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                            details(item).forEach { line -> Text(line, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                            details(item).forEach { line ->
+                                Text(line, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
                             if (itemBadges.isNotEmpty()) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                                    itemBadges.forEach { StatusLabel(text = it.text, tone = it.tone) }
+                                    itemBadges.forEach {
+                                        StatusLabel(text = it.text, tone = it.tone)
+                                    }
                                 }
                             }
                         }
@@ -99,17 +105,20 @@ fun <T> DesignatedDeviceList(
                     trailing = {
                         Row {
                             IconButton(onClick = { onEdit(item) }) {
-                                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit))
+                                Icon(
+                                    Icons.Rounded.Edit,
+                                    contentDescription = stringResource(R.string.edit),
+                                )
                             }
                             IconButton(onClick = { onDelete(item) }) {
                                 Icon(
                                     Icons.Rounded.DeleteOutline,
                                     contentDescription = stringResource(R.string.delete),
-                                    tint = MaterialTheme.colorScheme.error
+                                    tint = MaterialTheme.colorScheme.error,
                                 )
                             }
                         }
-                    }
+                    },
                 )
             }
         }
@@ -122,7 +131,7 @@ private fun DeviceRow(
     onSelect: () -> Unit,
     headline: @Composable () -> Unit,
     supporting: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     ListItem(
         selected = selected,
@@ -131,6 +140,6 @@ private fun DeviceRow(
         supportingContent = supporting,
         trailingContent = trailing,
         colors = AppDefaults.listItemColors(),
-        content = headline
+        content = headline,
     )
 }

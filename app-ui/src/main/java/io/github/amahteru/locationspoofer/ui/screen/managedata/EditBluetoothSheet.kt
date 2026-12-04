@@ -19,7 +19,7 @@ import java.util.Locale
 fun EditBluetoothSheet(
     initialItem: EditableBluetoothItem?,
     onDismiss: () -> Unit,
-    onSave: (EditableBluetoothItem) -> Unit
+    onSave: (EditableBluetoothItem) -> Unit,
 ) {
     val isEdit = initialItem != null
     var name by remember { mutableStateOf(initialItem?.name ?: "") }
@@ -31,15 +31,15 @@ fun EditBluetoothSheet(
     AppBottomSheet(
         title = stringResource(if (isEdit) R.string.edit_bt_title else R.string.new_bt_title),
         onDismiss = onDismiss,
-        skipPartiallyExpanded = true
+        skipPartiallyExpanded = true,
     ) {
         Column(
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .imePadding()
-                .padding(horizontal = AppSpacing.screenMargin),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+            modifier =
+                Modifier.weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
+                    .padding(horizontal = AppSpacing.screenMargin),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
         ) {
             OutlinedTextField(
                 value = name,
@@ -47,7 +47,7 @@ fun EditBluetoothSheet(
                 label = { Text(stringResource(R.string.bt_name_label)) },
                 placeholder = { Text(stringResource(R.string.bt_name_hint)) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = address,
@@ -55,19 +55,19 @@ fun EditBluetoothSheet(
                 label = { Text(stringResource(R.string.bt_address_label)) },
                 placeholder = { Text(stringResource(R.string.bt_address_hint)) },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Text(
                 text = stringResource(R.string.bt_rssi_label, rssi),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             val options = listOf(-45 to "-45", -60 to "-60", -75 to "-75", -90 to "-90")
             SingleChoiceSegmentedRow(
                 options = options,
                 selected = { (lvl, _) -> rssi == lvl },
-                onSelect = { (lvl, _) -> rssi = lvl }
+                onSelect = { (lvl, _) -> rssi = lvl },
             ) { (_, lbl) ->
                 Text(text = lbl, maxLines = 1)
             }
@@ -79,21 +79,27 @@ fun EditBluetoothSheet(
                 placeholder = { Text(stringResource(R.string.bt_scan_record_hint)) },
                 minLines = 2,
                 maxLines = 3,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             SwitchListItem(
                 modifier = Modifier.listItemBleed(),
                 title = stringResource(R.string.designated_bt_badge),
                 checked = isDesignated,
-                onCheckedChange = { isDesignated = it }
+                onCheckedChange = { isDesignated = it },
             )
         }
 
         Button(
             onClick = {
                 val finalAddress = address.ifBlank {
-                    String.format(Locale.US, "02:00:00:%02X:%02X:%02X", (0..255).random(), (0..255).random(), (0..255).random())
+                    String.format(
+                        Locale.US,
+                        "02:00:00:%02X:%02X:%02X",
+                        (0..255).random(),
+                        (0..255).random(),
+                        (0..255).random(),
+                    )
                 }
                 val finalName = name.ifBlank { "Mock_BLE" }
                 onSave(
@@ -102,13 +108,17 @@ fun EditBluetoothSheet(
                         name = finalName,
                         scanRecordHex = scanRecordHex,
                         rssi = rssi,
-                        isDesignated = isDesignated
+                        isDesignated = isDesignated,
                     )
                 )
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = AppSpacing.lg)
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(
+                        start = AppSpacing.screenMargin,
+                        end = AppSpacing.screenMargin,
+                        top = AppSpacing.lg,
+                    ),
         ) {
             Text(stringResource(R.string.save_bt))
         }

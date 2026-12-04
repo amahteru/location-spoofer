@@ -20,16 +20,34 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 fun EditCellSheet(
     initialItem: EditableCellItem?,
     onDismiss: () -> Unit,
-    onSave: (EditableCellItem) -> Unit
+    onSave: (EditableCellItem) -> Unit,
 ) {
     val isEdit = initialItem != null
     var type by remember { mutableStateOf(initialItem?.type?.uppercase() ?: "LTE") }
     var mccStr by remember { mutableStateOf(initialItem?.mcc?.toString() ?: "460") }
     var mncStr by remember { mutableStateOf(initialItem?.mnc?.toString() ?: "0") }
 
-    var tacStr by remember { mutableStateOf(if (initialItem != null) (if (initialItem.tac != 0) initialItem.tac else initialItem.lac).toString() else "28854") }
-    var ciStr by remember { mutableStateOf(if (initialItem != null) (if (initialItem.ci != 0) initialItem.ci else initialItem.cid).toString() else "1234567") }
-    var pciStr by remember { mutableStateOf(if (initialItem != null) (if (initialItem.pci != 0) initialItem.pci else initialItem.psc).toString() else "123") }
+    var tacStr by remember {
+        mutableStateOf(
+            if (initialItem != null)
+                (if (initialItem.tac != 0) initialItem.tac else initialItem.lac).toString()
+            else "28854"
+        )
+    }
+    var ciStr by remember {
+        mutableStateOf(
+            if (initialItem != null)
+                (if (initialItem.ci != 0) initialItem.ci else initialItem.cid).toString()
+            else "1234567"
+        )
+    }
+    var pciStr by remember {
+        mutableStateOf(
+            if (initialItem != null)
+                (if (initialItem.pci != 0) initialItem.pci else initialItem.psc).toString()
+            else "123"
+        )
+    }
 
     var dbm by remember { mutableIntStateOf(initialItem?.dbm ?: -85) }
     var isRegistered by remember { mutableStateOf(initialItem?.isRegistered ?: true) }
@@ -38,26 +56,30 @@ fun EditCellSheet(
     AppBottomSheet(
         title = stringResource(if (isEdit) R.string.edit_cell_title else R.string.new_cell_title),
         onDismiss = onDismiss,
-        skipPartiallyExpanded = true
+        skipPartiallyExpanded = true,
     ) {
         Column(
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState())
-                .imePadding()
-                .padding(horizontal = AppSpacing.screenMargin),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.md)
+            modifier =
+                Modifier.weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .imePadding()
+                    .padding(horizontal = AppSpacing.screenMargin),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
         ) {
             Text(
                 text = stringResource(R.string.cell_type_label),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            val types = listOf("LTE", "NR", "GSM", "WCDMA") + listOfNotNull("CDMA".takeIf { initialItem?.type.equals("CDMA", ignoreCase = true) })
+            val types =
+                listOf("LTE", "NR", "GSM", "WCDMA") +
+                    listOfNotNull(
+                        "CDMA".takeIf { initialItem?.type.equals("CDMA", ignoreCase = true) }
+                    )
             SingleChoiceSegmentedRow(
                 options = types,
                 selected = { t -> type.equals(t, ignoreCase = true) },
-                onSelect = { t -> type = t }
+                onSelect = { t -> type = t },
             ) { t ->
                 Text(text = t, maxLines = 1)
             }
@@ -69,7 +91,7 @@ fun EditCellSheet(
                     label = { Text(stringResource(R.string.cell_mcc_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 OutlinedTextField(
                     value = mncStr,
@@ -77,7 +99,7 @@ fun EditCellSheet(
                     label = { Text(stringResource(R.string.cell_mnc_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
             OutlinedTextField(
@@ -86,7 +108,7 @@ fun EditCellSheet(
                 label = { Text(stringResource(R.string.cell_tac_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                 OutlinedTextField(
@@ -95,7 +117,7 @@ fun EditCellSheet(
                     label = { Text(stringResource(R.string.cell_ci_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1.2f)
+                    modifier = Modifier.weight(1.2f),
                 )
                 OutlinedTextField(
                     value = pciStr,
@@ -103,20 +125,20 @@ fun EditCellSheet(
                     label = { Text(stringResource(R.string.cell_pci_label)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(0.8f)
+                    modifier = Modifier.weight(0.8f),
                 )
             }
 
             Text(
                 text = stringResource(R.string.cell_dbm_label, dbm),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             val options = listOf(-65 to "-65", -80 to "-80", -95 to "-95", -110 to "-110")
             SingleChoiceSegmentedRow(
                 options = options,
                 selected = { (lvl, _) -> dbm == lvl },
-                onSelect = { (lvl, _) -> dbm = lvl }
+                onSelect = { (lvl, _) -> dbm = lvl },
             ) { (_, lbl) ->
                 Text(text = lbl, maxLines = 1)
             }
@@ -125,13 +147,13 @@ fun EditCellSheet(
                 modifier = Modifier.listItemBleed(),
                 title = stringResource(R.string.cell_is_registered_label),
                 checked = isRegistered,
-                onCheckedChange = { isRegistered = it }
+                onCheckedChange = { isRegistered = it },
             )
             SwitchListItem(
                 modifier = Modifier.listItemBleed(),
                 title = stringResource(R.string.designated_cell_badge),
                 checked = isDesignated,
-                onCheckedChange = { isDesignated = it }
+                onCheckedChange = { isDesignated = it },
             )
         }
 
@@ -167,13 +189,17 @@ fun EditCellSheet(
                         basestationId = if (type == "CDMA") initialItem?.basestationId ?: 0 else 0,
                         dbm = dbm,
                         isRegistered = isRegistered,
-                        isDesignated = isDesignated
+                        isDesignated = isDesignated,
                     )
                 )
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = AppSpacing.screenMargin, end = AppSpacing.screenMargin, top = AppSpacing.lg)
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(
+                        start = AppSpacing.screenMargin,
+                        end = AppSpacing.screenMargin,
+                        top = AppSpacing.lg,
+                    ),
         ) {
             Text(stringResource(R.string.save_cell))
         }

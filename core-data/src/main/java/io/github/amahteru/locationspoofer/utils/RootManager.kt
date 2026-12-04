@@ -21,16 +21,20 @@ class RootManager {
             hasRoot
         }
 
-    suspend fun applyRootBackgroundExemptions(packageName: String = "io.github.amahteru.locationspoofer"): Boolean =
+    suspend fun applyRootBackgroundExemptions(
+        packageName: String = "io.github.amahteru.locationspoofer"
+    ): Boolean =
         withContext(Dispatchers.IO) {
-            val cmds = """
+            val cmds =
+                """
                 dumpsys deviceidle whitelist +$packageName 2>/dev/null || true
                 cmd appops set $packageName RUN_IN_BACKGROUND allow 2>/dev/null || true
                 cmd appops set $packageName RUN_ANY_IN_BACKGROUND allow 2>/dev/null || true
                 cmd appops set $packageName WAKE_LOCK allow 2>/dev/null || true
                 cmd appops set $packageName AUTO_REVOKE_PERMISSIONS_IF_UNUSED ignore 2>/dev/null || true
                 am set-standby-bucket $packageName active 2>/dev/null || true
-            """.trimIndent()
+            """
+                    .trimIndent()
             executeCommand(cmds) != "ERROR"
         }
 
@@ -43,11 +47,15 @@ class RootManager {
             var detail = "Framework disconnected"
             if (service != null) {
                 try {
-                    val snapshot = service.getRemotePreferences(FrameworkConfigChannel.GROUP)
-                        .getString(FrameworkConfigChannel.SNAPSHOT_KEY, null)
+                    val snapshot =
+                        service
+                            .getRemotePreferences(FrameworkConfigChannel.GROUP)
+                            .getString(FrameworkConfigChannel.SNAPSHOT_KEY, null)
                     accessible = true
                     published = snapshot != null
-                    detail = if (published) "Configuration published; check Hook status for receiver confirmation"
+                    detail =
+                        if (published)
+                            "Configuration published; check Hook status for receiver confirmation"
                         else "Framework ready; no configuration published yet"
                 } catch (error: Exception) {
                     detail = "${error.javaClass.simpleName}: ${error.message}"
@@ -60,7 +68,7 @@ class RootManager {
                 frameworkConnected = service != null,
                 remoteConfigAccessible = accessible,
                 configPublished = published,
-                frameworkDetail = detail
+                frameworkDetail = detail,
             )
         }
 
@@ -69,18 +77,22 @@ class RootManager {
             packages.map { pkg -> pkg to (executeCommand("am force-stop $pkg") != "ERROR") }
         }
 
-    suspend fun clearMockLocationApp(): Boolean = withContext(Dispatchers.IO) {
-        val result =
-            executeCommand("appops set io.github.amahteru.locationspoofer android:mock_location default")
-        result != "ERROR"
-    }
+    suspend fun clearMockLocationApp(): Boolean =
+        withContext(Dispatchers.IO) {
+            val result =
+                executeCommand(
+                    "appops set io.github.amahteru.locationspoofer android:mock_location default"
+                )
+            result != "ERROR"
+        }
 
     fun executeCommand(command: String): String {
         return try {
             val process = ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
             try {
                 process.outputStream.close()
-                val output = process.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val output =
+                    process.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                 val exitCode = process.waitFor()
                 if (exitCode == 0) output.ifEmpty { "SUCCESS" }
                 else {

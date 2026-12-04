@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -20,19 +19,20 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
 fun RootDiagnosticsScreen(
     viewModel: MainViewModel,
     uiState: AppState,
-    onClose: () -> Unit
+    onClose: () -> Unit,
 ) {
     val resources = LocalResources.current
 
     SubPageScaffold(
         title = stringResource(R.string.root_solution_title),
-        onBack = onClose
+        onBack = onClose,
     ) {
         Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
             NavigationListItem(
@@ -40,14 +40,16 @@ fun RootDiagnosticsScreen(
                 title = stringResource(R.string.test_root_setup_title),
                 summary = stringResource(R.string.test_root_setup_desc),
                 onClick = { if (!uiState.isTestingRootSetup) viewModel.testRootSetup() },
-                trailing = { ActionProgressSlot(uiState.isTestingRootSetup) }
+                trailing = { ActionProgressSlot(uiState.isTestingRootSetup) },
             )
             NavigationListItem(
                 icon = Icons.Rounded.RestartAlt,
                 title = stringResource(R.string.restart_hooked_apps_title),
                 summary = stringResource(R.string.restart_hooked_apps_desc),
-                onClick = { if (!uiState.isRestartingHookedApps) viewModel.requestRestartHookedApps() },
-                trailing = { ActionProgressSlot(uiState.isRestartingHookedApps) }
+                onClick = {
+                    if (!uiState.isRestartingHookedApps) viewModel.requestRestartHookedApps()
+                },
+                trailing = { ActionProgressSlot(uiState.isRestartingHookedApps) },
             )
         }
     }
@@ -56,7 +58,7 @@ fun RootDiagnosticsScreen(
     if (testResult != null) {
         RootSetupTestResultDialog(
             result = testResult,
-            onDismiss = { viewModel.dismissRootSetupTestResult() }
+            onDismiss = { viewModel.dismissRootSetupTestResult() },
         )
     }
 
@@ -67,9 +69,15 @@ fun RootDiagnosticsScreen(
             onDismiss = { viewModel.dismissRestartHookedAppsDialog() },
             onConfirm = {
                 viewModel.confirmRestartHookedApps { count ->
-                    AppSnackbar.show(resources.getQuantityString(R.plurals.restart_hooked_apps_done, count, count))
+                    AppSnackbar.show(
+                        resources.getQuantityString(
+                            R.plurals.restart_hooked_apps_done,
+                            count,
+                            count,
+                        )
+                    )
                 }
-            }
+            },
         )
     }
 }

@@ -16,30 +16,37 @@ fun SwitchListItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    summary: String? = null
+    summary: String? = null,
 ) {
     ListItem(
         checked = checked,
         onCheckedChange = onCheckedChange,
         modifier = modifier,
         supportingContent = summary?.let { { Text(it) } },
-        leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.primary) } },
+        leadingContent =
+            icon?.let {
+                { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+            },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
-        colors = AppDefaults.listItemColors()
+        colors = AppDefaults.listItemColors(),
     ) {
         Text(title)
     }
 }
 
-fun Modifier.listItemBleed(bleed: Dp = AppSpacing.lg): Modifier = layout { measurable, constraints ->
-    val extra = bleed.roundToPx() * 2
-    val placeable = measurable.measure(
-        constraints.copy(
-            minWidth = constraints.minWidth + extra,
-            maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth + extra else constraints.maxWidth
-        )
-    )
-    layout(placeable.width - extra, placeable.height) {
-        placeable.place(-bleed.roundToPx(), 0)
+fun Modifier.listItemBleed(bleed: Dp = AppSpacing.lg): Modifier =
+    layout { measurable, constraints ->
+        val extra = bleed.roundToPx() * 2
+        val placeable =
+            measurable.measure(
+                constraints.copy(
+                    minWidth = constraints.minWidth + extra,
+                    maxWidth =
+                        if (constraints.hasBoundedWidth) constraints.maxWidth + extra
+                        else constraints.maxWidth,
+                )
+            )
+        layout(placeable.width - extra, placeable.height) {
+            placeable.place(-bleed.roundToPx(), 0)
+        }
     }
-}
