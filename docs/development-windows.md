@@ -1,6 +1,6 @@
 # Windows 本地开发
 
-仓库声明的版本为 Gradle 9.6.1、Android Gradle Plugin 9.4.1、Kotlin 2.4.21，Android SDK 平台为 API 37，最低支持 API 33。以下命令用于准备和验证开发环境。
+Gradle、Android Gradle Plugin 与 Kotlin 的版本见 `gradle/wrapper/gradle-wrapper.properties` 和 `gradle/libs.versions.toml`；Android SDK 平台为 API 37，最低支持 API 33。以下命令用于准备和验证开发环境。
 
 ## 环境布局
 
@@ -35,9 +35,9 @@ kotlin.compiler.execution.strategy=in-process
 
 SDK 37 的正式安装包名为 `platforms;android-37.0`；本地准备 `build-tools;37.0.0` 和设备调试需要的 `platform-tools`。Build Tools 最终由 AGP 选择。首次下载 Gradle、JDK 和 Maven 依赖需要网络。依赖下载或 SDK 安装报错时应先解决对应错误，再继续构建。
 
-本项目有两个不同用途的 Java 版本：
+本项目涉及两个 Java 版本：
 
-- **JDK 17**：启动 Wrapper，并满足 `core-geo` 的 `jvmToolchain(17)`；各 Android 模块的 Java/Kotlin 字节码目标也是 17。
+- **JDK 17 或更高**：启动 Wrapper。所有模块的字节码目标都是 Java 17，编译不需要另装 JDK 17。
 - **JDK 21**：`gradle/gradle-daemon-jvm.properties` 固定的 Gradle daemon 运行环境。Gradle 会按该文件的下载地址准备 JDK 21 并缓存，不能只凭 `JAVA_HOME` 是 17 就判断 daemon 版本错误。
 
 ## PowerShell 入口
@@ -46,11 +46,10 @@ SDK 37 的正式安装包名为 `platforms;android-37.0`；本地准备 `build-t
 
 ```powershell
 .\tools\gradle.ps1 --version
-.\tools\gradle.ps1 :core-geo:javaToolchains
 .\tools\gradle.ps1 :core-geo:test
 ```
 
-入口兼容 Windows PowerShell 5.1，会优先使用 `.tools/jdk-17`，其次使用 `JAVA_HOME`，最后查找 `PATH` 中 `java.exe` 所在的 JDK。候选目录必须同时包含 `bin/java.exe` 与 `bin/javac.exe`。选中的 JDK 会显式提供给 Gradle 的 toolchain 检测；如果回退到了其他版本，仍需确保 JDK 17 可被 Gradle 找到。
+入口兼容 Windows PowerShell 5.1，会优先使用 `.tools/jdk-17`，其次使用 `JAVA_HOME`，最后查找 `PATH` 中 `java.exe` 所在的 JDK。候选目录必须同时包含 `bin/java.exe` 与 `bin/javac.exe`。
 
 没有设置 `GRADLE_USER_HOME` 时，入口使用项目内 `.gradle-home`；没有设置 `ANDROID_USER_HOME` 时，使用项目内 `.android` 保存 Android 用户配置与调试签名等文件。已有设置会保留。SDK 环境优先采用 `.android-sdk`，再尝试 `ANDROID_HOME` 和 `ANDROID_SDK_ROOT`；也支持只在 `local.properties` 中配置 `sdk.dir`。这些 SDK 路径应保持一致。
 

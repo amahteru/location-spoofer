@@ -76,8 +76,7 @@ try {
 
     Push-Location -LiteralPath $projectRoot
     $locationChanged = $true
-    # The daemon uses JDK 21; explicitly expose the launcher JDK to toolchain detection.
-    & $wrapper "-Porg.gradle.java.installations.paths=$javaHome" @gradleArguments
+    & $wrapper @gradleArguments
     $gradleExitCode = $LASTEXITCODE
 } catch {
     [Console]::Error.WriteLine('[gradle.ps1] ' + $_.Exception.Message)
