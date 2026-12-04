@@ -10,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -66,7 +65,7 @@ fun ImportExportDataCard(onImportClick: () -> Unit, onExportClick: () -> Unit) {
             leadingContent = {
                 Icon(Icons.Rounded.ImportExport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            colors = AppDefaults.listItemColors()
         ) {
             Text(stringResource(R.string.env_data_sharing))
         }

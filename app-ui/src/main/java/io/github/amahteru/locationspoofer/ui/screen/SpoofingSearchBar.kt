@@ -16,7 +16,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.amap.api.maps.model.LatLng
@@ -33,6 +32,7 @@ import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRe
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -99,7 +99,7 @@ fun PlaceSearchBar(
             if (results?.isEmpty() == true) {
                 item {
                     ListItem(
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                        colors = AppDefaults.listItemColors()
                     ) {
                         Text(stringResource(R.string.no_search_results))
                     }
@@ -115,7 +115,7 @@ fun PlaceSearchBar(
                         { Text(poi.snippet) }
                     } else null,
                     leadingContent = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    colors = AppDefaults.listItemColors()
                 ) {
                     Text(poi.title)
                 }

@@ -9,7 +9,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.toClipEntry
@@ -60,7 +59,7 @@ private fun CopyableListItem(label: String, value: String, onCopy: () -> Unit) {
         onClick = onCopy,
         overlineContent = { Text(label) },
         trailingContent = { Icon(Icons.Rounded.ContentCopy, contentDescription = stringResource(R.string.copy)) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        colors = AppDefaults.listItemColors()
     ) {
         Text(value, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 @Composable
@@ -25,7 +24,7 @@ fun NavigationListItem(
         },
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = trailing,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        colors = AppDefaults.listItemColors()
     ) {
         Text(title)
     }

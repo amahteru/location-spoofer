@@ -2,7 +2,6 @@ package io.github.amahteru.locationspoofer.ui.screen.managedata
 
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -12,9 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
@@ -128,11 +125,12 @@ private fun DeviceRow(
     trailing: (@Composable () -> Unit)? = null
 ) {
     ListItem(
-        modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+        selected = selected,
+        onClick = onSelect,
         leadingContent = { RadioButton(selected = selected, onClick = null) },
         supportingContent = supporting,
         trailingContent = trailing,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        colors = AppDefaults.listItemColors(),
         content = headline
     )
 }

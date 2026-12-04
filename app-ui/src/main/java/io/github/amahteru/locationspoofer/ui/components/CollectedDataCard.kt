@@ -7,7 +7,6 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -135,7 +134,7 @@ private fun CollectedDataCard(
                 }
             },
             trailingContent = trailing,
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            colors = AppDefaults.listItemColors()
         ) {
             Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }

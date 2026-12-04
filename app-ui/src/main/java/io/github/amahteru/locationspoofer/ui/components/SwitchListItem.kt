@@ -1,14 +1,12 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -18,20 +16,16 @@ fun SwitchListItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
-    summary: String? = null,
-    enabled: Boolean = true
+    summary: String? = null
 ) {
     ListItem(
-        modifier = modifier.toggleable(
-            value = checked,
-            enabled = enabled,
-            role = Role.Switch,
-            onValueChange = onCheckedChange
-        ),
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
         supportingContent = summary?.let { { Text(it) } },
         leadingContent = icon?.let { { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.primary) } },
-        trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+        colors = AppDefaults.listItemColors()
     ) {
         Text(title)
     }

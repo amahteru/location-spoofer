@@ -3,14 +3,11 @@ package io.github.amahteru.locationspoofer.ui.screen.settings
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
@@ -34,13 +31,10 @@ fun LanguageSettingsScreen(
                 LANGUAGES.forEach { lang ->
                     val isSelected = viewModel.getSavedLanguage() == lang.code
                     ListItem(
-                        modifier = Modifier.selectable(
-                            selected = isSelected,
-                            role = Role.RadioButton,
-                            onClick = { viewModel.selectLanguage(lang.code) }
-                        ),
+                        selected = isSelected,
+                        onClick = { viewModel.selectLanguage(lang.code) },
                         leadingContent = { RadioButton(selected = isSelected, onClick = null) },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                        colors = AppDefaults.listItemColors()
                     ) {
                         Text(lang.nativeName)
                     }

@@ -2,21 +2,18 @@ package io.github.amahteru.locationspoofer.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ImportExport
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.ImportExportCounts
 import io.github.amahteru.locationspoofer.data.model.ImportExportSelection
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -96,41 +93,14 @@ private fun SelectionRow(
     showCount: Boolean = true
 ) {
     val enabled = count > 0
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = LocalMinimumInteractiveComponentSize.current)
-            .clip(MaterialTheme.shapes.small)
-            .toggleable(
-                value = checked && enabled,
-                enabled = enabled,
-                role = Role.Checkbox,
-                onValueChange = onCheckedChange
-            )
-            .padding(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
-        verticalAlignment = Alignment.CenterVertically
+    ListItem(
+        checked = checked && enabled,
+        onCheckedChange = onCheckedChange,
+        enabled = enabled,
+        leadingContent = { Checkbox(checked = checked && enabled, onCheckedChange = null, enabled = enabled) },
+        supportingContent = if (enabled) null else { { Text(stringResource(R.string.category_empty)) } },
+        colors = AppDefaults.listItemColors()
     ) {
-        Checkbox(
-            checked = checked && enabled,
-            onCheckedChange = null,
-            enabled = enabled
-        )
-        Spacer(Modifier.width(AppSpacing.md))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (showCount && enabled) {
-                    stringResource(R.string.category_with_count, label, count)
-                } else label,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-            )
-            if (!enabled) {
-                Text(
-                    text = stringResource(R.string.category_empty),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Text(if (showCount && enabled) stringResource(R.string.category_with_count, label, count) else label)
     }
 }

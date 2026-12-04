@@ -24,7 +24,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -269,7 +268,7 @@ private fun EnvironmentGroup(
                     }
                 }
             },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            colors = AppDefaults.listItemColors()
         ) {
             Text(stringResource(R.string.env_root_title))
         }
@@ -285,7 +284,7 @@ private fun EnvironmentGroup(
                     }
                 }
             },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+            colors = AppDefaults.listItemColors()
         ) {
             Text(stringResource(R.string.env_lsposed_title))
         }
@@ -356,7 +355,7 @@ private fun PermissionItem(
                 }
             }
         },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        colors = AppDefaults.listItemColors()
     ) {
         Text(stringResource(permission.titleRes))
     }

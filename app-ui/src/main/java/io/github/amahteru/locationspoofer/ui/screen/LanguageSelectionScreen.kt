@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.ui.screen
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -13,9 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -113,10 +110,11 @@ fun LanguageItem(
     onClick: () -> Unit
 ) {
     ListItem(
-        modifier = Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
+        selected = isSelected,
+        onClick = onClick,
         leadingContent = { RadioButton(selected = isSelected, onClick = null) },
         supportingContent = { Text(option.name) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+        colors = AppDefaults.listItemColors()
     ) {
         Text(option.nativeName)
     }

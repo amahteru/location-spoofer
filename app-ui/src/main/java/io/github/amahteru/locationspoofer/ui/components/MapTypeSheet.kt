@@ -2,19 +2,17 @@ package io.github.amahteru.locationspoofer.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,16 +61,12 @@ fun MapTypeSheet(
             engines.forEach { (engine, icon, label) ->
                 val selected = currentMapEngine == engine
                 ListItem(
+                    selected = selected,
+                    onClick = { onMapEngineChange(engine) },
+                    modifier = Modifier.padding(horizontal = AppSpacing.sm),
                     leadingContent = { Icon(icon, contentDescription = null) },
                     trailingContent = { RadioButton(selected = selected, onClick = null) },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier
-                        .padding(horizontal = AppSpacing.sm)
-                        .selectable(
-                            selected = selected,
-                            role = Role.RadioButton,
-                            onClick = { onMapEngineChange(engine) }
-                        )
+                    colors = AppDefaults.listItemColors()
                 ) {
                     Text(stringResource(label))
                 }
