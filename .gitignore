@@ -1,51 +1,28 @@
-# ─── Local ───────────────────────────────────────────────
-*.DS_Store
+# IDE
 .idea/
 *.iml
-# IDE（如 VS Code Java/Kotlin 插件）生成的源码副本与编译输出
 bin/
-local.properties
-local.yml
+.DS_Store
 
-# ─── Gradle ──────────────────────────────────────────────
+# Gradle / Kotlin
 .gradle/
+.kotlin/
 build/
-app/build/
-**/build/
-gradle-wrapper.jar
+local.properties
 
-# ─── NDK ─────────────────────────────────────────────────
-.cxx/
-obj/
-
-# ─── Android / Kotlin ────────────────────────────────────
+# Android
 *.apk
 *.aab
-*.ap_
-*.dex
-*.class
-*.log
 captures/
-*.hprof
 
-# ─── Secrets / Keys ──────────────────────────────────────
-# 不要把 API Key、Keystore 提交进仓库
+# Signing
 *.jks
 *.keystore
 keystore.properties
-google-services.json
 
-# ─── Builds / Outputs ────────────────────────────────────
-app/release/
-
-# Local Gradle user home/cache
-.gradle-home/
-
-# Custom Gradle Home
-.gradle_home/
-
-# Project-local Android/JDK development tools
+# Local config and tools (docs/development-windows.md)
+local.yml
 .tools/
 .android-sdk/
 .android/
-.signing/
+.gradle-home/
