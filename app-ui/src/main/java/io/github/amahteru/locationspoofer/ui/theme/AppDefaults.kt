@@ -39,11 +39,21 @@ object AppDefaults {
         CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
 
     @Composable
-    fun listItemColors(): ListItemColors =
-        ListItemDefaults.colors(
-            containerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
+    fun listItemColors(): ListItemColors {
+        val colors =
+            ListItemDefaults.colors(
+                containerColor = Color.Transparent,
+                disabledContainerColor = Color.Transparent,
+            )
+        return colors.copy(
+            selectedContainerColor = colors.containerColor,
+            selectedContentColor = colors.contentColor,
+            selectedLeadingContentColor = colors.leadingContentColor,
+            selectedTrailingContentColor = colors.trailingContentColor,
+            selectedOverlineContentColor = colors.overlineContentColor,
+            selectedSupportingContentColor = colors.supportingContentColor,
         )
+    }
 
     @Composable
     fun mapPanelColors(): CardColors =
