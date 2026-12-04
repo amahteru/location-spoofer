@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -155,7 +156,7 @@ fun RouteTab(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(R.string.selected_waypoints_count, count),
+                        pluralStringResource(R.plurals.selected_waypoints_count, count, count),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.sm)
@@ -290,7 +291,7 @@ fun RouteTab(
         SaveNameDialog(
             title = stringResource(R.string.bookmark_current_route),
             label = stringResource(R.string.route_name),
-            supportingText = stringResource(R.string.selected_waypoints_count, routePoints.size),
+            supportingText = pluralStringResource(R.plurals.selected_waypoints_count, routePoints.size, routePoints.size),
             onConfirm = { name ->
                 viewModel.saveRoute(name, routePoints)
                 showSaveRouteDialog = false

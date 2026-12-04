@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.toClipEntry
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppInfoItem
@@ -148,7 +149,7 @@ fun RestartHookedAppsConfirmDialog(
                 Text(stringResource(R.string.restart_hooked_apps_empty))
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                    Text(stringResource(R.string.restart_hooked_apps_confirm_message, apps.size))
+                    Text(pluralStringResource(R.plurals.restart_hooked_apps_confirm_message, apps.size, apps.size))
                     Text(
                         text = apps.joinToString("、") { it.appName },
                         style = MaterialTheme.typography.bodySmall

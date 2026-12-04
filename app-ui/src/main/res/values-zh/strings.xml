@@ -64,7 +64,9 @@
     <string name="restart_hooked_apps_title">重启目标应用</string>
     <string name="restart_hooked_apps_desc">强制停止以重新加载模块</string>
     <string name="restart_hooked_apps_confirm_title">确认重启应用</string>
-    <string name="restart_hooked_apps_confirm_message">将强制停止以下 %1$d 个应用，未保存内容可能丢失</string>
+    <plurals name="restart_hooked_apps_confirm_message">
+        <item quantity="other">将强制停止以下 %1$d 个应用，未保存内容可能丢失</item>
+    </plurals>
     <string name="restart_hooked_apps_confirm_button">确认重启</string>
     <plurals name="restart_hooked_apps_done">
         <item quantity="other">已重启 %1$d 个应用，请重新打开验证</item>
@@ -158,7 +160,9 @@
     <string name="route_current_badge">我</string>
     <string name="planning_route_trajectory">正在规划路线轨迹…</string>
     <string name="bookmark_current_route">收藏当前路线</string>
-    <string name="selected_waypoints_count">已选 %d 个路点</string>
+    <plurals name="selected_waypoints_count">
+        <item quantity="other">已选 %d 个路点</item>
+    </plurals>
     <string name="add_points_save_hint">添加路点后点击「收藏」即可保存规划路线</string>
     <string name="add_start_point">添加起始点</string>
     <string name="add_nth_point">添加第 %d 点</string>
@@ -381,12 +385,20 @@
     <string name="collection_route_center">路点中心标记</string>
     <string name="collection_route_default_name">采集路线 %1$s</string>
     <string name="collection_route_unnamed">未命名路线</string>
-    <string name="collection_route_summary">%1$d 点 · 宽 ±%2$d 米</string>
+    <plurals name="collection_route_summary">
+        <item quantity="other">%1$d 点 · 宽 ±%2$d 米</item>
+    </plurals>
     <string name="collection_route_details">路线基本信息</string>
     <string name="collection_route_name">路线名称</string>
     <string name="collection_route_delete_title">删除采集路线</string>
     <string name="collection_route_delete_message">删除「%1$s」及其全部采样数据？</string>
-    <string name="local_collection_records_count">%1$d 个点位 · %2$d 条路线</string>
+    <string name="local_collection_records_count">%1$s · %2$s</string>
+    <plurals name="local_collection_points_count">
+        <item quantity="other">%d 个点位</item>
+    </plurals>
+    <plurals name="local_collection_routes_count">
+        <item quantity="other">%d 条路线</item>
+    </plurals>
     <string name="permission_setup_title">授予权限</string>
     <string name="permission_group_core">核心功能</string>
     <string name="permission_group_optional">可选功能</string>

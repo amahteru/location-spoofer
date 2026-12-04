@@ -60,7 +60,10 @@
     <string name="restart_hooked_apps_title">Restart target apps</string>
     <string name="restart_hooked_apps_desc">Force-stop to reload the module</string>
     <string name="restart_hooked_apps_confirm_title">Restart apps?</string>
-    <string name="restart_hooked_apps_confirm_message">Force-stop %1$d apps? Unsaved data may be lost.</string>
+    <plurals name="restart_hooked_apps_confirm_message">
+        <item quantity="one">Force-stop %1$d app? Unsaved data may be lost.</item>
+        <item quantity="other">Force-stop %1$d apps? Unsaved data may be lost.</item>
+    </plurals>
     <string name="restart_hooked_apps_confirm_button">Restart</string>
     <plurals name="restart_hooked_apps_done">
         <item quantity="one">Restarted %1$d app. Reopen it to verify</item>
@@ -160,7 +163,10 @@
     <string name="route_current_badge">Me</string>
     <string name="planning_route_trajectory">Planning route…</string>
     <string name="bookmark_current_route">Favorite this route</string>
-    <string name="selected_waypoints_count">%d waypoints</string>
+    <plurals name="selected_waypoints_count">
+        <item quantity="one">%d waypoint</item>
+        <item quantity="other">%d waypoints</item>
+    </plurals>
     <string name="add_points_save_hint">Add waypoints, then tap “Favorite” to save the route</string>
     <string name="add_start_point">Start point</string>
     <string name="add_nth_point">Waypoint %d</string>
@@ -382,12 +388,23 @@
     <string name="collection_route_center">Waypoint crosshair</string>
     <string name="collection_route_default_name">Collected route %1$s</string>
     <string name="collection_route_unnamed">Unnamed route</string>
-    <string name="collection_route_summary">%1$d samples · ±%2$d m</string>
+    <plurals name="collection_route_summary">
+        <item quantity="one">%1$d sample · ±%2$d m</item>
+        <item quantity="other">%1$d samples · ±%2$d m</item>
+    </plurals>
     <string name="collection_route_details">Route information</string>
     <string name="collection_route_name">Route name</string>
     <string name="collection_route_delete_title">Delete collected route</string>
     <string name="collection_route_delete_message">Delete “%1$s” and all its collected samples?</string>
-    <string name="local_collection_records_count">%1$d points · %2$d routes</string>
+    <string name="local_collection_records_count">%1$s · %2$s</string>
+    <plurals name="local_collection_points_count">
+        <item quantity="one">%d point</item>
+        <item quantity="other">%d points</item>
+    </plurals>
+    <plurals name="local_collection_routes_count">
+        <item quantity="one">%d route</item>
+        <item quantity="other">%d routes</item>
+    </plurals>
     <string name="permission_setup_title">Permissions</string>
     <string name="permission_group_core">Core</string>
     <string name="permission_group_optional">Optional</string>

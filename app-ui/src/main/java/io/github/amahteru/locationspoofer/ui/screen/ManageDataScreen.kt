@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
@@ -139,7 +140,11 @@ fun ManageDataScreen(
                                 .padding(AppSpacing.md)
                         ) {
                             Text(
-                                text = stringResource(R.string.local_collection_records_count, dataList.size, collectionRoutes.size),
+                                text = stringResource(
+                                    R.string.local_collection_records_count,
+                                    pluralStringResource(R.plurals.local_collection_points_count, dataList.size, dataList.size),
+                                    pluralStringResource(R.plurals.local_collection_routes_count, collectionRoutes.size, collectionRoutes.size)
+                                ),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,

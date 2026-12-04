@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.data.db.CompleteCollectionRoute
@@ -46,7 +47,7 @@ fun CollectedRouteCard(
     onClick: () -> Unit,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val summary = stringResource(R.string.collection_route_summary, item.samples.size, item.route.halfWidthM.toInt())
+    val summary = pluralStringResource(R.plurals.collection_route_summary, item.samples.size, item.samples.size, item.route.halfWidthM.toInt())
     CollectedDataCard(
         icon = Icons.Rounded.Route,
         title = item.route.name.ifBlank { stringResource(R.string.collection_route_unnamed) },
