@@ -39,9 +39,7 @@ jobs:
           fi
 
       - name: Unit Tests
-        run: |
-          chmod +x ./gradlew
-          ./gradlew test
+        run: ./gradlew test
 
       - name: Build Release APK
         env:
