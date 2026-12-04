@@ -73,31 +73,27 @@ android {
     }
 
     val keystoreProps = Properties().apply {
-        val f = rootProject.file("keystore.properties")
-        if (f.exists()) f.inputStream().use { load(it) }
+        rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
     }
     fun signingValue(env: String, prop: String): String? =
-        System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(prop)?.takeIf { it.isNotBlank() }
+        listOf(System.getenv(env), keystoreProps.getProperty(prop)).firstOrNull { !it.isNullOrBlank() }
 
-    val keystorePath = signingValue("KEYSTORE_FILE_PATH", "storeFile")
-    val hasReleaseKeystore = keystorePath != null && file(keystorePath).exists()
-
-    signingConfigs {
-        create("release") {
-            if (hasReleaseKeystore) {
-                storeFile = file(keystorePath!!)
+    val releaseSigning = signingValue("KEYSTORE_FILE_PATH", "storeFile")
+        ?.let { file(it) }
+        ?.takeIf { it.exists() }
+        ?.let { keystore ->
+            signingConfigs.create("release") {
+                storeFile = keystore
                 storePassword = signingValue("KEYSTORE_PASSWORD", "storePassword")
                 keyAlias = signingValue("KEY_ALIAS", "keyAlias")
                 keyPassword = signingValue("KEY_PASSWORD", "keyPassword")
+                enableV3Signing = true
             }
-            enableV2Signing = true
-            enableV3Signing = true
         }
-    }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
+            releaseSigning?.let { signingConfig = it }
             buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$googleMapsApiKey\"")
         }
         release {
@@ -107,7 +103,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") else null
+            signingConfig = releaseSigning
             buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$googleMapsApiKey\"")
         }
     }
