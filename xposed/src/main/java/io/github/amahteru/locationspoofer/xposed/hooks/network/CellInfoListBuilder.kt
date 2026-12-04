@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.xposed.hooks.network
 import android.os.SystemClock
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.SpoofConfig
+import io.github.amahteru.locationspoofer.utils.CarrierNames
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
@@ -342,6 +343,15 @@ internal fun LocationHooker.cellIdentityCode(cell: CellTower, default: Int): Int
 
 internal fun registeredCell(cells: List<CellTower>?): CellTower? =
     cells?.firstOrNull { it.isRegistered } ?: cells?.firstOrNull()
+
+private fun CellTower.operatorMcc(): Int = firstPositive(mcc, default = 460)
+
+private fun CellTower.operatorMnc(): Int = mnc.coerceAtLeast(0)
+
+internal fun CellTower.operatorNumeric(): String =
+    String.format(Locale.US, "%d%02d", operatorMcc(), operatorMnc())
+
+internal fun CellTower.operatorName(): String = CarrierNames.of(operatorMcc(), operatorMnc())
 
 internal fun LocationHooker.registeredCellCodes(config: SpoofConfig): Pair<Int, Int>? {
     val cell = registeredCell(config.environment.cells) ?: return null

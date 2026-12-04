@@ -15,28 +15,12 @@ internal fun LocationHooker.buildFakeServiceState(
         "buildFakeServiceState:called:${cellArray?.size ?: 0}",
         "buildFakeServiceState called cellJsonCount=${cellArray?.size ?: 0}",
     )
+    val cell = registeredCell(cellArray) ?: return null
     return try {
         val clazz = XposedHelpers.findClass("android.telephony.ServiceState", classLoader)
         val state = XposedHelpers.newInstance(clazz)
-        val cell = registeredCell(cellArray)
-        val operator =
-            if (cell != null) {
-                val mcc = firstPositive(cell.mcc, default = 460)
-                val mnc = firstPositive(cell.mnc, default = 0)
-                String.format(Locale.US, "%d%02d", mcc, mnc)
-            } else {
-                "46000"
-            }
-        val operatorName =
-            when (operator.takeLast(2).toIntOrNull() ?: 0) {
-                1,
-                6,
-                9 -> "中国联通"
-                3,
-                5,
-                11 -> "中国电信"
-                else -> "中国移动"
-            }
+        val operator = cell.operatorNumeric()
+        val operatorName = cell.operatorName()
 
         try {
             XposedHelpers.callMethod(state, "setState", 0)

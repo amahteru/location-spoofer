@@ -154,9 +154,7 @@ internal fun LocationHooker.hookCellEnvironment(
             "getNetworkOperator" -> {
                 val cell = registeredCell(cellArray)
                 if (cell != null) {
-                    val mcc = firstPositive(cell.mcc, default = 460)
-                    val mnc = firstPositive(cell.mnc, default = 0)
-                    val operator = String.format(Locale.US, "%d%02d", mcc, mnc)
+                    val operator = cell.operatorNumeric()
                     XposedBridge.logOpenCellIdEvery(
                         "getNetworkOperator:return:$operator",
                         "getNetworkOperator returning $operator",
@@ -168,20 +166,7 @@ internal fun LocationHooker.hookCellEnvironment(
             "getNetworkOperatorName" -> {
                 val cell = registeredCell(cellArray)
                 if (cell != null) {
-                    val mnc = firstPositive(cell.mnc, default = 0)
-                    val result =
-                        when (mnc) {
-                            0,
-                            2,
-                            7 -> "中国移动"
-                            1,
-                            6,
-                            9 -> "中国联通"
-                            3,
-                            5,
-                            11 -> "中国电信"
-                            else -> "中国移动"
-                        }
+                    val result = cell.operatorName()
                     XposedBridge.logOpenCellIdEvery(
                         "getNetworkOperatorName:return:${result}",
                         "getNetworkOperatorName returning ${result}",
