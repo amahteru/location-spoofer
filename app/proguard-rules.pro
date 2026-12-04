@@ -29,7 +29,6 @@
 
 -keep class io.github.amahteru.locationspoofer.utils.ConfigManager { *; }
 -keep class io.github.amahteru.locationspoofer.utils.LSPosedManager { *; }
--keep class io.github.amahteru.locationspoofer.provider.** { *; }
 -keep class io.github.amahteru.locationspoofer.data.** { *; }
 -keepclassmembers class io.github.amahteru.locationspoofer.data.** { *; }
 
