@@ -19,6 +19,7 @@ captures/
 *.jks
 *.keystore
 keystore.properties
+.signing/
 
 # Local config and tools (docs/development-windows.md)
 local.yml
