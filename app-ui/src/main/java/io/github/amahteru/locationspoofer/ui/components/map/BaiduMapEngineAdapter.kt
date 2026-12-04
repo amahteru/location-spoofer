@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.components.map
 
 import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.Point
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -26,42 +25,11 @@ class BaiduMapControllerImpl(
     private val context: Context
 ) : AppMapController {
     private var currentMapType: AppMapType = AppMapType.NORMAL
+    private var isDark = false
 
     override fun setDarkMode(isDark: Boolean, context: Context) {
-        val customStyleOptions = com.baidu.mapapi.map.MapCustomStyleOptions()
-        val darkStyleId = darkStyleId(context)
-        if (isDark && darkStyleId.isNotEmpty()) {
-            customStyleOptions.customStyleId(darkStyleId)
-            mapView.setMapCustomStyle(
-                customStyleOptions,
-                object : com.baidu.mapapi.map.CustomMapStyleCallBack {
-                    override fun onPreLoadLastCustomMapStyle(p0: String?): Boolean = false
-                    override fun onCustomMapStyleLoadSuccess(p0: Boolean, p1: String?): Boolean =
-                        true
-
-                    override fun onCustomMapStyleLoadFailed(
-                        p0: Int,
-                        p1: String?,
-                        p2: String?
-                    ): Boolean = false
-                })
-            mapView.setMapCustomStyleEnable(true)
-        } else {
-            mapView.setMapCustomStyleEnable(false)
-        }
+        this.isDark = isDark
         setMapType(currentMapType)
-    }
-
-    private fun darkStyleId(context: Context): String = try {
-        context.packageManager
-            .getApplicationInfo(
-                context.packageName,
-                PackageManager.ApplicationInfoFlags.of(
-                    PackageManager.GET_META_DATA.toLong()
-                )
-            ).metaData?.getString("io.github.amahteru.locationspoofer.BAIDU_DARK_STYLE_ID").orEmpty().trim()
-    } catch (e: Exception) {
-        ""
     }
 
     override fun clear() {
@@ -258,7 +226,16 @@ class BaiduMapControllerImpl(
 
     override fun setMapType(type: AppMapType) {
         currentMapType = type
-        map.mapType = if (type == AppMapType.SATELLITE) BaiduMap.MAP_TYPE_SATELLITE else BaiduMap.MAP_TYPE_NORMAL
+        val satellite = type == AppMapType.SATELLITE
+        map.mapType = if (satellite) BaiduMap.MAP_TYPE_SATELLITE else BaiduMap.MAP_TYPE_NORMAL
+        map.setMapThemeMode(
+            when {
+                satellite && isDark -> BMThemeMode.MapThemeModeDarkSatellite
+                satellite -> BMThemeMode.MapThemeModeSatellite
+                isDark -> BMThemeMode.MapThemeModeDark
+                else -> BMThemeMode.MapThemeModeDefault
+            }
+        )
         val overlook = if (type == AppMapType.MAP_3D) -45f else 0f
         val status = map.mapStatus ?: return
         if (status.overlook != overlook) {

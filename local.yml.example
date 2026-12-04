@@ -6,7 +6,5 @@
 AMAP_API_KEY: ""
 # 百度 Android SDK 的 AK
 BAIDU_API_KEY: ""
-# 百度个性化地图深色样式 ID（可选，留空则深色模式下也显示亮色地图）
-BAIDU_DARK_STYLE_ID: ""
 # Google Maps Android Key（可选）
 GOOGLE_MAPS_API_KEY: ""

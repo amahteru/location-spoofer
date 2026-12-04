@@ -48,7 +48,6 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           AMAP_API_KEY: ${{ secrets.AMAP_API_KEY }}
           BAIDU_API_KEY: ${{ secrets.BAIDU_API_KEY }}
-          BAIDU_DARK_STYLE_ID: ${{ secrets.BAIDU_DARK_STYLE_ID }}
           GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
         run: |
           [ -n "$AMAP_API_KEY" ] || echo "::warning::未配置 AMAP_API_KEY，安装包里的高德地图不可用"

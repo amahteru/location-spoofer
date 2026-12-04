@@ -48,9 +48,6 @@
             android:name="com.baidu.lbsapi.API_KEY"
             android:value="${baiduApiKey}" />
 
-        <meta-data
-            android:name="io.github.amahteru.locationspoofer.BAIDU_DARK_STYLE_ID"
-            android:value="${baiduDarkStyleId}" />
         
         <activity
             android:name=".MainActivity"

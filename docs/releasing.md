@@ -18,7 +18,6 @@
 | `KEY_PASSWORD` | 签名密钥密码 |
 | `AMAP_API_KEY` | 高德 Android Key |
 | `BAIDU_API_KEY` | 百度 Android SDK 的 AK |
-| `BAIDU_DARK_STYLE_ID` | 百度深色地图样式 ID（可选） |
 | `GOOGLE_MAPS_API_KEY` | Google Maps Android Key（可选） |
 
 ## 地图 Key

@@ -47,7 +47,6 @@ android {
     val googleMapsApiKey = mapConfig("GOOGLE_MAPS_API_KEY")
     val amapApiKey = mapConfig("AMAP_API_KEY")
     val baiduApiKey = mapConfig("BAIDU_API_KEY")
-    val baiduDarkStyleId = mapConfig("BAIDU_DARK_STYLE_ID")
 
     defaultConfig {
         applicationId = "io.github.amahteru.locationspoofer"
@@ -60,7 +59,6 @@ android {
         manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey
         manifestPlaceholders["amapApiKey"] = amapApiKey
         manifestPlaceholders["baiduApiKey"] = baiduApiKey
-        manifestPlaceholders["baiduDarkStyleId"] = baiduDarkStyleId
 
         splits {
             abi {
