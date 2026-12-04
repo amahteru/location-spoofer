@@ -30,12 +30,16 @@ jobs:
       - name: Decode Keystore
         env:
           ENCODED_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ -n "$ENCODED_KEYSTORE" ]; then
             echo "$ENCODED_KEYSTORE" | base64 -d > "$RUNNER_TEMP/keystore.jks"
             echo "KEYSTORE_FILE_PATH=$RUNNER_TEMP/keystore.jks" >> "$GITHUB_ENV"
-          else
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
             echo "::warning::未配置 KEYSTORE_BASE64，Release APK 不签名，无法安装"
+          else
+            echo "::error::未配置 KEYSTORE_BASE64，无法构建可安装的 Release APK"
+            exit 1
           fi
 
       - name: Unit Tests
