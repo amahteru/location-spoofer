@@ -264,23 +264,24 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
                 e.printStackTrace()
                 withContext(Dispatchers.Main) {
                     mutableUiState.update { it.copy(isFetchingRoute = false) }
-                    var msg = context.getString(R.string.route_request_exception, e.message ?: "")
-                    if (e is com.amap.api.services.core.AMapException) {
-                        val errCode = e.errorCode
-                        val errMsg = e.errorMessage ?: ""
-                        msg = context.getString(R.string.amap_api_exception_format, errCode, errMsg)
-                        if (
-                            errCode == 10003 ||
-                                errCode == 10012 ||
-                                errCode == 10013 ||
-                                errCode == 1800 ||
-                                errCode == 18000 ||
-                                errMsg.contains("额度") ||
-                                errMsg.contains("limit", ignoreCase = true)
-                        ) {
-                            msg = context.getString(R.string.amap_quota_exhausted_fallback_format)
+                    val msg =
+                        when {
+                            e !is com.amap.api.services.core.AMapException ->
+                                context.getString(R.string.route_request_exception, e.message ?: "")
+                            e.errorCode ==
+                                com.amap.api.services.core.AMapException
+                                    .CODE_AMAP_DAILY_QUERY_OVER_LIMIT ||
+                                e.errorCode ==
+                                    com.amap.api.services.core.AMapException
+                                        .CODE_AMAP_IP_QUERY_OVER_LIMIT ->
+                                context.getString(R.string.amap_quota_exhausted_fallback_format)
+                            else ->
+                                context.getString(
+                                    R.string.amap_api_exception_format,
+                                    e.errorCode,
+                                    e.errorMessage ?: "",
+                                )
                         }
-                    }
                     AppSnackbar.show(msg, long = true)
                     startSimulationWithPoints(points, realRoute = false)
                 }

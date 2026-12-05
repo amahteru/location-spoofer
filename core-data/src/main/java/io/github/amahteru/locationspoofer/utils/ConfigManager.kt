@@ -175,7 +175,7 @@ class ConfigManager(private val context: Context) {
                     street = addr.thoroughfare ?: "",
                     streetNum = addr.subThoroughfare ?: "",
                     text = addr.getAddressLine(0) ?: "",
-                    country = addr.countryName ?: "中国",
+                    country = addr.countryName ?: "",
                     poiName = addr.featureName ?: "",
                 )
     }
