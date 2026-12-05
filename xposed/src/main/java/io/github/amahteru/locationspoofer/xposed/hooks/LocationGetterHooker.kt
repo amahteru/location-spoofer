@@ -346,7 +346,7 @@ internal fun LocationHooker.hookLocationGetters(classLoader: ClassLoader, curren
 
                 return@hookMethod result
             }
-        } catch (e: Throwable) {}
+        } catch (_: Throwable) {}
 
         XposedHelpers.hookMethod(
             "android.location.Location",

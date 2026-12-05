@@ -196,7 +196,7 @@ object XposedHelpers {
                         }
                     }
                 )
-        } catch (e: Throwable) {}
+        } catch (_: Throwable) {}
     }
 
     inline fun hookAllMethods(
@@ -252,7 +252,7 @@ object XposedHelpers {
                             }
                         }
                     )
-            } catch (e: Throwable) {}
+            } catch (_: Throwable) {}
         }
     }
 }

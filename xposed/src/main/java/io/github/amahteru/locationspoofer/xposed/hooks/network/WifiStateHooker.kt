@@ -86,7 +86,7 @@ internal fun LocationHooker.hookWifiState(
                 XposedHelpers.setIntField(dhcp, "dns2", 0x08080808)
                 XposedHelpers.setIntField(dhcp, "serverAddress", 0x0101A8C0)
                 return@hookMethod dhcp
-            } catch (e: Throwable) {}
+            } catch (_: Throwable) {}
             return@hookMethod chain.proceed(chain.args.toTypedArray())
         }
     } catch (e: Throwable) {
@@ -132,7 +132,7 @@ internal fun LocationHooker.hookWifiState(
                 }
             return@hookMethod result ?: Collections.emptyList<Any>()
         }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
 
     if (!isCoreSystemProcess) {
         try {

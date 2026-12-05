@@ -192,7 +192,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                                 } catch (_: Throwable) {}
                             }
                         }
-                    } catch (e: Throwable) {}
+                    } catch (_: Throwable) {}
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
@@ -205,7 +205,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                     if (arg == null) continue
                     try {
                         capturedLocationListeners.remove(arg)
-                    } catch (e: Throwable) {}
+                    } catch (_: Throwable) {}
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }

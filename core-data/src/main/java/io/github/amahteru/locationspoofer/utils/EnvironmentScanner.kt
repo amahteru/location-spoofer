@@ -372,7 +372,7 @@ class EnvironmentScanner(private val context: Context) {
                         delay(2000)
                         try {
                             scanner.stopScan(callback)
-                        } catch (e: Exception) {}
+                        } catch (_: Exception) {}
 
                         val deduped = resultsList.distinctBy { it.device.address }
                         deduped.forEach { res ->
@@ -395,7 +395,7 @@ class EnvironmentScanner(private val context: Context) {
                     cont.invokeOnCancellation {
                         try {
                             scanner.stopScan(callback)
-                        } catch (e: Exception) {}
+                        } catch (_: Exception) {}
                     }
                 }
             } catch (e: Exception) {

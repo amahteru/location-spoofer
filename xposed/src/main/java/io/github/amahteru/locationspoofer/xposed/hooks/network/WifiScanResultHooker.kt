@@ -80,7 +80,7 @@ private fun LocationHooker.buildFakeScanResult(
                     ReflectArray.newInstance(it, 0),
                 )
             }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
     try {
         XposedHelpers.findClassIfExists("android.net.wifi.ScanResult\$RadioChainInfo", classLoader)
             ?.let {
@@ -90,7 +90,7 @@ private fun LocationHooker.buildFakeScanResult(
                     ReflectArray.newInstance(it, 0),
                 )
             }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
     try {
         val offsetNanos = rng.nextInt(200_000) * 1000L
         XposedHelpers.setLongField(
@@ -98,7 +98,7 @@ private fun LocationHooker.buildFakeScanResult(
             "timestamp",
             (baseTimestamp - offsetNanos) / 1000,
         )
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
     return fakeScanResult
 }
 

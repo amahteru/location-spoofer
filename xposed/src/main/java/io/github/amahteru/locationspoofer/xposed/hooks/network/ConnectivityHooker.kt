@@ -25,7 +25,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                         "mState",
                         stateEnum.getField("CONNECTED").get(null),
                     )
-                } catch (e: Throwable) {}
+                } catch (_: Throwable) {}
                 try {
                     val detailedStateEnum =
                         XposedHelpers.findClass(
@@ -37,7 +37,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                         "mDetailedState",
                         detailedStateEnum.getField("CONNECTED").get(null),
                     )
-                } catch (e: Throwable) {}
+                } catch (_: Throwable) {}
                 return fakeNetworkInfo
             } catch (e: Throwable) {
                 return null
@@ -88,7 +88,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                                 1,
                             )
                             XposedHelpers.setObjectField(currentInfo, "mTypeName", "WIFI")
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                     } else {
                         if (isCoreSystemProcess) return@hookMethod result
                         val fakeInfo = buildFakeNetworkInfo()
@@ -100,7 +100,7 @@ internal fun LocationHooker.hookConnectivityLayer(
             }
             return@hookMethod result
         }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
 
     try {
         XposedHelpers.hookMethod(
@@ -147,7 +147,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                                 1,
                             )
                             XposedHelpers.setObjectField(currentInfo, "mTypeName", "WIFI")
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                     } else {
                         if (isCoreSystemProcess) return@hookMethod result
                         val fakeInfo = buildFakeNetworkInfo()
@@ -159,7 +159,7 @@ internal fun LocationHooker.hookConnectivityLayer(
             }
             return@hookMethod result
         }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
 
     try {
         XposedHelpers.hookMethod(
@@ -202,7 +202,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                                 "mSSID",
                                 quotedSsid,
                             )
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                         try {
                             val wifiSsidClass =
                                 XposedHelpers.findClassIfExists(
@@ -223,7 +223,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                                     wifiSsid,
                                 )
                             }
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                         runCatching {
                             XposedHelpers.setObjectField(currentInfo, "mBSSID", bssidVal)
                         }
@@ -233,7 +233,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                                 "mMacAddress",
                                 macAddressVal,
                             )
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                         runCatching {
                             XposedHelpers.setIntField(currentInfo, "mFrequency", freqVal)
                         }
@@ -243,14 +243,14 @@ internal fun LocationHooker.hookConnectivityLayer(
                                 "mLinkSpeed",
                                 linkSpeedVal,
                             )
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                         try {
                             XposedHelpers.setIntField(
                                 currentInfo,
                                 "mWifiStandard",
                                 standardVal,
                             )
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                     } else {
                         if (isCoreSystemProcess) return@hookMethod result
 
@@ -271,14 +271,14 @@ internal fun LocationHooker.hookConnectivityLayer(
                                     "setMacAddress",
                                     macAddressVal,
                                 )
-                            } catch (e: Throwable) {}
+                            } catch (_: Throwable) {}
                             try {
                                 XposedHelpers.callMethod(
                                     builder,
                                     "setSsid",
                                     finalSsid.toByteArray(Charsets.UTF_8),
                                 )
-                            } catch (e: Throwable) {}
+                            } catch (_: Throwable) {}
                             runCatching { XposedHelpers.callMethod(builder, "setNetworkId", 1) }
                             builtInfo = XposedHelpers.callMethod(builder, "build")
 
@@ -292,25 +292,25 @@ internal fun LocationHooker.hookConnectivityLayer(
                                         "mLinkSpeed",
                                         linkSpeedVal,
                                     )
-                                } catch (e: Throwable) {}
+                                } catch (_: Throwable) {}
                                 try {
                                     XposedHelpers.setObjectField(
                                         info,
                                         "mMacAddress",
                                         macAddressVal,
                                     )
-                                } catch (e: Throwable) {}
+                                } catch (_: Throwable) {}
                                 try {
                                     XposedHelpers.setIntField(
                                         info,
                                         "mWifiStandard",
                                         standardVal,
                                     )
-                                } catch (e: Throwable) {}
+                                } catch (_: Throwable) {}
                             }
 
                             builtWithBuilder = true
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
 
                         if (builtWithBuilder && builtInfo != null) {
                             fakeWifiInfo = builtInfo
@@ -388,21 +388,21 @@ internal fun LocationHooker.hookConnectivityLayer(
                                     "mFrequency",
                                     freqVal,
                                 )
-                            } catch (e: Throwable) {}
+                            } catch (_: Throwable) {}
                             try {
                                 XposedHelpers.setIntField(
                                     fakeWifiInfo,
                                     "mLinkSpeed",
                                     linkSpeedVal,
                                 )
-                            } catch (e: Throwable) {}
+                            } catch (_: Throwable) {}
                             try {
                                 XposedHelpers.setIntField(
                                     fakeWifiInfo,
                                     "mWifiStandard",
                                     standardVal,
                                 )
-                            } catch (e: Throwable) {}
+                            } catch (_: Throwable) {}
                         }
                         XposedHelpers.setObjectField(nc, "mTransportInfo", fakeWifiInfo)
                     }
@@ -428,7 +428,7 @@ internal fun LocationHooker.hookConnectivityLayer(
             }
             return@hookMethod result
         }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
 
     try {
         XposedHelpers.hookMethod(
@@ -452,7 +452,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                 }
             return@hookMethod Collections.enumeration(filtered)
         }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
 
     XposedBridge.log("[LocationSpoofer] Connectivity layer hooks installed")
 }

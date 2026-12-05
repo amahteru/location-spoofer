@@ -244,7 +244,7 @@ object GnssFastMockEngine {
                         buildMethod =
                             builderClass!!.getDeclaredMethod("build").apply { isAccessible = true }
                     }
-                } catch (e: Throwable) {}
+                } catch (_: Throwable) {}
 
                 try {
                     gnssStatusClass =
@@ -283,7 +283,7 @@ object GnssFastMockEngine {
                                 }
                         } catch (_: Throwable) {}
                     }
-                } catch (e: Throwable) {}
+                } catch (_: Throwable) {}
 
                 try {
                     gpsSatelliteClass =
@@ -339,7 +339,7 @@ object GnssFastMockEngine {
                                 }
                         } catch (_: Throwable) {}
                     }
-                } catch (e: Throwable) {}
+                } catch (_: Throwable) {}
 
                 isInitialized = true
             }

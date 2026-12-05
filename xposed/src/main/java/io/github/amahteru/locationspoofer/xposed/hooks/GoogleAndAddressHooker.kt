@@ -76,7 +76,7 @@ internal fun LocationHooker.hookAddressFields(clazz: Class<*>, classLoader: Clas
                 }
                 return@hookAllMethods result
             }
-        } catch (e: Throwable) {}
+        } catch (_: Throwable) {}
     }
 }
 

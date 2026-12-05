@@ -73,7 +73,7 @@ internal fun LocationHooker.hookTencentSDK(classLoader: ClassLoader) {
                                 capturedTencentListeners.addIfAbsent(arg)
                                 hookTencentListenerClass(arg.javaClass)
                             }
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                     }
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -82,7 +82,7 @@ internal fun LocationHooker.hookTencentSDK(classLoader: ClassLoader) {
                 chain.args.forEach { if (it != null) capturedTencentListeners.remove(it) }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
-        } catch (e: Throwable) {}
+        } catch (_: Throwable) {}
     }
 }
 
@@ -155,7 +155,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
             }
             return@hookAllMethods result
         }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
 
     try {
         XposedHelpers.hookAllMethods(clazz, "getAccuracy") { chain, method ->
@@ -166,7 +166,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
             }
             return@hookAllMethods result
         }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
 
     try {
         XposedHelpers.hookAllMethods(clazz, "isMockGps") { chain, method ->
@@ -177,7 +177,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
             }
             return@hookAllMethods result
         }
-    } catch (e: Throwable) {}
+    } catch (_: Throwable) {}
 
     hookAddressFields(clazz, classLoader)
 

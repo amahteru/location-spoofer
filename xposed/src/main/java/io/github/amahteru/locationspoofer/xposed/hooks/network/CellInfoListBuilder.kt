@@ -108,7 +108,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         "mTimeStamp",
                         SystemClock.elapsedRealtimeNanos(),
                     )
-                } catch (e: Throwable) {}
+                } catch (_: Throwable) {}
 
                 val cellIdentityClass =
                     when (type) {
@@ -240,7 +240,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         runCatching { XposedHelpers.setIntField(css, "mGsmSignalStrength", asu) }
                         try {
                             XposedHelpers.setIntField(css, "mSignalStrength", dbm)
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                     }
 
                     "WCDMA",
@@ -249,7 +249,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         runCatching { XposedHelpers.setIntField(css, "mRscp", dbm) }
                         try {
                             XposedHelpers.setIntField(css, "mSignalStrength", dbm)
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                     }
 
                     "NR" -> {
@@ -260,7 +260,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         runCatching { XposedHelpers.setIntField(css, "mSsRsrq", -10) }
                         try {
                             XposedHelpers.setIntField(css, "mSsSinr", 15)
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                     }
 
                     else -> {
@@ -269,7 +269,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         runCatching { XposedHelpers.setIntField(css, "mRssnr", 300) }
                         try {
                             XposedHelpers.setIntField(css, "mSignalStrength", dbm + 113)
-                        } catch (e: Throwable) {}
+                        } catch (_: Throwable) {}
                     }
                 }
 

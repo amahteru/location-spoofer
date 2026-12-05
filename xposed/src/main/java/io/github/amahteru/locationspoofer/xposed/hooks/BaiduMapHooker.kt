@@ -157,7 +157,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                     }
                     return@hookAllMethods result
                 }
-            } catch (e: Throwable) {}
+            } catch (_: Throwable) {}
 
             try {
                 XposedHelpers.hookAllMethods(baiduClazz, "getSpeed") { chain, _ ->
@@ -205,7 +205,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                         SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
                     } else chain.proceed(chain.args.toTypedArray())
                 }
-            } catch (e: Throwable) {}
+            } catch (_: Throwable) {}
 
             try {
                 XposedHelpers.hookAllMethods(baiduClazz, "getMockGps") { chain, method ->
@@ -216,7 +216,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                     }
                     return@hookAllMethods result
                 }
-            } catch (e: Throwable) {}
+            } catch (_: Throwable) {}
 
             try {
                 XposedHelpers.hookAllMethods(baiduClazz, "getSatelliteNumber") { chain, method ->
@@ -227,7 +227,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                     }
                     return@hookAllMethods result
                 }
-            } catch (e: Throwable) {}
+            } catch (_: Throwable) {}
 
             hookAddressFields(baiduClazz, classLoader)
 
@@ -293,7 +293,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                         ) {
                             capturedBaiduListeners.addIfAbsent(listener)
                         }
-                    } catch (e: Throwable) {}
+                    } catch (_: Throwable) {}
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
@@ -368,7 +368,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                 }
                 return@hookAllMethods result
             }
-        } catch (e: Throwable) {}
+        } catch (_: Throwable) {}
     }
 
     val myLocationDataClass =
