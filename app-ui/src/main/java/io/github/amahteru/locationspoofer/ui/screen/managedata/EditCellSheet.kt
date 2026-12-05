@@ -24,8 +24,8 @@ fun EditCellSheet(
 ) {
     val isEdit = initialItem != null
     var type by remember { mutableStateOf(initialItem?.type?.uppercase() ?: "LTE") }
-    var mccStr by remember { mutableStateOf(initialItem?.mcc?.toString() ?: "460") }
-    var mncStr by remember { mutableStateOf(initialItem?.mnc?.toString() ?: "0") }
+    var mccStr by remember { mutableStateOf(initialItem?.mcc?.toString().orEmpty()) }
+    var mncStr by remember { mutableStateOf(initialItem?.mnc?.toString().orEmpty()) }
 
     var tacStr by remember {
         mutableStateOf(
@@ -52,6 +52,8 @@ fun EditCellSheet(
     var dbm by remember { mutableIntStateOf(initialItem?.dbm ?: -85) }
     var isRegistered by remember { mutableStateOf(initialItem?.isRegistered ?: true) }
     var isDesignated by remember { mutableStateOf(initialItem?.isDesignated ?: true) }
+    val mcc = mccStr.toIntOrNull()?.takeIf { it > 0 }
+    val mnc = mncStr.toIntOrNull()
 
     AppBottomSheet(
         title = stringResource(if (isEdit) R.string.edit_cell_title else R.string.new_cell_title),
@@ -159,8 +161,7 @@ fun EditCellSheet(
 
         Button(
             onClick = {
-                val mcc = mccStr.toIntOrNull() ?: 460
-                val mnc = mncStr.toIntOrNull() ?: 0
+                if (mcc == null || mnc == null) return@Button
                 val tac = tacStr.toIntOrNull() ?: 0
                 val ci = ciStr.toIntOrNull() ?: 0
                 val pci = pciStr.toIntOrNull() ?: 0
@@ -200,6 +201,7 @@ fun EditCellSheet(
                         end = AppSpacing.screenMargin,
                         top = AppSpacing.lg,
                     ),
+            enabled = mcc != null && mnc != null,
         ) {
             Text(stringResource(R.string.save_cell))
         }
