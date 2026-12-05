@@ -298,7 +298,7 @@ class LocationHooker : XposedModule() {
     private val configLock = ReentrantLock()
     private val configChanged = configLock.newCondition()
     private var configVersion = 0L
-    private val mainHandler by lazy { runCatching { Handler(Looper.getMainLooper()) }.getOrNull() }
+    internal val mainHandler by lazy { runCatching { Handler(Looper.getMainLooper()) }.getOrNull() }
 
     private fun startFrameworkConfigReceiver() {
         if (configReceiver != null) return

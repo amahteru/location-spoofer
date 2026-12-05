@@ -784,15 +784,14 @@ internal fun LocationHooker.deliverBleScanResults(
     callback: Any,
     cl: ClassLoader,
 ) {
-    val mainHandler = Handler(Looper.getMainLooper())
-    val scanRecordClass = XposedHelpers.findClassIfExists("android.bluetooth.le.ScanRecord", cl)
+    val handler = mainHandler ?: return
     if (!config.mockBluetooth) return
     val bluetoothArray = config.environment.bluetooth
     if (bluetoothArray.size == 0) return
 
     val results = ArrayList<Any>()
     val targetScanRecordClass =
-        XposedHelpers.findClassIfExists("android.bluetooth.le.ScanRecord", cl) ?: scanRecordClass
+        XposedHelpers.findClassIfExists("android.bluetooth.le.ScanRecord", cl)
     val timestampNanos = SystemClock.elapsedRealtimeNanos()
 
     for (i in 0 until bluetoothArray.size) {
@@ -829,7 +828,7 @@ internal fun LocationHooker.deliverBleScanResults(
             val scanResultObj = createScanResult(cl, device, scanRecord, rssi, timestampNanos)
             if (scanResultObj != null) {
                 results.add(scanResultObj)
-                mainHandler.post {
+                handler.post {
                     try {
                         dispatchScanResultToCallback(callback, scanResultObj)
                         XposedBridge.log(
@@ -847,7 +846,7 @@ internal fun LocationHooker.deliverBleScanResults(
         }
     }
     if (results.isNotEmpty()) {
-        mainHandler.post {
+        handler.post {
             try {
                 dispatchBatchResultsToCallback(callback, results)
             } catch (_: Throwable) {}
@@ -902,7 +901,7 @@ internal fun LocationHooker.deliverOldLeScanResults(
     callback: Any,
     cl: ClassLoader,
 ) {
-    val mainHandler = Handler(Looper.getMainLooper())
+    val handler = mainHandler ?: return
     if (!config.mockBluetooth) return
     val bluetoothArray = config.environment.bluetooth
     if (bluetoothArray.size == 0) return
@@ -919,7 +918,7 @@ internal fun LocationHooker.deliverOldLeScanResults(
             val rawBytes = buildScanRecordBytes(name, hexRecord, address)
 
             val device = createBluetoothDevice(cl, address) ?: continue
-            mainHandler.post {
+            handler.post {
                 try {
                     XposedHelpers.callMethod(callback, "onLeScan", device, rssi, rawBytes)
                 } catch (_: Throwable) {}
