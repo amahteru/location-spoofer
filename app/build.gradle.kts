@@ -1,5 +1,3 @@
-@file:Suppress("DEPRECATION")
-
 import java.util.Properties
 
 plugins {
@@ -90,7 +88,6 @@ android {
     buildTypes {
         debug {
             releaseSigning?.let { signingConfig = it }
-            buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$googleMapsApiKey\"")
         }
         release {
             isMinifyEnabled = true
@@ -100,7 +97,6 @@ android {
                 "proguard-rules.pro"
             )
             signingConfig = releaseSigning
-            buildConfigField("String", "GOOGLE_MAPS_API_KEY", "\"$googleMapsApiKey\"")
         }
     }
 
@@ -110,7 +106,6 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
     packaging {
         resources {

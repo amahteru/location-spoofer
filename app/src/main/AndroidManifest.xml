@@ -35,11 +35,11 @@
         android:enableOnBackInvokedCallback="false"
         android:description="@string/app_description"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
-        
+
         <meta-data
             android:name="com.amap.api.v2.apikey"
             android:value="${amapApiKey}" />
-        
+
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${googleMapsApiKey}" />
@@ -48,7 +48,6 @@
             android:name="com.baidu.lbsapi.API_KEY"
             android:value="${baiduApiKey}" />
 
-        
         <activity
             android:name=".MainActivity"
             android:exported="true"

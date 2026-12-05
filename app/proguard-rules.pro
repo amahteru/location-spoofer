@@ -15,17 +15,7 @@
 -keep class vi.com.gdi.bgl.android.** { *; }
 -dontwarn com.baidu.**
 
--keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
--keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
--keep class kotlinx.coroutines.** { *; }
-
 -keepattributes *Annotation*, InnerClasses
--keepclassmembers class * {
-    @kotlinx.serialization.Serializable *;
-}
--keep @kotlinx.serialization.Serializable class * {
-    *;
-}
 
 -keep class io.github.amahteru.locationspoofer.utils.ConfigManager { *; }
 -keep class io.github.amahteru.locationspoofer.utils.LSPosedManager { *; }
