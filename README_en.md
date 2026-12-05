@@ -42,7 +42,7 @@ An LSPosed module for location spoofing on Android that also simulates nearby Wi
 
 ## Installation
 
-Download `LocationSpoofer-arm64-v8a-*.apk` from the build artifacts in [Actions](https://github.com/amahteru/location-spoofer/actions/workflows/build.yml) (hooks the target apps selected in the module scope; the former global scheme is deprecated and archived under `deprecated/global-scheme/`).
+Download `LocationSpoofer-arm64-v8a-*.apk` from the build artifacts in [Actions](https://github.com/amahteru/location-spoofer/actions/workflows/build.yml) (hooks the target apps selected in the module scope; the former global scheme is deprecated; its source is kept at the [`archive/global-scheme`](https://github.com/amahteru/location-spoofer/tree/archive/global-scheme/deprecated/global-scheme) tag).
 
 Or build it yourself:
 

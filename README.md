@@ -42,7 +42,7 @@
 
 ## 安装
 
-从仓库 [Actions](https://github.com/amahteru/location-spoofer/actions/workflows/build.yml) 的构建产物下载 `LocationSpoofer-arm64-v8a-*.apk` 安装（Hook 作用域内勾选的目标应用进程；原全局方案已弃用并归档于 `deprecated/global-scheme/`）。
+从仓库 [Actions](https://github.com/amahteru/location-spoofer/actions/workflows/build.yml) 的构建产物下载 `LocationSpoofer-arm64-v8a-*.apk` 安装（Hook 作用域内勾选的目标应用进程；原全局方案已弃用，源码保存在标签 [`archive/global-scheme`](https://github.com/amahteru/location-spoofer/tree/archive/global-scheme/deprecated/global-scheme)）。
 
 也可以自行构建：
 
