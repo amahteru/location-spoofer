@@ -6,14 +6,13 @@ import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
 import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import io.github.amahteru.locationspoofer.data.repository.WifiRepository
-import io.github.amahteru.locationspoofer.data.state.SpoofingState
 import io.github.amahteru.locationspoofer.utils.*
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val coreDataModule = module {
     single { RootManager() }
-    single { ConfigManager(androidContext()) }
+    single { ConfigManager(androidContext(), get()) }
     single { LSPosedManager() }
     single { SettingsManager(androidContext()) }
     single { EnvironmentScanner(androidContext()) }
@@ -25,14 +24,10 @@ val coreDataModule = module {
     single { LocationRepository(get(), get(), get(), get(), get()) }
     single { SettingsRepository(get()) }
     single {
-        val settings = get<SettingsManager>()
+        val config = get<ConfigManager>()
         MotionController(
-            sink = ConfigMotionSink(get(), get()),
-            realismParams = {
-                (SpoofingState.realismLevel.takeIf { it >= 0 } ?: settings.realismLevel) to
-                    (SpoofingState.speedFluctuationPct.takeIf { it >= 0 }
-                        ?: settings.speedFluctuationPct)
-            },
+            sink = ConfigMotionSink(get(), config),
+            realismParams = config::realismParams,
         )
     }
 

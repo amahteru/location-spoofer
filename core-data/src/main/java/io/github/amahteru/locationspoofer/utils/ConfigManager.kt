@@ -26,9 +26,10 @@ import kotlinx.serialization.json.Json
 
 private const val GEOCODE_RETRY_MS = 30_000L
 
-class ConfigManager(private val context: Context) {
-    private val settingsManager = SettingsManager(context)
-
+class ConfigManager(
+    private val context: Context,
+    private val settingsManager: SettingsManager,
+) {
     private var lastGeocodedLat = -999.0
     private var lastGeocodedLng = -999.0
     private var cachedAddress = SpoofAddress()
@@ -101,16 +102,20 @@ class ConfigManager(private val context: Context) {
         return config.copy(lat = lat, lng = lng, address = cachedAddress)
     }
 
-    private fun withPersistentSettings(config: SpoofConfig): SpoofConfig =
-        config.copy(
-            realismLevel =
-                SpoofingState.realismLevel.takeIf { it >= 0 } ?: settingsManager.realismLevel,
-            speedFluctuationPct =
-                SpoofingState.speedFluctuationPct.takeIf { it >= 0 }
-                    ?: settingsManager.speedFluctuationPct,
+    fun realismParams(): Pair<Int, Int> =
+        (SpoofingState.realismLevel.takeIf { it >= 0 } ?: settingsManager.realismLevel) to
+            (SpoofingState.speedFluctuationPct.takeIf { it >= 0 }
+                ?: settingsManager.speedFluctuationPct)
+
+    private fun withPersistentSettings(config: SpoofConfig): SpoofConfig {
+        val (realismLevel, speedFluctuationPct) = realismParams()
+        return config.copy(
+            realismLevel = realismLevel,
+            speedFluctuationPct = speedFluctuationPct,
             altitudeVariationM = settingsManager.altitudeVariationM.toDouble(),
             enableStepSimulation = settingsManager.stepSimulationEnabled,
         )
+    }
 
     private fun geocodeBlocking(
         geocoder: Geocoder,
