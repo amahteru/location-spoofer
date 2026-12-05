@@ -343,7 +343,7 @@ private fun MainViewModel.startSimulationWithPoints(
             )
         if (!started) {
             showStartRefused()
-            stopRoutePlanning()
+            stopRoutePlanning(alreadyStopped = true)
             return@launch
         }
         val preset =
@@ -391,9 +391,9 @@ internal fun MainViewModel.restoreActiveRoute(route: ActiveRoute) {
     }
 }
 
-internal fun MainViewModel.stopRoutePlanning() {
+internal fun MainViewModel.stopRoutePlanning(alreadyStopped: Boolean = false) {
     cancelRoutePlanning()
-    stopSpoofing()
+    stopSpoofing(alreadyStopped)
     resetRouteState()
 }
 
