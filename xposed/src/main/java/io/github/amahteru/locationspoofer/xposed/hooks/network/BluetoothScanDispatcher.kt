@@ -855,26 +855,37 @@ internal fun LocationHooker.deliverBleScanResults(
     }
 }
 
-internal fun LocationHooker.startBleTimer(callback: Any, cl: ClassLoader) {
+internal fun LocationHooker.startBleTimer(callback: Any, cl: ClassLoader) =
+    startScanTimer(callback, "LocationSpoofer-BleTimer") {
+        deliverBleScanResults(it, callback, cl)
+    }
+
+internal fun LocationHooker.startOldLeScanTimer(callback: Any, cl: ClassLoader) =
+    startScanTimer(callback, "LocationSpoofer-OldBleTimer") {
+        deliverOldLeScanResults(it, callback, cl)
+    }
+
+private fun LocationHooker.startScanTimer(
+    callback: Any,
+    name: String,
+    deliver: (SpoofConfig) -> Unit,
+) {
     bleScanTimers.remove(callback)?.cancel()
-    val timer = Timer("LocationSpoofer-BleTimer", true)
+    val timer = Timer(name, true)
     bleScanTimers[callback] = timer
 
-    val config = readConfig()
-    if (config != null && config.active && config.mockBluetooth) {
-        deliverBleScanResults(config, callback, cl)
-    }
+    readConfig()?.takeIf { it.active && it.mockBluetooth }?.let(deliver)
 
     timer.schedule(
         object : TimerTask() {
             override fun run() {
                 val cfg = readConfig()
                 if (cfg == null || !cfg.active || !cfg.mockBluetooth) {
-                    cancel()
-                    bleScanTimers.remove(callback)
+                    timer.cancel()
+                    bleScanTimers.remove(callback, timer)
                     return
                 }
-                deliverBleScanResults(cfg, callback, cl)
+                deliver(cfg)
             }
         },
         200L,
@@ -917,31 +928,4 @@ internal fun LocationHooker.deliverOldLeScanResults(
             XposedBridge.log("[LocationSpoofer] 构造旧版LeScan失败: $e")
         }
     }
-}
-
-internal fun LocationHooker.startOldLeScanTimer(callback: Any, cl: ClassLoader) {
-    bleScanTimers.remove(callback)?.cancel()
-    val timer = Timer("LocationSpoofer-OldBleTimer", true)
-    bleScanTimers[callback] = timer
-
-    val config = readConfig()
-    if (config != null && config.active && config.mockBluetooth) {
-        deliverOldLeScanResults(config, callback, cl)
-    }
-
-    timer.schedule(
-        object : TimerTask() {
-            override fun run() {
-                val cfg = readConfig()
-                if (cfg == null || !cfg.active || !cfg.mockBluetooth) {
-                    cancel()
-                    bleScanTimers.remove(callback)
-                    return
-                }
-                deliverOldLeScanResults(cfg, callback, cl)
-            }
-        },
-        200L,
-        200L,
-    )
 }
