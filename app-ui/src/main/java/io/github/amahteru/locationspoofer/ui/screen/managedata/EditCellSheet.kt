@@ -29,23 +29,17 @@ fun EditCellSheet(
 
     var tacStr by remember {
         mutableStateOf(
-            if (initialItem != null)
-                (if (initialItem.tac != 0) initialItem.tac else initialItem.lac).toString()
-            else "28854"
+            initialItem?.let { (if (it.tac != 0) it.tac else it.lac).toString() }.orEmpty()
         )
     }
     var ciStr by remember {
         mutableStateOf(
-            if (initialItem != null)
-                (if (initialItem.ci != 0) initialItem.ci else initialItem.cid).toString()
-            else "1234567"
+            initialItem?.let { (if (it.ci != 0) it.ci else it.cid).toString() }.orEmpty()
         )
     }
     var pciStr by remember {
         mutableStateOf(
-            if (initialItem != null)
-                (if (initialItem.pci != 0) initialItem.pci else initialItem.psc).toString()
-            else "123"
+            initialItem?.let { (if (it.pci != 0) it.pci else it.psc).toString() }.orEmpty()
         )
     }
 
@@ -54,6 +48,10 @@ fun EditCellSheet(
     var isDesignated by remember { mutableStateOf(initialItem?.isDesignated ?: true) }
     val mcc = mccStr.toIntOrNull()?.takeIf { it > 0 }
     val mnc = mncStr.toIntOrNull()
+    val tacValue = tacStr.toIntOrNull()?.takeIf { it > 0 }
+    val ciValue = ciStr.toIntOrNull()?.takeIf { it > 0 }
+    val canSave =
+        mcc != null && mnc != null && (type == "CDMA" || (tacValue != null && ciValue != null))
 
     AppBottomSheet(
         title = stringResource(if (isEdit) R.string.edit_cell_title else R.string.new_cell_title),
@@ -161,9 +159,9 @@ fun EditCellSheet(
 
         Button(
             onClick = {
-                if (mcc == null || mnc == null) return@Button
-                val tac = tacStr.toIntOrNull() ?: 0
-                val ci = ciStr.toIntOrNull() ?: 0
+                if (mcc == null || mnc == null || !canSave) return@Button
+                val tac = tacValue ?: 0
+                val ci = ciValue ?: 0
                 val pci = pciStr.toIntOrNull() ?: 0
                 val cellKey = initialItem?.cellKey ?: "${type}_${mcc}_${mnc}_${tac}_${ci}"
 
@@ -201,7 +199,7 @@ fun EditCellSheet(
                         end = AppSpacing.screenMargin,
                         top = AppSpacing.lg,
                     ),
-            enabled = mcc != null && mnc != null,
+            enabled = canSave,
         ) {
             Text(stringResource(R.string.save_cell))
         }
