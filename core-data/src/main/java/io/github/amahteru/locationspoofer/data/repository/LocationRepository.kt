@@ -1,6 +1,8 @@
 package io.github.amahteru.locationspoofer.data.repository
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.content.Context
+import android.util.Log
 import io.github.amahteru.locationspoofer.data.db.SavedRouteDao
 import io.github.amahteru.locationspoofer.data.db.SavedRouteEntity
 import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
@@ -104,7 +106,7 @@ class LocationRepository(
         speedMs: Double = 0.0,
         stopAtDestination: Boolean = false,
         useRealRoute: Boolean = false,
-    ) {
+    ): Boolean {
         rootManager.clearMockLocationApp()
 
         SpoofingState.isActive = true
@@ -129,7 +131,15 @@ class LocationRepository(
             useRealRoute,
         )
 
-        spoofingServiceController.startForeground(context, lat, lng)
+        return try {
+            spoofingServiceController.startForeground(context, lat, lng)
+            true
+        } catch (e: ForegroundServiceStartNotAllowedException) {
+            Log.w("LocationSpoofer", "Start from background refused, reverting spoofing", e)
+            settingsManager.isSpoofingActive = false
+            stopSpoofing(context)
+            false
+        }
     }
 
     fun activeRoute(): ActiveRoute? {

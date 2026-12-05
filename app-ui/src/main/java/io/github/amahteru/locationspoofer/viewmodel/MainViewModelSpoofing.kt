@@ -50,21 +50,26 @@ internal fun MainViewModel.startSpoofing() {
 
         val updatedState = mutableUiState.value
         val now = System.currentTimeMillis()
-        locationRepository.startSpoofing(
-            context,
-            lat,
-            lng,
-            "STILL",
-            0f,
-            now,
-            emptyList(),
-            false,
-            updatedState.collectedEnvironment,
-            updatedState.simulatedWifi,
-            updatedState.simulatedCell,
-            updatedState.simulatedBluetooth,
-            updatedState.enableJitter,
-        )
+        val started =
+            locationRepository.startSpoofing(
+                context,
+                lat,
+                lng,
+                "STILL",
+                0f,
+                now,
+                emptyList(),
+                false,
+                updatedState.collectedEnvironment,
+                updatedState.simulatedWifi,
+                updatedState.simulatedCell,
+                updatedState.simulatedBluetooth,
+                updatedState.enableJitter,
+            )
+        if (!started) {
+            mutableUiState.update { it.copy(isSavingConfig = false) }
+            return@launch
+        }
         motionController.onStaticStarted(lat, lng)
 
         kotlinx.coroutines.delay(200)

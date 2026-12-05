@@ -322,24 +322,29 @@ private fun MainViewModel.startSimulationWithPoints(
             startPoint.lat,
             startPoint.lng,
         )
-        locationRepository.startSpoofing(
-            context,
-            startPoint.lat,
-            startPoint.lng,
-            if (isLoop) mutableUiState.value.routeSimMode.name else "STILL",
-            0f,
-            now,
-            pointsToRun,
-            isLoop,
-            mutableUiState.value.collectedEnvironment,
-            mutableUiState.value.simulatedWifi,
-            mutableUiState.value.simulatedCell,
-            mutableUiState.value.simulatedBluetooth,
-            mutableUiState.value.enableJitter,
-            speedMs = speed,
-            stopAtDestination = mutableUiState.value.stopAtDestination,
-            useRealRoute = realRoute,
-        )
+        val started =
+            locationRepository.startSpoofing(
+                context,
+                startPoint.lat,
+                startPoint.lng,
+                if (isLoop) mutableUiState.value.routeSimMode.name else "STILL",
+                0f,
+                now,
+                pointsToRun,
+                isLoop,
+                mutableUiState.value.collectedEnvironment,
+                mutableUiState.value.simulatedWifi,
+                mutableUiState.value.simulatedCell,
+                mutableUiState.value.simulatedBluetooth,
+                mutableUiState.value.enableJitter,
+                speedMs = speed,
+                stopAtDestination = mutableUiState.value.stopAtDestination,
+                useRealRoute = realRoute,
+            )
+        if (!started) {
+            stopRoutePlanning()
+            return@launch
+        }
         val preset =
             MotionController.SpeedPreset(
                 mutableUiState.value.routeSimMode.name,

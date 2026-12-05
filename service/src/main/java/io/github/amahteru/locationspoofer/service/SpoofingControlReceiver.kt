@@ -1,10 +1,8 @@
 package io.github.amahteru.locationspoofer.service
 
-import android.app.ForegroundServiceStartNotAllowedException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import io.github.amahteru.locationspoofer.data.db.EnvironmentDao
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.data.motion.MotionController
@@ -36,9 +34,6 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
                     ACTION_START -> handleStart(context, intent)
                     ACTION_STOP -> handleStop(context)
                 }
-            } catch (e: ForegroundServiceStartNotAllowedException) {
-                Log.w("LocationSpoofer", "Start from background refused", e)
-                handleStop(context)
             } finally {
                 pendingResult.finish()
             }
@@ -62,22 +57,24 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
             )
         val environment = EnvironmentResolver.resolve(records, loc.lat, loc.lng)
         val now = System.currentTimeMillis()
-        locationRepository.startSpoofing(
-            context,
-            loc.lat,
-            loc.lng,
-            "STILL",
-            0f,
-            now,
-            emptyList(),
-            false,
-            environment,
-            settingsRepository.mockWifi && EnvironmentResolver.hasWifi(records),
-            settingsRepository.mockCell && EnvironmentResolver.hasCell(records),
-            settingsRepository.mockBluetooth && EnvironmentResolver.hasBluetooth(records),
-            settingsRepository.enableJitter,
-        )
-        motionController.onStaticStarted(loc.lat, loc.lng)
+        val started =
+            locationRepository.startSpoofing(
+                context,
+                loc.lat,
+                loc.lng,
+                "STILL",
+                0f,
+                now,
+                emptyList(),
+                false,
+                environment,
+                settingsRepository.mockWifi && EnvironmentResolver.hasWifi(records),
+                settingsRepository.mockCell && EnvironmentResolver.hasCell(records),
+                settingsRepository.mockBluetooth && EnvironmentResolver.hasBluetooth(records),
+                settingsRepository.enableJitter,
+            )
+        if (started) motionController.onStaticStarted(loc.lat, loc.lng)
+        else motionController.onStopped()
     }
 
     private suspend fun handleStop(context: Context) {
