@@ -105,36 +105,25 @@ class LocationRepository(
         stopAtDestination: Boolean = false,
         useRealRoute: Boolean = false,
     ) {
+        rootManager.clearMockLocationApp()
+
         SpoofingState.isActive = true
-        SpoofingState.latitude = lat
-        SpoofingState.longitude = lng
-        SpoofingState.startTimestamp = startTime
         SpoofingState.realismLevel = settingsManager.realismLevel
         SpoofingState.speedFluctuationPct = settingsManager.speedFluctuationPct
         SpoofingState.routeDistanceOffset = 0.0
-        SpoofingState.environment = environment
-        SpoofingState.isRouteMode = isRouteMode
-
-        rootManager.clearMockLocationApp()
-
-        val alt = settingsManager.altitude.toDoubleOrNull() ?: 0.0
-        val satCount = settingsManager.satelliteCount.toIntOrNull() ?: 20
-        configManager.saveConfig(
+        updateConfig(
             lat,
             lng,
-            true,
             simMode,
             simBearing,
             startTime,
             routePoints,
             isRouteMode,
-            SpoofingState.environment,
+            environment,
             mockWifi,
             mockCell,
             mockBluetooth,
             enableJitter,
-            alt,
-            satCount,
             speedMs,
             stopAtDestination,
             useRealRoute,
@@ -217,14 +206,13 @@ class LocationRepository(
         enableJitter: Boolean = true,
         speedMs: Double = 0.0,
         stopAtDestination: Boolean = false,
+        useRealRoute: Boolean = false,
     ) {
         SpoofingState.latitude = lat
         SpoofingState.longitude = lng
         SpoofingState.startTimestamp = startTime
         SpoofingState.isRouteMode = isRouteMode
         SpoofingState.environment = environment
-        val alt = settingsManager.altitude.toDoubleOrNull() ?: 0.0
-        val satCount = settingsManager.satelliteCount.toIntOrNull() ?: 20
         configManager.saveConfig(
             lat,
             lng,
@@ -234,15 +222,16 @@ class LocationRepository(
             startTime,
             routePoints,
             isRouteMode,
-            SpoofingState.environment,
+            environment,
             mockWifi,
             mockCell,
             mockBluetooth,
             enableJitter,
-            alt,
-            satCount,
+            settingsManager.altitude.toDoubleOrNull() ?: 0.0,
+            settingsManager.satelliteCount.toIntOrNull() ?: 20,
             speedMs,
             stopAtDestination,
+            useRealRoute,
         )
     }
 
