@@ -81,11 +81,11 @@ class OpenCellIdClient {
             val source = element as? JsonObject ?: return@mapIndexedNotNull null
             val type =
                 CellTower.normalizeType(source.string("radio") ?: source.string("type") ?: "LTE")
-            val mcc = source.positiveInt("mcc", default = 460)
+            val mcc = source.positiveInt("mcc", default = 0)
             val mnc = source.positiveInt("mnc", "net", default = 0)
             val area = source.positiveInt("tac", "lac", "area", default = 0)
             val cellId = source.positiveInt("ci", "cid", "cellid", "cell", default = 0)
-            if (area <= 0 || cellId <= 0) return@mapIndexedNotNull null
+            if (mcc <= 0 || area <= 0 || cellId <= 0) return@mapIndexedNotNull null
 
             CellTower(
                 type = type,
