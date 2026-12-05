@@ -253,8 +253,10 @@ class MotionController(
     fun startRecording() {
         val s = _state.value
         if (!s.active || s.recording) return
-        recorded.clear()
-        recorded += LatLng(s.lat, s.lng)
+        synchronized(recorded) {
+            recorded.clear()
+            recorded += LatLng(s.lat, s.lng)
+        }
         _state.update {
             it.copy(recording = true, recordedDistanceM = 0.0, hasPendingRecording = false)
         }
@@ -265,15 +267,17 @@ class MotionController(
     }
 
     suspend fun saveRecording(name: String): Boolean {
-        if (recorded.size < 2 || name.isBlank()) return false
-        val points = recorded.map { RoutePoint(it.lat, it.lng) }
+        if (name.isBlank()) return false
+        val points =
+            synchronized(recorded) { recorded.map { RoutePoint(it.lat, it.lng) } }
+                .takeIf { it.size >= 2 } ?: return false
         sink.saveRoute(name.trim(), points)
         discardRecording()
         return true
     }
 
     fun discardRecording() {
-        recorded.clear()
+        synchronized(recorded) { recorded.clear() }
         _state.update {
             it.copy(recording = false, hasPendingRecording = false, recordedDistanceM = 0.0)
         }
@@ -289,7 +293,8 @@ class MotionController(
     private fun finishRecording() {
         val s = _state.value
         appendRecordedPoint(LatLng(s.lat, s.lng), force = true)
-        _state.update { it.copy(recording = false, hasPendingRecording = recorded.size >= 2) }
+        val pending = synchronized(recorded) { recorded.size >= 2 }
+        _state.update { it.copy(recording = false, hasPendingRecording = pending) }
     }
 
     private fun realism(start: Long): MotionRealism.Session {
@@ -416,10 +421,12 @@ class MotionController(
     }
 
     private fun appendRecordedPoint(p: LatLng, force: Boolean) {
-        val last = recorded.lastOrNull()
-        if (last == null) {
-            recorded += p
-        } else {
+        synchronized(recorded) {
+            val last = recorded.lastOrNull()
+            if (last == null) {
+                recorded += p
+                return
+            }
             val d = GeoMath.distance(last, p)
             val turned =
                 recorded.size >= 2 &&
