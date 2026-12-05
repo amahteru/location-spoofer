@@ -182,6 +182,7 @@ class FloatingJoystickService :
         composeView?.let { windowManager.removeView(it) }
         composeView = null
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        store.clear()
         super.onDestroy()
     }
 
