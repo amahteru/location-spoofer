@@ -55,12 +55,21 @@ class SpoofingService : Service(), KoinComponent {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent != null && intent.action == ACTION_START) {
-            val lat = intent.getDoubleExtra(EXTRA_LAT, 0.0)
-            val lng = intent.getDoubleExtra(EXTRA_LNG, 0.0)
-            startSpoofing(lat, lng)
+        when {
+            intent == null -> restoreAfterRestart()
+            intent.action == ACTION_START ->
+                startSpoofing(
+                    intent.getDoubleExtra(EXTRA_LAT, 0.0),
+                    intent.getDoubleExtra(EXTRA_LNG, 0.0),
+                )
         }
         return START_STICKY
+    }
+
+    private fun restoreAfterRestart() {
+        val config = locationRepository.restoreActiveConfig() ?: return stopSelf()
+        startSpoofing(config.lat, config.lng)
+        motionController.syncFromSpoofingStateIfIdle()
     }
 
     @SuppressLint("WakelockTimeout")

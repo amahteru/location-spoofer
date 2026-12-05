@@ -43,15 +43,10 @@ class LocationRepository(
         val hasRoot = rootManager.checkRootAccess()
 
         val desired = configManager.desiredConfig()
-        val active = desired?.active ?: settingsManager.isSpoofingActive
-        if (active && desired != null) {
-            restoreSpoofingState(desired)
-            spoofingServiceController.startForeground(
-                context,
-                SpoofingState.latitude,
-                SpoofingState.longitude,
-            )
-        } else if (active) {
+        val restored = restoreActiveConfig()
+        if (restored != null) {
+            spoofingServiceController.startForeground(context, restored.lat, restored.lng)
+        } else if (desired == null && settingsManager.isSpoofingActive) {
             val lastLat = settingsManager.lastSpoofedLat.toDoubleOrNull() ?: 0.0
             val lastLng = settingsManager.lastSpoofedLng.toDoubleOrNull() ?: 0.0
             if (lastLat != 0.0 && lastLng != 0.0) {
@@ -76,6 +71,9 @@ class LocationRepository(
 
         return hasRoot
     }
+
+    fun restoreActiveConfig(): SpoofConfig? =
+        configManager.desiredConfig()?.takeIf { it.active }?.also(::restoreSpoofingState)
 
     private fun restoreSpoofingState(config: SpoofConfig) {
         SpoofingState.isActive = true
