@@ -139,13 +139,6 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
     }
 
     try {
-        val locationPermissions =
-            setOf(
-                "android.permission.ACCESS_FINE_LOCATION",
-                "android.permission.ACCESS_COARSE_LOCATION",
-                "android.permission.ACCESS_BACKGROUND_LOCATION",
-            )
-
         val bluetoothPermissions =
             setOf(
                 "android.permission.BLUETOOTH",
@@ -171,14 +164,9 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                 try {
                     XposedHelpers.hookAllMethods(ctxClazz, mName) { chain, _ ->
                         val config = readConfig()
-                        if (config != null && config.active) {
+                        if (config != null && config.active && config.mockBluetooth) {
                             val perm = chain.args.firstOrNull { it is String } as? String
-                            val shouldFake =
-                                perm != null &&
-                                    (locationPermissions.contains(perm) ||
-                                        (bluetoothPermissions.contains(perm) &&
-                                            config.mockBluetooth))
-                            if (shouldFake) {
+                            if (perm in bluetoothPermissions) {
                                 return@hookAllMethods 0
                             }
                         }
