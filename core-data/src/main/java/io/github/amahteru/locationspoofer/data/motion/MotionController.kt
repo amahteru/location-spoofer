@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.data.motion
 
+import android.util.Log
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.state.SpoofingState
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
@@ -105,7 +106,9 @@ class MotionController(
                 pendingWrite = null
                 try {
                     job()
-                } catch (_: Exception) {}
+                } catch (e: Exception) {
+                    Log.w("LocationSpoofer", "Motion config write failed", e)
+                }
             }
         }
     }
