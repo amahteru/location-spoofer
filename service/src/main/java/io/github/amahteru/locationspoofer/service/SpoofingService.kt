@@ -2,7 +2,6 @@ package io.github.amahteru.locationspoofer.service
 
 import android.annotation.SuppressLint
 import android.app.*
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
@@ -25,17 +24,7 @@ class SpoofingService : Service(), KoinComponent {
     private val scope = MainScope()
     private var notificationJob: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
-    private val contentIntent by lazy {
-        val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: Intent()
-        PendingIntent.getActivity(
-            this,
-            0,
-            launchIntent.apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-    }
+    private val contentIntent by lazy { launchPendingIntent() }
 
     companion object {
         const val ACTION_START = "ACTION_START"
@@ -51,7 +40,11 @@ class SpoofingService : Service(), KoinComponent {
 
     override fun onCreate() {
         super.onCreate()
-        createNotificationChannel()
+        createServiceChannel(
+            CHANNEL_ID,
+            R.string.spoofing_service_channel_name,
+            getString(R.string.spoofing_bg_notification_title),
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -115,15 +108,9 @@ class SpoofingService : Service(), KoinComponent {
                     R.string.spoofing_notification_joystick
                 else -> R.string.spoofing_notification_point
             }
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        return serviceNotification(CHANNEL_ID, contentIntent)
             .setContentTitle(getString(title))
             .setContentText(String.format(Locale.US, "%.6f, %.6f", state.lng, state.lat))
-            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentIntent(contentIntent)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()
     }
@@ -154,20 +141,6 @@ class SpoofingService : Service(), KoinComponent {
             }
         } catch (_: Throwable) {}
         wakeLock = null
-    }
-
-    private fun createNotificationChannel() {
-        val channel =
-            NotificationChannel(
-                    CHANNEL_ID,
-                    getString(R.string.spoofing_service_channel_name),
-                    NotificationManager.IMPORTANCE_LOW,
-                )
-                .apply {
-                    description = getString(R.string.spoofing_bg_notification_title)
-                    setShowBadge(false)
-                }
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
     override fun onDestroy() {
