@@ -224,9 +224,9 @@ internal fun LocationHooker.hookConnectivityLayer(
                                 )
                             }
                         } catch (e: Throwable) {}
-                        try {
+                        runCatching {
                             XposedHelpers.setObjectField(currentInfo, "mBSSID", bssidVal)
-                        } catch (e: Throwable) {}
+                        }
                         try {
                             XposedHelpers.setObjectField(
                                 currentInfo,
@@ -234,9 +234,9 @@ internal fun LocationHooker.hookConnectivityLayer(
                                 macAddressVal,
                             )
                         } catch (e: Throwable) {}
-                        try {
+                        runCatching {
                             XposedHelpers.setIntField(currentInfo, "mFrequency", freqVal)
-                        } catch (e: Throwable) {}
+                        }
                         try {
                             XposedHelpers.setIntField(
                                 currentInfo,
@@ -279,15 +279,13 @@ internal fun LocationHooker.hookConnectivityLayer(
                                     finalSsid.toByteArray(Charsets.UTF_8),
                                 )
                             } catch (e: Throwable) {}
-                            try {
-                                XposedHelpers.callMethod(builder, "setNetworkId", 1)
-                            } catch (e: Throwable) {}
+                            runCatching { XposedHelpers.callMethod(builder, "setNetworkId", 1) }
                             builtInfo = XposedHelpers.callMethod(builder, "build")
 
                             builtInfo?.let { info ->
-                                try {
+                                runCatching {
                                     XposedHelpers.setIntField(info, "mFrequency", freqVal)
-                                } catch (e: Throwable) {}
+                                }
                                 try {
                                     XposedHelpers.setIntField(
                                         info,
@@ -383,9 +381,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                                     )
                                 } catch (e2: Throwable) {}
                             }
-                            try {
-                                XposedHelpers.setIntField(fakeWifiInfo, "mNetworkId", 1)
-                            } catch (e: Throwable) {}
+                            runCatching { XposedHelpers.setIntField(fakeWifiInfo, "mNetworkId", 1) }
                             try {
                                 XposedHelpers.setIntField(
                                     fakeWifiInfo,
@@ -422,9 +418,7 @@ internal fun LocationHooker.hookConnectivityLayer(
                         } catch (e2: Throwable) {}
                     }
                 } else {
-                    try {
-                        XposedHelpers.setObjectField(nc, "mTransportInfo", null)
-                    } catch (e: Throwable) {}
+                    runCatching { XposedHelpers.setObjectField(nc, "mTransportInfo", null) }
                     XposedBridge.log(
                         "[LocationSpoofer] fakeWifiInfo: No wifi data, removed TransportInfo"
                     )

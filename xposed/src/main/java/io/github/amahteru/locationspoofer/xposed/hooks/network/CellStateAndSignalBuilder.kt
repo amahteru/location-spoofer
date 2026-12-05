@@ -22,15 +22,9 @@ internal fun LocationHooker.buildFakeServiceState(
         val operator = cell.operatorNumeric()
         val operatorName = cell.operatorName()
 
-        try {
-            XposedHelpers.callMethod(state, "setState", 0)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.callMethod(state, "setVoiceRegState", 0)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.callMethod(state, "setDataRegState", 0)
-        } catch (_: Throwable) {}
+        runCatching { XposedHelpers.callMethod(state, "setState", 0) }
+        runCatching { XposedHelpers.callMethod(state, "setVoiceRegState", 0) }
+        runCatching { XposedHelpers.callMethod(state, "setDataRegState", 0) }
         try {
             XposedHelpers.callMethod(
                 state,
@@ -40,30 +34,16 @@ internal fun LocationHooker.buildFakeServiceState(
                 operator,
             )
         } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(state, "mVoiceRegState", 0)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(state, "mDataRegState", 0)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(state, "mVoiceOperatorAlphaLong", operatorName)
-        } catch (_: Throwable) {}
-        try {
+        runCatching { XposedHelpers.setIntField(state, "mVoiceRegState", 0) }
+        runCatching { XposedHelpers.setIntField(state, "mDataRegState", 0) }
+        runCatching { XposedHelpers.setObjectField(state, "mVoiceOperatorAlphaLong", operatorName) }
+        runCatching {
             XposedHelpers.setObjectField(state, "mVoiceOperatorAlphaShort", operatorName)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(state, "mVoiceOperatorNumeric", operator)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(state, "mDataOperatorAlphaLong", operatorName)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(state, "mDataOperatorAlphaShort", operatorName)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(state, "mDataOperatorNumeric", operator)
-        } catch (_: Throwable) {}
+        }
+        runCatching { XposedHelpers.setObjectField(state, "mVoiceOperatorNumeric", operator) }
+        runCatching { XposedHelpers.setObjectField(state, "mDataOperatorAlphaLong", operatorName) }
+        runCatching { XposedHelpers.setObjectField(state, "mDataOperatorAlphaShort", operatorName) }
+        runCatching { XposedHelpers.setObjectField(state, "mDataOperatorNumeric", operator) }
         XposedBridge.logOpenCellIdEvery(
             "buildFakeServiceState:success:$operator:$operatorName",
             "buildFakeServiceState success operator=$operator operatorName=$operatorName",
@@ -91,21 +71,11 @@ internal fun LocationHooker.buildFakeSignalStrength(
         val lteSignalClass =
             XposedHelpers.findClass("android.telephony.CellSignalStrengthLte", classLoader)
         val lteSignal = XposedHelpers.newInstance(lteSignalClass)
-        try {
-            XposedHelpers.setIntField(lteSignal, "mRsrp", dbm)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(lteSignal, "mRsrq", -10)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(lteSignal, "mRssnr", 300)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(lteSignal, "mSignalStrength", dbm + 113)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(signalStrength, "mLte", lteSignal)
-        } catch (_: Throwable) {}
+        runCatching { XposedHelpers.setIntField(lteSignal, "mRsrp", dbm) }
+        runCatching { XposedHelpers.setIntField(lteSignal, "mRsrq", -10) }
+        runCatching { XposedHelpers.setIntField(lteSignal, "mRssnr", 300) }
+        runCatching { XposedHelpers.setIntField(lteSignal, "mSignalStrength", dbm + 113) }
+        runCatching { XposedHelpers.setObjectField(signalStrength, "mLte", lteSignal) }
         try {
             XposedHelpers.setObjectField(
                 signalStrength,
@@ -113,9 +83,7 @@ internal fun LocationHooker.buildFakeSignalStrength(
                 listOf(lteSignal),
             )
         } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setBooleanField(signalStrength, "mLteAsPrimaryInNrNsa", true)
-        } catch (_: Throwable) {}
+        runCatching { XposedHelpers.setBooleanField(signalStrength, "mLteAsPrimaryInNrNsa", true) }
         XposedBridge.logOpenCellIdEvery(
             "buildFakeSignalStrength:success:$dbm",
             "buildFakeSignalStrength success dbm=$dbm",
@@ -279,48 +247,26 @@ internal fun LocationHooker.constructCellIdentityByType(
                 "NR" -> 6
                 else -> 3
             }
-        try {
-            XposedHelpers.setIntField(obj, "mType", typeInt)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(obj, "mMcc", mcc)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(obj, "mMnc", mnc)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(obj, "mMccStr", mccStr)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(obj, "mMncStr", mncStr)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(obj, "mAlphaLong", "")
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(obj, "mAlphaShort", "")
-        } catch (_: Throwable) {}
+        runCatching { XposedHelpers.setIntField(obj, "mType", typeInt) }
+        runCatching { XposedHelpers.setIntField(obj, "mMcc", mcc) }
+        runCatching { XposedHelpers.setIntField(obj, "mMnc", mnc) }
+        runCatching { XposedHelpers.setObjectField(obj, "mMccStr", mccStr) }
+        runCatching { XposedHelpers.setObjectField(obj, "mMncStr", mncStr) }
+        runCatching { XposedHelpers.setObjectField(obj, "mAlphaLong", "") }
+        runCatching { XposedHelpers.setObjectField(obj, "mAlphaShort", "") }
 
         when (type) {
             "LTE" -> {
-                try {
-                    XposedHelpers.setIntField(obj, "mCi", ciOrCid)
-                } catch (_: Throwable) {}
-                try {
-                    XposedHelpers.setIntField(obj, "mTac", tacOrLac)
-                } catch (_: Throwable) {}
-                try {
-                    XposedHelpers.setIntField(obj, "mPci", pci)
-                } catch (_: Throwable) {}
+                runCatching { XposedHelpers.setIntField(obj, "mCi", ciOrCid) }
+                runCatching { XposedHelpers.setIntField(obj, "mTac", tacOrLac) }
+                runCatching { XposedHelpers.setIntField(obj, "mPci", pci) }
                 try {
                     XposedHelpers.setObjectField(obj, "mBands", IntArray(0))
                 } catch (_: Throwable) {}
             }
 
             "GSM" -> {
-                try {
-                    XposedHelpers.setIntField(obj, "mLac", tacOrLac)
-                } catch (_: Throwable) {}
+                runCatching { XposedHelpers.setIntField(obj, "mLac", tacOrLac) }
                 try {
                     XposedHelpers.setIntField(obj, "mCid", ciOrCid)
                 } catch (_: Throwable) {}
@@ -328,27 +274,17 @@ internal fun LocationHooker.constructCellIdentityByType(
 
             "WCDMA",
             "UMTS" -> {
-                try {
-                    XposedHelpers.setIntField(obj, "mLac", tacOrLac)
-                } catch (_: Throwable) {}
-                try {
-                    XposedHelpers.setIntField(obj, "mCid", ciOrCid)
-                } catch (_: Throwable) {}
+                runCatching { XposedHelpers.setIntField(obj, "mLac", tacOrLac) }
+                runCatching { XposedHelpers.setIntField(obj, "mCid", ciOrCid) }
                 try {
                     XposedHelpers.setIntField(obj, "mPsc", pci)
                 } catch (_: Throwable) {}
             }
 
             "NR" -> {
-                try {
-                    XposedHelpers.setIntField(obj, "mTac", tacOrLac)
-                } catch (_: Throwable) {}
-                try {
-                    XposedHelpers.setLongField(obj, "mNci", ciOrCid.toLong())
-                } catch (_: Throwable) {}
-                try {
-                    XposedHelpers.setIntField(obj, "mPci", pci)
-                } catch (_: Throwable) {}
+                runCatching { XposedHelpers.setIntField(obj, "mTac", tacOrLac) }
+                runCatching { XposedHelpers.setLongField(obj, "mNci", ciOrCid.toLong()) }
+                runCatching { XposedHelpers.setIntField(obj, "mPci", pci) }
                 try {
                     XposedHelpers.setObjectField(obj, "mBands", IntArray(0))
                 } catch (_: Throwable) {}
@@ -388,35 +324,21 @@ internal fun LocationHooker.constructCellIdentityByType(
         } catch (e: Throwable) {
             throw IllegalStateException("Cannot construct ${clazz.name}: $e")
         }
-    try {
-        XposedHelpers.setIntField(fallbackObj, "mMcc", mcc)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setIntField(fallbackObj, "mMnc", mnc)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setObjectField(fallbackObj, "mMccStr", mccStr)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setObjectField(fallbackObj, "mMncStr", mncStr)
-    } catch (_: Throwable) {}
+    runCatching { XposedHelpers.setIntField(fallbackObj, "mMcc", mcc) }
+    runCatching { XposedHelpers.setIntField(fallbackObj, "mMnc", mnc) }
+    runCatching { XposedHelpers.setObjectField(fallbackObj, "mMccStr", mccStr) }
+    runCatching { XposedHelpers.setObjectField(fallbackObj, "mMncStr", mncStr) }
     when (type) {
         "LTE" -> {
-            try {
-                XposedHelpers.setIntField(fallbackObj, "mCi", ciOrCid)
-            } catch (_: Throwable) {}
-            try {
-                XposedHelpers.setIntField(fallbackObj, "mTac", tacOrLac)
-            } catch (_: Throwable) {}
+            runCatching { XposedHelpers.setIntField(fallbackObj, "mCi", ciOrCid) }
+            runCatching { XposedHelpers.setIntField(fallbackObj, "mTac", tacOrLac) }
             try {
                 XposedHelpers.setIntField(fallbackObj, "mPci", pci)
             } catch (_: Throwable) {}
         }
 
         "GSM" -> {
-            try {
-                XposedHelpers.setIntField(fallbackObj, "mLac", tacOrLac)
-            } catch (_: Throwable) {}
+            runCatching { XposedHelpers.setIntField(fallbackObj, "mLac", tacOrLac) }
             try {
                 XposedHelpers.setIntField(fallbackObj, "mCid", ciOrCid)
             } catch (_: Throwable) {}
@@ -424,24 +346,16 @@ internal fun LocationHooker.constructCellIdentityByType(
 
         "WCDMA",
         "UMTS" -> {
-            try {
-                XposedHelpers.setIntField(fallbackObj, "mLac", tacOrLac)
-            } catch (_: Throwable) {}
-            try {
-                XposedHelpers.setIntField(fallbackObj, "mCid", ciOrCid)
-            } catch (_: Throwable) {}
+            runCatching { XposedHelpers.setIntField(fallbackObj, "mLac", tacOrLac) }
+            runCatching { XposedHelpers.setIntField(fallbackObj, "mCid", ciOrCid) }
             try {
                 XposedHelpers.setIntField(fallbackObj, "mPsc", pci)
             } catch (_: Throwable) {}
         }
 
         "NR" -> {
-            try {
-                XposedHelpers.setIntField(fallbackObj, "mTac", tacOrLac)
-            } catch (_: Throwable) {}
-            try {
-                XposedHelpers.setLongField(fallbackObj, "mNci", ciOrCid.toLong())
-            } catch (_: Throwable) {}
+            runCatching { XposedHelpers.setIntField(fallbackObj, "mTac", tacOrLac) }
+            runCatching { XposedHelpers.setLongField(fallbackObj, "mNci", ciOrCid.toLong()) }
             try {
                 XposedHelpers.setIntField(fallbackObj, "mPci", pci)
             } catch (_: Throwable) {}

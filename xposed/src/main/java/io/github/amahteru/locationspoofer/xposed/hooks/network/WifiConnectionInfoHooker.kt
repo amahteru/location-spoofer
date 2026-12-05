@@ -160,9 +160,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                             )
                         }
                     } catch (e: Throwable) {}
-                    try {
-                        XposedHelpers.setObjectField(currentResult, "mBSSID", bssidVal)
-                    } catch (e: Throwable) {}
+                    runCatching { XposedHelpers.setObjectField(currentResult, "mBSSID", bssidVal) }
                     try {
                         XposedHelpers.setObjectField(
                             currentResult,
@@ -170,12 +168,8 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                             macAddressVal,
                         )
                     } catch (e: Throwable) {}
-                    try {
-                        XposedHelpers.setIntField(currentResult, "mRssi", levelVal)
-                    } catch (e: Throwable) {}
-                    try {
-                        XposedHelpers.setIntField(currentResult, "mFrequency", freqVal)
-                    } catch (e: Throwable) {}
+                    runCatching { XposedHelpers.setIntField(currentResult, "mRssi", levelVal) }
+                    runCatching { XposedHelpers.setIntField(currentResult, "mFrequency", freqVal) }
                     try {
                         XposedHelpers.setIntField(
                             currentResult,
@@ -216,18 +210,12 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                                 finalSsid.toByteArray(Charsets.UTF_8),
                             )
                         } catch (_: Throwable) {}
-                        try {
-                            XposedHelpers.callMethod(builder, "setBssid", bssidVal)
-                        } catch (_: Throwable) {}
-                        try {
-                            XposedHelpers.callMethod(builder, "setRssi", levelVal)
-                        } catch (_: Throwable) {}
-                        try {
-                            XposedHelpers.callMethod(builder, "setFrequency", freqVal)
-                        } catch (_: Throwable) {}
-                        try {
+                        runCatching { XposedHelpers.callMethod(builder, "setBssid", bssidVal) }
+                        runCatching { XposedHelpers.callMethod(builder, "setRssi", levelVal) }
+                        runCatching { XposedHelpers.callMethod(builder, "setFrequency", freqVal) }
+                        runCatching {
                             XposedHelpers.callMethod(builder, "setLinkSpeed", linkSpeedVal)
-                        } catch (_: Throwable) {}
+                        }
                         builtInfo = XposedHelpers.callMethod(builder, "build")
                         builtWithBuilder = (builtInfo != null)
                     } catch (e: Throwable) {}
@@ -249,9 +237,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                                     quotedSsid,
                                 )
                             } catch (e: Throwable) {}
-                            try {
-                                XposedHelpers.setObjectField(info, "mBSSID", bssidVal)
-                            } catch (e: Throwable) {}
+                            runCatching { XposedHelpers.setObjectField(info, "mBSSID", bssidVal) }
                             try {
                                 XposedHelpers.setObjectField(
                                     info,
@@ -259,18 +245,14 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                                     macAddressVal,
                                 )
                             } catch (e: Throwable) {}
-                            try {
-                                XposedHelpers.setIntField(info, "mRssi", levelVal)
-                            } catch (e: Throwable) {}
-                            try {
-                                XposedHelpers.setIntField(info, "mFrequency", freqVal)
-                            } catch (e: Throwable) {}
-                            try {
+                            runCatching { XposedHelpers.setIntField(info, "mRssi", levelVal) }
+                            runCatching { XposedHelpers.setIntField(info, "mFrequency", freqVal) }
+                            runCatching {
                                 XposedHelpers.setIntField(info, "mLinkSpeed", linkSpeedVal)
-                            } catch (e: Throwable) {}
-                            try {
+                            }
+                            runCatching {
                                 XposedHelpers.setIntField(info, "mNetworkId", networkIdVal)
-                            } catch (e: Throwable) {}
+                            }
                             info
                         }
                     return@hookMethod fakeWifiInfo

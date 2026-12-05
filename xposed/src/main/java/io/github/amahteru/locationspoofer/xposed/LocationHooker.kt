@@ -261,15 +261,9 @@ class LocationHooker : XposedModule() {
     }
 
     internal fun hookAllMapSdks(cl: ClassLoader) {
-        try {
-            hookAMapSDK(cl)
-        } catch (_: Throwable) {}
-        try {
-            hookTencentSDK(cl)
-        } catch (_: Throwable) {}
-        try {
-            hookBaiduSDK(cl)
-        } catch (_: Throwable) {}
+        runCatching { hookAMapSDK(cl) }
+        runCatching { hookTencentSDK(cl) }
+        runCatching { hookBaiduSDK(cl) }
         try {
             hookGoogleFusedLocation(cl)
         } catch (_: Throwable) {}
@@ -651,18 +645,16 @@ class LocationHooker : XposedModule() {
                             "setLongitude",
                             baiduPushLng,
                         )
-                        try {
+                        runCatching {
                             XposedHelpers.setDoubleField(mockBDLoc, "mLatitude", baiduPushLat)
-                        } catch (_: Throwable) {}
-                        try {
+                        }
+                        runCatching {
                             XposedHelpers.setDoubleField(mockBDLoc, "mLongitude", baiduPushLng)
-                        } catch (_: Throwable) {}
-                        try {
-                            XposedHelpers.callMethod(mockBDLoc, "setCoorType", "bd09ll")
-                        } catch (_: Throwable) {}
-                        try {
+                        }
+                        runCatching { XposedHelpers.callMethod(mockBDLoc, "setCoorType", "bd09ll") }
+                        runCatching {
                             XposedHelpers.setObjectField(mockBDLoc, "mCoorType", "bd09ll")
-                        } catch (_: Throwable) {}
+                        }
                         XposedHelpers.callMethod(mockBDLoc, "setRadius", pushAccuracy)
                         XposedHelpers.callMethod(mockBDLoc, "setSpeed", pushSpeed * 3.6f)
                         XposedHelpers.callMethod(mockBDLoc, "setDirection", pushBearing)
@@ -673,9 +665,7 @@ class LocationHooker : XposedModule() {
                             newConfig.satelliteCount,
                         )
                         XposedHelpers.callMethod(mockBDLoc, "setGpsCheckStatus", 1)
-                        try {
-                            XposedHelpers.callMethod(mockBDLoc, "setMockGps", 0)
-                        } catch (_: Throwable) {}
+                        runCatching { XposedHelpers.callMethod(mockBDLoc, "setMockGps", 0) }
                         try {
                             XposedHelpers.callMethod(
                                 mockBDLoc,

@@ -348,24 +348,12 @@ internal fun createScanResult(
     }
 
     if (result != null) {
-        try {
-            XposedHelpers.setObjectField(result, "mDevice", device)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setObjectField(result, "mScanRecord", scanRecord)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(result, "mRssi", rssi)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setLongField(result, "mTimestampNanos", timestampNanos)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(result, "mEventType", 0x001B)
-        } catch (_: Throwable) {}
-        try {
-            XposedHelpers.setIntField(result, "mPrimaryPhy", 1)
-        } catch (_: Throwable) {}
+        runCatching { XposedHelpers.setObjectField(result, "mDevice", device) }
+        runCatching { XposedHelpers.setObjectField(result, "mScanRecord", scanRecord) }
+        runCatching { XposedHelpers.setIntField(result, "mRssi", rssi) }
+        runCatching { XposedHelpers.setLongField(result, "mTimestampNanos", timestampNanos) }
+        runCatching { XposedHelpers.setIntField(result, "mEventType", 0x001B) }
+        runCatching { XposedHelpers.setIntField(result, "mPrimaryPhy", 1) }
         try {
             XposedHelpers.setIntField(result, "mTxPower", 127)
         } catch (_: Throwable) {}

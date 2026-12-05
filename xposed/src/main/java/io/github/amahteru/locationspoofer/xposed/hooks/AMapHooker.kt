@@ -21,24 +21,24 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                         if (config != null && config.active) {
                             val motion = getCurrentSpoofedMotion("GCJ-02")
                             if (motion != null) {
-                                try {
+                                runCatching {
                                     XposedHelpers.callMethod(amapLoc, "setLatitude", motion.lat)
-                                } catch (_: Throwable) {}
-                                try {
+                                }
+                                runCatching {
                                     XposedHelpers.callMethod(amapLoc, "setLongitude", motion.lng)
-                                } catch (_: Throwable) {}
-                                try {
+                                }
+                                runCatching {
                                     XposedHelpers.setDoubleField(amapLoc, "mLatitude", motion.lat)
-                                } catch (_: Throwable) {}
-                                try {
+                                }
+                                runCatching {
                                     XposedHelpers.setDoubleField(amapLoc, "mLongitude", motion.lng)
-                                } catch (_: Throwable) {}
-                                try {
+                                }
+                                runCatching {
                                     XposedHelpers.callMethod(amapLoc, "setLocationType", 1)
-                                } catch (_: Throwable) {}
-                                try {
+                                }
+                                runCatching {
                                     XposedHelpers.callMethod(amapLoc, "setGpsAccuracyStatus", 1)
-                                } catch (_: Throwable) {}
+                                }
                                 try {
                                     XposedHelpers.callMethod(
                                         amapLoc,
@@ -237,9 +237,9 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                                             ?: return@hookAllMethods innerChain.proceed(
                                                 innerChain.args.toTypedArray()
                                             )
-                                    try {
+                                    runCatching {
                                         XposedHelpers.callMethod(amapLoc, "setLatitude", motion.lat)
-                                    } catch (_: Throwable) {}
+                                    }
                                     try {
                                         XposedHelpers.callMethod(
                                             amapLoc,
@@ -268,9 +268,9 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                                             getJitteredAccuracy(),
                                         )
                                     } catch (_: Throwable) {}
-                                    try {
+                                    runCatching {
                                         XposedHelpers.callMethod(amapLoc, "setSpeed", motion.speed)
-                                    } catch (_: Throwable) {}
+                                    }
                                     try {
                                         XposedHelpers.callMethod(
                                             amapLoc,
@@ -299,12 +299,12 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                                             config.satelliteCount,
                                         )
                                     } catch (_: Throwable) {}
-                                    try {
+                                    runCatching {
                                         XposedHelpers.callMethod(amapLoc, "setGpsAccuracyStatus", 1)
-                                    } catch (_: Throwable) {}
-                                    try {
+                                    }
+                                    runCatching {
                                         XposedHelpers.callMethod(amapLoc, "setLocationType", 1)
-                                    } catch (_: Throwable) {}
+                                    }
                                     return@hookAllMethods innerChain.proceed(
                                         innerChain.args.toTypedArray()
                                     )
@@ -351,24 +351,22 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                                     null
                                 }
                         if (amapLoc != null) {
-                            try {
+                            runCatching {
                                 XposedHelpers.callMethod(amapLoc, "setLatitude", motion.lat)
-                            } catch (_: Throwable) {}
-                            try {
+                            }
+                            runCatching {
                                 XposedHelpers.callMethod(amapLoc, "setLongitude", motion.lng)
-                            } catch (_: Throwable) {}
-                            try {
+                            }
+                            runCatching {
                                 XposedHelpers.setDoubleField(amapLoc, "mLatitude", motion.lat)
-                            } catch (_: Throwable) {}
-                            try {
+                            }
+                            runCatching {
                                 XposedHelpers.setDoubleField(amapLoc, "mLongitude", motion.lng)
-                            } catch (_: Throwable) {}
-                            try {
-                                XposedHelpers.callMethod(amapLoc, "setLocationType", 1)
-                            } catch (_: Throwable) {}
-                            try {
+                            }
+                            runCatching { XposedHelpers.callMethod(amapLoc, "setLocationType", 1) }
+                            runCatching {
                                 XposedHelpers.callMethod(amapLoc, "setGpsAccuracyStatus", 1)
-                            } catch (_: Throwable) {}
+                            }
                             try {
                                 XposedHelpers.callMethod(
                                     amapLoc,
@@ -377,9 +375,9 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                                 )
                             } catch (_: Throwable) {}
                             val accuracy = getJitteredAccuracy()
-                            try {
+                            runCatching {
                                 XposedHelpers.callMethod(amapLoc, "setAccuracy", accuracy)
-                            } catch (_: Throwable) {}
+                            }
                             return@hookAllMethods amapLoc
                         }
                     }

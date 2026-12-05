@@ -73,9 +73,7 @@ internal fun putSatelliteExtras(extras: Bundle, satCount: Int) {
 }
 
 internal fun clearMockFlag(loc: Any) {
-    try {
-        XposedHelpers.callMethod(loc, "setIsFromMockProvider", false)
-    } catch (_: Throwable) {}
+    runCatching { XposedHelpers.callMethod(loc, "setIsFromMockProvider", false) }
     try {
         XposedHelpers.callMethod(loc, "setMock", false)
     } catch (_: Throwable) {}

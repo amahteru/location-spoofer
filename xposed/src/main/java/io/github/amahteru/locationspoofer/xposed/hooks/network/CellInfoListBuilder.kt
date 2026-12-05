@@ -90,9 +90,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
                 val cellInfo = XposedHelpers.newInstance(cellInfoClass)
 
                 val connectionStatus = if (isRegistered) 1 else 0
-                try {
-                    XposedHelpers.setBooleanField(cellInfo, "mRegistered", isRegistered)
-                } catch (_: Throwable) {}
+                runCatching { XposedHelpers.setBooleanField(cellInfo, "mRegistered", isRegistered) }
                 try {
                     XposedHelpers.setIntField(
                         cellInfo,
@@ -100,9 +98,9 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         connectionStatus,
                     )
                 } catch (_: Throwable) {}
-                try {
+                runCatching {
                     if (isRegistered) XposedHelpers.callMethod(cellInfo, "setRegistered", true)
-                } catch (_: Throwable) {}
+                }
 
                 try {
                     XposedHelpers.setLongField(
@@ -194,12 +192,10 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         "NR" -> "mCellIdentityNr"
                         else -> "mCellIdentityLte"
                     }
-                try {
-                    XposedHelpers.setObjectField(cellInfo, identityField, cellIdentity)
-                } catch (e: Throwable) {}
-                try {
+                runCatching { XposedHelpers.setObjectField(cellInfo, identityField, cellIdentity) }
+                runCatching {
                     XposedHelpers.setObjectField(cellInfo, "mCellIdentity", cellIdentity)
-                } catch (e: Throwable) {}
+                }
 
                 val cssClass =
                     when (type) {
@@ -240,12 +236,8 @@ internal fun LocationHooker.buildFakeCellInfoList(
                 when (type) {
                     "GSM" -> {
                         val asu = ((dbm + 113) / 2).coerceIn(0, 31)
-                        try {
-                            XposedHelpers.setIntField(css, "mRssi", dbm)
-                        } catch (e: Throwable) {}
-                        try {
-                            XposedHelpers.setIntField(css, "mGsmSignalStrength", asu)
-                        } catch (e: Throwable) {}
+                        runCatching { XposedHelpers.setIntField(css, "mRssi", dbm) }
+                        runCatching { XposedHelpers.setIntField(css, "mGsmSignalStrength", asu) }
                         try {
                             XposedHelpers.setIntField(css, "mSignalStrength", dbm)
                         } catch (e: Throwable) {}
@@ -254,45 +246,27 @@ internal fun LocationHooker.buildFakeCellInfoList(
                     "WCDMA",
                     "UMTS" -> {
                         val asu = (dbm + 116).coerceIn(0, 95)
-                        try {
-                            XposedHelpers.setIntField(css, "mRscp", dbm)
-                        } catch (e: Throwable) {}
+                        runCatching { XposedHelpers.setIntField(css, "mRscp", dbm) }
                         try {
                             XposedHelpers.setIntField(css, "mSignalStrength", dbm)
                         } catch (e: Throwable) {}
                     }
 
                     "NR" -> {
-                        try {
-                            XposedHelpers.setIntField(css, "mCsiRsrp", dbm)
-                        } catch (e: Throwable) {}
-                        try {
-                            XposedHelpers.setIntField(css, "mCsiRsrq", -10)
-                        } catch (e: Throwable) {}
-                        try {
-                            XposedHelpers.setIntField(css, "mCsiSinr", 15)
-                        } catch (e: Throwable) {}
-                        try {
-                            XposedHelpers.setIntField(css, "mSsRsrp", dbm)
-                        } catch (e: Throwable) {}
-                        try {
-                            XposedHelpers.setIntField(css, "mSsRsrq", -10)
-                        } catch (e: Throwable) {}
+                        runCatching { XposedHelpers.setIntField(css, "mCsiRsrp", dbm) }
+                        runCatching { XposedHelpers.setIntField(css, "mCsiRsrq", -10) }
+                        runCatching { XposedHelpers.setIntField(css, "mCsiSinr", 15) }
+                        runCatching { XposedHelpers.setIntField(css, "mSsRsrp", dbm) }
+                        runCatching { XposedHelpers.setIntField(css, "mSsRsrq", -10) }
                         try {
                             XposedHelpers.setIntField(css, "mSsSinr", 15)
                         } catch (e: Throwable) {}
                     }
 
                     else -> {
-                        try {
-                            XposedHelpers.setIntField(css, "mRsrp", dbm)
-                        } catch (e: Throwable) {}
-                        try {
-                            XposedHelpers.setIntField(css, "mRsrq", -10)
-                        } catch (e: Throwable) {}
-                        try {
-                            XposedHelpers.setIntField(css, "mRssnr", 300)
-                        } catch (e: Throwable) {}
+                        runCatching { XposedHelpers.setIntField(css, "mRsrp", dbm) }
+                        runCatching { XposedHelpers.setIntField(css, "mRsrq", -10) }
+                        runCatching { XposedHelpers.setIntField(css, "mRssnr", 300) }
                         try {
                             XposedHelpers.setIntField(css, "mSignalStrength", dbm + 113)
                         } catch (e: Throwable) {}
@@ -307,12 +281,8 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         "NR" -> "mCellSignalStrengthNr"
                         else -> "mCellSignalStrengthLte"
                     }
-                try {
-                    XposedHelpers.setObjectField(cellInfo, cssField, css)
-                } catch (e: Throwable) {}
-                try {
-                    XposedHelpers.setObjectField(cellInfo, "mCellSignalStrength", css)
-                } catch (e: Throwable) {}
+                runCatching { XposedHelpers.setObjectField(cellInfo, cssField, css) }
+                runCatching { XposedHelpers.setObjectField(cellInfo, "mCellSignalStrength", css) }
 
                 result.add(cellInfo)
             } catch (e: Throwable) {

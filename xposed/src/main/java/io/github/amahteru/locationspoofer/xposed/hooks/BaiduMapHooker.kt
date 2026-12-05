@@ -55,18 +55,18 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                                     } else {
                                         motion.lat to motion.lng
                                     }
-                                try {
+                                runCatching {
                                     XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat)
-                                } catch (_: Throwable) {}
-                                try {
+                                }
+                                runCatching {
                                     XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng)
-                                } catch (_: Throwable) {}
-                                try {
+                                }
+                                runCatching {
                                     XposedHelpers.setDoubleField(bdLoc, "latitude", injLat)
-                                } catch (_: Throwable) {}
-                                try {
+                                }
+                                runCatching {
                                     XposedHelpers.setDoubleField(bdLoc, "longitude", injLng)
-                                } catch (_: Throwable) {}
+                                }
                                 try {
                                     XposedHelpers.setObjectField(
                                         bdLoc,
@@ -74,9 +74,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                                         determineBaiduInjCoorType(existingCoorType),
                                     )
                                 } catch (_: Throwable) {}
-                                try {
-                                    XposedHelpers.setIntField(bdLoc, "mLocType", 61)
-                                } catch (_: Throwable) {}
+                                runCatching { XposedHelpers.setIntField(bdLoc, "mLocType", 61) }
                                 try {
                                     XposedHelpers.setIntField(bdLoc, "locType", 61)
                                 } catch (_: Throwable) {}
@@ -344,36 +342,26 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                                     null
                                 }
                         if (bdLoc != null) {
-                            try {
-                                XposedHelpers.callMethod(bdLoc, "setLatitude", injLat)
-                            } catch (_: Throwable) {}
-                            try {
-                                XposedHelpers.callMethod(bdLoc, "setLongitude", injLng)
-                            } catch (_: Throwable) {}
-                            try {
-                                XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat)
-                            } catch (_: Throwable) {}
-                            try {
+                            runCatching { XposedHelpers.callMethod(bdLoc, "setLatitude", injLat) }
+                            runCatching { XposedHelpers.callMethod(bdLoc, "setLongitude", injLng) }
+                            runCatching { XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat) }
+                            runCatching {
                                 XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng)
-                            } catch (_: Throwable) {}
-                            try {
-                                XposedHelpers.callMethod(bdLoc, "setLocType", 61)
-                            } catch (_: Throwable) {}
-                            try {
-                                XposedHelpers.setIntField(bdLoc, "mLocType", 61)
-                            } catch (_: Throwable) {}
-                            try {
+                            }
+                            runCatching { XposedHelpers.callMethod(bdLoc, "setLocType", 61) }
+                            runCatching { XposedHelpers.setIntField(bdLoc, "mLocType", 61) }
+                            runCatching {
                                 XposedHelpers.callMethod(bdLoc, "setCoorType", injCoorType)
-                            } catch (_: Throwable) {}
-                            try {
+                            }
+                            runCatching {
                                 XposedHelpers.setObjectField(bdLoc, "mCoorType", injCoorType)
-                            } catch (_: Throwable) {}
-                            try {
+                            }
+                            runCatching {
                                 XposedHelpers.callMethod(bdLoc, "setRadius", getJitteredAccuracy())
-                            } catch (_: Throwable) {}
-                            try {
+                            }
+                            runCatching {
                                 XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", 20)
-                            } catch (_: Throwable) {}
+                            }
                             return@hookAllMethods bdLoc
                         }
                     }
@@ -405,9 +393,9 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                                 "baidu_myLocationData_ctor",
                                 "MyLocationData constructor inject lat=${motion.lat} lng=${motion.lng}",
                             )
-                            try {
+                            runCatching {
                                 XposedHelpers.setDoubleField(obj, "latitude", motion.lat)
-                            } catch (_: Throwable) {}
+                            }
                             try {
                                 XposedHelpers.setDoubleField(obj, "longitude", motion.lng)
                             } catch (_: Throwable) {}
@@ -449,9 +437,9 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                                 "baidu_setMyLocationData",
                                 "setMyLocationData before=($beforeLat,$beforeLng) inject=(${motion.lat},${motion.lng})",
                             )
-                            try {
+                            runCatching {
                                 XposedHelpers.setDoubleField(data, "latitude", motion.lat)
-                            } catch (_: Throwable) {}
+                            }
                             try {
                                 XposedHelpers.setDoubleField(data, "longitude", motion.lng)
                             } catch (_: Throwable) {}
@@ -482,59 +470,25 @@ internal fun LocationHooker.spoofBdLocation(bdLoc: Any) {
         "onReceiveLocation coorType=$coorType isMercator=$isMercator inject=($injLat,$injLng,$injCoorType)",
     )
 
-    try {
-        XposedHelpers.callMethod(bdLoc, "setLatitude", injLat)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.callMethod(bdLoc, "setLongitude", injLng)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setDoubleField(bdLoc, "latitude", injLat)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setDoubleField(bdLoc, "longitude", injLng)
-    } catch (_: Throwable) {}
+    runCatching { XposedHelpers.callMethod(bdLoc, "setLatitude", injLat) }
+    runCatching { XposedHelpers.callMethod(bdLoc, "setLongitude", injLng) }
+    runCatching { XposedHelpers.setDoubleField(bdLoc, "mLatitude", injLat) }
+    runCatching { XposedHelpers.setDoubleField(bdLoc, "mLongitude", injLng) }
+    runCatching { XposedHelpers.setDoubleField(bdLoc, "latitude", injLat) }
+    runCatching { XposedHelpers.setDoubleField(bdLoc, "longitude", injLng) }
 
-    try {
-        XposedHelpers.callMethod(bdLoc, "setLocType", 61)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setIntField(bdLoc, "mLocType", 61)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setIntField(bdLoc, "locType", 61)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.callMethod(bdLoc, "setCoorType", injCoorType)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.setObjectField(bdLoc, "mCoorType", injCoorType)
-    } catch (_: Throwable) {}
+    runCatching { XposedHelpers.callMethod(bdLoc, "setLocType", 61) }
+    runCatching { XposedHelpers.setIntField(bdLoc, "mLocType", 61) }
+    runCatching { XposedHelpers.setIntField(bdLoc, "locType", 61) }
+    runCatching { XposedHelpers.callMethod(bdLoc, "setCoorType", injCoorType) }
+    runCatching { XposedHelpers.setObjectField(bdLoc, "mCoorType", injCoorType) }
 
-    try {
-        XposedHelpers.callMethod(bdLoc, "setRadius", getJitteredAccuracy())
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.callMethod(bdLoc, "setSpeed", motion.speed * 3.6f)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.callMethod(bdLoc, "setDirection", motion.bearing)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", config.satelliteCount)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.callMethod(bdLoc, "setGpsCheckStatus", 1)
-    } catch (_: Throwable) {}
-    try {
-        XposedHelpers.callMethod(bdLoc, "setMockGps", 0)
-    } catch (_: Throwable) {}
+    runCatching { XposedHelpers.callMethod(bdLoc, "setRadius", getJitteredAccuracy()) }
+    runCatching { XposedHelpers.callMethod(bdLoc, "setSpeed", motion.speed * 3.6f) }
+    runCatching { XposedHelpers.callMethod(bdLoc, "setDirection", motion.bearing) }
+    runCatching { XposedHelpers.callMethod(bdLoc, "setSatelliteNumber", config.satelliteCount) }
+    runCatching { XposedHelpers.callMethod(bdLoc, "setGpsCheckStatus", 1) }
+    runCatching { XposedHelpers.callMethod(bdLoc, "setMockGps", 0) }
     try {
         XposedHelpers.callMethod(
             bdLoc,
