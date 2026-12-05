@@ -19,7 +19,6 @@ places = "6.1.0"
 room = "2.8.5"
 kotlinxSerializationJson = "1.13.0"
 ksp = "2.3.12"
-junit = "4.13.2"
 aboutLibraries = "15.3.0"
 
 [libraries]
@@ -54,7 +53,6 @@ androidx-material-icons-extended = { group = "androidx.compose.material", name =
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
-junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

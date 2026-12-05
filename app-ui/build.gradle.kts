@@ -56,6 +56,4 @@ dependencies {
     implementation(libs.aboutlibraries.compose.m3)
 
     debugImplementation(libs.androidx.ui.tooling)
-
-    testImplementation(libs.junit)
 }

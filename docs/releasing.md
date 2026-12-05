@@ -28,7 +28,7 @@
 
 ## CI 构建
 
-推送到 `main`、提交 PR 或在 Actions 页面手动触发时，`Build` 工作流会运行单元测试并构建 Release APK，作为构建产物上传，下载即为 APK 文件：
+推送到 `main`、提交 PR 或在 Actions 页面手动触发时，`Build` 工作流会构建 Release APK，作为构建产物上传，下载即为 APK 文件：
 
 ```text
 LocationSpoofer-arm64-v8a-<版本名>.apk

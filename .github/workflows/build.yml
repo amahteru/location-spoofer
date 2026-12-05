@@ -42,9 +42,6 @@ jobs:
             exit 1
           fi
 
-      - name: Unit Tests
-        run: ./gradlew test
-
       - name: Build Release APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

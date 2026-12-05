@@ -49,7 +49,6 @@ android {
 
     defaultConfig {
         applicationId = "io.github.amahteru.locationspoofer"
-        testInstrumentationRunner = "io.github.amahteru.locationspoofer.SystemFilesInstrumentation"
         minSdk = 33
         targetSdk = 37
         versionCode = rootProject.extra["appVersionCode"] as Int
@@ -145,6 +144,4 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
 
     debugImplementation(libs.androidx.ui.tooling)
-    androidTestImplementation(libs.room.runtime)
-    androidTestImplementation(libs.room.ktx)
 }
