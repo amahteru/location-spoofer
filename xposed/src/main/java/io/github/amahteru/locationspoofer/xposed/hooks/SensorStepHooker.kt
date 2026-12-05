@@ -41,6 +41,20 @@ object SensorStepHooker {
 
     private val handleToTypeMap = ConcurrentHashMap<Int, Int>()
 
+    private val simulatedTypes =
+        setOf(
+            Sensor.TYPE_STEP_COUNTER,
+            Sensor.TYPE_STEP_DETECTOR,
+            Sensor.TYPE_ACCELEROMETER,
+            Sensor.TYPE_GYROSCOPE,
+            Sensor.TYPE_ROTATION_VECTOR,
+        )
+
+    private fun stepSimulationActive(): Boolean {
+        val config = (XposedHelpers.module as? LocationHooker)?.readConfig() ?: return false
+        return config.active && config.enableStepSimulation
+    }
+
     fun hookSensorStepSimulation(classLoader: ClassLoader) {
         val targetClasses =
             listOf(
@@ -55,14 +69,7 @@ object SensorStepHooker {
                 XposedHelpers.hookAllMethods(managerClass, "getDefaultSensor") { chain, _ ->
                     val result = chain.proceed(chain.args.toTypedArray())
                     val type = (chain.args.firstOrNull() as? Int) ?: return@hookAllMethods result
-                    if (
-                        result == null &&
-                            (type == Sensor.TYPE_STEP_COUNTER ||
-                                type == Sensor.TYPE_STEP_DETECTOR ||
-                                type == Sensor.TYPE_ACCELEROMETER ||
-                                type == Sensor.TYPE_GYROSCOPE ||
-                                type == Sensor.TYPE_ROTATION_VECTOR)
-                    ) {
+                    if (result == null && type in simulatedTypes && stepSimulationActive()) {
                         return@hookAllMethods getOrCreateMockSensor(type, classLoader)
                     }
                     return@hookAllMethods result
@@ -74,16 +81,13 @@ object SensorStepHooker {
                     val result = chain.proceed(chain.args.toTypedArray())
                     val type = (chain.args.firstOrNull() as? Int) ?: return@hookAllMethods result
                     if (
-                        type == Sensor.TYPE_STEP_COUNTER ||
-                            type == Sensor.TYPE_STEP_DETECTOR ||
-                            type == Sensor.TYPE_ACCELEROMETER ||
-                            type == Sensor.TYPE_GYROSCOPE ||
-                            type == Sensor.TYPE_ROTATION_VECTOR
+                        result is List<*> &&
+                            result.isEmpty() &&
+                            type in simulatedTypes &&
+                            stepSimulationActive()
                     ) {
-                        if (result is List<*> && result.isEmpty()) {
-                            val mock = getOrCreateMockSensor(type, classLoader)
-                            if (mock != null) return@hookAllMethods listOf(mock)
-                        }
+                        val mock = getOrCreateMockSensor(type, classLoader)
+                        if (mock != null) return@hookAllMethods listOf(mock)
                     }
                     return@hookAllMethods result
                 }
@@ -120,14 +124,7 @@ object SensorStepHooker {
                             val targetSensor =
                                 sensor
                                     ?: getOrCreateMockSensor(Sensor.TYPE_STEP_COUNTER, classLoader)
-                            if (
-                                targetSensor != null &&
-                                    (targetSensor.type == Sensor.TYPE_STEP_COUNTER ||
-                                        targetSensor.type == Sensor.TYPE_STEP_DETECTOR ||
-                                        targetSensor.type == Sensor.TYPE_ACCELEROMETER ||
-                                        targetSensor.type == Sensor.TYPE_GYROSCOPE ||
-                                        targetSensor.type == Sensor.TYPE_ROTATION_VECTOR)
-                            ) {
+                            if (targetSensor != null && targetSensor.type in simulatedTypes) {
                                 val entry = CapturedSensorListener(listener, targetSensor, handler)
                                 if (
                                     !capturedListeners.any {
