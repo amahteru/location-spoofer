@@ -72,7 +72,6 @@ class SpoofingService : Service(), KoinComponent {
         motionController.syncFromSpoofingStateIfIdle()
     }
 
-    @SuppressLint("WakelockTimeout")
     private fun startSpoofing(lat: Double, lng: Double) {
         try {
             startForeground(
@@ -129,23 +128,20 @@ class SpoofingService : Service(), KoinComponent {
             .build()
     }
 
+    @SuppressLint("WakelockTimeout")
     private fun acquireWakeLock() {
+        if (wakeLock?.isHeld == true) return
         try {
-            if (wakeLock == null) {
-                val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
-                wakeLock =
-                    powerManager
-                        .newWakeLock(
-                            PowerManager.PARTIAL_WAKE_LOCK,
-                            "LocationSpoofer:BackgroundSpoofingWakeLock",
-                        )
-                        .apply {
-                            setReferenceCounted(false)
-                        }
-            }
-            if (wakeLock?.isHeld == false) {
-                wakeLock?.acquire(24 * 60 * 60 * 1000L)
-            }
+            wakeLock =
+                getSystemService(PowerManager::class.java)
+                    .newWakeLock(
+                        PowerManager.PARTIAL_WAKE_LOCK,
+                        "LocationSpoofer:BackgroundSpoofingWakeLock",
+                    )
+                    .apply {
+                        setReferenceCounted(false)
+                        acquire()
+                    }
         } catch (e: Throwable) {
             Log.w("LocationSpoofer", "Wake lock acquire failed", e)
         }
