@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.viewmodel
 import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
@@ -293,7 +294,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                error.printStackTrace()
+                Log.w("LocationSpoofer", "Continuous scanning failed", error)
                 withContext(Dispatchers.Main) {
                     AppSnackbar.show(
                         context.getString(R.string.collection_save_failed),

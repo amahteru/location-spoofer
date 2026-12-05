@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.displayName
@@ -261,7 +262,7 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("LocationSpoofer", "Route planning failed", e)
                 withContext(Dispatchers.Main) {
                     mutableUiState.update { it.copy(isFetchingRoute = false) }
                     val msg =

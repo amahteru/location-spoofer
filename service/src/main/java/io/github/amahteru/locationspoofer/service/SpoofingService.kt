@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import java.util.*
@@ -74,7 +75,7 @@ class SpoofingService : Service(), KoinComponent {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
             )
         } catch (e: Throwable) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "startForeground failed", e)
         }
         isRunning = true
 
@@ -128,7 +129,7 @@ class SpoofingService : Service(), KoinComponent {
                 wakeLock?.acquire(24 * 60 * 60 * 1000L)
             }
         } catch (e: Throwable) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "Wake lock acquire failed", e)
         }
     }
 

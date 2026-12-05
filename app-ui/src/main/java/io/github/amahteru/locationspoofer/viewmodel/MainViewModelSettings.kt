@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.viewmodel
 import android.app.LocaleManager
 import android.content.pm.PackageManager
 import android.os.LocaleList
+import android.util.Log
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
@@ -101,7 +102,7 @@ internal fun MainViewModel.initialize() {
                     try {
                         Json.decodeFromString<List<RoutePoint>>(entity.pointsJson)
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        Log.w("LocationSpoofer", "Saved route points decode failed", e)
                         emptyList()
                     }
                 SavedRoute(entity.name, points, entity.id)
@@ -244,7 +245,7 @@ private fun MainViewModel.getAppSignatureSHA1(): String {
         }
         return hexString.toString().dropLast(1).uppercase()
     } catch (e: Exception) {
-        e.printStackTrace()
+        Log.w("LocationSpoofer", "App signature read failed", e)
     }
     return "Unknown"
 }

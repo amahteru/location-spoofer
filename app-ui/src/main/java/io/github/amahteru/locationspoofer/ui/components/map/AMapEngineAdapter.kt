@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.ui.components.map
 import android.content.Context
 import android.graphics.Point
 import android.os.Bundle
+import android.util.Log
 import android.view.MotionEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -201,7 +202,7 @@ class AMapControllerImpl(
                 )
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "AMap camera fit failed", e)
         }
     }
 

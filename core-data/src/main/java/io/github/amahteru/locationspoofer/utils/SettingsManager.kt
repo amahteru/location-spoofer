@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.utils
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.core.content.edit
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.data.model.isAt
@@ -128,7 +129,7 @@ class SettingsManager(context: Context) {
         return try {
             Json.decodeFromString<List<SavedLocation>>(jsonString)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "Saved locations decode failed", e)
             emptyList()
         }
     }

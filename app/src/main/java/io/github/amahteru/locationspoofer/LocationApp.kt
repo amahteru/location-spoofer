@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer
 
 import android.app.Application
+import android.util.Log
 import com.amap.api.location.AMapLocationClient
 import com.amap.api.maps.MapsInitializer
 import com.amap.api.services.core.ServiceSettings
@@ -45,7 +46,7 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
             com.baidu.mapapi.SDKInitializer.setCoordType(com.baidu.mapapi.CoordType.GCJ02)
             com.baidu.mapapi.SDKInitializer.initialize(this)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "Baidu SDK init failed", e)
         }
 
         val googleApiKey = prefs.getString("google_api_key", "")
@@ -53,7 +54,7 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
             try {
                 Places.initializeWithNewPlacesApiEnabled(this, googleApiKey)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("LocationSpoofer", "Places init failed", e)
             }
         }
 
@@ -68,7 +69,7 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
             try {
                 XposedServiceHelper.registerListener(this@LocationApp)
             } catch (e: Throwable) {
-                e.printStackTrace()
+                Log.w("LocationSpoofer", "Xposed service listener registration failed", e)
             }
         }
             .start()

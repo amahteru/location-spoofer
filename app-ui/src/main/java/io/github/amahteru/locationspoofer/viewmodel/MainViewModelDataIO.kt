@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.data.model.*
@@ -157,7 +158,7 @@ internal fun MainViewModel.collectExportCounts(onResult: (ImportExportCounts) ->
                             .count { it.isNotBlank() },
                 )
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("LocationSpoofer", "Export count failed", e)
                 ImportExportCounts()
             }
         launch(Dispatchers.Main) { onResult(counts) }
@@ -228,7 +229,7 @@ internal fun MainViewModel.exportEnvironmentData(
                 try {
                         context.contentResolver.openOutputStream(uri, "wt")
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        Log.w("LocationSpoofer", "Truncating export open failed", e)
                         context.contentResolver.openOutputStream(uri)
                     }
                     ?.use { outputStream ->
@@ -239,7 +240,7 @@ internal fun MainViewModel.exportEnvironmentData(
 
             launch(Dispatchers.Main) { onResult(written) }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "Data export failed", e)
             launch(Dispatchers.Main) { onResult(false) }
         }
     }
@@ -262,7 +263,7 @@ internal fun MainViewModel.parseImportPackage(
                 parseImportPackageInternal(uri)?.let { Result.success(it) }
                     ?: Result.failure(IllegalStateException("Empty import"))
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("LocationSpoofer", "Import parse failed", e)
                 Result.failure(e)
             }
         launch(Dispatchers.Main) {
@@ -396,7 +397,7 @@ internal fun MainViewModel.applyImportPackage(
                 onComplete(R.string.import_merge_success)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "Import merge failed", e)
             launch(Dispatchers.Main) { onComplete(R.string.import_failed) }
         }
     }

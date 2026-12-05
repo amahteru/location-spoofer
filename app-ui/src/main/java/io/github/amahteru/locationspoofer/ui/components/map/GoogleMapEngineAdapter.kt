@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Point
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,7 +49,7 @@ class GMapControllerImpl(
                 map.setMapStyle(null)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "Google map style update failed", e)
         }
         setMapType(currentMapType)
     }
@@ -194,7 +195,7 @@ class GMapControllerImpl(
             )
         } catch (e: Exception) {
             map.setPadding(0, 0, 0, 0)
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "Google camera fit failed", e)
         }
     }
 

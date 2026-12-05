@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -192,7 +193,7 @@ private fun performPoiSearch(
                 PoiCitySearchOption().city("全国").keyword(keyword).pageNum(0).pageCapacity(20)
             mPoiSearch.searchInCity(option)
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "Baidu POI search failed", e)
             AppSnackbar.show(context.getString(R.string.search_failed), long = true)
             onResult(emptyList())
         }
@@ -284,12 +285,12 @@ private fun performPoiSearch(
                     }
                 }
                 .addOnFailureListener { exception ->
-                    exception.printStackTrace()
+                    Log.w("LocationSpoofer", "Google place autocomplete failed", exception)
                     AppSnackbar.show(context.getString(R.string.search_failed), long = true)
                     onResult(emptyList())
                 }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "Google place search failed", e)
             AppSnackbar.show(context.getString(R.string.search_failed), long = true)
             onResult(emptyList())
         }
@@ -347,7 +348,7 @@ private fun performPoiSearch(
             )
             search.searchPOIAsyn()
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("LocationSpoofer", "AMap POI search failed", e)
             AppSnackbar.show(context.getString(R.string.search_failed), long = true)
             onResult(emptyList())
         }

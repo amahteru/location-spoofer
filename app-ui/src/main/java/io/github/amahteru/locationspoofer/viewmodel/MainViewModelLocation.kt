@@ -5,6 +5,7 @@ import android.content.Context
 import android.location.Location
 import android.location.LocationManager
 import android.os.CancellationSignal
+import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.amap.api.location.AMapLocationClient
 import com.amap.api.location.AMapLocationClientOption
@@ -96,7 +97,7 @@ private fun MainViewModel.fallbackToNativeLocation(
             AppSnackbar.show(ctx.getString(R.string.location_permission_denied), long = true)
         }
     } catch (e: Exception) {
-        e.printStackTrace()
+        Log.w("LocationSpoofer", "Native location request failed", e)
     }
 }
 
@@ -453,7 +454,7 @@ private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Doubl
         }
         true
     } catch (e: Exception) {
-        e.printStackTrace()
+        Log.w("LocationSpoofer", "WiGLE fetch failed", e)
         AppSnackbar.show(context.getString(R.string.wigle_fetch_failed), long = true)
         false
     }
@@ -479,7 +480,7 @@ private suspend fun MainViewModel.fetchCellFromOpenCellIdSync(lat: Double, lng: 
         }
         true
     } catch (e: Exception) {
-        e.printStackTrace()
+        Log.w("LocationSpoofer", "OpenCellID fetch failed", e)
         AppSnackbar.show(context.getString(R.string.opencellid_fetch_failed), long = true)
         false
     }

@@ -20,6 +20,7 @@ import android.telephony.CellIdentityNr
 import android.telephony.CellSignalStrengthNr
 import android.telephony.cdma.CdmaCellLocation
 import android.telephony.gsm.GsmCellLocation
+import android.util.Log
 import io.github.amahteru.locationspoofer.model.BluetoothBeacon
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.WifiAccessPoint
@@ -181,7 +182,7 @@ class EnvironmentScanner(private val context: Context) {
                     nearby = nearby,
                 )
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("LocationSpoofer", "Wi-Fi scan read failed", e)
                 WifiEnvironment()
             }
         }
@@ -327,7 +328,7 @@ class EnvironmentScanner(private val context: Context) {
                         }
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("LocationSpoofer", "Cell info read failed", e)
             }
             cells
         }
@@ -398,7 +399,7 @@ class EnvironmentScanner(private val context: Context) {
                     }
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w("LocationSpoofer", "Bluetooth scan failed", e)
             }
 
             beacons
