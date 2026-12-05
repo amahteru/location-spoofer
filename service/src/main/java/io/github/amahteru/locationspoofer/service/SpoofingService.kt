@@ -10,6 +10,8 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import io.github.amahteru.locationspoofer.data.motion.MotionController
+import io.github.amahteru.locationspoofer.data.repository.LocationRepository
+import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import java.util.*
 import kotlinx.coroutines.*
 import org.koin.core.component.KoinComponent
@@ -18,6 +20,8 @@ import org.koin.core.component.inject
 class SpoofingService : Service(), KoinComponent {
 
     private val motionController: MotionController by inject()
+    private val locationRepository: LocationRepository by inject()
+    private val settingsRepository: SettingsRepository by inject()
     private val scope = MainScope()
     private var notificationJob: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
@@ -70,7 +74,11 @@ class SpoofingService : Service(), KoinComponent {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
             )
         } catch (e: Throwable) {
-            Log.w("LocationSpoofer", "startForeground failed", e)
+            Log.w("LocationSpoofer", "startForeground refused, reverting spoofing", e)
+            releaseWakeLock()
+            stopSelf()
+            revertSpoofing()
+            return
         }
         isRunning = true
 
@@ -82,6 +90,15 @@ class SpoofingService : Service(), KoinComponent {
                         .notify(NOTIFICATION_ID, buildNotification(it))
                 delay(NOTIFICATION_UPDATE_MS)
             }
+        }
+    }
+
+    private fun revertSpoofing() {
+        val appContext = applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            settingsRepository.isSpoofingActive = false
+            locationRepository.stopSpoofing(appContext)
+            motionController.onStopped()
         }
     }
 
