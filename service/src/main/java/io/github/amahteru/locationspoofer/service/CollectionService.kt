@@ -35,8 +35,7 @@ class CollectionService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val launchIntent =
-            packageManager
-                .getLaunchIntentForPackage(packageName)!!
+            (packageManager.getLaunchIntentForPackage(packageName) ?: Intent())
                 .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         startForeground(
             NOTIFICATION_ID,
