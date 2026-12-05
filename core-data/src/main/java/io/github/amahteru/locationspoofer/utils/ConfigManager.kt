@@ -13,7 +13,6 @@ import io.github.amahteru.locationspoofer.data.state.SpoofingState
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.model.SpoofAddress
 import io.github.amahteru.locationspoofer.model.SpoofConfig
-import java.util.*
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.*
@@ -158,7 +157,7 @@ class ConfigManager(
         val addr =
             try {
                 val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
-                geocodeBlocking(Geocoder(context, Locale.CHINA), wgs.lat, wgs.lng)?.firstOrNull()
+                geocodeBlocking(Geocoder(context), wgs.lat, wgs.lng)?.firstOrNull()
             } catch (e: Exception) {
                 null
             }
