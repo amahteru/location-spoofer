@@ -1,8 +1,10 @@
 package io.github.amahteru.locationspoofer.service
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import io.github.amahteru.locationspoofer.data.db.EnvironmentDao
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.data.motion.MotionController
@@ -34,6 +36,9 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
                     ACTION_START -> handleStart(context, intent)
                     ACTION_STOP -> handleStop(context)
                 }
+            } catch (e: ForegroundServiceStartNotAllowedException) {
+                Log.w("LocationSpoofer", "Start from background refused", e)
+                handleStop(context)
             } finally {
                 pendingResult.finish()
             }
