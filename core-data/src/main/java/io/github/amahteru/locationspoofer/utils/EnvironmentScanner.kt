@@ -195,6 +195,10 @@ class EnvironmentScanner(private val context: Context) {
             val telephonyManager =
                 context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
             val cells = mutableListOf<CellTower>()
+            val operator = telephonyManager.networkOperator.orEmpty()
+            val default = CellTower()
+            val operatorMcc = operator.take(3).toIntOrNull() ?: default.mcc
+            val operatorMnc = operator.drop(3).toIntOrNull() ?: default.mnc
             try {
                 val allCellInfo =
                     try {
@@ -237,8 +241,8 @@ class EnvironmentScanner(private val context: Context) {
                                 cid = cellLoc.cid,
                                 psc = cellLoc.psc,
                                 dbm = -85,
-                                mcc = 460,
-                                mnc = 0,
+                                mcc = operatorMcc,
+                                mnc = operatorMnc,
                             )
                     } else if (cellLoc is CdmaCellLocation) {
                         cells +=
@@ -262,8 +266,8 @@ class EnvironmentScanner(private val context: Context) {
                                 CellTower(
                                     isRegistered = registered,
                                     type = "LTE",
-                                    mcc = id.mccString?.toIntOrNull() ?: 460,
-                                    mnc = id.mncString?.toIntOrNull() ?: 0,
+                                    mcc = id.mccString?.toIntOrNull() ?: operatorMcc,
+                                    mnc = id.mncString?.toIntOrNull() ?: operatorMnc,
                                     tac = id.tac,
                                     ci = id.ci,
                                     pci = id.pci,
@@ -276,8 +280,8 @@ class EnvironmentScanner(private val context: Context) {
                                 CellTower(
                                     isRegistered = registered,
                                     type = "GSM",
-                                    mcc = id.mccString?.toIntOrNull() ?: 460,
-                                    mnc = id.mncString?.toIntOrNull() ?: 0,
+                                    mcc = id.mccString?.toIntOrNull() ?: operatorMcc,
+                                    mnc = id.mncString?.toIntOrNull() ?: operatorMnc,
                                     lac = id.lac,
                                     cid = id.cid,
                                     dbm = cellInfo.cellSignalStrength.dbm,
@@ -289,8 +293,8 @@ class EnvironmentScanner(private val context: Context) {
                                 CellTower(
                                     isRegistered = registered,
                                     type = "WCDMA",
-                                    mcc = id.mccString?.toIntOrNull() ?: 460,
-                                    mnc = id.mncString?.toIntOrNull() ?: 0,
+                                    mcc = id.mccString?.toIntOrNull() ?: operatorMcc,
+                                    mnc = id.mncString?.toIntOrNull() ?: operatorMnc,
                                     lac = id.lac,
                                     cid = id.cid,
                                     psc = id.psc,
@@ -304,8 +308,8 @@ class EnvironmentScanner(private val context: Context) {
                                 CellTower(
                                     isRegistered = registered,
                                     type = "NR",
-                                    mcc = id?.mccString?.toIntOrNull() ?: 460,
-                                    mnc = id?.mncString?.toIntOrNull() ?: 0,
+                                    mcc = id?.mccString?.toIntOrNull() ?: operatorMcc,
+                                    mnc = id?.mncString?.toIntOrNull() ?: operatorMnc,
                                     tac = id?.tac ?: Int.MAX_VALUE,
                                     nci = id?.nci ?: Long.MAX_VALUE,
                                     pci = id?.pci ?: Int.MAX_VALUE,
