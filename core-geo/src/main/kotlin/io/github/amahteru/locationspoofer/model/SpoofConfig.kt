@@ -11,7 +11,7 @@ data class SpoofConfig(
     val lat: Double = 0.0,
     val lng: Double = 0.0,
     val address: SpoofAddress = SpoofAddress(),
-    val simMode: String = "STILL",
+    val simMode: String = SIM_MODE_STILL,
     val simBearing: Double = 0.0,
     val speedMs: Double = 0.0,
     val startTimestamp: Long = 0L,
@@ -31,7 +31,12 @@ data class SpoofConfig(
     val realismLevel: Int = MotionRealism.Level.OFF.id,
     val speedFluctuationPct: Int = 0,
     val enableStepSimulation: Boolean = true,
-)
+) {
+    companion object {
+        const val SIM_MODE_STILL = "STILL"
+        const val SIM_MODE_JOYSTICK = "JOYSTICK"
+    }
+}
 
 @Serializable
 data class SpoofAddress(

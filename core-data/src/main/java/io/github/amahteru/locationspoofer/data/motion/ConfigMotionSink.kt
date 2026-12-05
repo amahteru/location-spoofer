@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.data.motion
 
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.ConfigManager
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,7 @@ class ConfigMotionSink(
                 lng = lng,
                 address = address,
                 isRouteMode = false,
-                simMode = "JOYSTICK",
+                simMode = SpoofConfig.SIM_MODE_JOYSTICK,
                 simBearing = bearing.toDouble(),
                 speedMs = speedMs,
                 startTimestamp = timestamp,

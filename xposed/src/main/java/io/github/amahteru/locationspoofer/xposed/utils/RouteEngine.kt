@@ -47,7 +47,7 @@ object RouteEngine {
         val routeArray = config.routePoints
 
         if (!config.isRouteMode || routeArray.size < 2) {
-            if (config.simMode == "JOYSTICK") {
+            if (config.simMode == SpoofConfig.SIM_MODE_JOYSTICK) {
                 return extrapolateJoystick(config, now, base, baseBearing)
             }
             return SpoofedMotion(base.lat, base.lng, baseBearing, 0f)
