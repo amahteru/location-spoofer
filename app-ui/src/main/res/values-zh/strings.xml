@@ -97,6 +97,7 @@
     <string name="disable_continuous_scan_first">请先停止采集再开启定点模拟</string>
     <string name="disable_continuous_scan_route_first">请先停止采集再开启路线模拟</string>
     <string name="stop_spoofing_before_scan">请先停止模拟再开始采集</string>
+    <string name="start_refused_background">系统不允许在后台开始模拟，请保持应用在前台后重试</string>
     <string name="export_success">已导出</string>
     <string name="export_failed">导出失败，请重试或更换保存目录</string>
     <string name="import_merge_success">已导入并合并</string>

@@ -95,6 +95,7 @@
     <string name="disable_continuous_scan_first">Stop collecting before simulating</string>
     <string name="disable_continuous_scan_route_first">Stop collecting before starting route</string>
     <string name="stop_spoofing_before_scan">Stop simulation before collecting</string>
+    <string name="start_refused_background">Android doesn\'t allow starting simulation in the background. Keep the app open and try again</string>
     <string name="export_success">Exported</string>
     <string name="export_failed">Couldn’t export. Try again or choose another folder</string>
     <string name="import_merge_success">Imported and merged</string>

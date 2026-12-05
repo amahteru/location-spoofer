@@ -342,6 +342,7 @@ private fun MainViewModel.startSimulationWithPoints(
                 useRealRoute = realRoute,
             )
         if (!started) {
+            showStartRefused()
             stopRoutePlanning()
             return@launch
         }

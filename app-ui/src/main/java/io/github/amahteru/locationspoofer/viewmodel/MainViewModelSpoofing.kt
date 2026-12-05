@@ -67,6 +67,7 @@ internal fun MainViewModel.startSpoofing() {
                 updatedState.enableJitter,
             )
         if (!started) {
+            showStartRefused()
             mutableUiState.update { it.copy(isSavingConfig = false) }
             return@launch
         }
@@ -82,6 +83,10 @@ internal fun MainViewModel.startSpoofing() {
             it.copy(isSpoofingActive = true, isSavingConfig = false)
         }
     }
+}
+
+internal fun MainViewModel.showStartRefused() {
+    Toast.makeText(context, R.string.start_refused_background, Toast.LENGTH_LONG).show()
 }
 
 private suspend fun MainViewModel.restartHookedAppsSilently() {
