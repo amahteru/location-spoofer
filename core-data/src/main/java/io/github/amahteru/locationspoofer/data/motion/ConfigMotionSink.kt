@@ -4,6 +4,8 @@ import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
 import io.github.amahteru.locationspoofer.utils.ConfigManager
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class ConfigMotionSink(
     private val locationRepository: LocationRepository,
@@ -16,16 +18,18 @@ class ConfigMotionSink(
         speedMs: Double,
         timestamp: Long,
     ) {
-        locationRepository.patchConfig { config ->
-            configManager
-                .withPosition(config, lat, lng)
-                .copy(
-                    isRouteMode = false,
-                    simMode = "JOYSTICK",
-                    simBearing = bearing.toDouble(),
-                    speedMs = speedMs,
-                    startTimestamp = timestamp,
-                )
+        val address = addressAt(lat, lng)
+        locationRepository.patchConfig {
+            it.copy(
+                lat = lat,
+                lng = lng,
+                address = address,
+                isRouteMode = false,
+                simMode = "JOYSTICK",
+                simBearing = bearing.toDouble(),
+                speedMs = speedMs,
+                startTimestamp = timestamp,
+            )
         }
     }
 
@@ -40,23 +44,28 @@ class ConfigMotionSink(
         stopAtDestination: Boolean,
     ) {
         val routePoints = points.map { LatLng(it.lat, it.lng) }
-        locationRepository.patchConfig { config ->
-            configManager
-                .withPosition(config, lat, lng)
-                .copy(
-                    isRouteMode = true,
-                    routePoints = routePoints,
-                    simMode = preset.name,
-                    simBearing = bearing.toDouble(),
-                    speedMs = preset.speedMs,
-                    startTimestamp = startTimestamp,
-                    routeDistanceOffset = distanceOffset,
-                    stopAtDestination = stopAtDestination,
-                )
+        val address = addressAt(lat, lng)
+        locationRepository.patchConfig {
+            it.copy(
+                lat = lat,
+                lng = lng,
+                address = address,
+                isRouteMode = true,
+                routePoints = routePoints,
+                simMode = preset.name,
+                simBearing = bearing.toDouble(),
+                speedMs = preset.speedMs,
+                startTimestamp = startTimestamp,
+                routeDistanceOffset = distanceOffset,
+                stopAtDestination = stopAtDestination,
+            )
         }
     }
 
     override suspend fun saveRoute(name: String, points: List<RoutePoint>) {
         locationRepository.insertSavedRoute(name, points)
     }
+
+    private suspend fun addressAt(lat: Double, lng: Double) =
+        withContext(Dispatchers.IO) { configManager.addressAt(lat, lng) }
 }

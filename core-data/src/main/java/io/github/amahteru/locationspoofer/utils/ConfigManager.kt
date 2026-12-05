@@ -97,9 +97,13 @@ class ConfigManager(
             }
         }
 
-    fun withPosition(config: SpoofConfig, lat: Double, lng: Double): SpoofConfig {
+    private fun withPosition(config: SpoofConfig, lat: Double, lng: Double): SpoofConfig =
+        config.copy(lat = lat, lng = lng, address = addressAt(lat, lng))
+
+    @Synchronized
+    fun addressAt(lat: Double, lng: Double): SpoofAddress {
         refreshGeocodeIfMoved(lat, lng)
-        return config.copy(lat = lat, lng = lng, address = cachedAddress)
+        return cachedAddress
     }
 
     fun realismParams(): Pair<Int, Int> =
