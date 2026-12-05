@@ -17,17 +17,11 @@ data class SpoofedMotion(
 object RouteEngine {
     private const val JOYSTICK_MAX_EXTRAPOLATION_MS = 3000L
 
-    @Volatile private var cachedRoutePoints: List<LatLng>? = null
     @Volatile private var cachedPath: RoutePath? = null
 
-    private fun routePath(routePoints: List<LatLng>): RoutePath {
-        val cached = cachedPath
-        if (routePoints === cachedRoutePoints && cached != null) return cached
-        return RoutePath(routePoints).also {
-            cachedPath = it
-            cachedRoutePoints = routePoints
-        }
-    }
+    private fun routePath(routePoints: List<LatLng>): RoutePath =
+        cachedPath?.takeIf { it.points === routePoints }
+            ?: RoutePath(routePoints).also { cachedPath = it }
 
     private fun extrapolateJoystick(
         config: SpoofConfig,
