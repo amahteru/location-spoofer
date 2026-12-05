@@ -165,13 +165,6 @@ class SpoofingService : Service(), KoinComponent {
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    override fun onTaskRemoved(rootIntent: Intent?) {
-        super.onTaskRemoved(rootIntent)
-        if (isRunning) {
-            acquireWakeLock()
-        }
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
