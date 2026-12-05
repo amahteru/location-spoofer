@@ -2,7 +2,7 @@ package io.github.amahteru.locationspoofer.data.motion
 
 import android.util.Log
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
-import io.github.amahteru.locationspoofer.data.state.SpoofingState
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.MotionRealism
@@ -179,11 +179,9 @@ class MotionController(
         tickJob = null
     }
 
-    fun syncFromSpoofingStateIfIdle() {
-        if (
-            _state.value.mode == Mode.IDLE && SpoofingState.isActive && !SpoofingState.isRouteMode
-        ) {
-            onStaticStarted(SpoofingState.latitude, SpoofingState.longitude)
+    fun syncIfIdle(activeConfig: SpoofConfig?) {
+        if (_state.value.mode == Mode.IDLE && activeConfig != null && !activeConfig.isRouteMode) {
+            onStaticStarted(activeConfig.lat, activeConfig.lng)
         }
     }
 
@@ -287,7 +285,6 @@ class MotionController(
         path = null
         routeOffset = 0.0
         pausePoint = null
-        SpoofingState.routeDistanceOffset = 0.0
     }
 
     private fun finishRecording() {
@@ -393,10 +390,6 @@ class MotionController(
         lastWriteTs = now
         lastWrittenBearing = bearing
         lastWrittenSpeed = speed
-        SpoofingState.latitude = lat
-        SpoofingState.longitude = lng
-        SpoofingState.startTimestamp = now
-        SpoofingState.isRouteMode = false
         enqueueWrite { sink.writeManual(lat, lng, bearing, speed, now) }
     }
 
@@ -405,9 +398,6 @@ class MotionController(
         val s = _state.value
         val offset = routeOffset
         val start = routeStartTs
-        SpoofingState.startTimestamp = start
-        SpoofingState.routeDistanceOffset = offset
-        SpoofingState.isRouteMode = true
         val points = routePath.points.map { RoutePoint(it.lat, it.lng) }
         val stop = stopAtDestination
         enqueueWrite {

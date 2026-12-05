@@ -7,7 +7,7 @@ import io.github.amahteru.locationspoofer.data.db.displayName
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.ActiveRoute
-import io.github.amahteru.locationspoofer.data.state.SpoofingState
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
@@ -144,19 +144,14 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
                 fetched,
             )
             val updatedState = mutableUiState.value
-            locationRepository.updateConfig(
+            locationRepository.moveStatic(
                 lat = lat,
                 lng = lng,
-                simMode = "STILL",
-                simBearing = 0f,
-                startTime = SpoofingState.startTimestamp,
-                routePoints = emptyList(),
-                isRouteMode = false,
-                environment = updatedState.collectedEnvironment,
                 mockWifi = updatedState.simulatedWifi,
                 mockCell = updatedState.simulatedCell,
                 mockBluetooth = updatedState.simulatedBluetooth,
                 enableJitter = updatedState.enableJitter,
+                environment = updatedState.collectedEnvironment,
             )
             motionController.onStaticStarted(lat, lng)
         }
@@ -309,9 +304,6 @@ private fun MainViewModel.startSimulationWithPoints(
     val now = System.currentTimeMillis()
     val speed = getEffectiveSpeedMs()
 
-    SpoofingState.startTimestamp = now
-    SpoofingState.latitude = startPoint.lat
-    SpoofingState.longitude = startPoint.lng
     settingsRepository.isSpoofingActive = true
     settingsRepository.lastSpoofedLat = startPoint.lat.toString()
     settingsRepository.lastSpoofedLng = startPoint.lng.toString()
@@ -325,21 +317,24 @@ private fun MainViewModel.startSimulationWithPoints(
         val started =
             locationRepository.startSpoofing(
                 context,
-                startPoint.lat,
-                startPoint.lng,
-                if (isLoop) mutableUiState.value.routeSimMode.name else "STILL",
-                0f,
-                now,
-                pointsToRun,
-                isLoop,
-                mutableUiState.value.collectedEnvironment,
-                mutableUiState.value.simulatedWifi,
-                mutableUiState.value.simulatedCell,
-                mutableUiState.value.simulatedBluetooth,
-                mutableUiState.value.enableJitter,
-                speedMs = speed,
-                stopAtDestination = mutableUiState.value.stopAtDestination,
-                useRealRoute = realRoute,
+                mutableUiState.value.let { state ->
+                    SpoofConfig(
+                        lat = startPoint.lat,
+                        lng = startPoint.lng,
+                        simMode = if (isLoop) state.routeSimMode.name else "STILL",
+                        speedMs = speed,
+                        startTimestamp = now,
+                        isRouteMode = isLoop,
+                        routePoints = pointsToRun.map { CoordinateUtils.LatLng(it.lat, it.lng) },
+                        stopAtDestination = state.stopAtDestination,
+                        useRealRoute = realRoute,
+                        environment = state.collectedEnvironment,
+                        mockWifi = state.simulatedWifi,
+                        mockCell = state.simulatedCell,
+                        mockBluetooth = state.simulatedBluetooth,
+                        enableJitter = state.enableJitter,
+                    )
+                },
             )
         if (!started) {
             showStartRefused()
@@ -440,14 +435,9 @@ private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepSta
     }
     viewModelScope.launch {
         val state = mutableUiState.value
-        locationRepository.updateConfig(
+        locationRepository.moveStatic(
             lat = lat,
             lng = lng,
-            simMode = "STILL",
-            simBearing = 0f,
-            startTime = SpoofingState.startTimestamp,
-            routePoints = emptyList(),
-            isRouteMode = false,
             mockWifi = state.simulatedWifi,
             mockCell = state.simulatedCell,
             mockBluetooth = state.simulatedBluetooth,
@@ -625,8 +615,6 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double) {
             showCoordinateError = false,
         )
     }
-    SpoofingState.latitude = lat
-    SpoofingState.longitude = lng
 
     val distance =
         GeoMath.distance(

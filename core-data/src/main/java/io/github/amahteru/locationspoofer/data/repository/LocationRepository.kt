@@ -7,7 +7,6 @@ import io.github.amahteru.locationspoofer.data.db.SavedRouteDao
 import io.github.amahteru.locationspoofer.data.db.SavedRouteEntity
 import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
-import io.github.amahteru.locationspoofer.data.state.SpoofingState
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.ConfigManager
@@ -43,26 +42,24 @@ class LocationRepository(
         val hasRoot = rootManager.checkRootAccess()
 
         val desired = configManager.desiredConfig()
-        val restored = restoreActiveConfig()
-        if (restored != null) {
-            spoofingServiceController.startForeground(context, restored.lat, restored.lng)
+        val active = activeConfig()
+        if (active != null) {
+            spoofingServiceController.startForeground(context, active.lat, active.lng)
         } else if (desired == null && settingsManager.isSpoofingActive) {
             val lastLat = settingsManager.lastSpoofedLat.toDoubleOrNull() ?: 0.0
             val lastLng = settingsManager.lastSpoofedLng.toDoubleOrNull() ?: 0.0
             if (lastLat != 0.0 && lastLng != 0.0) {
                 startSpoofing(
                     context,
-                    lastLat,
-                    lastLng,
-                    "STILL",
-                    0f,
-                    System.currentTimeMillis(),
-                    emptyList(),
-                    false,
-                    mockWifi = settingsManager.mockWifi,
-                    mockCell = settingsManager.mockCell,
-                    mockBluetooth = settingsManager.mockBluetooth,
-                    enableJitter = settingsManager.enableJitter,
+                    SpoofConfig(
+                        lat = lastLat,
+                        lng = lastLng,
+                        startTimestamp = System.currentTimeMillis(),
+                        mockWifi = settingsManager.mockWifi,
+                        mockCell = settingsManager.mockCell,
+                        mockBluetooth = settingsManager.mockBluetooth,
+                        enableJitter = settingsManager.enableJitter,
+                    ),
                 )
             }
         } else if (spoofingServiceController.isRunning) {
@@ -72,65 +69,14 @@ class LocationRepository(
         return hasRoot
     }
 
-    fun restoreActiveConfig(): SpoofConfig? =
-        configManager.desiredConfig()?.takeIf { it.active }?.also(::restoreSpoofingState)
+    fun activeConfig(): SpoofConfig? = configManager.desiredConfig()?.takeIf { it.active }
 
-    private fun restoreSpoofingState(config: SpoofConfig) {
-        SpoofingState.isActive = true
-        SpoofingState.latitude = config.lat
-        SpoofingState.longitude = config.lng
-        SpoofingState.startTimestamp = config.startTimestamp
-        SpoofingState.isRouteMode = config.isRouteMode
-        SpoofingState.routeDistanceOffset = config.routeDistanceOffset
-        SpoofingState.environment = config.environment
-        SpoofingState.realismLevel = config.realismLevel
-        SpoofingState.speedFluctuationPct = config.speedFluctuationPct
-    }
-
-    suspend fun startSpoofing(
-        context: Context,
-        lat: Double,
-        lng: Double,
-        simMode: String,
-        simBearing: Float,
-        startTime: Long,
-        routePoints: List<RoutePoint>,
-        isRouteMode: Boolean,
-        environment: SignalEnvironment = SignalEnvironment(),
-        mockWifi: Boolean = true,
-        mockCell: Boolean = true,
-        mockBluetooth: Boolean = true,
-        enableJitter: Boolean = true,
-        speedMs: Double = 0.0,
-        stopAtDestination: Boolean = false,
-        useRealRoute: Boolean = false,
-    ): Boolean {
+    suspend fun startSpoofing(context: Context, config: SpoofConfig): Boolean {
         rootManager.clearMockLocationApp()
-
-        SpoofingState.isActive = true
-        SpoofingState.realismLevel = settingsManager.realismLevel
-        SpoofingState.speedFluctuationPct = settingsManager.speedFluctuationPct
-        SpoofingState.routeDistanceOffset = 0.0
-        updateConfig(
-            lat,
-            lng,
-            simMode,
-            simBearing,
-            startTime,
-            routePoints,
-            isRouteMode,
-            environment,
-            mockWifi,
-            mockCell,
-            mockBluetooth,
-            enableJitter,
-            speedMs,
-            stopAtDestination,
-            useRealRoute,
-        )
+        save(config, settingsManager.realismLevel to settingsManager.speedFluctuationPct)
 
         return try {
-            spoofingServiceController.startForeground(context, lat, lng)
+            spoofingServiceController.startForeground(context, config.lat, config.lng)
             true
         } catch (e: ForegroundServiceStartNotAllowedException) {
             Log.w("LocationSpoofer", "Start from background refused, reverting spoofing", e)
@@ -157,12 +103,7 @@ class LocationRepository(
     }
 
     suspend fun stopSpoofing(context: Context) {
-        SpoofingState.isActive = false
-        SpoofingState.latitude = 0.0
-        SpoofingState.longitude = 0.0
-        SpoofingState.environment = SignalEnvironment()
-        SpoofingState.isRouteMode = false
-        configManager.saveConfig(0.0, 0.0, false)
+        configManager.saveConfig(SpoofConfig())
 
         spoofingServiceController.stop(context)
         rootManager.clearMockLocationApp()
@@ -188,7 +129,6 @@ class LocationRepository(
         mockCell: Boolean,
         mockBluetooth: Boolean,
     ) {
-        SpoofingState.environment = environment
         configManager.patchConfig {
             it.copy(
                 environment = environment,
@@ -199,49 +139,41 @@ class LocationRepository(
         }
     }
 
-    suspend fun updateConfig(
+    suspend fun moveStatic(
         lat: Double,
         lng: Double,
-        simMode: String,
-        simBearing: Float,
-        startTime: Long,
-        routePoints: List<RoutePoint>,
-        isRouteMode: Boolean,
-        environment: SignalEnvironment = SpoofingState.environment,
-        mockWifi: Boolean = true,
-        mockCell: Boolean = true,
-        mockBluetooth: Boolean = true,
-        enableJitter: Boolean = true,
-        speedMs: Double = 0.0,
-        stopAtDestination: Boolean = false,
-        useRealRoute: Boolean = false,
+        mockWifi: Boolean,
+        mockCell: Boolean,
+        mockBluetooth: Boolean,
+        enableJitter: Boolean,
+        environment: SignalEnvironment? = null,
     ) {
-        SpoofingState.latitude = lat
-        SpoofingState.longitude = lng
-        SpoofingState.startTimestamp = startTime
-        SpoofingState.isRouteMode = isRouteMode
-        SpoofingState.environment = environment
-        configManager.saveConfig(
-            lat,
-            lng,
-            true,
-            simMode,
-            simBearing,
-            startTime,
-            routePoints,
-            isRouteMode,
-            environment,
-            mockWifi,
-            mockCell,
-            mockBluetooth,
-            enableJitter,
-            settingsManager.altitude.toDoubleOrNull() ?: 0.0,
-            settingsManager.satelliteCount.toIntOrNull() ?: 20,
-            speedMs,
-            stopAtDestination,
-            useRealRoute,
+        val session = activeConfig()
+        save(
+            SpoofConfig(
+                lat = lat,
+                lng = lng,
+                startTimestamp = session?.startTimestamp ?: System.currentTimeMillis(),
+                environment = environment ?: session?.environment ?: SignalEnvironment(),
+                mockWifi = mockWifi,
+                mockCell = mockCell,
+                mockBluetooth = mockBluetooth,
+                enableJitter = enableJitter,
+            ),
+            configManager.realismParams(),
         )
     }
+
+    private suspend fun save(config: SpoofConfig, realism: Pair<Int, Int>) =
+        configManager.saveConfig(
+            config.copy(
+                active = true,
+                altitude = settingsManager.altitude.toDoubleOrNull() ?: 0.0,
+                satelliteCount = settingsManager.satelliteCount.toIntOrNull() ?: 20,
+                realismLevel = realism.first,
+                speedFluctuationPct = realism.second,
+            )
+        )
 
     fun getSavedRoutes(): Flow<List<SavedRouteEntity>> {
         return savedRouteDao.getAllSavedRoutes()

@@ -8,6 +8,7 @@ import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
 import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -55,23 +56,21 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
                 loc.lat,
                 loc.lng,
             )
-        val environment = EnvironmentResolver.resolve(records, loc.lat, loc.lng)
-        val now = System.currentTimeMillis()
         val started =
             locationRepository.startSpoofing(
                 context,
-                loc.lat,
-                loc.lng,
-                "STILL",
-                0f,
-                now,
-                emptyList(),
-                false,
-                environment,
-                settingsRepository.mockWifi && EnvironmentResolver.hasWifi(records),
-                settingsRepository.mockCell && EnvironmentResolver.hasCell(records),
-                settingsRepository.mockBluetooth && EnvironmentResolver.hasBluetooth(records),
-                settingsRepository.enableJitter,
+                SpoofConfig(
+                    lat = loc.lat,
+                    lng = loc.lng,
+                    startTimestamp = System.currentTimeMillis(),
+                    environment = EnvironmentResolver.resolve(records, loc.lat, loc.lng),
+                    mockWifi = settingsRepository.mockWifi && EnvironmentResolver.hasWifi(records),
+                    mockCell = settingsRepository.mockCell && EnvironmentResolver.hasCell(records),
+                    mockBluetooth =
+                        settingsRepository.mockBluetooth &&
+                            EnvironmentResolver.hasBluetooth(records),
+                    enableJitter = settingsRepository.enableJitter,
+                ),
             )
         if (started) motionController.onStaticStarted(loc.lat, loc.lng)
         else motionController.onStopped()

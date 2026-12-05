@@ -60,9 +60,9 @@ class SpoofingService : Service(), KoinComponent {
     }
 
     private fun restoreAfterRestart() {
-        val config = locationRepository.restoreActiveConfig() ?: return stopSelf()
+        val config = locationRepository.activeConfig() ?: return stopSelf()
         startSpoofing(config.lat, config.lng)
-        motionController.syncFromSpoofingStateIfIdle()
+        motionController.syncIfIdle(config)
     }
 
     private fun startSpoofing(lat: Double, lng: Double) {

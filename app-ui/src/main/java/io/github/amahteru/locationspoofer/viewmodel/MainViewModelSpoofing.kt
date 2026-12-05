@@ -11,6 +11,7 @@ import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
@@ -49,22 +50,19 @@ internal fun MainViewModel.startSpoofing() {
         evaluateMockCapabilitiesSuspend(lat, lng, fetched)
 
         val updatedState = mutableUiState.value
-        val now = System.currentTimeMillis()
         val started =
             locationRepository.startSpoofing(
                 context,
-                lat,
-                lng,
-                "STILL",
-                0f,
-                now,
-                emptyList(),
-                false,
-                updatedState.collectedEnvironment,
-                updatedState.simulatedWifi,
-                updatedState.simulatedCell,
-                updatedState.simulatedBluetooth,
-                updatedState.enableJitter,
+                SpoofConfig(
+                    lat = lat,
+                    lng = lng,
+                    startTimestamp = System.currentTimeMillis(),
+                    environment = updatedState.collectedEnvironment,
+                    mockWifi = updatedState.simulatedWifi,
+                    mockCell = updatedState.simulatedCell,
+                    mockBluetooth = updatedState.simulatedBluetooth,
+                    enableJitter = updatedState.enableJitter,
+                ),
             )
         if (!started) {
             showStartRefused()

@@ -8,9 +8,6 @@ import android.location.Location
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
-import io.github.amahteru.locationspoofer.data.state.SpoofingState
-import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.model.SpoofAddress
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import java.util.concurrent.CountDownLatch
@@ -34,50 +31,12 @@ class ConfigManager(
     private var cachedAddress = SpoofAddress()
     private var lastGeocodeFailureMs = 0L
 
-    suspend fun saveConfig(
-        lat: Double,
-        lng: Double,
-        active: Boolean,
-        simMode: String = "STILL",
-        simBearing: Float = 0f,
-        startTimestamp: Long = System.currentTimeMillis(),
-        routePoints: List<RoutePoint> = emptyList(),
-        isRouteMode: Boolean = false,
-        environment: SignalEnvironment = SignalEnvironment(),
-        mockWifi: Boolean = true,
-        mockCell: Boolean = true,
-        mockBluetooth: Boolean = true,
-        enableJitter: Boolean = true,
-        altitude: Double = 0.0,
-        satelliteCount: Int = 20,
-        speedMs: Double = 0.0,
-        stopAtDestination: Boolean = false,
-        useRealRoute: Boolean = false,
-    ): Boolean =
+    suspend fun saveConfig(config: SpoofConfig): Boolean =
         withContext(Dispatchers.IO) {
-            val base =
-                SpoofConfig(
-                    active = active,
-                    lat = lat,
-                    lng = lng,
-                    useRealRoute = useRealRoute,
-                    simMode = simMode,
-                    simBearing = simBearing.toDouble(),
-                    speedMs = speedMs,
-                    startTimestamp = startTimestamp,
-                    routePoints = routePoints.map { CoordinateUtils.LatLng(it.lat, it.lng) },
-                    isRouteMode = isRouteMode,
-                    stopAtDestination = stopAtDestination,
-                    environment = environment,
-                    mockWifi = mockWifi,
-                    mockCell = mockCell,
-                    mockBluetooth = mockBluetooth,
-                    enableJitter = enableJitter,
-                    altitude = altitude,
-                    satelliteCount = satelliteCount,
-                    routeDistanceOffset = SpoofingState.routeDistanceOffset,
-                )
-            write(withPersistentSettings(if (active) withPosition(base, lat, lng) else base))
+            val positioned =
+                if (config.active) config.copy(address = addressAt(config.lat, config.lng))
+                else config
+            write(withPersistentSettings(positioned))
         }
 
     private val _writeFailures =
@@ -96,9 +55,6 @@ class ConfigManager(
             }
         }
 
-    private fun withPosition(config: SpoofConfig, lat: Double, lng: Double): SpoofConfig =
-        config.copy(lat = lat, lng = lng, address = addressAt(lat, lng))
-
     @Synchronized
     fun addressAt(lat: Double, lng: Double): SpoofAddress {
         refreshGeocodeIfMoved(lat, lng)
@@ -106,19 +62,14 @@ class ConfigManager(
     }
 
     fun realismParams(): Pair<Int, Int> =
-        (SpoofingState.realismLevel.takeIf { it >= 0 } ?: settingsManager.realismLevel) to
-            (SpoofingState.speedFluctuationPct.takeIf { it >= 0 }
-                ?: settingsManager.speedFluctuationPct)
+        lastConfig?.takeIf { it.active }?.let { it.realismLevel to it.speedFluctuationPct }
+            ?: (settingsManager.realismLevel to settingsManager.speedFluctuationPct)
 
-    private fun withPersistentSettings(config: SpoofConfig): SpoofConfig {
-        val (realismLevel, speedFluctuationPct) = realismParams()
-        return config.copy(
-            realismLevel = realismLevel,
-            speedFluctuationPct = speedFluctuationPct,
+    private fun withPersistentSettings(config: SpoofConfig): SpoofConfig =
+        config.copy(
             altitudeVariationM = settingsManager.altitudeVariationM.toDouble(),
             enableStepSimulation = settingsManager.stepSimulationEnabled,
         )
-    }
 
     private fun geocodeBlocking(
         geocoder: Geocoder,
