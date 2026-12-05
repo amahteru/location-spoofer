@@ -25,6 +25,7 @@ import io.github.amahteru.locationspoofer.model.BluetoothBeacon
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.WifiAccessPoint
 import io.github.amahteru.locationspoofer.model.WifiEnvironment
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlinx.coroutines.*
@@ -348,7 +349,7 @@ class EnvironmentScanner(private val context: Context) {
 
             try {
                 suspendCancellableCoroutine<Unit> { cont ->
-                    val resultsList = mutableListOf<ScanResult>()
+                    val resultsList = ConcurrentLinkedQueue<ScanResult>()
                     val callback =
                         object : ScanCallback() {
                             override fun onScanResult(callbackType: Int, result: ScanResult?) {
