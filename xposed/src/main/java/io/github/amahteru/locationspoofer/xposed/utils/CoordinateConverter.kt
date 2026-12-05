@@ -5,16 +5,6 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-internal fun LocationHooker.gcj02ToWgs84(gcjLat: Double, gcjLng: Double): Pair<Double, Double> {
-    val r = CoordinateUtils.gcj02ToWgs84(gcjLat, gcjLng)
-    return Pair(r.lat, r.lng)
-}
-
-internal fun LocationHooker.gcj02ToBd09(gcjLat: Double, gcjLng: Double): Pair<Double, Double> {
-    val r = CoordinateUtils.gcj02ToBd09(gcjLat, gcjLng)
-    return Pair(r.lat, r.lng)
-}
-
 private val LLBAND = doubleArrayOf(75.0, 60.0, 45.0, 30.0, 15.0, 0.0)
 private val LL2MC =
     arrayOf(
@@ -123,8 +113,8 @@ internal fun LocationHooker.getAppTargetCoordinate(
     defaultSystem: String = "GCJ-02",
 ): Pair<Double, Double> =
     when (defaultSystem) {
-        "WGS-84" -> gcj02ToWgs84(rawGcjLat, rawGcjLng)
-        "BD-09" -> gcj02ToBd09(rawGcjLat, rawGcjLng)
+        "WGS-84" -> CoordinateUtils.gcj02ToWgs84(rawGcjLat, rawGcjLng).let { it.lat to it.lng }
+        "BD-09" -> CoordinateUtils.gcj02ToBd09(rawGcjLat, rawGcjLng).let { it.lat to it.lng }
         else -> Pair(rawGcjLat, rawGcjLng)
     }
 
