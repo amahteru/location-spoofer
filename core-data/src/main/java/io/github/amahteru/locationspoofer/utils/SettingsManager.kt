@@ -56,18 +56,6 @@ class SettingsManager(context: Context) {
         get() = prefs.getString("github_token", "") ?: ""
         set(value) = prefs.edit { putString("github_token", value) }
 
-    var isSpoofingActive: Boolean
-        get() = prefs.getBoolean("is_spoofing_active", false)
-        set(value) = prefs.edit { putBoolean("is_spoofing_active", value) }
-
-    var lastSpoofedLat: String
-        get() = prefs.getString("last_spoofed_lat", "0") ?: "0"
-        set(value) = prefs.edit { putString("last_spoofed_lat", value) }
-
-    var lastSpoofedLng: String
-        get() = prefs.getString("last_spoofed_lng", "0") ?: "0"
-        set(value) = prefs.edit { putString("last_spoofed_lng", value) }
-
     var mockWifi: Boolean
         get() = prefs.getBoolean("mock_wifi", true)
         set(value) = prefs.edit { putBoolean("mock_wifi", value) }

@@ -108,12 +108,8 @@ internal fun MainViewModel.joystickMaxSpeedMs(): Float =
 internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging: Boolean = false) {
     if (motionController.state.value.hasRoute) return
     val before = mutableUiState.value
-    val currentLat =
-        (if (before.isSpoofingActive) settingsRepository.lastSpoofedLat else before.latitudeInput)
-            .toDoubleOrNull()
-    val currentLng =
-        (if (before.isSpoofingActive) settingsRepository.lastSpoofedLng else before.longitudeInput)
-            .toDoubleOrNull()
+    val currentLat = before.latitudeInput.toDoubleOrNull()
+    val currentLng = before.longitudeInput.toDoubleOrNull()
     val unchanged =
         currentLat != null &&
             currentLng != null &&
@@ -133,8 +129,6 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
     evaluateMockCapabilities()
     val state = mutableUiState.value
     if (state.isSpoofingActive) {
-        settingsRepository.lastSpoofedLat = lat.toString()
-        settingsRepository.lastSpoofedLng = lng.toString()
         viewModelScope.launch {
             val fetched =
                 !isDragging && fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
@@ -304,10 +298,6 @@ private fun MainViewModel.startSimulationWithPoints(
     val now = System.currentTimeMillis()
     val speed = getEffectiveSpeedMs()
 
-    settingsRepository.isSpoofingActive = true
-    settingsRepository.lastSpoofedLat = startPoint.lat.toString()
-    settingsRepository.lastSpoofedLng = startPoint.lng.toString()
-
     viewModelScope.launch {
         applyEnvironment(
             environmentRecordsAt(startPoint.lat, startPoint.lng),
@@ -423,8 +413,6 @@ private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepSta
     val lat = mutableUiState.value.latitudeInput.toDoubleOrNull() ?: return
     val lng = mutableUiState.value.longitudeInput.toDoubleOrNull() ?: return
     motionController.onStaticStarted(lat, lng)
-    settingsRepository.lastSpoofedLat = lat.toString()
-    settingsRepository.lastSpoofedLng = lng.toString()
     mutableUiState.update {
         it.copy(
             routePlanStage = nextStage,

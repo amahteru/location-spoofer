@@ -39,10 +39,6 @@ internal fun MainViewModel.startSpoofing() {
         return
     }
 
-    settingsRepository.isSpoofingActive = true
-    settingsRepository.lastSpoofedLat = lat.toString()
-    settingsRepository.lastSpoofedLng = lng.toString()
-
     viewModelScope.launch {
         mutableUiState.update { it.copy(isSavingConfig = true) }
 
@@ -96,7 +92,6 @@ private suspend fun MainViewModel.restartHookedAppsSilently() {
 }
 
 internal fun MainViewModel.stopSpoofing(alreadyStopped: Boolean = false) {
-    settingsRepository.isSpoofingActive = false
     locationSyncJob?.cancel()
     locationSyncJob = null
     motionController.onStopped()

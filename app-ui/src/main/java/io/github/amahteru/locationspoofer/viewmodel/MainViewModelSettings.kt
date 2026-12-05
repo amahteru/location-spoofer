@@ -10,6 +10,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import java.security.MessageDigest
 import java.util.*
@@ -36,12 +37,14 @@ internal fun MainViewModel.initialize() {
     viewModelScope.launch(Dispatchers.IO) {
         val root = locationRepository.recoverAfterBoot(context)
         val activeRoute = locationRepository.activeRoute()
-        motionController.syncIfIdle(locationRepository.activeConfig())
+        val activeConfig = locationRepository.activeConfig()
+        motionController.syncIfIdle(activeConfig)
 
         val restoredPosition =
             when {
-                settingsRepository.isSpoofingActive ->
-                    settingsRepository.lastSpoofedLat to settingsRepository.lastSpoofedLng
+                activeConfig != null ->
+                    CoordinateUtils.format(activeConfig.lat) to
+                        CoordinateUtils.format(activeConfig.lng)
                 settingsRepository.keepLastMapPosition -> settingsRepository.getLastMapPosition()
                 else -> null
             }
@@ -49,7 +52,7 @@ internal fun MainViewModel.initialize() {
             it.copy(
                 isInitializing = false,
                 hasRootAccess = root,
-                isSpoofingActive = settingsRepository.isSpoofingActive,
+                isSpoofingActive = activeConfig != null,
                 latitudeInput = restoredPosition?.first ?: it.latitudeInput,
                 longitudeInput = restoredPosition?.second ?: it.longitudeInput,
                 routePlanStage = RoutePlanStage.IDLE,

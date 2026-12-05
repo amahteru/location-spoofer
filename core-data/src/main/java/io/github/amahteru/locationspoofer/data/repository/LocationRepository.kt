@@ -41,27 +41,9 @@ class LocationRepository(
     suspend fun recoverAfterBoot(context: Context): Boolean {
         val hasRoot = rootManager.checkRootAccess()
 
-        val desired = configManager.desiredConfig()
         val active = activeConfig()
         if (active != null) {
             spoofingServiceController.startForeground(context, active.lat, active.lng)
-        } else if (desired == null && settingsManager.isSpoofingActive) {
-            val lastLat = settingsManager.lastSpoofedLat.toDoubleOrNull() ?: 0.0
-            val lastLng = settingsManager.lastSpoofedLng.toDoubleOrNull() ?: 0.0
-            if (lastLat != 0.0 && lastLng != 0.0) {
-                startSpoofing(
-                    context,
-                    SpoofConfig(
-                        lat = lastLat,
-                        lng = lastLng,
-                        startTimestamp = System.currentTimeMillis(),
-                        mockWifi = settingsManager.mockWifi,
-                        mockCell = settingsManager.mockCell,
-                        mockBluetooth = settingsManager.mockBluetooth,
-                        enableJitter = settingsManager.enableJitter,
-                    ),
-                )
-            }
         } else if (spoofingServiceController.isRunning) {
             stopSpoofing(context)
         }
@@ -80,7 +62,6 @@ class LocationRepository(
             true
         } catch (e: ForegroundServiceStartNotAllowedException) {
             Log.w("LocationSpoofer", "Start from background refused, reverting spoofing", e)
-            settingsManager.isSpoofingActive = false
             stopSpoofing(context)
             false
         }

@@ -74,24 +74,6 @@ class SettingsRepository(private val settingsManager: SettingsManager) {
         settingsManager.ignoredVersion = value
     }
 
-    var isSpoofingActive: Boolean
-        get() = settingsManager.isSpoofingActive
-        set(value) {
-            settingsManager.isSpoofingActive = value
-        }
-
-    var lastSpoofedLat: String
-        get() = settingsManager.lastSpoofedLat
-        set(value) {
-            settingsManager.lastSpoofedLat = value
-        }
-
-    var lastSpoofedLng: String
-        get() = settingsManager.lastSpoofedLng
-        set(value) {
-            settingsManager.lastSpoofedLng = value
-        }
-
     var mockWifi: Boolean
         get() = settingsManager.mockWifi
         set(value) {

@@ -46,9 +46,6 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
         val index = intent.getIntExtra(EXTRA_FAVORITE, -1)
         val loc = settingsRepository.getSavedLocations().getOrNull(index) ?: return
 
-        settingsRepository.isSpoofingActive = true
-        settingsRepository.lastSpoofedLat = loc.lat.toString()
-        settingsRepository.lastSpoofedLng = loc.lng.toString()
         val records =
             EnvironmentResolver.recordsAt(
                 environmentDao.getAllCompleteLocations(),
@@ -77,7 +74,6 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
     }
 
     private suspend fun handleStop(context: Context) {
-        settingsRepository.isSpoofingActive = false
         locationRepository.stopSpoofing(context)
         motionController.onStopped()
     }
