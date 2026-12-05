@@ -35,7 +35,6 @@ class SpoofingService : Service(), KoinComponent {
 
     companion object {
         const val ACTION_START = "ACTION_START"
-        const val ACTION_STOP = "ACTION_STOP"
         const val EXTRA_LAT = "EXTRA_LAT"
         const val EXTRA_LNG = "EXTRA_LNG"
         private const val NOTIFICATION_ID = 1001
@@ -52,14 +51,10 @@ class SpoofingService : Service(), KoinComponent {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_START -> {
-                val lat = intent.getDoubleExtra(EXTRA_LAT, 0.0)
-                val lng = intent.getDoubleExtra(EXTRA_LNG, 0.0)
-                startSpoofing(lat, lng)
-            }
-
-            ACTION_STOP -> stopSpoofing()
+        if (intent != null && intent.action == ACTION_START) {
+            val lat = intent.getDoubleExtra(EXTRA_LAT, 0.0)
+            val lng = intent.getDoubleExtra(EXTRA_LNG, 0.0)
+            startSpoofing(lat, lng)
         }
         return START_STICKY
     }
@@ -140,14 +135,6 @@ class SpoofingService : Service(), KoinComponent {
             }
         } catch (_: Throwable) {}
         wakeLock = null
-    }
-
-    private fun stopSpoofing() {
-        isRunning = false
-        notificationJob?.cancel()
-        releaseWakeLock()
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
     }
 
     private fun createNotificationChannel() {

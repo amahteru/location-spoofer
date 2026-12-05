@@ -19,16 +19,7 @@ class SpoofingServiceControllerImpl : SpoofingServiceController {
     }
 
     override fun stop(context: Context) {
-        try {
-            context.stopService(Intent(context, SpoofingService::class.java))
-        } catch (e: Throwable) {}
-        try {
-            context.startService(
-                Intent(context, SpoofingService::class.java).apply {
-                    action = SpoofingService.ACTION_STOP
-                }
-            )
-        } catch (e: Throwable) {}
+        context.stopService(Intent(context, SpoofingService::class.java))
     }
 
     override fun startCollection(context: Context) {
