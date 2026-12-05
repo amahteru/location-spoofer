@@ -65,8 +65,6 @@ class SpoofingService : Service(), KoinComponent {
 
     @SuppressLint("WakelockTimeout")
     private fun startSpoofing(lat: Double, lng: Double) {
-        acquireWakeLock()
-
         try {
             startForeground(
                 NOTIFICATION_ID,
@@ -75,11 +73,10 @@ class SpoofingService : Service(), KoinComponent {
             )
         } catch (e: Throwable) {
             Log.w("LocationSpoofer", "startForeground refused, reverting spoofing", e)
-            releaseWakeLock()
-            stopSelf()
             revertSpoofing()
             return
         }
+        acquireWakeLock()
         isRunning = true
 
         notificationJob?.cancel()
