@@ -26,6 +26,7 @@ class BaiduMapControllerImpl(
 ) : AppMapController {
     private var currentMapType: AppMapType = AppMapType.NORMAL
     private var isDark = false
+    private var appliedThemeMode: BMThemeMode? = null
 
     override fun setDarkMode(isDark: Boolean, context: Context) {
         this.isDark = isDark
@@ -279,15 +280,19 @@ class BaiduMapControllerImpl(
     override fun setMapType(type: AppMapType) {
         currentMapType = type
         val satellite = type == AppMapType.SATELLITE
-        map.mapType = if (satellite) BaiduMap.MAP_TYPE_SATELLITE else BaiduMap.MAP_TYPE_NORMAL
-        map.setMapThemeMode(
+        val baiduType = if (satellite) BaiduMap.MAP_TYPE_SATELLITE else BaiduMap.MAP_TYPE_NORMAL
+        val themeMode =
             when {
                 satellite && isDark -> BMThemeMode.MapThemeModeDarkSatellite
                 satellite -> BMThemeMode.MapThemeModeSatellite
                 isDark -> BMThemeMode.MapThemeModeDark
                 else -> BMThemeMode.MapThemeModeDefault
             }
-        )
+        if (map.mapType != baiduType) map.mapType = baiduType
+        if (appliedThemeMode != themeMode) {
+            map.setMapThemeMode(themeMode)
+            appliedThemeMode = themeMode
+        }
         val overlook = if (type == AppMapType.MAP_3D) -45f else 0f
         val status = map.mapStatus ?: return
         if (status.overlook != overlook) {
