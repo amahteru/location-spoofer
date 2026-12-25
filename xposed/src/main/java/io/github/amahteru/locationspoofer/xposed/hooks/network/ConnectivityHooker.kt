@@ -430,8 +430,7 @@ internal fun LocationHooker.hookConnectivityLayer(classLoader: ClassLoader) {
             "getNetworkInterfaces",
         ) { chain, method ->
             val result = chain.proceed(chain.args.toTypedArray())
-            val config = readConfig() ?: return@hookMethod result
-            if (!config.active) return@hookMethod result
+            if (wifiConfig() == null) return@hookMethod result
             val enumResult = result as? Enumeration<*> ?: return@hookMethod result
             val filtered =
                 Collections.list(enumResult).filter { iface ->

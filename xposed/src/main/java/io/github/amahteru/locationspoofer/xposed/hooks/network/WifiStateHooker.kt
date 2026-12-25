@@ -13,11 +13,8 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
             classLoader,
             "getWifiState",
         ) { chain, method ->
-            val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (config.active && config.mockWifi) {
-                return@hookMethod 3
-            }
-            return@hookMethod chain.proceed(chain.args.toTypedArray())
+            return@hookMethod if (wifiConfig() != null) 3
+            else chain.proceed(chain.args.toTypedArray())
         }
     } catch (e: Throwable) {
         XposedBridge.log(e)
@@ -29,11 +26,8 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
             classLoader,
             "isWifiEnabled",
         ) { chain, method ->
-            val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (config.active && config.mockWifi) {
-                return@hookMethod true
-            }
-            return@hookMethod chain.proceed(chain.args.toTypedArray())
+            return@hookMethod if (wifiConfig() != null) true
+            else chain.proceed(chain.args.toTypedArray())
         }
     } catch (e: Throwable) {
         XposedBridge.log(e)
@@ -45,9 +39,8 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
             classLoader,
             "getConfiguredNetworks",
         ) { chain, method ->
-            val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (!config.active) return@hookMethod chain.proceed(chain.args.toTypedArray())
-            return@hookMethod ArrayList<Any>()
+            return@hookMethod if (wifiConfig() != null) ArrayList<Any>()
+            else chain.proceed(chain.args.toTypedArray())
         }
     } catch (e: Throwable) {
         XposedBridge.log(e)
@@ -59,8 +52,9 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
             classLoader,
             "getDhcpInfo",
         ) { chain, method ->
-            val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (!config.active) return@hookMethod chain.proceed(chain.args.toTypedArray())
+            if (wifiConfig() == null) {
+                return@hookMethod chain.proceed(chain.args.toTypedArray())
+            }
             try {
                 val dhcpClass = XposedHelpers.findClass("android.net.DhcpInfo", classLoader)
                 val dhcp = XposedHelpers.newInstance(dhcpClass)
@@ -96,12 +90,9 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
             classLoader,
             "getExtraInfo",
         ) { chain, method ->
-            val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (!config.active) return@hookMethod chain.proceed(chain.args.toTypedArray())
-            val mockWifi = config.mockWifi
-            val wifiObj = if (mockWifi) config.environment.wifi else null
-            val isConnected = wifiObj?.isConnected ?: false
-            val connectedWifi = if (isConnected) wifiObj.connected else null
+            val config =
+                wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+            val connectedWifi = config.connectedWifi()
             if (connectedWifi != null) {
                 val ssidVal = connectedWifi.ssid
                 return@hookMethod if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>")
@@ -137,10 +128,8 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
         if (wifiScannerClass != null) {
             XposedHelpers.hookAllMethods(wifiScannerClass, "startScan") { chain, method ->
                 val config =
-                    readConfig()
+                    wifiConfig()
                         ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                if (!config.active)
-                    return@hookAllMethods chain.proceed(chain.args.toTypedArray())
 
                 val listener = chain.args.lastOrNull() ?: return@hookAllMethods null
                 try {
@@ -151,9 +140,7 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
                             "android.net.wifi.WifiScanner\$ScanData",
                             classLoader,
                         )
-                    val fakeList =
-                        if (config.mockWifi) buildFakeScanResults(classLoader, config)
-                        else emptyList()
+                    val fakeList = buildFakeScanResults(classLoader, config)
                     val scanResultArray =
                         ReflectArray.newInstance(scanResultClass, fakeList.size)
                     fakeList.forEachIndexed { i, result ->
@@ -167,8 +154,7 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
                     )
                     XposedHelpers.callMethod(listener, "onResults", scanDataArray)
                 } catch (e: Throwable) {
-                    if (config.mockWifi)
-                        XposedBridge.log("[LocationSpoofer] WifiScanner 伪造失败: $e")
+                    XposedBridge.log("[LocationSpoofer] WifiScanner 伪造失败: $e")
                 }
                 return@hookAllMethods null
             }

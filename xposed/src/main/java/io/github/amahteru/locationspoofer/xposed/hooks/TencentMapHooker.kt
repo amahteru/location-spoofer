@@ -19,7 +19,7 @@ internal fun LocationHooker.hookTencentSDK(classLoader: ClassLoader) {
         val clazz = XposedHelpers.findClassIfExists(implClass, classLoader)
         if (clazz != null) {
             if (hookedCallbackClasses.putIfAbsent(clazz, true) == null) {
-                hookTencentLocationClass(clazz, classLoader)
+                hookTencentLocationClass(clazz)
             }
             hooked = true
             XposedBridge.log("[LocationSpoofer] TencentLocation impl found: $implClass")
@@ -37,7 +37,7 @@ internal fun LocationHooker.hookTencentSDK(classLoader: ClassLoader) {
             hooked = true
         } else if (interfaceClazz != null) {
             if (hookedCallbackClasses.putIfAbsent(interfaceClazz, true) == null) {
-                hookTencentLocationClass(interfaceClazz, classLoader)
+                hookTencentLocationClass(interfaceClazz)
             }
             hooked = true
         }
@@ -60,33 +60,34 @@ internal fun LocationHooker.hookTencentSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(
                 tencentManagerClass,
                 "requestLocationUpdates",
-            ) { chain, method ->
-                for (arg in chain.args) {
-                    if (arg != null) {
-                        try {
-                            if (
-                                LocationHooker.hasTypeByName(
-                                    arg.javaClass,
-                                    "com.tencent.map.geolocation.TencentLocationListener",
-                                )
-                            ) {
-                                capturedTencentListeners.addIfAbsent(arg)
-                                hookTencentListenerClass(arg.javaClass)
-                            }
-                        } catch (_: Throwable) {}
+            ) { chain, _ ->
+                val listener =
+                    chain.args.firstOrNull {
+                        LocationHooker.hasTypeByName(
+                            it?.javaClass,
+                            "com.tencent.map.geolocation.TencentLocationListener",
+                        )
+                    } ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+                val request = tencentRequests.start(chain.thisObject!!, listener)
+                val result =
+                    try {
+                        chain.proceed(chain.args.toTypedArray())
+                    } catch (e: Throwable) {
+                        tencentRequests.drop(request)
+                        throw e
                     }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+                if (result is Int && result != 0) tencentRequests.drop(request)
+                return@hookAllMethods result
             }
             XposedHelpers.hookAllMethods(tencentManagerClass, "removeUpdates") { chain, _ ->
-                chain.args.forEach { if (it != null) capturedTencentListeners.remove(it) }
+                chain.args.forEach { if (it != null) tencentRequests.remove(it) }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
         } catch (_: Throwable) {}
     }
 }
 
-internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoader: ClassLoader) {
+internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>) {
     try {
         XposedHelpers.hookAllMethods(clazz, "getLatitude") { chain, method ->
             var result = chain.proceed(chain.args.toTypedArray())
@@ -179,7 +180,7 @@ internal fun LocationHooker.hookTencentLocationClass(clazz: Class<*>, classLoade
         }
     } catch (_: Throwable) {}
 
-    hookAddressFields(clazz, classLoader)
+    hookAddressFields(clazz)
 
     XposedBridge.log("[LocationSpoofer] TencentLocation hooks installed on ${clazz.name}")
 }
@@ -188,6 +189,7 @@ internal fun LocationHooker.hookTencentListenerClass(listenerClass: Class<*>) {
     if (hookedCallbackClasses.putIfAbsent(listenerClass, true) != null) return
     try {
         XposedHelpers.hookAllMethods(listenerClass, "onLocationChanged") { chain, method ->
+            tencentRequests.delivered(chain.thisObject)
             val config = readConfig()
             if (config == null || !config.active)
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())

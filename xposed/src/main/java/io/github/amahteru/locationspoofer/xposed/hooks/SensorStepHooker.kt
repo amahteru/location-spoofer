@@ -21,7 +21,9 @@ object SensorStepHooker {
         val listener: Any,
         val sensor: Sensor?,
         val handler: Handler?,
-    )
+    ) {
+        var deliveredSteps = -1L
+    }
 
     val capturedListeners = CopyOnWriteArrayList<CapturedSensorListener>()
     private val hookedListenerClasses = ConcurrentHashMap<Class<*>, Boolean>()
@@ -201,9 +203,7 @@ object SensorStepHooker {
                             val curSteps = calculateCurrentSteps(config)
                             values[0] = curSteps.toFloat()
                         } else if (sensorType == Sensor.TYPE_STEP_DETECTOR) {
-                            if (speed > 0.1) {
-                                values[0] = 1.0f
-                            }
+                            return@hookAllMethods null
                         } else if (sensorType == Sensor.TYPE_ACCELEROMETER && values.size >= 3) {
                             if (speed > 0.1) {
                                 applySyntheticVibration(values, config, speed)
@@ -438,11 +438,15 @@ object SensorStepHooker {
 
         for (entry in listeners) {
             val sensor = entry.sensor ?: continue
+            val previousSteps = entry.deliveredSteps
+            entry.deliveredSteps = totalSteps
             when (sensor.type) {
                 Sensor.TYPE_STEP_COUNTER ->
-                    deliverSensorEvent(entry, floatArrayOf(totalSteps.toFloat()))
+                    if (totalSteps != previousSteps)
+                        deliverSensorEvent(entry, floatArrayOf(totalSteps.toFloat()))
                 Sensor.TYPE_STEP_DETECTOR ->
-                    if (speed > 0.1) deliverSensorEvent(entry, floatArrayOf(1.0f))
+                    if (previousSteps in 0 until totalSteps)
+                        deliverSensorEvent(entry, floatArrayOf(1.0f))
                 Sensor.TYPE_ACCELEROMETER -> if (speed > 0.1) deliverSensorEvent(entry, accel)
                 Sensor.TYPE_GYROSCOPE -> if (speed > 0.1) deliverSensorEvent(entry, gyro)
                 Sensor.TYPE_ROTATION_VECTOR -> if (speed > 0.1) deliverSensorEvent(entry, rotVec)

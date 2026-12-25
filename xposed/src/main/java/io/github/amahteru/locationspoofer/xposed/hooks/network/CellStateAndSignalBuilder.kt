@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import android.telephony.CellInfo
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
@@ -103,9 +104,10 @@ internal fun LocationHooker.constructCellIdentityByType(
     mnc: Int,
     mncStr: String,
     tacOrLac: Int,
-    ciOrCid: Int,
+    cellId: Long,
     pci: Int,
 ): Any {
+    val ciOrCid = cellId.toInt()
     val ctors = clazz.declaredConstructors.onEach { it.isAccessible = true }
 
     fun tryNewInstance(vararg args: Any?): Any? =
@@ -114,78 +116,57 @@ internal fun LocationHooker.constructCellIdentityByType(
             ?.runCatching { newInstance(*args) }
             ?.getOrNull()
 
+    val unknown = CellInfo.UNAVAILABLE
+    val noPlmns = emptyList<String>()
     val identity: Any? =
         when (type) {
-            "LTE" -> {
-                tryNewInstance(mcc, mnc, ciOrCid, pci, tacOrLac)
-                    ?: tryNewInstance(ciOrCid, pci, tacOrLac, 0, 0, mccStr, mncStr, "", "")
-                    ?: tryNewInstance(
-                        ciOrCid,
-                        pci,
-                        tacOrLac,
-                        0,
-                        IntArray(0),
-                        0,
-                        mccStr,
-                        mncStr,
-                        "",
-                        "",
-                        emptyList<Any>(),
-                        null,
-                    )
-            }
+            "LTE" ->
+                tryNewInstance(
+                    ciOrCid,
+                    pci,
+                    tacOrLac,
+                    unknown,
+                    IntArray(0),
+                    unknown,
+                    mccStr,
+                    mncStr,
+                    "",
+                    "",
+                    noPlmns,
+                    null,
+                )
 
-            "GSM" -> {
-                tryNewInstance(mcc, mnc, tacOrLac, ciOrCid)
-                    ?: tryNewInstance(mcc, mnc, tacOrLac, ciOrCid, 0, 0)
-                    ?: tryNewInstance(tacOrLac, ciOrCid, 0, 0, mccStr, mncStr, "", "")
-                    ?: tryNewInstance(
-                        tacOrLac,
-                        ciOrCid,
-                        0,
-                        0,
-                        mccStr,
-                        mncStr,
-                        "",
-                        "",
-                        emptyList<Any>(),
-                        null,
-                    )
-            }
+            "GSM" ->
+                tryNewInstance(tacOrLac, ciOrCid, unknown, unknown, mccStr, mncStr, "", "", noPlmns)
 
             "WCDMA",
-            "UMTS" -> {
-                tryNewInstance(mcc, mnc, tacOrLac, ciOrCid, pci, 0)
-                    ?: tryNewInstance(tacOrLac, ciOrCid, pci, 0, mccStr, mncStr, "", "")
-                    ?: tryNewInstance(
-                        tacOrLac,
-                        ciOrCid,
-                        pci,
-                        0,
-                        mccStr,
-                        mncStr,
-                        "",
-                        "",
-                        emptyList<Any>(),
-                        null,
-                    )
-            }
+            "UMTS" ->
+                tryNewInstance(
+                    tacOrLac,
+                    ciOrCid,
+                    pci,
+                    unknown,
+                    mccStr,
+                    mncStr,
+                    "",
+                    "",
+                    noPlmns,
+                    null,
+                )
 
-            "NR" -> {
-                tryNewInstance(pci, tacOrLac, 0, mccStr, mncStr, ciOrCid.toLong(), "", "")
-                    ?: tryNewInstance(
-                        pci,
-                        tacOrLac,
-                        0,
-                        IntArray(0),
-                        mccStr,
-                        mncStr,
-                        ciOrCid.toLong(),
-                        "",
-                        "",
-                        emptyList<Any>(),
-                    )
-            }
+            "NR" ->
+                tryNewInstance(
+                    pci,
+                    tacOrLac,
+                    unknown,
+                    IntArray(0),
+                    mccStr,
+                    mncStr,
+                    cellId,
+                    "",
+                    "",
+                    noPlmns,
+                )
 
             else -> null
         }
@@ -283,7 +264,7 @@ internal fun LocationHooker.constructCellIdentityByType(
 
             "NR" -> {
                 runCatching { XposedHelpers.setIntField(obj, "mTac", tacOrLac) }
-                runCatching { XposedHelpers.setLongField(obj, "mNci", ciOrCid.toLong()) }
+                runCatching { XposedHelpers.setLongField(obj, "mNci", cellId) }
                 runCatching { XposedHelpers.setIntField(obj, "mPci", pci) }
                 try {
                     XposedHelpers.setObjectField(obj, "mBands", IntArray(0))
@@ -291,7 +272,7 @@ internal fun LocationHooker.constructCellIdentityByType(
             }
         }
         XposedBridge.log(
-            "[LocationSpoofer][CellMock] Unsafe.allocateInstance succeeded for $type: CI=$ciOrCid, TAC=$tacOrLac"
+            "[LocationSpoofer][CellMock] Unsafe.allocateInstance succeeded for $type: CI=$cellId, TAC=$tacOrLac"
         )
         sanitizeCellIdentity(obj)
         return obj
@@ -355,7 +336,7 @@ internal fun LocationHooker.constructCellIdentityByType(
 
         "NR" -> {
             runCatching { XposedHelpers.setIntField(fallbackObj, "mTac", tacOrLac) }
-            runCatching { XposedHelpers.setLongField(fallbackObj, "mNci", ciOrCid.toLong()) }
+            runCatching { XposedHelpers.setLongField(fallbackObj, "mNci", cellId) }
             try {
                 XposedHelpers.setIntField(fallbackObj, "mPci", pci)
             } catch (_: Throwable) {}

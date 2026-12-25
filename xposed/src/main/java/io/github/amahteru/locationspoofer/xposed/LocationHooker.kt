@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.xposed
 import android.app.Application
 import android.content.Context
 import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
 import android.os.Handler
@@ -21,7 +22,6 @@ import java.lang.reflect.Proxy
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -37,11 +37,25 @@ class LocationHooker : XposedModule() {
 
     @Volatile internal var environmentHooksInstalled = false
 
-    internal val capturedLocationListeners = CopyOnWriteArrayList<Any>()
-    internal val capturedAMapListeners = CopyOnWriteArrayList<Any>()
-    internal val capturedBaiduListeners = CopyOnWriteArrayList<Any>()
-    internal val capturedTencentListeners = CopyOnWriteArrayList<Any>()
-    internal val capturedFusedLocationCallbacks = CopyOnWriteArrayList<Any>()
+    internal val locationRequests =
+        LocationRequests(::hookLocationListenerClass) { manager, listener ->
+            (manager as LocationManager).removeUpdates(listener as LocationListener)
+        }
+    internal val amapRequests =
+        LocationRequests(::hookAMapListenerClass) { client, _ ->
+            XposedHelpers.callMethod(client, "stopLocation")
+        }
+    internal val baiduRequests =
+        LocationRequests(::hookBaiduListenerClass) { client, _ ->
+            if (isBaiduOnceClient(client)) XposedHelpers.callMethod(client, "stop")
+        }
+    internal val tencentRequests = LocationRequests(::hookTencentListenerClass)
+    internal val fusedRequests =
+        LocationRequests(::hookFusedCallbackClass) { client, callback ->
+            XposedHelpers.callMethod(client, "removeLocationUpdates", callback)
+        }
+    private val allRequests =
+        listOf(locationRequests, amapRequests, baiduRequests, tencentRequests, fusedRequests)
 
     @Volatile internal var currentPackageName: String = ""
 
@@ -66,14 +80,8 @@ class LocationHooker : XposedModule() {
             hashMapOf<String, Any>(
                 "host" to HotReloadHost(currentPackageName, loader).save(),
                 "callbacks" to
-                    arrayOf(
-                        capturedLocationListeners.toTypedArray(),
-                        capturedAMapListeners.toTypedArray(),
-                        capturedBaiduListeners.toTypedArray(),
-                        capturedTencentListeners.toTypedArray(),
-                        capturedFusedLocationCallbacks.toTypedArray(),
-                        bleScanTimers.keys.toTypedArray(),
-                    ),
+                    allRequests.map { it.save() }.toTypedArray() +
+                        bleScanTimers.keys.toTypedArray<Any?>(),
                 "sensor" to SensorStepHooker.saveReloadState(),
             )
         )
@@ -97,11 +105,7 @@ class LocationHooker : XposedModule() {
         bleScanTimers.values.forEach { it.cancel() }
         bleScanTimers.clear()
         SensorStepHooker.clearReloadState()
-        capturedLocationListeners.clear()
-        capturedAMapListeners.clear()
-        capturedBaiduListeners.clear()
-        capturedTencentListeners.clear()
-        capturedFusedLocationCallbacks.clear()
+        allRequests.forEach { it.clear() }
         return true
     }
 
@@ -116,18 +120,8 @@ class LocationHooker : XposedModule() {
                 startFrameworkConfigReceiver()
                 handleLoadPackage(host.packageName, host.classLoader)
                 val callbacks = state?.get("callbacks") as? Array<*>
-                val lists =
-                    listOf(
-                        capturedLocationListeners,
-                        capturedAMapListeners,
-                        capturedBaiduListeners,
-                        capturedTencentListeners,
-                        capturedFusedLocationCallbacks,
-                    )
-                lists.forEachIndexed { index, list ->
-                    (callbacks?.getOrNull(index) as? Array<*>)?.filterNotNull()?.let {
-                        list.addAll(it)
-                    }
+                allRequests.forEachIndexed { index, requests ->
+                    requests.restore(callbacks?.getOrNull(index))
                 }
                 SensorStepHooker.restoreReloadState(state?.get("sensor"))
                 (callbacks?.getOrNull(5) as? Array<*>)?.filterNotNull()?.forEach { callback ->
@@ -357,6 +351,10 @@ class LocationHooker : XposedModule() {
 
     internal fun readConfig(): SpoofConfig? = lastConfig
 
+    internal fun cellConfig(): SpoofConfig? = lastConfig?.takeIf { it.active && it.mockCell }
+
+    internal fun wifiConfig(): SpoofConfig? = lastConfig?.takeIf { it.active && it.mockWifi }
+
     private fun startConfigWorker() {
         if (!isConfigWorkerStarted) {
             synchronized(pollingLock) {
@@ -430,13 +428,6 @@ class LocationHooker : XposedModule() {
         val basePkg = currentPackageName.substringBefore(":")
         if (basePkg == "io.github.amahteru.locationspoofer") return
 
-        val cl = currentClassLoader
-        val nCount = capturedLocationListeners.size
-        val aCount = capturedAMapListeners.size
-        val bCount = capturedBaiduListeners.size
-        val tCount = capturedTencentListeners.size
-        val fCount = capturedFusedLocationCallbacks.size
-
         val isStationary = motion.speed <= 0.05
         val (targetLat, targetLng) = getAppTargetCoordinate(motion.lat, motion.lng, "WGS-84")
         fun jittered(lat: Double, lng: Double) =
@@ -449,283 +440,129 @@ class LocationHooker : XposedModule() {
 
         val dispatchBlock = Runnable {
             if (configWorker !== workerThread) return@Runnable
-            if (nCount > 0 && cl != null) {
-                val listenersToNotify = capturedLocationListeners.toList()
-                for (listener in listenersToNotify) {
-                    try {
-                        val mockLoc = Location(LocationManager.GPS_PROVIDER)
-                        applySpoofedFix(
-                            mockLoc,
-                            pushLat,
-                            pushLng,
-                            pushSpeed,
-                            pushBearing,
-                            pushAccuracy,
-                            newConfig,
-                            timeNow,
-                            elapsedNanos,
-                        )
-                        var called = false
-                        try {
-                            XposedHelpers.callMethod(
-                                listener,
-                                "onLocationChanged",
-                                mockLoc,
-                            )
-                            called = true
-                        } catch (_: Throwable) {}
-                        if (!called) {
-                            try {
-                                XposedHelpers.callMethod(
-                                    listener,
-                                    "accept",
-                                    mockLoc,
-                                )
-                                called = true
-                            } catch (_: Throwable) {}
-                        }
-                        if (!called) {
-                            try {
-                                XposedHelpers.callMethod(
-                                    listener,
-                                    "onLocationChanged",
-                                    listOf(mockLoc),
-                                )
-                                called = true
-                            } catch (_: Throwable) {}
-                        }
-                    } catch (_: Throwable) {}
+            fun buildFix() =
+                Location(LocationManager.GPS_PROVIDER).also {
+                    applySpoofedFix(
+                        it,
+                        pushLat,
+                        pushLng,
+                        pushSpeed,
+                        pushBearing,
+                        pushAccuracy,
+                        newConfig,
+                        timeNow,
+                        elapsedNanos,
+                    )
                 }
+
+            fun lazyFix(system: String) = lazy {
+                val (lat, lng) = getAppTargetCoordinate(motion.lat, motion.lng, system)
+                jittered(lat, lng)
             }
 
-            if (fCount > 0 && cl != null) {
-                val callbacksToNotify = capturedFusedLocationCallbacks.toList()
-                for (callback in callbacksToNotify) {
-                    try {
-                        val callbackCl = callback.javaClass.classLoader ?: cl
-                        val mockLoc = Location(LocationManager.GPS_PROVIDER)
-                        applySpoofedFix(
-                            mockLoc,
-                            pushLat,
-                            pushLng,
-                            pushSpeed,
-                            pushBearing,
-                            pushAccuracy,
-                            newConfig,
-                            timeNow,
-                            elapsedNanos,
-                        )
+            locationRequests.push { (it as LocationListener).onLocationChanged(buildFix()) }
 
-                        val locationResultClass =
-                            Class.forName(
-                                "com.google.android.gms.location.LocationResult",
-                                false,
-                                callbackCl,
-                            )
-                        val locationsList = Collections.singletonList(mockLoc)
-                        val result =
-                            XposedHelpers.callStaticMethod(
-                                locationResultClass,
-                                "create",
-                                locationsList,
-                            )
-                        XposedHelpers.callMethod(callback, "onLocationResult", result)
-                    } catch (_: Throwable) {}
-                }
+            fusedRequests.push { callback ->
+                val resultClass =
+                    XposedHelpers.findClass(
+                        "com.google.android.gms.location.LocationResult",
+                        callback.javaClass.classLoader,
+                    )
+                val result =
+                    XposedHelpers.callStaticMethod(resultClass, "create", listOf(buildFix()))
+                XposedHelpers.callMethod(callback, "onLocationResult", result)
             }
 
-            if (aCount > 0 && cl != null) {
-                val (aMapLat, aMapLng) = getAppTargetCoordinate(motion.lat, motion.lng, "GCJ-02")
-                val (aMapPushLat, aMapPushLng) = jittered(aMapLat, aMapLng)
-                val listenersToNotify = capturedAMapListeners.toList()
-                for (listener in listenersToNotify) {
-                    try {
-                        val listenerCl = listener.javaClass.classLoader ?: cl
-                        val amapLocationClass =
-                            Class.forName(
-                                "com.amap.api.location.AMapLocation",
-                                false,
-                                listenerCl,
-                            )
-                        val mockAMapLoc =
-                            amapLocationClass.getConstructor(String::class.java).newInstance("gps")
-                        XposedHelpers.callMethod(
-                            mockAMapLoc,
-                            "setLatitude",
-                            aMapPushLat,
-                        )
-                        XposedHelpers.callMethod(
-                            mockAMapLoc,
-                            "setLongitude",
-                            aMapPushLng,
-                        )
-                        XposedHelpers.callMethod(
-                            mockAMapLoc,
-                            "setAccuracy",
-                            pushAccuracy,
-                        )
-                        XposedHelpers.callMethod(
-                            mockAMapLoc,
-                            "setSpeed",
-                            pushSpeed,
-                        )
-                        XposedHelpers.callMethod(
-                            mockAMapLoc,
-                            "setBearing",
-                            pushBearing,
-                        )
-                        XposedHelpers.callMethod(
-                            mockAMapLoc,
-                            "setAltitude",
-                            pushAltitude,
-                        )
-                        XposedHelpers.callMethod(
-                            mockAMapLoc,
-                            "setTime",
-                            timeNow,
-                        )
-                        try {
-                            XposedHelpers.callMethod(
-                                mockAMapLoc,
-                                "setSatellites",
-                                newConfig.satelliteCount,
-                            )
-                            XposedHelpers.callMethod(mockAMapLoc, "setGpsAccuracyStatus", 1)
-                            XposedHelpers.callMethod(mockAMapLoc, "setLocationType", 1)
-                        } catch (_: Throwable) {}
-                        try {
-                            val extras =
-                                Bundle().also { putSatelliteExtras(it, newConfig.satelliteCount) }
-                            XposedHelpers.callMethod(mockAMapLoc, "setExtras", extras)
-                        } catch (_: Throwable) {}
-                        try {
-                            XposedHelpers.callMethod(
-                                mockAMapLoc,
-                                "setElapsedRealtimeNanos",
-                                elapsedNanos,
-                            )
-                        } catch (_: Throwable) {}
-                        try {
-                            XposedHelpers.callMethod(
-                                mockAMapLoc,
-                                "setIsFromMockProvider",
-                                false,
-                            )
-                        } catch (_: Throwable) {}
-                        XposedHelpers.callMethod(
-                            listener,
-                            "onLocationChanged",
-                            mockAMapLoc,
-                        )
-                    } catch (_: Throwable) {}
-                }
-            }
-
-            if (bCount > 0 && cl != null) {
-                val (baiduLat, baiduLng) = getAppTargetCoordinate(motion.lat, motion.lng, "BD-09")
-                val (baiduPushLat, baiduPushLng) = jittered(baiduLat, baiduLng)
-                val listenersToNotify = capturedBaiduListeners.toList()
-                for (listener in listenersToNotify) {
-                    try {
-                        val listenerCl = listener.javaClass.classLoader ?: cl
-                        val bdLocationClass =
-                            Class.forName(
-                                "com.baidu.location.BDLocation",
-                                false,
-                                listenerCl,
-                            )
-                        val mockBDLoc = bdLocationClass.getConstructor().newInstance()
-                        XposedHelpers.callMethod(
-                            mockBDLoc,
-                            "setLatitude",
-                            baiduPushLat,
-                        )
-                        XposedHelpers.callMethod(
-                            mockBDLoc,
-                            "setLongitude",
-                            baiduPushLng,
-                        )
-                        runCatching {
-                            XposedHelpers.setDoubleField(mockBDLoc, "mLatitude", baiduPushLat)
-                        }
-                        runCatching {
-                            XposedHelpers.setDoubleField(mockBDLoc, "mLongitude", baiduPushLng)
-                        }
-                        runCatching { XposedHelpers.callMethod(mockBDLoc, "setCoorType", "bd09ll") }
-                        runCatching {
-                            XposedHelpers.setObjectField(mockBDLoc, "mCoorType", "bd09ll")
-                        }
-                        XposedHelpers.callMethod(mockBDLoc, "setRadius", pushAccuracy)
-                        XposedHelpers.callMethod(mockBDLoc, "setSpeed", pushSpeed * 3.6f)
-                        XposedHelpers.callMethod(mockBDLoc, "setDirection", pushBearing)
-                        XposedHelpers.callMethod(mockBDLoc, "setLocType", 61)
-                        XposedHelpers.callMethod(
-                            mockBDLoc,
-                            "setSatelliteNumber",
-                            newConfig.satelliteCount,
-                        )
-                        XposedHelpers.callMethod(mockBDLoc, "setGpsCheckStatus", 1)
-                        runCatching { XposedHelpers.callMethod(mockBDLoc, "setMockGps", 0) }
-                        try {
-                            XposedHelpers.callMethod(
-                                mockBDLoc,
-                                "setTime",
-                                SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()),
-                            )
-                        } catch (_: Throwable) {}
-                        XposedHelpers.callMethod(
-                            listener,
-                            "onReceiveLocation",
-                            mockBDLoc,
-                        )
-                    } catch (_: Throwable) {}
-                }
-            }
-
-            if (tCount > 0 && cl != null) {
+            val amapFix by lazyFix("GCJ-02")
+            amapRequests.push { listener ->
+                val (aMapPushLat, aMapPushLng) = amapFix
+                val listenerCl = listener.javaClass.classLoader
+                val amapLocationClass =
+                    Class.forName("com.amap.api.location.AMapLocation", false, listenerCl)
+                val mockAMapLoc =
+                    amapLocationClass.getConstructor(String::class.java).newInstance("gps")
+                XposedHelpers.callMethod(mockAMapLoc, "setLatitude", aMapPushLat)
+                XposedHelpers.callMethod(mockAMapLoc, "setLongitude", aMapPushLng)
+                XposedHelpers.callMethod(mockAMapLoc, "setAccuracy", pushAccuracy)
+                XposedHelpers.callMethod(mockAMapLoc, "setSpeed", pushSpeed)
+                XposedHelpers.callMethod(mockAMapLoc, "setBearing", pushBearing)
+                XposedHelpers.callMethod(mockAMapLoc, "setAltitude", pushAltitude)
+                XposedHelpers.callMethod(mockAMapLoc, "setTime", timeNow)
                 try {
-                    val (tencentLat, tencentLng) =
-                        getAppTargetCoordinate(motion.lat, motion.lng, "GCJ-02")
-                    val (tencentPushLat, tencentPushLng) = jittered(tencentLat, tencentLng)
-                    val tencentLocInterface =
-                        Class.forName(
-                            "com.tencent.map.geolocation.TencentLocation",
-                            false,
-                            cl,
-                        )
-                    val proxyLoc =
-                        Proxy.newProxyInstance(
-                            cl,
-                            arrayOf(tencentLocInterface),
-                        ) { proxy, method, args ->
-                            when (method.name) {
-                                "getLatitude" -> tencentPushLat
-                                "getLongitude" -> tencentPushLng
-                                "getAltitude" -> pushAltitude
-                                "getProvider" -> "gps"
-                                "getAccuracy" -> pushAccuracy
-                                "getSpeed" -> pushSpeed
-                                "getBearing" -> pushBearing
-                                "getTime" -> timeNow
-                                "hashCode" -> System.identityHashCode(proxy)
-                                "equals" -> proxy === args?.getOrNull(0)
-                                "toString" -> "TencentLocation($tencentPushLat,$tencentPushLng)"
-                                else -> primitiveDefault(method.returnType)
-                            }
-                        }
-                    val listenersToNotify = capturedTencentListeners.toList()
-                    for (listener in listenersToNotify) {
-                        try {
-                            XposedHelpers.callMethod(
-                                listener,
-                                "onLocationChanged",
-                                proxyLoc,
-                                0,
-                                "ok",
-                            )
-                        } catch (_: Throwable) {}
-                    }
+                    XposedHelpers.callMethod(mockAMapLoc, "setSatellites", newConfig.satelliteCount)
+                    XposedHelpers.callMethod(mockAMapLoc, "setGpsAccuracyStatus", 1)
+                    XposedHelpers.callMethod(mockAMapLoc, "setLocationType", 1)
                 } catch (_: Throwable) {}
+                try {
+                    val extras = Bundle().also { putSatelliteExtras(it, newConfig.satelliteCount) }
+                    XposedHelpers.callMethod(mockAMapLoc, "setExtras", extras)
+                } catch (_: Throwable) {}
+                try {
+                    XposedHelpers.callMethod(mockAMapLoc, "setElapsedRealtimeNanos", elapsedNanos)
+                } catch (_: Throwable) {}
+                try {
+                    XposedHelpers.callMethod(mockAMapLoc, "setIsFromMockProvider", false)
+                } catch (_: Throwable) {}
+                XposedHelpers.callMethod(listener, "onLocationChanged", mockAMapLoc)
+            }
+
+            val baiduFix by lazyFix("BD-09")
+            baiduRequests.push { listener ->
+                val (baiduPushLat, baiduPushLng) = baiduFix
+                val listenerCl = listener.javaClass.classLoader
+                val bdLocationClass =
+                    Class.forName("com.baidu.location.BDLocation", false, listenerCl)
+                val mockBDLoc = bdLocationClass.getConstructor().newInstance()
+                XposedHelpers.callMethod(mockBDLoc, "setLatitude", baiduPushLat)
+                XposedHelpers.callMethod(mockBDLoc, "setLongitude", baiduPushLng)
+                runCatching { XposedHelpers.setDoubleField(mockBDLoc, "mLatitude", baiduPushLat) }
+                runCatching { XposedHelpers.setDoubleField(mockBDLoc, "mLongitude", baiduPushLng) }
+                runCatching { XposedHelpers.callMethod(mockBDLoc, "setCoorType", "bd09ll") }
+                runCatching { XposedHelpers.setObjectField(mockBDLoc, "mCoorType", "bd09ll") }
+                XposedHelpers.callMethod(mockBDLoc, "setRadius", pushAccuracy)
+                XposedHelpers.callMethod(mockBDLoc, "setSpeed", pushSpeed * 3.6f)
+                XposedHelpers.callMethod(mockBDLoc, "setDirection", pushBearing)
+                XposedHelpers.callMethod(mockBDLoc, "setLocType", 61)
+                XposedHelpers.callMethod(mockBDLoc, "setSatelliteNumber", newConfig.satelliteCount)
+                XposedHelpers.callMethod(mockBDLoc, "setGpsCheckStatus", 1)
+                runCatching { XposedHelpers.callMethod(mockBDLoc, "setMockGps", 0) }
+                try {
+                    XposedHelpers.callMethod(
+                        mockBDLoc,
+                        "setTime",
+                        SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()),
+                    )
+                } catch (_: Throwable) {}
+                XposedHelpers.callMethod(listener, "onReceiveLocation", mockBDLoc)
+            }
+
+            val tencentFix by lazyFix("GCJ-02")
+            tencentRequests.push { listener ->
+                val loader = listener.javaClass.classLoader
+                val (tencentPushLat, tencentPushLng) = tencentFix
+                val tencentLocInterface =
+                    Class.forName("com.tencent.map.geolocation.TencentLocation", false, loader)
+                val proxyLoc =
+                    Proxy.newProxyInstance(
+                        loader,
+                        arrayOf(tencentLocInterface),
+                    ) { proxy, method, args ->
+                        when (method.name) {
+                            "getLatitude" -> tencentPushLat
+                            "getLongitude" -> tencentPushLng
+                            "getAltitude" -> pushAltitude
+                            "getProvider" -> "gps"
+                            "getAccuracy" -> pushAccuracy
+                            "getSpeed" -> pushSpeed
+                            "getBearing" -> pushBearing
+                            "getTime" -> timeNow
+                            "hashCode" -> System.identityHashCode(proxy)
+                            "equals" -> proxy === args?.getOrNull(0)
+                            "toString" -> "TencentLocation($tencentPushLat,$tencentPushLng)"
+                            else -> primitiveDefault(method.returnType)
+                        }
+                    }
+                XposedHelpers.callMethod(listener, "onLocationChanged", proxyLoc, 0, "ok")
             }
         }
 

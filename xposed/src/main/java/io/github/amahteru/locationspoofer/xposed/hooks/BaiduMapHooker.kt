@@ -229,7 +229,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                 }
             } catch (_: Throwable) {}
 
-            hookAddressFields(baiduClazz, classLoader)
+            hookAddressFields(baiduClazz)
 
             XposedBridge.log("[LocationSpoofer] BDLocation method hooks installed")
         } catch (e: Throwable) {
@@ -250,61 +250,32 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(
                 locationClientClass,
                 "registerLocationListener",
-            ) { chain, method ->
+            ) { chain, _ ->
                 val listener = chain.args[0]
-                if (listener != null) {
-                    try {
-                        val listenerClazz = listener.javaClass
-                        if (hookedCallbackClasses.putIfAbsent(listenerClazz, true) == null) {
-                            try {
-                                XposedHelpers.hookAllMethods(listenerClazz, "onReceiveLocation") {
-                                    innerChain,
-                                    innerMethod ->
-                                    val config =
-                                        readConfig()
-                                            ?: return@hookAllMethods innerChain.proceed(
-                                                innerChain.args.toTypedArray()
-                                            )
-                                    if (!config.active || innerChain.args.isEmpty())
-                                        return@hookAllMethods innerChain.proceed(
-                                            innerChain.args.toTypedArray()
-                                        )
-                                    val bdLoc =
-                                        innerChain.args[0]
-                                            ?: return@hookAllMethods innerChain.proceed(
-                                                innerChain.args.toTypedArray()
-                                            )
-                                    spoofBdLocation(bdLoc)
-                                    return@hookAllMethods innerChain.proceed(
-                                        innerChain.args.toTypedArray()
-                                    )
-                                }
-                            } catch (_: Throwable) {}
-                        }
-                        if (
-                            LocationHooker.hasTypeByName(
-                                listener.javaClass,
-                                "com.baidu.location.BDAbstractLocationListener",
-                            ) ||
-                                LocationHooker.hasTypeByName(
-                                    listener.javaClass,
-                                    "com.baidu.location.BDLocationListener",
-                                )
-                        ) {
-                            capturedBaiduListeners.addIfAbsent(listener)
-                        }
-                    } catch (_: Throwable) {}
-                }
+                if (listener != null) baiduRequests.attach(chain.thisObject!!, listener)
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(
                 locationClientClass,
                 "unRegisterLocationListener",
-            ) { chain, method ->
+            ) { chain, _ ->
                 val listener = chain.args[0]
-                if (listener != null) {
-                    capturedBaiduListeners.remove(listener)
+                if (listener != null) baiduRequests.detach(chain.thisObject!!, listener)
+                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+            }
+            for (methodName in listOf("start", "restart", "requestLocation")) {
+                XposedHelpers.hookAllMethods(locationClientClass, methodName) { chain, _ ->
+                    val result = chain.proceed(chain.args.toTypedArray())
+                    val client = chain.thisObject!!
+                    if (methodName != "requestLocation" || result == 0) {
+                        baiduRequests.configure(client, baiduMaxUpdates(client))
+                        baiduRequests.resume(client)
+                    }
+                    return@hookAllMethods result
                 }
+            }
+            XposedHelpers.hookAllMethods(locationClientClass, "stop") { chain, _ ->
+                baiduRequests.pause(chain.thisObject!!)
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
             XposedHelpers.hookAllMethods(
@@ -496,4 +467,34 @@ internal fun LocationHooker.spoofBdLocation(bdLoc: Any) {
             SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()),
         )
     } catch (_: Throwable) {}
+}
+
+internal fun isBaiduOnceClient(client: Any): Boolean =
+    runCatching {
+            val option = XposedHelpers.callMethod(client, "getLocOption")!!
+            XposedHelpers.callMethod(option, "isOnceLocation") == true
+        }
+        .getOrDefault(false)
+
+private fun baiduMaxUpdates(client: Any): Int {
+    if (isBaiduOnceClient(client)) return 1
+    val isSingle =
+        runCatching {
+                val option = XposedHelpers.callMethod(client, "getLocOption")!!
+                (XposedHelpers.callMethod(option, "getScanSpan") as Int) < 1000 &&
+                    XposedHelpers.callMethod(option, "isLocationNotify") == false &&
+                    XposedHelpers.callMethod(option, "getAutoNotifyMinTimeInterval") == 0
+            }
+            .getOrDefault(false)
+    return if (isSingle) 1 else LocationRequests.UNLIMITED
+}
+
+internal fun LocationHooker.hookBaiduListenerClass(listenerClass: Class<*>) {
+    if (hookedCallbackClasses.putIfAbsent(listenerClass, true) != null) return
+    XposedHelpers.hookAllMethods(listenerClass, "onReceiveLocation") { chain, _ ->
+        baiduRequests.delivered(chain.thisObject)
+        val bdLoc = chain.args.getOrNull(0)
+        if (readConfig()?.active == true && bdLoc != null) spoofBdLocation(bdLoc)
+        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+    }
 }

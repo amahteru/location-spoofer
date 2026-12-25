@@ -94,52 +94,53 @@ internal fun LocationHooker.spoofNmeaMessage(sentence: String): String? {
         val parts = sentence.split("*")
         val mainPart = parts[0]
         val fields = mainPart.split(",").toMutableList()
-        if (fields.isEmpty()) return sentence
 
-        val type = fields[0]
-        var modified = false
-
-        if (type.endsWith("RMC") && fields.size >= 7) {
+        fun putPosition(index: Int) {
             val (latStr, latDir) = convertToNmeaLatitude(targetLat)
             val (lngStr, lngDir) = convertToNmeaLongitude(targetLng)
-            fields[2] = "A"
-            fields[3] = latStr
-            fields[4] = latDir
-            fields[5] = lngStr
-            fields[6] = lngDir
-            if (fields.size > 7) {
-                val knots = motion.speed * 1.943844f
-                fields[7] = String.format(Locale.US, "%.2f", knots)
-            }
-            if (fields.size > 8) {
-                fields[8] = String.format(Locale.US, "%.1f", motion.bearing)
-            }
-            modified = true
-        } else if (type.endsWith("GGA") && fields.size >= 6) {
-            val (latStr, latDir) = convertToNmeaLatitude(targetLat)
-            val (lngStr, lngDir) = convertToNmeaLongitude(targetLng)
-            fields[2] = latStr
-            fields[3] = latDir
-            fields[4] = lngStr
-            fields[5] = lngDir
-            if (fields.size > 6) fields[6] = "1"
-            if (fields.size > 7) fields[7] = config.satelliteCount.toString()
-            if (fields.size > 8) fields[8] = "0.8"
-            if (fields.size > 9)
-                fields[9] = String.format(Locale.US, "%.1f", RouteEngine.realisticAltitude(config))
-            modified = true
-        } else if (type.endsWith("GLL") && fields.size >= 5) {
-            val (latStr, latDir) = convertToNmeaLatitude(targetLat)
-            val (lngStr, lngDir) = convertToNmeaLongitude(targetLng)
-            fields[1] = latStr
-            fields[2] = latDir
-            fields[3] = lngStr
-            fields[4] = lngDir
-            if (fields.size > 6) fields[6] = "A"
-            modified = true
+            fields[index] = latStr
+            fields[index + 1] = latDir
+            fields[index + 2] = lngStr
+            fields[index + 3] = lngDir
         }
 
-        if (!modified) return sentence
+        val knots = String.format(Locale.US, "%.2f", motion.speed * 1.943844f)
+        val course = String.format(Locale.US, "%.1f", motion.bearing)
+        when (val type = fields[0].takeLast(3)) {
+            "RMC" -> {
+                fields[2] = "A"
+                putPosition(3)
+                fields[7] = knots
+                fields[8] = course
+                if (fields.size > 12) fields[12] = "A"
+            }
+
+            "GGA",
+            "GNS" -> {
+                putPosition(2)
+                fields[6] = if (type == "GGA") "1" else "A".repeat(maxOf(1, fields[6].length))
+                fields[7] = config.satelliteCount.toString()
+                fields[8] = "0.8"
+                fields[9] = String.format(Locale.US, "%.1f", RouteEngine.realisticAltitude(config))
+            }
+
+            "GLL" -> {
+                putPosition(1)
+                fields[6] = "A"
+                if (fields.size > 7) fields[7] = "A"
+            }
+
+            "VTG" -> {
+                fields[1] = course
+                fields[3] = ""
+                fields[5] = knots
+                fields[7] = String.format(Locale.US, "%.2f", motion.speed * 3.6f)
+                if (fields.size > 9) fields[9] = "A"
+            }
+
+            "ZDA" -> return sentence
+            else -> return null
+        }
 
         val newMainPart = fields.joinToString(",")
         val newChecksum = calculateNmeaChecksum(newMainPart)
@@ -155,7 +156,7 @@ internal fun LocationHooker.spoofNmeaMessage(sentence: String): String? {
         return newMainPart + tail
     } catch (e: Exception) {
         XposedBridge.log(e)
-        return sentence
+        return null
     }
 }
 

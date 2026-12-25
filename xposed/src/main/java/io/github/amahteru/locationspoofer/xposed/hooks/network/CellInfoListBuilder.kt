@@ -42,17 +42,16 @@ internal fun LocationHooker.buildFakeCellInfoList(
                 val mcc = firstPositive(obj.mcc, default = 460)
                 val mnc = firstPositive(obj.mnc, default = 0)
                 val tacOrLac = cellAreaCode(obj, 10000)
-                val ciOrCid = cellIdentityCode(obj, 100000)
-                val pci =
-                    firstPositive(obj.pci, obj.psc, default = (ciOrCid % 504).coerceIn(0, 503))
+                val cellId = cellIdentityCode(obj)
+                val pci = firstPositive(obj.pci, obj.psc, default = (cellId % 504).toInt())
                 val dbm = signalDbm(obj, i)
                 if (firstSummary == null) {
                     firstSummary =
-                        "$type/$mcc-$mnc area=$tacOrLac identity=$ciOrCid dbm=$dbm registered=$isRegistered"
+                        "$type/$mcc-$mnc area=$tacOrLac identity=$cellId dbm=$dbm registered=$isRegistered"
                 }
                 if (LocationHooker.VERBOSE_CELL_BUILD_LOGS) {
                     XposedBridge.logOpenCellId(
-                        "buildFakeCellInfoList source[$i] type=$type registered=$isRegistered mcc=$mcc mnc=$mnc area=$tacOrLac identity=$ciOrCid pci=$pci dbm=$dbm"
+                        "buildFakeCellInfoList source[$i] type=$type registered=$isRegistered mcc=$mcc mnc=$mnc area=$tacOrLac identity=$cellId pci=$pci dbm=$dbm"
                     )
                 }
 
@@ -155,12 +154,12 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         mnc,
                         mncStr,
                         tacOrLac,
-                        ciOrCid,
+                        cellId,
                         pci,
                     )
                 if (LocationHooker.VERBOSE_CELL_BUILD_LOGS) {
                     XposedBridge.logOpenCellId(
-                        "Built $type identity: MCC=$mcc MNC=$mnc TAC/LAC=$tacOrLac CI/CID=$ciOrCid PCI=$pci -> ${cellIdentity.javaClass.simpleName}"
+                        "Built $type identity: MCC=$mcc MNC=$mnc TAC/LAC=$tacOrLac CI/CID=$cellId PCI=$pci -> ${cellIdentity.javaClass.simpleName}"
                     )
                 }
 
@@ -308,8 +307,12 @@ internal fun LocationHooker.normalizeCellType(rawType: String): String =
 internal fun LocationHooker.cellAreaCode(cell: CellTower, default: Int): Int =
     firstPositive(cell.tac, cell.lac, default = default)
 
-internal fun LocationHooker.cellIdentityCode(cell: CellTower, default: Int): Int =
-    firstPositive(cell.ci, cell.cid, cell.basestationId, default = default)
+internal fun LocationHooker.cellIdentityCode(cell: CellTower): Long {
+    val type = normalizeCellType(cell.type)
+    if (type == "NR" && cell.nci > 0) return cell.nci
+    val default = if (type == "GSM") 10000 else 100000
+    return firstPositive(cell.ci, cell.cid, cell.basestationId, default = default).toLong()
+}
 
 internal fun registeredCell(cells: List<CellTower>?): CellTower? =
     cells?.firstOrNull { it.isRegistered } ?: cells?.firstOrNull()
@@ -325,7 +328,8 @@ internal fun CellTower.operatorName(): String = CarrierNames.of(operatorMcc(), o
 
 internal fun LocationHooker.registeredCellCodes(config: SpoofConfig): Pair<Int, Int>? {
     val cell = registeredCell(config.environment.cells) ?: return null
-    return cellAreaCode(cell, 10000) to cellIdentityCode(cell, 100000)
+    val cid = if (normalizeCellType(cell.type) == "NR") -1 else cellIdentityCode(cell).toInt()
+    return cellAreaCode(cell, 10000) to cid
 }
 
 internal fun firstPositive(vararg values: Int, default: Int): Int =

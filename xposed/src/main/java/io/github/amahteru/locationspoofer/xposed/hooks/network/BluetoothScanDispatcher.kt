@@ -6,7 +6,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.Parcelable
 import android.os.SystemClock
-import android.util.SparseArray
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
@@ -17,8 +16,6 @@ import kotlin.random.Random
 
 internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
     val mainHandler = Handler(Looper.getMainLooper())
-    val scanRecordClass =
-        XposedHelpers.findClassIfExists("android.bluetooth.le.ScanRecord", classLoader)
 
     val leScannerClass =
         XposedHelpers.findClassIfExists("android.bluetooth.le.BluetoothLeScanner", classLoader)
@@ -499,99 +496,6 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
                         )
                     }
                     return@hookAllMethods result
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
-    }
-
-    if (scanRecordClass != null) {
-        try {
-            XposedHelpers.hookAllMethods(scanRecordClass, "getDeviceName") { chain, _ ->
-                val result = chain.proceed(chain.args.toTypedArray())
-                if (result != null && (result as? String)?.isNotEmpty() == true) {
-                    return@hookAllMethods result
-                }
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val bluetoothArray = config.environment.bluetooth
-                    if (bluetoothArray.isNotEmpty()) {
-                        val name = bluetoothArray[0].name
-                        if (name.isNotEmpty()) return@hookAllMethods name
-                    }
-                }
-                return@hookAllMethods result
-            }
-        } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookAllMethods(scanRecordClass, "getServiceUuids") { chain, _ ->
-                val result = chain.proceed(chain.args.toTypedArray()) as? List<*>
-                if (!result.isNullOrEmpty()) return@hookAllMethods result
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val parcelUuidClass =
-                        XposedHelpers.findClassIfExists("android.os.ParcelUuid", classLoader)
-                    if (parcelUuidClass != null) {
-                        try {
-                            val uuidObj =
-                                XposedHelpers.callStaticMethod(
-                                    parcelUuidClass,
-                                    "fromString",
-                                    "0000fe3c-0000-1000-8000-00805f9b34fb",
-                                )
-                            if (uuidObj != null) return@hookAllMethods listOf(uuidObj)
-                        } catch (_: Throwable) {}
-                    }
-                }
-                return@hookAllMethods result
-            }
-        } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookAllMethods(scanRecordClass, "getManufacturerSpecificData") { chain, _
-                ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val bluetoothArray = config.environment.bluetooth
-                    if (bluetoothArray.isNotEmpty()) {
-                        val hex = bluetoothArray[0].scanRecordHex
-                        val rawBytes =
-                            if (hex.isNotEmpty()) hexStringToByteArray(hex) else ByteArray(0)
-                        if (rawBytes.isNotEmpty()) {
-                            if (chain.args.isEmpty()) {
-                                val sparseArray = SparseArray<ByteArray>()
-                                sparseArray.put(0x0100, rawBytes)
-                                sparseArray.put(0x0001, rawBytes)
-                                sparseArray.put(256, rawBytes)
-                                sparseArray.put(1, rawBytes)
-                                sparseArray.put(0, rawBytes)
-                                return@hookAllMethods sparseArray
-                            } else {
-                                return@hookAllMethods rawBytes
-                            }
-                        }
-                    }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookAllMethods(scanRecordClass, "getBytes") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val bluetoothArray = config.environment.bluetooth
-                    if (bluetoothArray.isNotEmpty()) {
-                        val obj = bluetoothArray[0]
-                        val hex = obj.scanRecordHex
-                        val name = obj.name
-                        val address = obj.address
-                        val rawBytes = buildScanRecordBytes(name, hex, address)
-                        if (rawBytes.isNotEmpty()) {
-                            return@hookAllMethods rawBytes
-                        }
-                    }
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }

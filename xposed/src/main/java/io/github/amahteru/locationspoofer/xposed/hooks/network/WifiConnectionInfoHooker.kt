@@ -1,8 +1,24 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import io.github.amahteru.locationspoofer.model.SpoofConfig
+import io.github.amahteru.locationspoofer.model.WifiAccessPoint
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+
+private val disconnectedWifi =
+    WifiAccessPoint(
+        bssid = "",
+        level = -127,
+        frequency = -1,
+        macAddress = "02:00:00:00:00:00",
+        linkSpeed = -1,
+        networkId = -1,
+        wifiStandard = 0,
+    )
+
+internal fun SpoofConfig.connectedWifi(): WifiAccessPoint? =
+    environment.wifi.connected?.takeIf { environment.wifi.isConnected }
 
 internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
     try {
@@ -25,19 +41,11 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
                     method,
                 ) { chain, method ->
                     val config =
-                        readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-                    if (!config.active || !config.mockWifi) {
-                        return@hookMethod chain.proceed(chain.args.toTypedArray())
-                    }
-                    val wifiObj = config.environment.wifi
-                    val isConnected = wifiObj.isConnected
-                    val connectedWifi = if (isConnected) wifiObj.connected else null
-                    if (!isConnected || connectedWifi == null) {
-                        return@hookMethod chain.proceed(chain.args.toTypedArray())
-                    }
+                        wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+                    val connectedWifi = config.connectedWifi() ?: disconnectedWifi
 
                     when (method.name) {
-                        "getBSSID" -> return@hookMethod connectedWifi.bssid
+                        "getBSSID" -> return@hookMethod connectedWifi.bssid.ifEmpty { null }
 
                         "getMacAddress" -> return@hookMethod connectedWifi.macAddress
 
@@ -59,7 +67,9 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
 
                         "getFrequency" -> return@hookMethod connectedWifi.frequency
 
-                        "getIpAddress" -> return@hookMethod 0x6401A8C0
+                        "getIpAddress" ->
+                            return@hookMethod if (connectedWifi === disconnectedWifi) 0
+                            else 0x6401A8C0
                     }
                     return@hookMethod chain.proceed(chain.args.toTypedArray())
                 }
@@ -75,23 +85,16 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
             classLoader,
             "getSupplicantState",
         ) { chain, method ->
-            val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (!config.active || !config.mockWifi) {
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
-            val wifiObj = config.environment.wifi
-            val isConnected = wifiObj.isConnected
-            val connectedWifi = if (isConnected) wifiObj.connected else null
-            if (!isConnected || connectedWifi == null) {
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
+            val config =
+                wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+            val state = if (config.connectedWifi() != null) "COMPLETED" else "DISCONNECTED"
             try {
                 val enumClass =
                     XposedHelpers.findClass(
                         "android.net.wifi.SupplicantState",
                         classLoader,
                     )
-                return@hookMethod enumClass.getField("COMPLETED").get(null)
+                return@hookMethod enumClass.getField(state).get(null)
             } catch (_: Throwable) {}
             return@hookMethod chain.proceed(chain.args.toTypedArray())
         }
@@ -103,16 +106,9 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
             classLoader,
             "getConnectionInfo",
         ) { chain, method ->
-            val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (!config.active || !config.mockWifi) {
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
-            val wifiObj = config.environment.wifi
-            val isConnected = wifiObj.isConnected
-            val connectedWifi = if (isConnected) wifiObj.connected else null
-            if (!isConnected || connectedWifi == null) {
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
+            val config =
+                wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+            val connectedWifi = config.connectedWifi() ?: disconnectedWifi
 
             val currentResult = chain.proceed(chain.args.toTypedArray())
             try {
@@ -120,7 +116,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
                 val finalSsid =
                     if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "" else ssidVal
                 val quotedSsid = if (finalSsid.isEmpty()) "<unknown ssid>" else "\"$finalSsid\""
-                val bssidVal = connectedWifi.bssid
+                val bssidVal = connectedWifi.bssid.ifEmpty { null }
                 val freqVal = connectedWifi.frequency
                 val macAddressVal = connectedWifi.macAddress
                 val linkSpeedVal = connectedWifi.linkSpeed
