@@ -21,48 +21,44 @@ import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import java.util.Locale
 
 private data class RoutePanelStage(val stage: RoutePlanStage?, val pointCount: Int)
 
 @Composable
-fun RoutePanelHeader(
-    uiState: AppState,
-    stage: RoutePlanStage,
-    pointCount: Int,
-    waypointsKnown: Boolean,
-) {
+fun routePanelInfo(uiState: AppState, waypointsKnown: Boolean): MapPanelInfo {
+    val pointCount = uiState.routePoints.size
     val nodesCount = stringResource(R.string.route_nodes_count, pointCount)
-    when {
+    return when {
         uiState.isFetchingRoute ->
-            MapPanelHeader(
+            MapPanelInfo(
                 icon = Icons.Rounded.Route,
                 title = stringResource(R.string.planning_route_trajectory),
                 status = nodesCount,
                 loading = true,
             )
 
-        stage == RoutePlanStage.READY ->
-            MapPanelHeader(
+        uiState.routePlanStage == RoutePlanStage.READY ->
+            MapPanelInfo(
                 icon = Icons.Rounded.Route,
                 title = stringResource(R.string.route_ready),
                 status = nodesCount,
             )
 
-        stage == RoutePlanStage.RUNNING ->
-            RunningHeader(uiState, nodesCount.takeIf { waypointsKnown })
+        uiState.routePlanStage == RoutePlanStage.RUNNING ->
+            runningPanelInfo(uiState, nodesCount.takeIf { waypointsKnown })
 
         pointCount == 0 ->
-            MapPanelHeader(
+            MapPanelInfo(
                 icon = Icons.Rounded.Route,
                 title = stringResource(R.string.no_waypoints),
                 status = stringResource(R.string.pick_start_hint),
             )
 
         else ->
-            MapPanelHeader(
+            MapPanelInfo(
                 icon = Icons.Rounded.Route,
                 title =
                     pluralStringResource(R.plurals.selected_waypoints_count, pointCount, pointCount),
@@ -72,7 +68,7 @@ fun RoutePanelHeader(
 }
 
 @Composable
-private fun RunningHeader(uiState: AppState, nodesCount: String?) {
+private fun runningPanelInfo(uiState: AppState, nodesCount: String?): MapPanelInfo {
     val paused = uiState.isRoutePaused
     val isManual = uiState.routeRunMode == RouteRunMode.MANUAL
     val speedMs =
@@ -80,7 +76,7 @@ private fun RunningHeader(uiState: AppState, nodesCount: String?) {
         else uiState.routeSimMode.speedMs
     val speed =
         stringResource(R.string.route_speed_format, String.format(Locale.US, "%.1f", speedMs))
-    MapPanelHeader(
+    return MapPanelInfo(
         icon = if (paused) Icons.Rounded.Pause else Icons.Rounded.Navigation,
         title =
             stringResource(
@@ -102,8 +98,6 @@ private fun RunningHeader(uiState: AppState, nodesCount: String?) {
 fun RoutePanelActions(
     state: MapPanelState,
     uiState: AppState,
-    stage: RoutePlanStage,
-    pointCount: Int,
     onAddPoint: () -> Unit,
     onUndoPoint: () -> Unit,
     onFinishSelecting: () -> Unit,
@@ -118,7 +112,12 @@ fun RoutePanelActions(
     onStopRoute: () -> Unit,
 ) {
     AnimatedContent(
-        targetState = RoutePanelStage(if (uiState.isFetchingRoute) null else stage, pointCount),
+        targetState =
+            RoutePanelStage(
+                uiState.routePlanStage.takeUnless { uiState.isFetchingRoute },
+                uiState.routePoints.size,
+            ),
+        transitionSpec = { AppMotion.fadeThrough() },
         contentKey = {
             when (it.stage) {
                 null -> "FETCHING"
@@ -264,44 +263,33 @@ private fun EndRouteButton(
                 ),
             modifier = Modifier.fillMaxWidth(),
         )
-        DropdownMenu(
+        ActionMenu(
             expanded = showEndMenu,
-            onDismissRequest = { showEndMenu = false },
-            shape = AppDefaults.menuShape,
-        ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.route_hold_here)) },
-                leadingIcon = { Icon(Icons.Rounded.PinDrop, contentDescription = null) },
-                onClick = {
-                    showEndMenu = false
-                    onHoldPosition()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.route_replan_from_here)) },
-                leadingIcon = {
-                    Icon(Icons.AutoMirrored.Rounded.AltRoute, contentDescription = null)
-                },
-                onClick = {
-                    showEndMenu = false
-                    onReplanRoute()
-                },
-            )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.route_stop_restore_real)) },
-                leadingIcon = { Icon(Icons.Rounded.StopCircle, contentDescription = null) },
-                colors =
-                    MenuDefaults.itemColors(
-                        textColor = MaterialTheme.colorScheme.error,
-                        leadingIconColor = MaterialTheme.colorScheme.error,
+            onDismiss = { showEndMenu = false },
+            groups =
+                listOf(
+                    listOf(
+                        MenuAction(
+                            stringResource(R.string.route_hold_here),
+                            Icons.Rounded.PinDrop,
+                            onClick = onHoldPosition,
+                        ),
+                        MenuAction(
+                            stringResource(R.string.route_replan_from_here),
+                            Icons.AutoMirrored.Rounded.AltRoute,
+                            onClick = onReplanRoute,
+                        ),
                     ),
-                onClick = {
-                    showEndMenu = false
-                    onStopRoute()
-                },
-            )
-        }
+                    listOf(
+                        MenuAction(
+                            stringResource(R.string.route_stop_restore_real),
+                            Icons.Rounded.StopCircle,
+                            destructive = true,
+                            onClick = onStopRoute,
+                        )
+                    ),
+                ),
+        )
     }
 }
 
@@ -309,7 +297,7 @@ private fun EndRouteButton(
 fun SavedRoutesList(
     savedRoutes: List<SavedRoute>,
     onSelect: (SavedRoute) -> Unit,
-    onRename: (SavedRoute) -> Unit,
+    onRename: (SavedRoute, String) -> Unit,
     onDelete: (SavedRoute) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -333,7 +321,7 @@ fun SavedRoutesList(
                         index = index,
                         count = savedRoutes.size,
                         onClick = { onSelect(route) },
-                        onRename = { onRename(route) },
+                        onRename = { onRename(route, it) },
                         onDelete = { onDelete(route) },
                         modifier = Modifier.animateItem(),
                     )
@@ -365,15 +353,14 @@ fun WaypointList(
     Column(modifier) {
         MapPanelSectionTitle(stringResource(R.string.waypoints)) {
             if (onRestartSelecting != null) {
-                TextButton(onClick = onRestartSelecting) {
-                    Text(stringResource(R.string.reselect))
-                }
+                AppTextButton(stringResource(R.string.reselect), onRestartSelecting)
             }
         }
         MapPanelItems {
-            itemsIndexed(entries) { index, (point, style) ->
+            itemsIndexed(entries, key = { index, _ -> index }) { index, (point, style) ->
                 SegmentedListItem(
                     shapes = ListItemDefaults.segmentedShapes(index, entries.size),
+                    modifier = Modifier.animateItem(),
                     leadingContent = { WaypointBadge(style) },
                     colors = mapPanelItemColors(),
                 ) {

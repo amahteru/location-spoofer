@@ -2,12 +2,15 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import android.app.DownloadManager
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,15 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import io.github.amahteru.locationspoofer.ui.theme.success
-import io.github.amahteru.locationspoofer.viewmodel.LatestBuild
 import io.github.amahteru.locationspoofer.viewmodel.UpdateUiState
 import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 
@@ -42,15 +44,10 @@ fun UpdateScreen(
         }
     }
 
-    val latestBuild = uiState.latestBuild
-
-    SubPageScaffold(
-        title = stringResource(R.string.software_update),
-        onBack = onClose,
-    ) {
-        CurrentVersionHeroCard(
+    SubPage(title = stringResource(R.string.software_update), onBack = onClose) {
+        BuildStatusHero(uiState)
+        BuildActions(
             uiState = uiState,
-            latestBuild = latestBuild,
             onCheckAgain = { updateViewModel.fetchLatestBuild() },
             onUpdate = { updateViewModel.startUpdate() },
             onInstall = { updateViewModel.installApk() },
@@ -60,23 +57,22 @@ fun UpdateScreen(
                 onClose()
             },
         )
-
-        NavigationCard(
-            icon = Icons.Rounded.VpnKey,
-            title = stringResource(R.string.github_token_title),
-            onClick = { showTokenDialog = true },
-            trailing = {
-                Text(
-                    text =
+        ListSection {
+            item { shapes ->
+                NavigationItem(
+                    shapes = shapes,
+                    title = stringResource(R.string.github_token_title),
+                    summary =
                         stringResource(
                             if (uiState.hasGithubToken) R.string.github_token_set
                             else R.string.github_token_unset
                         ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        )
+                    onClick = { showTokenDialog = true },
+                ) {
+                    ShapeBadge(Icons.Rounded.VpnKey)
+                }
+            }
+        }
     }
 
     if (showTokenDialog) {
@@ -114,205 +110,188 @@ private fun GithubTokenDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
+                text = stringResource(R.string.save),
                 onClick = { onSave(token) },
                 enabled = token.trim() != initialToken,
-            ) {
-                Text(stringResource(R.string.save))
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            AppTextButton(stringResource(R.string.cancel), onDismiss)
         },
     )
 }
 
+private enum class BuildStatus {
+    Checking,
+    Failed,
+    Unknown,
+    Available,
+    Latest,
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun CurrentVersionHeroCard(
+private fun BuildStatusHero(uiState: UpdateUiState) {
+    val colors = MaterialTheme.colorScheme
+    val latestBuild = uiState.latestBuild
+    val status =
+        when {
+            uiState.isLoading -> BuildStatus.Checking
+            uiState.error != null -> BuildStatus.Failed
+            latestBuild?.isUncomparable == true -> BuildStatus.Unknown
+            latestBuild?.hasUpdate == true -> BuildStatus.Available
+            else -> BuildStatus.Latest
+        }
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.lg),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
+    ) {
+        Crossfade(status == BuildStatus.Checking) { checking ->
+            if (checking) {
+                ContainedLoadingIndicator(Modifier.size(96.dp))
+            } else {
+                ShapeBadge(
+                    icon =
+                        when (status) {
+                            BuildStatus.Failed -> Icons.Rounded.ErrorOutline
+                            BuildStatus.Unknown -> Icons.AutoMirrored.Rounded.HelpOutline
+                            BuildStatus.Available -> Icons.Rounded.SystemUpdateAlt
+                            else -> Icons.Rounded.Check
+                        },
+                    size = 96.dp,
+                    shape =
+                        if (status == BuildStatus.Available) MaterialShapes.SoftBurst
+                        else MaterialShapes.Cookie9Sided,
+                    containerColor =
+                        when (status) {
+                            BuildStatus.Failed -> colors.errorContainer
+                            BuildStatus.Unknown -> colors.secondaryContainer
+                            BuildStatus.Available -> colors.primary
+                            else -> colors.primaryContainer
+                        },
+                )
+            }
+        }
+        AnimatedContent(
+            targetState = status,
+            transitionSpec = { AppMotion.fadeThrough() },
+            contentAlignment = Alignment.Center,
+            label = "build_status",
+        ) { shown ->
+            Text(
+                text =
+                    when (shown) {
+                        BuildStatus.Checking -> stringResource(R.string.checking_latest_release)
+                        BuildStatus.Failed -> stringResource(R.string.check_failed_network)
+                        BuildStatus.Unknown -> stringResource(R.string.build_compare_unknown)
+                        BuildStatus.Available ->
+                            stringResource(
+                                R.string.new_version_found_format,
+                                latestBuild?.shortSha.orEmpty(),
+                            )
+                        BuildStatus.Latest -> stringResource(R.string.already_latest_version)
+                    },
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Text(
+            text = stringResource(R.string.current_version_format, BuildConfig.VERSION_NAME),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+        )
+    }
+}
+
+private enum class BuildAction {
+    Check,
+    Download,
+    Downloading,
+    Install,
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun BuildActions(
     uiState: UpdateUiState,
-    latestBuild: LatestBuild?,
     onCheckAgain: () -> Unit,
     onUpdate: () -> Unit,
     onInstall: () -> Unit,
     onCancelDownload: () -> Unit,
     onIgnore: (String) -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-        Column(modifier = Modifier.padding(AppSpacing.lg)) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+    val build = uiState.latestBuild?.takeIf { it.hasUpdate || it.isUncomparable }
+    val action =
+        when {
+            uiState.activeDownloadId != null ->
+                if (uiState.downloadStatus == DownloadManager.STATUS_SUCCESSFUL) BuildAction.Install
+                else BuildAction.Downloading
+            build != null -> BuildAction.Download
+            else -> BuildAction.Check
+        }
+    AnimatedContent(
+        targetState = action,
+        transitionSpec = { AppMotion.fadeThrough() },
+        label = "build_action",
+    ) { shown ->
+        when (shown) {
+            BuildAction.Check ->
+                PrimaryButton(
+                    text = stringResource(R.string.recheck),
+                    onClick = onCheckAgain,
+                    enabled = !uiState.isLoading,
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                )
+
+            BuildAction.Download ->
+                ConnectedActions {
+                    ConnectedButton(
+                        text = stringResource(R.string.ignore),
+                        icon = Icons.Rounded.Close,
+                        onClick = { build?.let { onIgnore(it.sha) } },
+                        position = ConnectedPosition.First,
+                        colors = ButtonDefaults.filledTonalButtonColors(),
+                        modifier = Modifier.weight(1f),
                     )
-                    Spacer(Modifier.height(AppSpacing.xs))
-                    Text(
-                        text =
-                            stringResource(
-                                R.string.current_version_format,
-                                BuildConfig.VERSION_NAME,
-                            ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ConnectedButton(
+                        text = stringResource(R.string.download),
+                        icon = Icons.Rounded.Download,
+                        onClick = onUpdate,
+                        position = ConnectedPosition.Last,
+                        enabled = !uiState.isResolvingDownload,
+                        loading = uiState.isResolvingDownload,
+                        modifier = Modifier.weight(1f),
                     )
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-                val buildStatus =
-                    when {
-                        uiState.isLoading -> 0
-                        uiState.error != null -> 1
-                        latestBuild?.isUncomparable == true -> 4
-                        latestBuild?.hasUpdate == true -> 2
-                        else -> 3
+            BuildAction.Downloading ->
+                Column(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text =
+                                stringResource(
+                                    R.string.downloading_progress,
+                                    uiState.downloadProgress,
+                                ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        AppTextButton(stringResource(R.string.cancel), onCancelDownload)
                     }
-                AnimatedContent(
-                    targetState = buildStatus,
-                    label = "build_status",
-                ) { status ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                    ) {
-                        when (status) {
-                            0 -> {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    strokeWidth = 2.dp,
-                                )
-                                Text(
-                                    text = stringResource(R.string.checking_latest_release),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            1 -> {
-                                Icon(
-                                    Icons.Rounded.ErrorOutline,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Text(
-                                    text = stringResource(R.string.check_failed_network),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
-                            2 -> {
-                                val build = latestBuild ?: return@Row
-                                Icon(
-                                    Icons.Rounded.NewReleases,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Text(
-                                    text =
-                                        stringResource(
-                                            R.string.new_version_found_format,
-                                            build.shortSha,
-                                        ),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            4 -> {
-                                Icon(
-                                    Icons.AutoMirrored.Rounded.HelpOutline,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Text(
-                                    text = stringResource(R.string.build_compare_unknown),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            else -> {
-                                Icon(
-                                    Icons.Rounded.CheckCircle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.success,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Text(
-                                    text = stringResource(R.string.already_latest_version),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.success,
-                                )
-                            }
-                        }
-                    }
-                }
-
-                val isDownloading = uiState.activeDownloadId != null
-                if (isDownloading) {
-                    if (uiState.downloadStatus == DownloadManager.STATUS_SUCCESSFUL) {
-                        Button(onClick = onInstall) {
-                            Text(stringResource(R.string.install_new_version))
-                        }
-                    } else {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text =
-                                        stringResource(
-                                            R.string.downloading_progress,
-                                            uiState.downloadProgress,
-                                        ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                TextButton(onClick = onCancelDownload) {
-                                    Text(stringResource(R.string.cancel))
-                                }
-                            }
-                            LinearProgressIndicator(
-                                progress = { uiState.downloadProgress / 100f },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                    }
-                } else if (
-                    latestBuild != null && (latestBuild.hasUpdate || latestBuild.isUncomparable)
-                ) {
-                    Row(
+                    LinearWavyProgressIndicator(
+                        progress = { uiState.downloadProgress / 100f },
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.End),
-                    ) {
-                        TextButton(onClick = { onIgnore(latestBuild.sha) }) {
-                            Text(stringResource(R.string.ignore))
-                        }
-                        Button(
-                            onClick = onUpdate,
-                            enabled = !uiState.isResolvingDownload,
-                        ) {
-                            Text(stringResource(R.string.download))
-                        }
-                    }
-                } else {
-                    OutlinedButton(onClick = onCheckAgain) {
-                        Text(stringResource(R.string.recheck))
-                    }
+                    )
                 }
-            }
+
+            BuildAction.Install ->
+                PrimaryButton(
+                    text = stringResource(R.string.install_new_version),
+                    onClick = onInstall,
+                )
         }
     }
 }

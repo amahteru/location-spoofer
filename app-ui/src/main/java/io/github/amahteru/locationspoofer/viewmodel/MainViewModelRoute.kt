@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
 import android.util.Log
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.displayName
@@ -156,6 +157,21 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
             ) < 1.0
     if (alreadySelected && (isDragging || !mapDragPending)) return
     selectPoint(lat, lng, isDragging)
+}
+
+internal fun MainViewModel.previewMapPoint(lat: Double, lng: Double) {
+    val now = System.currentTimeMillis()
+    if (now - lastMapMoveTime > 500) {
+        lastMapMoveTime = now
+        confirmMapPoint(lat, lng, isDragging = true)
+    } else {
+        mapMoveJob?.cancel()
+        mapMoveJob = viewModelScope.launch {
+            delay(500 - (now - lastMapMoveTime))
+            lastMapMoveTime = System.currentTimeMillis()
+            confirmMapPoint(lat, lng, isDragging = true)
+        }
+    }
 }
 
 internal fun MainViewModel.setUseRealRoute(use: Boolean) {

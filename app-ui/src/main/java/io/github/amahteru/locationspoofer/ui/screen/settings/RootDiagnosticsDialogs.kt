@@ -23,6 +23,7 @@ import io.github.amahteru.locationspoofer.data.model.AppInfoItem
 import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.ui.theme.success
 import kotlinx.coroutines.launch
@@ -107,7 +108,8 @@ fun RootSetupTestResultDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
+                text = stringResource(R.string.copy_diagnostic_info),
                 onClick = {
                     val summary = buildString {
                         appendLine("rootImplementation=${result.rootImplementation}")
@@ -124,14 +126,10 @@ fun RootSetupTestResultDialog(
                         onDismiss()
                     }
                 }
-            ) {
-                Text(stringResource(R.string.copy_diagnostic_info))
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.close))
-            }
+            AppTextButton(stringResource(R.string.close), onDismiss)
         },
     )
 }
@@ -167,28 +165,20 @@ fun RestartHookedAppsConfirmDialog(
         },
         confirmButton = {
             if (apps.isEmpty()) {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.close))
-                }
+                AppTextButton(stringResource(R.string.close), onDismiss)
             } else {
-                TextButton(
+                AppTextButton(
+                    text = stringResource(R.string.restart_hooked_apps_confirm_button),
                     onClick = onConfirm,
-                    colors =
-                        ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error
-                        ),
-                ) {
-                    Text(stringResource(R.string.restart_hooked_apps_confirm_button))
-                }
+                    destructive = true,
+                )
             }
         },
         dismissButton =
             if (apps.isEmpty()) null
             else {
                 {
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.cancel))
-                    }
+                    AppTextButton(stringResource(R.string.cancel), onDismiss)
                 }
             },
     )

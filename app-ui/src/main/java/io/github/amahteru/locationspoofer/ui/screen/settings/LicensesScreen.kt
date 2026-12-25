@@ -1,12 +1,9 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
 import androidx.annotation.RawRes
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,18 +14,18 @@ import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
 import com.mikepenz.aboutlibraries.ui.compose.style.LibraryActionBadges
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
+import io.github.amahteru.locationspoofer.ui.components.ListSection
+import io.github.amahteru.locationspoofer.ui.components.NavigationItem
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
-import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
+import io.github.amahteru.locationspoofer.ui.components.SubPage
 
 @Composable
 fun LicensesScreen(@RawRes librariesRes: Int, onClose: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     val libraries by produceLibraries(librariesRes)
 
-    SubPageScaffold(
+    SubPage(
         title = stringResource(R.string.licenses_title),
         onBack = onClose,
         scrollable = false,
@@ -45,28 +42,26 @@ fun LicensesScreen(@RawRes librariesRes: Int, onClose: () -> Unit) {
                 ),
             header = {
                 item {
-                    SectionTitle(stringResource(R.string.licenses_project_section))
-                }
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.sm),
-                        colors = AppDefaults.cardColors(),
-                    ) {
-                        NavigationListItem(
-                            icon = Icons.Rounded.Gavel,
-                            title = stringResource(R.string.licenses_project_title),
-                            onClick = {
-                                uriHandler.openUri(
-                                    "https://github.com/amahteru/location-spoofer/blob/main/LICENSE"
-                                )
-                            },
-                            trailing = {
-                                Icon(
-                                    Icons.AutoMirrored.Rounded.OpenInNew,
-                                    contentDescription = null,
-                                )
-                            },
-                        )
+                    ListSection(title = stringResource(R.string.licenses_project_section)) {
+                        item { shapes ->
+                            NavigationItem(
+                                shapes = shapes,
+                                title = stringResource(R.string.licenses_project_title),
+                                onClick = {
+                                    uriHandler.openUri(
+                                        "https://github.com/amahteru/location-spoofer/blob/main/LICENSE"
+                                    )
+                                },
+                                trailing = {
+                                    Icon(
+                                        Icons.AutoMirrored.Rounded.OpenInNew,
+                                        contentDescription = null,
+                                    )
+                                },
+                            ) {
+                                ShapeBadge(Icons.Rounded.Gavel)
+                            }
+                        }
                     }
                 }
                 item {

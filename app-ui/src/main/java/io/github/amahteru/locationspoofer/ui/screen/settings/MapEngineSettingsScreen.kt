@@ -11,8 +11,6 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
@@ -26,81 +24,73 @@ fun MapEngineSettingsScreen(
     var localBaiduApiKey by remember(uiState.baiduApiKey) { mutableStateOf(uiState.baiduApiKey) }
     var localGoogleApiKey by remember(uiState.googleApiKey) { mutableStateOf(uiState.googleApiKey) }
 
-    SubPageScaffold(
-        title = stringResource(R.string.map_config),
-        onBack = onClose,
-    ) {
-        SectionTitle(stringResource(R.string.current_engine))
-        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-            Column(modifier = Modifier.padding(AppSpacing.lg)) {
-                val engines =
-                    listOf(
-                        MapEngine.AUTO to stringResource(R.string.engine_auto_short),
-                        MapEngine.AMAP to stringResource(R.string.engine_amap_short),
-                        MapEngine.BAIDU to stringResource(R.string.engine_baidu_short),
-                        MapEngine.GOOGLE to stringResource(R.string.engine_google_short),
-                    )
-                SingleChoiceSegmentedRow(
-                    options = engines,
-                    selected = { (engine, _) -> uiState.mapEngine == engine },
-                    onSelect = { (engine, _) -> viewModel.setMapEngine(engine) },
-                ) { (_, label) ->
-                    Text(text = label, maxLines = 1)
-                }
+    val engines =
+        listOf(
+            MapEngine.AUTO to R.string.engine_auto_short,
+            MapEngine.AMAP to R.string.engine_amap_short,
+            MapEngine.BAIDU to R.string.engine_baidu_short,
+            MapEngine.GOOGLE to R.string.engine_google_short,
+        )
 
-                val lastKeyEngine = remember { arrayOf(uiState.mapEngine) }
-                if (uiState.mapEngine != MapEngine.AUTO) lastKeyEngine[0] = uiState.mapEngine
-                val keyEngine = lastKeyEngine[0]
-                AnimatedVisibility(visible = uiState.mapEngine != MapEngine.AUTO) {
-                    val (label, hint) =
-                        when (keyEngine) {
-                            MapEngine.BAIDU ->
-                                R.string.custom_baidu_key to R.string.custom_baidu_key_hint
-                            MapEngine.GOOGLE ->
-                                R.string.custom_google_key to R.string.custom_google_key_hint
-                            else -> R.string.custom_amap_key to R.string.custom_amap_key_hint
-                        }
-                    SecretTextField(
-                        modifier = Modifier.padding(top = AppSpacing.lg),
-                        label = stringResource(label),
-                        value =
-                            when (keyEngine) {
-                                MapEngine.BAIDU -> localBaiduApiKey
-                                MapEngine.GOOGLE -> localGoogleApiKey
-                                else -> localAmapApiKey
-                            },
-                        onValueChange = { value ->
-                            when (keyEngine) {
-                                MapEngine.BAIDU -> localBaiduApiKey = value
-                                MapEngine.GOOGLE -> localGoogleApiKey = value
-                                else -> localAmapApiKey = value
-                            }
-                        },
-                        placeholder = stringResource(hint),
-                    )
-                }
+    SubPage(title = stringResource(R.string.map_config), onBack = onClose) {
+        Column {
+            SectionTitle(stringResource(R.string.current_engine))
+            ChoiceRow(
+                options = engines,
+                selected = { (engine, _) -> uiState.mapEngine == engine },
+                onSelect = { (engine, _) -> viewModel.setMapEngine(engine) },
+            ) { (_, label) ->
+                ChoiceLabel(stringResource(label))
             }
         }
 
-        Button(
+        AnimatedContent(targetState = uiState.mapEngine) { engine ->
+            when (engine) {
+                MapEngine.AUTO -> Spacer(Modifier.fillMaxWidth())
+                MapEngine.AMAP ->
+                    SecretTextField(
+                        label = stringResource(R.string.custom_amap_key),
+                        value = localAmapApiKey,
+                        onValueChange = { localAmapApiKey = it },
+                        placeholder = stringResource(R.string.custom_amap_key_hint),
+                    )
+                MapEngine.BAIDU ->
+                    SecretTextField(
+                        label = stringResource(R.string.custom_baidu_key),
+                        value = localBaiduApiKey,
+                        onValueChange = { localBaiduApiKey = it },
+                        placeholder = stringResource(R.string.custom_baidu_key_hint),
+                    )
+                MapEngine.GOOGLE ->
+                    SecretTextField(
+                        label = stringResource(R.string.custom_google_key),
+                        value = localGoogleApiKey,
+                        onValueChange = { localGoogleApiKey = it },
+                        placeholder = stringResource(R.string.custom_google_key_hint),
+                    )
+            }
+        }
+
+        PrimaryButton(
+            text = stringResource(R.string.save),
             onClick = {
                 viewModel.setAmapApiKey(localAmapApiKey)
                 viewModel.setBaiduApiKey(localBaiduApiKey)
                 viewModel.setGoogleApiKey(localGoogleApiKey)
                 AppSnackbar.show(resources.getString(R.string.restart_required_hint))
             },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.save))
-        }
+        )
 
-        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-            SwitchListItem(
-                title = stringResource(R.string.keep_last_map_position_title),
-                summary = stringResource(R.string.keep_last_map_position_desc),
-                checked = uiState.keepLastMapPosition,
-                onCheckedChange = { viewModel.setKeepLastMapPosition(it) },
-            )
+        ListSection {
+            item { shapes ->
+                SwitchItem(
+                    shapes = shapes,
+                    title = stringResource(R.string.keep_last_map_position_title),
+                    summary = stringResource(R.string.keep_last_map_position_desc),
+                    checked = uiState.keepLastMapPosition,
+                    onCheckedChange = { viewModel.setKeepLastMapPosition(it) },
+                )
+            }
         }
     }
 }

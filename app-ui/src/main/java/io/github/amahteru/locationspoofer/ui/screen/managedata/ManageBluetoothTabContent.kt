@@ -1,34 +1,32 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 
-@Composable
-fun ManageBluetoothTabContent(
-    btList: List<EditableBluetoothItem>,
-    selectedBluetoothAddress: String?,
-    onSelectAddress: (String?) -> Unit,
-    onAddBluetooth: () -> Unit,
-    onEditBluetooth: (EditableBluetoothItem) -> Unit,
-    onDeleteBluetooth: (String) -> Unit,
-) {
-    val designatedLabel = stringResource(R.string.designated_bt_badge)
-    DesignatedDeviceList(
-        title = stringResource(R.string.manage_bt_list_title),
-        addLabel = stringResource(R.string.add_bt_btn),
-        autoLabel = stringResource(R.string.no_designated_bt),
-        emptyText = stringResource(R.string.no_bt_data_in_record),
-        items = btList,
-        isSelected = {
-            selectedBluetoothAddress?.equals(it.device.address, ignoreCase = true) == true
-        },
+fun LazyListScope.bluetoothItems(
+    items: List<EditableBluetoothItem>,
+    onSelect: (String?) -> Unit,
+    onAdd: () -> Unit,
+    onEdit: (EditableBluetoothItem) -> Unit,
+    onDelete: (String) -> Unit,
+) =
+    deviceItems(
+        title = R.string.manage_bt_list_title,
+        addLabel = R.string.add_bt_btn,
+        autoLabel = R.string.no_designated_bt,
+        emptyText = R.string.no_bt_data_in_record,
+        items = items,
+        id = { it.device.address },
+        isSelected = { it.isDesignated },
         headline = { it.device.name.ifBlank { "<Unknown Device>" } },
         badges = { bt ->
-            if (selectedBluetoothAddress?.equals(bt.device.address, ignoreCase = true) == true) {
-                listOf(DeviceBadge(designatedLabel, LabelTone.Primary))
-            } else emptyList()
+            listOfNotNull(
+                DeviceBadge(R.string.designated_bt_badge, LabelTone.Primary).takeIf {
+                    bt.isDesignated
+                }
+            )
         },
         details = { bt ->
             listOfNotNull(
@@ -36,10 +34,8 @@ fun ManageBluetoothTabContent(
                 bt.device.scanRecordHex.takeIf { it.isNotBlank() }?.let { "Hex: $it" },
             )
         },
-        onSelectAuto = { onSelectAddress(null) },
-        onSelect = { onSelectAddress(it.device.address) },
-        onAdd = onAddBluetooth,
-        onEdit = onEditBluetooth,
-        onDelete = { onDeleteBluetooth(it.device.address) },
+        onSelect = onSelect,
+        onAdd = onAdd,
+        onEdit = onEdit,
+        onDelete = onDelete,
     )
-}

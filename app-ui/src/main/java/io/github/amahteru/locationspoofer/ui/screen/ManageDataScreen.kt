@@ -1,11 +1,16 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -13,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
@@ -26,11 +32,19 @@ import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.managedata.EditLocationDataDialog
 import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDeleteConfirmDialog
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 
+private enum class ManageDataContent {
+    Loading,
+    Empty,
+    Records,
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ManageDataScreen(
     viewModel: MainViewModel,
@@ -75,146 +89,151 @@ fun ManageDataScreen(
         }
     }
 
-    SubPageLayout(
-        title = stringResource(R.string.title_manage_data),
-        onBack = onClose,
-        actions = {
-            IconButton(
-                onClick = { manageDataViewModel.loadManageData() },
-                enabled = !manageDataUiState.isLoading,
-            ) {
-                Icon(
-                    Icons.Rounded.Refresh,
-                    contentDescription = stringResource(R.string.refresh_data),
-                )
-            }
+    BackHandler(onBack = onClose)
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        snackbarHost = { AppSnackbar.Host() },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.title_manage_data)) },
+                navigationIcon = { BackButton(onClose) },
+                actions = {
+                    AppIconButton(
+                        Icons.Rounded.Refresh,
+                        stringResource(R.string.refresh_data),
+                        onClick = { manageDataViewModel.loadManageData() },
+                        enabled = !manageDataUiState.isLoading,
+                    )
+                },
+            )
         },
     ) { innerPadding ->
-        if (manageDataUiState.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
+        val content =
+            when {
+                manageDataUiState.isLoading -> ManageDataContent.Loading
+                dataList.isEmpty() && collectionRoutes.isEmpty() -> ManageDataContent.Empty
+                else -> ManageDataContent.Records
             }
-        } else if (dataList.isEmpty() && collectionRoutes.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                contentAlignment = Alignment.Center,
-            ) {
-                EmptyState(
-                    icon = Icons.Rounded.Storage,
-                    title = stringResource(R.string.no_data_collected),
-                    description = stringResource(R.string.manage_data_empty_desc),
-                )
-            }
-        } else {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding())
-            ) {
-                Card(
-                    colors = AppDefaults.cardColors(),
-                    modifier =
-                        Modifier.fillMaxWidth()
-                            .weight(0.36f)
-                            .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
-                    shape = MaterialTheme.shapes.large,
-                ) {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        AppMapView(
-                            mapEngine = uiState.mapEngine,
-                            modifier = Modifier.fillMaxSize(),
-                            onMapReady = { controller ->
-                                mapController = controller
-                                controller.disableUiControls()
-                            },
-                        )
-
-                        ElevatedCard(
-                            shape = CircleShape,
-                            colors = AppDefaults.mapOverlayColors(),
-                            modifier = Modifier.align(Alignment.TopEnd).padding(AppSpacing.md),
-                        ) {
-                            Text(
-                                text =
-                                    stringResource(
-                                        R.string.local_collection_records_count,
-                                        pluralStringResource(
-                                            R.plurals.local_collection_points_count,
-                                            dataList.size,
-                                            dataList.size,
-                                        ),
-                                        pluralStringResource(
-                                            R.plurals.local_collection_routes_count,
-                                            collectionRoutes.size,
-                                            collectionRoutes.size,
-                                        ),
-                                    ),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                modifier =
-                                    Modifier.padding(
-                                        horizontal = AppSpacing.md,
-                                        vertical = AppSpacing.sm,
-                                    ),
-                            )
-                        }
+        AnimatedContent(
+            targetState = content,
+            transitionSpec = { AppMotion.fadeThrough() },
+            contentAlignment = Alignment.Center,
+        ) { shown ->
+            when (shown) {
+                ManageDataContent.Loading ->
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(innerPadding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        LoadingIndicator(Modifier.size(64.dp))
                     }
-                }
 
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(0.64f),
-                    contentPadding =
-                        PaddingValues(
-                            start = AppSpacing.lg,
-                            end = AppSpacing.lg,
-                            top = AppSpacing.sm,
-                            bottom = innerPadding.calculateBottomPadding() + AppSpacing.xl,
-                        ),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                ManageDataContent.Empty ->
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(innerPadding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        EmptyState(
+                            icon = Icons.Rounded.Storage,
+                            title = stringResource(R.string.no_data_collected),
+                            description = stringResource(R.string.manage_data_empty_desc),
+                        )
+                    }
+
+                ManageDataContent.Records ->
+    Column(
+                    modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding())
                 ) {
-                    items(collectionRoutes, key = { "collection-route-${it.route.id}" }) { route ->
-                        Box(Modifier.animateItem()) {
-                            CollectedRouteCard(
-                                route,
-                                onClick = {
-                                    viewModel.selectCollectedRoute(route.route.id)
-                                    mapController?.let {
-                                        CollectionRouteMapHelper.show(it, route.route, palette, 120)
-                                    }
+                    Card(
+                                            modifier =
+                            Modifier.fillMaxWidth()
+                                .weight(0.36f)
+                                .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
+                        shape = MaterialTheme.shapes.extraLarge,
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            AppMapView(
+                                mapEngine = uiState.mapEngine,
+                                modifier = Modifier.fillMaxSize(),
+                                onMapReady = { controller ->
+                                    mapController = controller
+                                    controller.disableUiControls()
                                 },
+                            )
+
+                            ElevatedCard(
+                                shape = CircleShape,
+                                colors = AppDefaults.mapOverlayColors(),
+                                modifier = Modifier.align(Alignment.TopEnd).padding(AppSpacing.md),
                             ) {
-                                CollectedDataMenu(
-                                    onEdit = { editingRoute = route.route },
-                                    onDelete = { deletingRoute = route.route },
-                                    favorited = route.route.routePoints() in favoritedRoutes,
-                                    onFavorite = {
-                                        viewModel.toggleCollectedRouteFavorite(route.route)
-                                    },
+                                Text(
+                                    text =
+                                        stringResource(
+                                            R.string.local_collection_records_count,
+                                            pluralStringResource(
+                                                R.plurals.local_collection_points_count,
+                                                dataList.size,
+                                                dataList.size,
+                                            ),
+                                            pluralStringResource(
+                                                R.plurals.local_collection_routes_count,
+                                                collectionRoutes.size,
+                                                collectionRoutes.size,
+                                            ),
+                                        ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    modifier =
+                                        Modifier.padding(
+                                            horizontal = AppSpacing.md,
+                                            vertical = AppSpacing.sm,
+                                        ),
                                 )
                             }
                         }
                     }
-                    items(dataList, key = { it.location.id }) { item ->
-                        Box(Modifier.animateItem()) {
-                            CollectedLocationCard(
-                                item,
-                                onClick = {
-                                    viewModel.selectCollectedLocation(
-                                        item.location.id,
-                                        announce = true,
-                                    )
-                                    mapController?.animateCamera(
-                                        item.location.lat,
-                                        item.location.lng,
-                                        STREET_ZOOM,
-                                    )
-                                },
-                            ) {
+
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().weight(0.64f),
+                        contentPadding =
+                            PaddingValues(
+                                start = AppSpacing.lg,
+                                end = AppSpacing.lg,
+                                top = AppSpacing.sm,
+                                bottom = innerPadding.calculateBottomPadding() + AppSpacing.xl,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                    ) {
+                        collectedDataItems(
+                            routes = collectionRoutes,
+                            locations = dataList,
+                            onRouteClick = { route ->
+                                viewModel.selectCollectedRoute(route.route.id)
+                                mapController?.let {
+                                    CollectionRouteMapHelper.show(it, route.route, palette, 120)
+                                }
+                            },
+                            onLocationClick = { item ->
+                                viewModel.selectCollectedLocation(item.location.id, announce = true)
+                                mapController?.animateCamera(
+                                    item.location.lat,
+                                    item.location.lng,
+                                    STREET_ZOOM,
+                                )
+                            },
+                            routeTrailing = { route ->
                                 CollectedDataMenu(
-                                    onEdit = { editingItem = item },
-                                    onDelete = { itemToDelete = item },
+                                    favorited = route.route.routePoints() in favoritedRoutes,
+                                    onFavorite = {
+                                        viewModel.toggleCollectedRouteFavorite(route.route)
+                                    },
+                                    onEdit = { editingRoute = route.route },
+                                    onDelete = { deletingRoute = route.route },
+                                )
+                            },
+                            locationTrailing = { item ->
+                                CollectedDataMenu(
                                     favorited =
                                         uiState.savedLocations.any {
                                             it.isAt(item.location.lat, item.location.lng)
@@ -222,9 +241,11 @@ fun ManageDataScreen(
                                     onFavorite = {
                                         viewModel.toggleCollectedLocationFavorite(item.location.id)
                                     },
+                                    onEdit = { editingItem = item },
+                                    onDelete = { itemToDelete = item },
                                 )
-                            }
-                        }
+                            },
+                        )
                     }
                 }
             }
@@ -339,4 +360,33 @@ fun ManageDataScreen(
             },
         )
     }
+}
+
+@Composable
+private fun CollectedDataMenu(
+    favorited: Boolean,
+    onFavorite: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    MoreActionsButton(
+        listOf(
+            MenuAction(
+                stringResource(
+                    if (favorited) R.string.remove_from_favorites else R.string.add_to_favorites
+                ),
+                if (favorited) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                onClick = onFavorite,
+            ),
+            MenuAction(stringResource(R.string.edit), Icons.Rounded.Edit, onClick = onEdit),
+        ),
+        listOf(
+            MenuAction(
+                stringResource(R.string.delete),
+                Icons.Rounded.DeleteOutline,
+                destructive = true,
+                onClick = onDelete,
+            )
+        ),
+    )
 }

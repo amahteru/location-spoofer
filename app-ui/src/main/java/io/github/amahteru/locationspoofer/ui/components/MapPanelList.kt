@@ -6,9 +6,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.screen.RenameDialog
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
@@ -51,11 +52,8 @@ fun MapPanelItems(content: LazyListScope.() -> Unit) {
 
 @Composable
 fun mapPanelItemColors(): ListItemColors =
-    ListItemDefaults.segmentedColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-    )
+    AppDefaults.listItemColors(MaterialTheme.colorScheme.surfaceContainerHighest)
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MapPanelSavedItem(
     icon: ImageVector,
@@ -64,59 +62,46 @@ fun MapPanelSavedItem(
     index: Int,
     count: Int,
     onClick: () -> Unit,
-    onRename: () -> Unit,
+    onRename: (String) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var renaming by rememberSaveable { mutableStateOf(false) }
     SegmentedListItem(
         onClick = onClick,
         shapes = ListItemDefaults.segmentedShapes(index, count),
         modifier = modifier,
         leadingContent = { ShapeBadge(icon) },
         supportingContent = supportingText?.let { { Text(it) } },
-        trailingContent = { SavedItemMenu(onRename, onDelete) },
+        trailingContent = {
+            MoreActionsButton(
+                listOf(
+                    MenuAction(stringResource(R.string.rename), Icons.Rounded.Edit) {
+                        renaming = true
+                    }
+                ),
+                listOf(
+                    MenuAction(
+                        stringResource(R.string.delete),
+                        Icons.Rounded.DeleteOutline,
+                        destructive = true,
+                        onClick = onDelete,
+                    )
+                ),
+            )
+        },
         colors = mapPanelItemColors(),
     ) {
         Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-}
-
-@Composable
-private fun SavedItemMenu(onRename: () -> Unit, onDelete: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(
-                Icons.Rounded.MoreVert,
-                contentDescription = stringResource(R.string.more_options),
-            )
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            shape = AppDefaults.menuShape,
-        ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.rename)) },
-                leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    onRename()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.delete)) },
-                leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null) },
-                colors =
-                    MenuDefaults.itemColors(
-                        textColor = MaterialTheme.colorScheme.error,
-                        leadingIconColor = MaterialTheme.colorScheme.error,
-                    ),
-                onClick = {
-                    expanded = false
-                    onDelete()
-                },
-            )
-        }
+    if (renaming) {
+        RenameDialog(
+            initialName = name,
+            onConfirm = {
+                renaming = false
+                onRename(it)
+            },
+            onDismiss = { renaming = false },
+        )
     }
 }

@@ -5,14 +5,17 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -23,11 +26,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
-import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.components.ListSection
+import io.github.amahteru.locationspoofer.ui.components.NavigationItem
+import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
+import io.github.amahteru.locationspoofer.ui.components.SubPage
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
     val uriHandler = LocalUriHandler.current
@@ -36,48 +41,52 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
         context.packageManager.getApplicationIcon(context.packageName).toBitmap().asImageBitmap()
     }
 
-    SubPageScaffold(
-        title = stringResource(R.string.about_title),
-        onBack = onClose,
-    ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(AppSpacing.xl),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-            ) {
-                Image(
-                    bitmap = appIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(72.dp),
-                )
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(top = AppSpacing.sm),
-                )
-                Text(
-                    text = stringResource(R.string.about_version_format, BuildConfig.VERSION_NAME),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+    SubPage(title = stringResource(R.string.about_title), onBack = onClose) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+        ) {
+            Image(
+                bitmap = appIcon,
+                contentDescription = null,
+                modifier = Modifier.size(96.dp).clip(MaterialShapes.Cookie9Sided.toShape()),
+            )
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+                modifier = Modifier.padding(top = AppSpacing.sm),
+            )
+            Text(
+                text = stringResource(R.string.about_version_format, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-
-        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-            NavigationListItem(
-                icon = ImageVector.vectorResource(R.drawable.ic_github),
-                title = stringResource(R.string.brand_github),
-                onClick = { uriHandler.openUri("https://github.com/amahteru/location-spoofer") },
-                trailing = {
-                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
-                },
-            )
-            NavigationListItem(
-                icon = Icons.Rounded.Gavel,
-                title = stringResource(R.string.licenses_title),
-                onClick = onOpenLicenses,
-            )
+        ListSection {
+            item { shapes ->
+                NavigationItem(
+                    shapes = shapes,
+                    title = stringResource(R.string.brand_github),
+                    onClick = {
+                        uriHandler.openUri("https://github.com/amahteru/location-spoofer")
+                    },
+                    trailing = {
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
+                    },
+                ) {
+                    ShapeBadge(ImageVector.vectorResource(R.drawable.ic_github))
+                }
+            }
+            item { shapes ->
+                NavigationItem(
+                    shapes = shapes,
+                    title = stringResource(R.string.licenses_title),
+                    onClick = onOpenLicenses,
+                ) {
+                    ShapeBadge(Icons.Rounded.Gavel)
+                }
+            }
         }
     }
 }

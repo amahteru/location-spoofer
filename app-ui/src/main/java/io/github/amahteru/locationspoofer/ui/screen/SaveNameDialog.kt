@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.*
@@ -19,6 +18,8 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppTextButton
+import io.github.amahteru.locationspoofer.ui.components.ClearTextButton
 
 @Composable
 fun SaveNameDialog(
@@ -55,14 +56,7 @@ fun SaveNameDialog(
                 singleLine = true,
                 trailingIcon =
                     if (field.text.isNotEmpty()) {
-                        {
-                            IconButton(onClick = { field = TextFieldValue() }) {
-                                Icon(
-                                    Icons.Rounded.Close,
-                                    contentDescription = stringResource(R.string.clear_text),
-                                )
-                            }
-                        }
+                        { ClearTextButton { field = TextFieldValue() } }
                     } else null,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions =
@@ -71,14 +65,10 @@ fun SaveNameDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(name) }, enabled = name.isNotEmpty()) {
-                Text(confirmLabel)
-            }
+            AppTextButton(confirmLabel, onClick = { onConfirm(name) }, enabled = name.isNotEmpty())
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            AppTextButton(stringResource(R.string.cancel), onDismiss)
         },
     )
 }

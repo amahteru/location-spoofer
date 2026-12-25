@@ -1,25 +1,27 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.VerifiedUser
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
-import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.components.ListSection
+import io.github.amahteru.locationspoofer.ui.components.NavigationItem
+import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
+import io.github.amahteru.locationspoofer.ui.components.SubPage
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
@@ -30,27 +32,28 @@ fun RootDiagnosticsScreen(
 ) {
     val resources = LocalResources.current
 
-    SubPageScaffold(
-        title = stringResource(R.string.root_solution_title),
-        onBack = onClose,
-    ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-            NavigationListItem(
-                icon = Icons.Rounded.VerifiedUser,
-                title = stringResource(R.string.test_root_setup_title),
-                summary = stringResource(R.string.test_root_setup_desc),
-                onClick = { if (!uiState.isTestingRootSetup) viewModel.testRootSetup() },
-                trailing = { ActionProgressSlot(uiState.isTestingRootSetup) },
-            )
-            NavigationListItem(
-                icon = Icons.Rounded.RestartAlt,
-                title = stringResource(R.string.restart_hooked_apps_title),
-                summary = stringResource(R.string.restart_hooked_apps_desc),
-                onClick = {
-                    if (!uiState.isRestartingHookedApps) viewModel.requestRestartHookedApps()
-                },
-                trailing = { ActionProgressSlot(uiState.isRestartingHookedApps) },
-            )
+    SubPage(title = stringResource(R.string.root_solution_title), onBack = onClose) {
+        ListSection {
+            item { shapes ->
+                RunnableItem(
+                    shapes = shapes,
+                    icon = Icons.Rounded.VerifiedUser,
+                    title = stringResource(R.string.test_root_setup_title),
+                    summary = stringResource(R.string.test_root_setup_desc),
+                    running = uiState.isTestingRootSetup,
+                    onRun = { viewModel.testRootSetup() },
+                )
+            }
+            item { shapes ->
+                RunnableItem(
+                    shapes = shapes,
+                    icon = Icons.Rounded.RestartAlt,
+                    title = stringResource(R.string.restart_hooked_apps_title),
+                    summary = stringResource(R.string.restart_hooked_apps_desc),
+                    running = uiState.isRestartingHookedApps,
+                    onRun = { viewModel.requestRestartHookedApps() },
+                )
+            }
         }
     }
 
@@ -82,11 +85,27 @@ fun RootDiagnosticsScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ActionProgressSlot(running: Boolean) {
-    Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-        if (running) {
-            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-        }
+private fun RunnableItem(
+    shapes: ListItemShapes,
+    icon: ImageVector,
+    title: String,
+    summary: String,
+    running: Boolean,
+    onRun: () -> Unit,
+) {
+    NavigationItem(
+        shapes = shapes,
+        title = title,
+        summary = summary,
+        onClick = { if (!running) onRun() },
+        trailing = {
+            Crossfade(running) {
+                if (it) LoadingIndicator(Modifier.size(32.dp)) else Spacer(Modifier.size(32.dp))
+            }
+        },
+    ) {
+        ShapeBadge(icon)
     }
 }

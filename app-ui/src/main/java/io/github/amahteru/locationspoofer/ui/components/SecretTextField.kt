@@ -7,7 +7,6 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.*
@@ -43,24 +42,13 @@ fun SecretTextField(
             if (revealed) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
         trailingIcon = {
             Row {
-                if (state.text.isNotEmpty()) {
-                    IconButton(onClick = { state.clearText() }) {
-                        Icon(
-                            Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.clear_text),
-                        )
-                    }
-                }
-                IconButton(onClick = { revealed = !revealed }) {
-                    Icon(
-                        imageVector =
-                            if (revealed) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                        contentDescription =
-                            stringResource(
-                                if (revealed) R.string.hide_secret else R.string.show_secret
-                            ),
-                    )
-                }
+                if (state.text.isNotEmpty()) ClearTextButton { state.clearText() }
+                AppIconButton(
+                    icon = if (revealed) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                    contentDescription =
+                        stringResource(if (revealed) R.string.hide_secret else R.string.show_secret),
+                    onClick = { revealed = !revealed },
+                )
             }
         },
         modifier = modifier.fillMaxWidth(),

@@ -4,12 +4,12 @@ import android.app.LocaleManager
 import android.content.pm.PackageManager
 import android.os.LocaleList
 import android.util.Log
+import androidx.compose.foundation.layout.size
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
@@ -17,7 +17,6 @@ import java.security.MessageDigest
 import java.util.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -272,46 +271,4 @@ private fun MainViewModel.getAppSignatureSHA1(): String {
         Log.w("LocationSpoofer", "App signature read failed", e)
     }
     return "Unknown"
-}
-
-internal fun MainViewModel.handleSpoofingIntent(intent: SpoofingIntent) {
-    when (intent) {
-        is SpoofingIntent.SetSaveDialogVisible ->
-            mutableSpoofingUiState.update {
-                it.copy(showSaveDialog = intent.visible)
-            }
-
-        is SpoofingIntent.SetMapTypeDialogVisible ->
-            mutableSpoofingUiState.update {
-                it.copy(showMapTypeDialog = intent.visible)
-            }
-
-        is SpoofingIntent.SetCustomCoordDialogVisible ->
-            mutableSpoofingUiState.update {
-                it.copy(showCustomCoordDialog = intent.visible)
-            }
-
-        is SpoofingIntent.SetStartSpoofingDialogVisible -> {
-            mutableSpoofingUiState.update { it.copy(showStartSpoofingDialog = intent.visible) }
-        }
-
-        is SpoofingIntent.ConfirmMapPoint -> {
-            confirmMapPoint(intent.lat, intent.lng)
-        }
-
-        is SpoofingIntent.MapPointMoved -> {
-            val now = System.currentTimeMillis()
-            if (now - lastMapMoveTime > 500) {
-                lastMapMoveTime = now
-                confirmMapPoint(intent.lat, intent.lng, isDragging = true)
-            } else {
-                mapMoveJob?.cancel()
-                mapMoveJob = viewModelScope.launch {
-                    delay(500 - (now - lastMapMoveTime))
-                    lastMapMoveTime = System.currentTimeMillis()
-                    confirmMapPoint(intent.lat, intent.lng, isDragging = true)
-                }
-            }
-        }
-    }
 }

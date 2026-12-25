@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.ui.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -22,6 +21,7 @@ import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LocalEnvironmentDataSheet(
     dataList: List<CompleteLocation>,
@@ -73,15 +73,14 @@ fun LocalEnvironmentDataSheet(
         skipPartiallyExpanded = true,
         actions = {
             if (dataList.isNotEmpty() || collectionRoutes.isNotEmpty()) {
-                IconButton(onClick = onImportClick) {
-                    Icon(
-                        Icons.Rounded.FolderOpen,
-                        contentDescription = stringResource(R.string.import_external_data_json),
-                    )
-                }
+                AppIconButton(
+                    Icons.Rounded.FolderOpen,
+                    stringResource(R.string.import_external_data_json),
+                    onImportClick,
+                )
             }
         },
-    ) {
+    ) { close ->
         if (dataList.isNotEmpty() || collectionRoutes.isNotEmpty()) {
             AppSearchField(
                 state = searchState,
@@ -94,7 +93,6 @@ fun LocalEnvironmentDataSheet(
                     ),
             )
         }
-
         val listState =
             when {
                 isLoading -> 0
@@ -108,79 +106,67 @@ fun LocalEnvironmentDataSheet(
             label = "local_data_list_state",
         ) { state ->
             when (state) {
-                0 -> {
+                0 ->
                     Box(
                         modifier = Modifier.fillMaxWidth().height(180.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator()
+                        LoadingIndicator()
                     }
-                }
-                1 -> {
+
+                1 ->
                     EmptyState(
                         icon = Icons.Rounded.FolderOff,
                         title = stringResource(R.string.no_local_env_data),
                         description = stringResource(R.string.scan_or_import_hint),
                         action = {
-                            FilledTonalButton(
-                                onClick = onImportClick,
-                                contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                            ) {
-                                Icon(
-                                    Icons.Rounded.FolderOpen,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(ButtonDefaults.IconSize),
-                                )
-                                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                                Text(stringResource(R.string.import_external_data_json))
-                            }
+                            AppButton(
+                                stringResource(R.string.import_external_data_json),
+                                onImportClick,
+                                icon = Icons.Rounded.FolderOpen,
+                                colors = ButtonDefaults.filledTonalButtonColors(),
+                            )
                         },
                     )
-                }
-                2 -> {
+
+                2 ->
                     EmptyState(
                         icon = Icons.Rounded.SearchOff,
                         title = stringResource(R.string.no_matching_collected_points),
                     )
-                }
-                else -> {
+
+                else ->
                     LazyColumn(
                         modifier = Modifier.fillMaxWidth(),
-                        contentPadding =
-                            PaddingValues(horizontal = AppSpacing.lg, vertical = AppSpacing.xs),
-                        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                        contentPadding = PaddingValues(horizontal = AppSpacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                     ) {
-                        items(filteredRoutes, key = { "collection-route-${it.route.id}" }) { route
-                            ->
-                            Box(Modifier.animateItem()) {
-                                CollectedRouteCard(route, onClick = { onSelectRoute(route) }) {
-                                    FavoriteToggle(route.route.routePoints() in favoritedRoutes) {
-                                        onFavoriteRoute(route)
-                                    }
+                        collectedDataItems(
+                            routes = filteredRoutes,
+                            locations = filteredList,
+                            onRouteClick = { close { onSelectRoute(it) } },
+                            onLocationClick = {
+                                close {
+                                    onSelectPoint(it)
+                                    onDismiss()
                                 }
-                            }
-                        }
-                        items(filteredList, key = { it.location.id }) { item ->
-                            Box(Modifier.animateItem()) {
-                                CollectedLocationCard(
-                                    item,
-                                    onClick = {
-                                        onSelectPoint(item)
-                                        onDismiss()
-                                    },
+                            },
+                            routeTrailing = {
+                                FavoriteToggle(it.route.routePoints() in favoritedRoutes) {
+                                    onFavoriteRoute(it)
+                                }
+                            },
+                            locationTrailing = { item ->
+                                FavoriteToggle(
+                                    savedLocations.any {
+                                        it.isAt(item.location.lat, item.location.lng)
+                                    }
                                 ) {
-                                    FavoriteToggle(
-                                        savedLocations.any {
-                                            it.isAt(item.location.lat, item.location.lng)
-                                        }
-                                    ) {
-                                        onFavorite(item)
-                                    }
+                                    onFavorite(item)
                                 }
-                            }
-                        }
+                            },
+                        )
                     }
-                }
             }
         }
     }
@@ -188,7 +174,11 @@ fun LocalEnvironmentDataSheet(
 
 @Composable
 private fun FavoriteToggle(favorited: Boolean, onToggle: () -> Unit) {
-    IconToggleButton(checked = favorited, onCheckedChange = { onToggle() }) {
+    IconToggleButton(
+        checked = favorited,
+        onCheckedChange = { onToggle() },
+        shapes = IconButtonDefaults.toggleableShapes(),
+    ) {
         Icon(
             imageVector = if (favorited) Icons.Rounded.Star else Icons.Rounded.StarOutline,
             contentDescription =
