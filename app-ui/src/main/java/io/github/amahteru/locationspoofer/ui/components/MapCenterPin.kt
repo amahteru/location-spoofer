@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 
 private val PinSize = 32.dp
 
@@ -19,8 +21,8 @@ fun BoxScope.MapCenterPin(visible: Boolean, icon: ImageVector, tint: Color) {
     AnimatedVisibility(
         visible = visible,
         modifier = Modifier.align(Alignment.Center),
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = AppDefaults.CoveredFadeOut,
     ) {
         Icon(
             icon,
