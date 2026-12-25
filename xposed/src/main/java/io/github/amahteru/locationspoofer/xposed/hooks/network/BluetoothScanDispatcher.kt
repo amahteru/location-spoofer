@@ -15,15 +15,7 @@ import java.lang.reflect.Method
 import java.util.*
 import kotlin.random.Random
 
-internal fun LocationHooker.hookBluetoothLE(
-    classLoader: ClassLoader,
-    isCoreSystemProcess: Boolean = false,
-) {
-    if (isCoreSystemProcess) {
-        XposedBridge.log("[LocationSpoofer] Skipping Bluetooth LE hooks in core system process")
-        return
-    }
-
+internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
     val mainHandler = Handler(Looper.getMainLooper())
     val scanRecordClass =
         XposedHelpers.findClassIfExists("android.bluetooth.le.ScanRecord", classLoader)

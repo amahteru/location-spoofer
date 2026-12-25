@@ -190,15 +190,6 @@ object GnssFastMockEngine {
         var addSatelliteMethod: Method? = null
         var buildMethod: Method? = null
 
-        var gnssStatusClass: Class<*>? = null
-        var countField: Field? = null
-        var svidWithFlagsField: Field? = null
-        var cn0DbHzField: Field? = null
-        var elevationsField: Field? = null
-        var azimuthsField: Field? = null
-        var carrierFrequenciesField: Field? = null
-        var basebandCn0DbHzsField: Field? = null
-
         var gpsSatelliteClass: Class<*>? = null
         var gpsSatelliteConstructor: Constructor<*>? = null
         var satValidField: Field? = null
@@ -243,45 +234,6 @@ object GnssFastMockEngine {
                                 .apply { isAccessible = true }
                         buildMethod =
                             builderClass!!.getDeclaredMethod("build").apply { isAccessible = true }
-                    }
-                } catch (_: Throwable) {}
-
-                try {
-                    gnssStatusClass =
-                        XposedHelpers.findClassIfExists("android.location.GnssStatus", classLoader)
-                    if (gnssStatusClass != null) {
-                        countField =
-                            gnssStatusClass!!.getDeclaredField("mSvCount").apply {
-                                isAccessible = true
-                            }
-                        svidWithFlagsField =
-                            gnssStatusClass!!.getDeclaredField("mSvidWithFlags").apply {
-                                isAccessible = true
-                            }
-                        cn0DbHzField =
-                            gnssStatusClass!!.getDeclaredField("mCn0DbHz").apply {
-                                isAccessible = true
-                            }
-                        elevationsField =
-                            gnssStatusClass!!.getDeclaredField("mElevations").apply {
-                                isAccessible = true
-                            }
-                        azimuthsField =
-                            gnssStatusClass!!.getDeclaredField("mAzimuths").apply {
-                                isAccessible = true
-                            }
-                        try {
-                            carrierFrequenciesField =
-                                gnssStatusClass!!.getDeclaredField("mCarrierFrequencies").apply {
-                                    isAccessible = true
-                                }
-                        } catch (_: Throwable) {}
-                        try {
-                            basebandCn0DbHzsField =
-                                gnssStatusClass!!.getDeclaredField("mBasebandCn0DbHzs").apply {
-                                    isAccessible = true
-                                }
-                        } catch (_: Throwable) {}
                     }
                 } catch (_: Throwable) {}
 
@@ -439,70 +391,6 @@ object GnssFastMockEngine {
                     return newStatus
                 } catch (e: Throwable) {
                     XposedBridge.log("[GnssFastMockEngine] Builder build failed: $e")
-                }
-            }
-
-            if (
-                fallbackOriginalObj != null &&
-                    holder.countField != null &&
-                    holder.svidWithFlagsField != null
-            ) {
-                try {
-                    holder.countField!!.setInt(fallbackOriginalObj, count)
-
-                    val cn0DbHzs = FloatArray(count)
-                    val elevations = FloatArray(count)
-                    val azimuths = FloatArray(count)
-                    val svidWithFlags = IntArray(count)
-                    val carrierFreqs = FloatArray(count)
-                    val basebandCn0s = FloatArray(count)
-
-                    for (i in 0 until count) {
-                        val type = CONSTELLATION_TYPES[i]
-                        val svid = SVID_LIST[i]
-                        val baseElev = BASE_ELEVATIONS[i]
-                        val baseAz = BASE_AZIMUTHS[i]
-
-                        val driftStep = ((timeStep + i * 3) % 360).toFloat()
-                        val elevation = (baseElev + (driftStep % 10 - 5)).coerceIn(16f, 88f)
-                        val azimuth = (baseAz + driftStep * 0.1f) % 360f
-                        val jitter =
-                            if (enableJitter) JITTER_TABLE[(timeStep.toInt() + i) and 15] else 0f
-                        val cn0 = (34f + (elevation / 90f) * 8f + jitter).coerceIn(30f, 43.5f)
-                        val usedInFix = elevation > 18f
-
-                        val carrierFreq =
-                            when (type) {
-                                5 -> 1561098000f
-                                3 -> 1602000000f
-                                6 -> 1575420000f
-                                else -> 1575420000f
-                            }
-
-                        cn0DbHzs[i] = cn0
-                        elevations[i] = elevation
-                        azimuths[i] = azimuth
-                        carrierFreqs[i] = carrierFreq
-                        basebandCn0s[i] = cn0 - 2.5f
-
-                        var flags = 1 or 2
-                        if (usedInFix) flags = flags or 4
-                        svidWithFlags[i] = (svid shl 8) or (type and 0xF) or (flags shl 4)
-                    }
-
-                    holder.svidWithFlagsField!!.set(fallbackOriginalObj, svidWithFlags)
-                    holder.cn0DbHzField?.set(fallbackOriginalObj, cn0DbHzs)
-                    holder.elevationsField?.set(fallbackOriginalObj, elevations)
-                    holder.azimuthsField?.set(fallbackOriginalObj, azimuths)
-                    holder.carrierFrequenciesField?.set(fallbackOriginalObj, carrierFreqs)
-                    holder.basebandCn0DbHzsField?.set(fallbackOriginalObj, basebandCn0s)
-
-                    cachedGnssStatusObj = fallbackOriginalObj
-                    lastGnssStatusTimeMs = now
-                    cachedGnssCount = count
-                    return fallbackOriginalObj
-                } catch (e: Throwable) {
-                    XposedBridge.log("[GnssFastMockEngine] Fallback field injection failed: $e")
                 }
             }
         }

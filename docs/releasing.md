@@ -34,7 +34,7 @@
 LocationSpoofer-arm64-v8a-<版本名>.apk
 ```
 
-未配置签名 Secrets 时 APK 不签名，文件名带 `-unsigned`，无法安装；未配置地图 Key 时构建日志会给出警告。工作流不再创建 Tag 和 Release。
+未配置签名 Secrets 时，推送到 `main` 或手动触发的构建会直接失败，PR 构建则产出未签名的 APK，文件名带 `-unsigned`，无法安装。未配置地图 Key 时构建日志会给出警告。工作流不再创建 Tag 和 Release。
 
 ## 版本号
 

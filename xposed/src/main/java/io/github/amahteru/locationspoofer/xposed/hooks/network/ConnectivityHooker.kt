@@ -6,10 +6,7 @@ import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import java.net.NetworkInterface
 import java.util.*
 
-internal fun LocationHooker.hookConnectivityLayer(
-    classLoader: ClassLoader,
-    isCoreSystemProcess: Boolean = false,
-) {
+internal fun LocationHooker.hookConnectivityLayer(classLoader: ClassLoader) {
     val buildFakeNetworkInfo =
         fun(): Any? {
             try {
@@ -90,7 +87,6 @@ internal fun LocationHooker.hookConnectivityLayer(
                             XposedHelpers.setObjectField(currentInfo, "mTypeName", "WIFI")
                         } catch (_: Throwable) {}
                     } else {
-                        if (isCoreSystemProcess) return@hookMethod result
                         val fakeInfo = buildFakeNetworkInfo()
                         if (fakeInfo != null) {
                             return@hookMethod fakeInfo
@@ -149,7 +145,6 @@ internal fun LocationHooker.hookConnectivityLayer(
                             XposedHelpers.setObjectField(currentInfo, "mTypeName", "WIFI")
                         } catch (_: Throwable) {}
                     } else {
-                        if (isCoreSystemProcess) return@hookMethod result
                         val fakeInfo = buildFakeNetworkInfo()
                         if (fakeInfo != null) {
                             return@hookMethod fakeInfo
@@ -252,8 +247,6 @@ internal fun LocationHooker.hookConnectivityLayer(
                             )
                         } catch (_: Throwable) {}
                     } else {
-                        if (isCoreSystemProcess) return@hookMethod result
-
                         val fakeWifiInfo: Any
                         var builtWithBuilder = false
                         var builtInfo: Any? = null

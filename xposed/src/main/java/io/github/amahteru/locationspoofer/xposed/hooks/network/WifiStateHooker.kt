@@ -6,10 +6,7 @@ import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import java.lang.reflect.Array as ReflectArray
 import java.util.*
 
-internal fun LocationHooker.hookWifiState(
-    classLoader: ClassLoader,
-    isCoreSystemProcess: Boolean = false,
-) {
+internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
     try {
         XposedHelpers.hookMethod(
             "android.net.wifi.WifiManager",
@@ -134,52 +131,50 @@ internal fun LocationHooker.hookWifiState(
         }
     } catch (_: Throwable) {}
 
-    if (!isCoreSystemProcess) {
-        try {
-            val wifiScannerClass =
-                XposedHelpers.findClassIfExists("android.net.wifi.WifiScanner", classLoader)
-            if (wifiScannerClass != null) {
-                XposedHelpers.hookAllMethods(wifiScannerClass, "startScan") { chain, method ->
-                    val config =
-                        readConfig()
-                            ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                    if (!config.active)
-                        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+    try {
+        val wifiScannerClass =
+            XposedHelpers.findClassIfExists("android.net.wifi.WifiScanner", classLoader)
+        if (wifiScannerClass != null) {
+            XposedHelpers.hookAllMethods(wifiScannerClass, "startScan") { chain, method ->
+                val config =
+                    readConfig()
+                        ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+                if (!config.active)
+                    return@hookAllMethods chain.proceed(chain.args.toTypedArray())
 
-                    val listener = chain.args.lastOrNull() ?: return@hookAllMethods null
-                    try {
-                        val scanResultClass =
-                            XposedHelpers.findClass("android.net.wifi.ScanResult", classLoader)
-                        val scanDataClass =
-                            XposedHelpers.findClass(
-                                "android.net.wifi.WifiScanner\$ScanData",
-                                classLoader,
-                            )
-                        val fakeList =
-                            if (config.mockWifi) buildFakeScanResults(classLoader, config)
-                            else emptyList()
-                        val scanResultArray =
-                            ReflectArray.newInstance(scanResultClass, fakeList.size)
-                        fakeList.forEachIndexed { i, result ->
-                            ReflectArray.set(scanResultArray, i, result)
-                        }
-                        val scanDataArray = ReflectArray.newInstance(scanDataClass, 1)
-                        ReflectArray.set(
-                            scanDataArray,
-                            0,
-                            XposedHelpers.newInstance(scanDataClass, 0, 0, scanResultArray),
+                val listener = chain.args.lastOrNull() ?: return@hookAllMethods null
+                try {
+                    val scanResultClass =
+                        XposedHelpers.findClass("android.net.wifi.ScanResult", classLoader)
+                    val scanDataClass =
+                        XposedHelpers.findClass(
+                            "android.net.wifi.WifiScanner\$ScanData",
+                            classLoader,
                         )
-                        XposedHelpers.callMethod(listener, "onResults", scanDataArray)
-                    } catch (e: Throwable) {
-                        if (config.mockWifi)
-                            XposedBridge.log("[LocationSpoofer] WifiScanner 伪造失败: $e")
+                    val fakeList =
+                        if (config.mockWifi) buildFakeScanResults(classLoader, config)
+                        else emptyList()
+                    val scanResultArray =
+                        ReflectArray.newInstance(scanResultClass, fakeList.size)
+                    fakeList.forEachIndexed { i, result ->
+                        ReflectArray.set(scanResultArray, i, result)
                     }
-                    return@hookAllMethods null
+                    val scanDataArray = ReflectArray.newInstance(scanDataClass, 1)
+                    ReflectArray.set(
+                        scanDataArray,
+                        0,
+                        XposedHelpers.newInstance(scanDataClass, 0, 0, scanResultArray),
+                    )
+                    XposedHelpers.callMethod(listener, "onResults", scanDataArray)
+                } catch (e: Throwable) {
+                    if (config.mockWifi)
+                        XposedBridge.log("[LocationSpoofer] WifiScanner 伪造失败: $e")
                 }
+                return@hookAllMethods null
             }
-        } catch (e: Throwable) {
-            XposedBridge.log(e)
         }
+    } catch (e: Throwable) {
+        XposedBridge.log(e)
     }
 
     XposedBridge.log("[LocationSpoofer] Wi-Fi environment hooks installed")

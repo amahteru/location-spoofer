@@ -8,10 +8,7 @@ import java.lang.reflect.Executable
 import java.util.*
 import java.util.concurrent.Executor
 
-internal fun LocationHooker.hookCellEnvironment(
-    classLoader: ClassLoader,
-    isCoreSystemProcess: Boolean = false,
-) {
+internal fun LocationHooker.hookCellEnvironment(classLoader: ClassLoader) {
     XposedBridge.logOpenCellId("Installing cell hooks classLoader=$classLoader")
 
     fun handleCellMethod(chain: XposedInterface.Chain, method: Executable): Any? {

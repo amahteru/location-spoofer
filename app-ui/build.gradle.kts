@@ -35,12 +35,10 @@ dependencies {
     implementation(libs.amap.map)
     implementation(libs.amap.search)
     implementation(libs.baidu.map)
-    implementation(libs.baidu.location)
     implementation(libs.baidu.search)
     implementation(libs.google.maps)
     implementation(libs.google.places)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.play.services.location)
     implementation(libs.okhttp)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -50,10 +48,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.aboutlibraries.compose.m3)
-
-    debugImplementation(libs.androidx.ui.tooling)
 }

@@ -43,7 +43,7 @@ internal fun MainViewModel.fetchCurrentLocation(
             try {
                 AMapLocationClient(ctx.applicationContext)
             } catch (e: Exception) {
-                fallbackToNativeLocation(ctx, forceCallback, true)
+                fallbackToNativeLocation(ctx, forceCallback)
                 return@launch
             }
         client.setLocationOption(oneShotLocationOption())
@@ -63,7 +63,7 @@ internal fun MainViewModel.fetchCurrentLocation(
                 }
                 forceCallback?.invoke(loc.latitude, loc.longitude)
             } else {
-                fallbackToNativeLocation(ctx, forceCallback, true)
+                fallbackToNativeLocation(ctx, forceCallback)
             }
             client.stopLocation()
             client.onDestroy()
@@ -76,7 +76,6 @@ internal fun MainViewModel.fetchCurrentLocation(
 private fun MainViewModel.fallbackToNativeLocation(
     ctx: Context,
     forceCallback: ((Double, Double) -> Unit)?,
-    convertToGcj: Boolean,
 ) {
     try {
         val locationManager = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -88,7 +87,7 @@ private fun MainViewModel.fallbackToNativeLocation(
             }
 
         locationManager.getCurrentLocation(provider, null, ctx.mainExecutor) { location ->
-            if (location != null) applyNativeLocation(ctx, location, forceCallback, convertToGcj)
+            if (location != null) applyNativeLocation(ctx, location, forceCallback)
             else if (forceCallback != null)
                 AppSnackbar.show(ctx.getString(R.string.location_unavailable), long = true)
         }
@@ -105,21 +104,8 @@ private fun MainViewModel.applyNativeLocation(
     ctx: Context,
     location: Location,
     forceCallback: ((Double, Double) -> Unit)?,
-    convertToGcj: Boolean,
 ) {
-    var finalLat = location.latitude
-    var finalLng = location.longitude
-
-    if (convertToGcj) {
-        val converter =
-            com.amap.api.maps.CoordinateConverter(ctx).apply {
-                from(com.amap.api.maps.CoordinateConverter.CoordType.GPS)
-                coord(com.amap.api.maps.model.LatLng(location.latitude, location.longitude))
-            }
-        val gcj = converter.convert()
-        finalLat = gcj.latitude
-        finalLng = gcj.longitude
-    }
+    val (finalLat, finalLng) = nativeToGcj02(ctx, location)
 
     if (
         mutableUiState.value.longitudeInput.isEmpty() ||
@@ -168,13 +154,12 @@ internal suspend fun MainViewModel.fetchRealLocationSilent(ctx: Context): Pair<D
                 if (cont.isActive) client.startLocation() else closeClient()
             }
         }
-    return amapResult ?: fallbackToNativeLocationSilent(ctx, true)
+    return amapResult ?: fallbackToNativeLocationSilent(ctx)
 }
 
 @SuppressLint("MissingPermission")
 private suspend fun MainViewModel.fallbackToNativeLocationSilent(
-    ctx: Context,
-    convertToGcj: Boolean,
+    ctx: Context
 ): Pair<Double, Double>? =
     withTimeoutOrNull(5_000) {
         suspendCancellableCoroutine { cont ->
@@ -195,13 +180,13 @@ private suspend fun MainViewModel.fallbackToNativeLocationSilent(
                     }
                 val lastLocation = locationManager.getLastKnownLocation(provider)
                 if (lastLocation != null) {
-                    cont.resume(getNativeConverted(ctx, lastLocation, convertToGcj))
+                    cont.resume(nativeToGcj02(ctx, lastLocation))
                     return@suspendCancellableCoroutine
                 }
                 locationManager.getCurrentLocation(provider, cancellation, ctx.mainExecutor) {
                     location ->
                     if (cont.isActive)
-                        cont.resume(location?.let { getNativeConverted(ctx, it, convertToGcj) })
+                        cont.resume(location?.let { nativeToGcj02(ctx, it) })
                 }
             } catch (error: Exception) {
                 cancellation.cancel()
@@ -210,24 +195,14 @@ private suspend fun MainViewModel.fallbackToNativeLocationSilent(
         }
     }
 
-private fun MainViewModel.getNativeConverted(
-    ctx: Context,
-    location: Location,
-    convertToGcj: Boolean,
-): Pair<Double, Double> {
-    var finalLat = location.latitude
-    var finalLng = location.longitude
-    if (convertToGcj) {
-        val converter =
-            com.amap.api.maps.CoordinateConverter(ctx).apply {
-                from(com.amap.api.maps.CoordinateConverter.CoordType.GPS)
-                coord(com.amap.api.maps.model.LatLng(location.latitude, location.longitude))
-            }
-        val gcj = converter.convert()
-        finalLat = gcj.latitude
-        finalLng = gcj.longitude
-    }
-    return Pair(finalLat, finalLng)
+private fun nativeToGcj02(ctx: Context, location: Location): Pair<Double, Double> {
+    val converter =
+        com.amap.api.maps.CoordinateConverter(ctx).apply {
+            from(com.amap.api.maps.CoordinateConverter.CoordType.GPS)
+            coord(com.amap.api.maps.model.LatLng(location.latitude, location.longitude))
+        }
+    val gcj = converter.convert()
+    return gcj.latitude to gcj.longitude
 }
 
 internal fun MainViewModel.updateLongitude(value: String) {

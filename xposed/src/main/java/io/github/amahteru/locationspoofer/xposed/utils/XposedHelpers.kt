@@ -7,15 +7,7 @@ import io.github.libxposed.api.XposedModule
 import java.lang.reflect.*
 import java.util.concurrent.ConcurrentHashMap
 
-interface HookReporter {
-    fun methodHooked(className: String, methodName: String, count: Int)
-
-    fun error(name: String, t: Throwable)
-}
-
 object XposedHelpers {
-    @Volatile var hookReporter: HookReporter? = null
-
     lateinit var module: XposedModule
 
     fun isModuleInitialized(): Boolean = ::module.isInitialized
@@ -206,7 +198,6 @@ object XposedHelpers {
             (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?,
     ): List<io.github.libxposed.api.XposedInterface.HookHandle> {
         val handles = mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
-        var hooked = 0
         for (method in clazz.declaredMethods) {
             if (method.name == methodName && !Modifier.isAbstract(method.modifiers)) {
                 try {
@@ -223,14 +214,11 @@ object XposedHelpers {
                                 }
                             )
                     handles.add(handle)
-                    hooked++
                 } catch (e: Throwable) {
                     XposedBridge.log("[LocationSpoofer] hook ${clazz.name}#$methodName failed: $e")
-                    hookReporter?.error("${clazz.name}#$methodName", e)
                 }
             }
         }
-        hookReporter?.methodHooked(clazz.name, methodName, hooked)
         return handles
     }
 

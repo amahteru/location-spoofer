@@ -213,9 +213,3 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
 
     readConfig()
 }
-
-internal fun LocationHooker.createSpoofedGpsSatellites(classLoader: ClassLoader): Iterable<Any> {
-    val config = readConfig()
-    val count = config?.satelliteCount ?: 20
-    return GnssFastMockEngine.getOrCreateSpoofedGpsSatellites(classLoader, count)
-}

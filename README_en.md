@@ -63,7 +63,7 @@ Building requires JDK 17 and the Android SDK (API 37). Map keys are not included
 5. **Features** tab: "Collect local data", "Manage collected data", "Import & export data".
 6. **Settings** tab: Map settings, Motion realism, Root & framework, Background keep-alive and more.
 
-Starting a simulation restarts the target apps by default so the new configuration takes effect immediately; you can turn this off under "Simulation options".
+Starting a simulation does not restart the target apps by default. If you want the new configuration to take effect immediately, turn on "Restart target apps" under "Simulation options".
 
 ## Structure
 

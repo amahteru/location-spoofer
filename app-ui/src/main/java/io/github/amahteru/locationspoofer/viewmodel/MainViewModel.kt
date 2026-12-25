@@ -94,7 +94,6 @@ class MainViewModel(
     internal val mutableSpoofingUiState = MutableStateFlow(SpoofingUiState())
     val spoofingUiState: StateFlow<SpoofingUiState> = mutableSpoofingUiState.asStateFlow()
 
-    internal var locationSyncJob: Job? = null
     internal var continuousScanJob: Job? = null
 
     init {

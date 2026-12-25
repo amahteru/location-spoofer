@@ -92,8 +92,6 @@ private suspend fun MainViewModel.restartHookedAppsSilently() {
 }
 
 internal fun MainViewModel.stopSpoofing(alreadyStopped: Boolean = false) {
-    locationSyncJob?.cancel()
-    locationSyncJob = null
     motionController.onStopped()
     viewModelScope.launch {
         if (!alreadyStopped) locationRepository.stopSpoofing(context)

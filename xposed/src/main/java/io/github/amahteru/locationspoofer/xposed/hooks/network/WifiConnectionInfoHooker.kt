@@ -4,10 +4,7 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 
-internal fun LocationHooker.hookWifiConnectionInfo(
-    classLoader: ClassLoader,
-    isCoreSystemProcess: Boolean = false,
-) {
+internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
     try {
         val wifiInfoMethods =
             listOf(
@@ -192,8 +189,6 @@ internal fun LocationHooker.hookWifiConnectionInfo(
                         )
                     } catch (_: Throwable) {}
                 } else {
-                    if (isCoreSystemProcess) return@hookMethod currentResult
-
                     var builtWithBuilder = false
                     var builtInfo: Any? = null
                     try {

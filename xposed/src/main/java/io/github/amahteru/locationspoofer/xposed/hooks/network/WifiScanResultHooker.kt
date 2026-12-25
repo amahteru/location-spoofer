@@ -9,13 +9,10 @@ import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import java.lang.reflect.Array as ReflectArray
 import java.util.*
 
-internal fun LocationHooker.hookWifiEnvironment(
-    classLoader: ClassLoader,
-    isCoreSystemProcess: Boolean = false,
-) {
+internal fun LocationHooker.hookWifiEnvironment(classLoader: ClassLoader) {
     hookWifiScanResults(classLoader)
-    hookWifiConnectionInfo(classLoader, isCoreSystemProcess)
-    hookWifiState(classLoader, isCoreSystemProcess)
+    hookWifiConnectionInfo(classLoader)
+    hookWifiState(classLoader)
 }
 
 internal fun LocationHooker.hookWifiScanResults(classLoader: ClassLoader) {
