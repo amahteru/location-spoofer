@@ -26,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import com.amap.api.services.core.PoiItem
 import com.amap.api.services.poisearch.PoiResult
@@ -96,10 +97,11 @@ fun PlaceSearchBar(
     val colors = SearchBarDefaults.containedColors(searchBarState)
     val inputField =
         @Composable {
+            val keyboard = LocalSoftwareKeyboardController.current
             SearchBarDefaults.InputField(
                 textFieldState = textFieldState,
                 searchBarState = searchBarState,
-                onSearch = {},
+                onSearch = { keyboard?.hide() },
                 colors = colors.inputFieldColors,
                 placeholder = {
                     Text(stringResource(R.string.search_place_building_coord_hint), maxLines = 1)

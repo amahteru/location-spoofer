@@ -14,8 +14,8 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.viewmodel.*
-import java.util.Locale
 
 @Composable
 fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
@@ -46,7 +46,7 @@ fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
     ) {
         if (remaining > 1) Text(stringResource(R.string.collection_info_remaining, remaining))
         Text(
-            String.format(Locale.US, "%.6f, %.6f", record.lng, record.lat),
+            CoordinateUtils.displayText(record.lat, record.lng),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

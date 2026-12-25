@@ -10,7 +10,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
-import java.util.*
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import kotlinx.coroutines.*
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -107,7 +107,7 @@ class SpoofingService : Service(), KoinComponent {
             }
         return serviceNotification(CHANNEL_ID, contentIntent)
             .setContentTitle(getString(title))
-            .setContentText(String.format(Locale.US, "%.6f, %.6f", state.lng, state.lat))
+            .setContentText(CoordinateUtils.displayText(state.lat, state.lng))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()
     }

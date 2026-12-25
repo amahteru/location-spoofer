@@ -74,6 +74,4 @@ class MainViewModel(
     internal var lastEnvironmentRouteId: Long? = null
     internal var lastDbQueryLat: Double = 0.0
     internal var lastDbQueryLng: Double = 0.0
-
-    internal var routeOptionsBackup: AppState? = null
 }

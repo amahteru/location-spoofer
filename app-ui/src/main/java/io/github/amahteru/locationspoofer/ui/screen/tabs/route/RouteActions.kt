@@ -43,9 +43,7 @@ fun RouteActions(
         onFinishSelecting = { viewModel.finishSelectingPoints() },
         onRestartSelecting = { viewModel.restartSelectingPoints() },
         onSaveRoute = { dialog = RouteDialog.Save },
-        onStartPlanning = {
-            viewModel.prepareRouteSimulationOptions { dialog = RouteDialog.Config }
-        },
+        onStartPlanning = { dialog = RouteDialog.Config },
         onCancelPlanning = { viewModel.cancelRoutePlanning() },
         onPauseRoute = { viewModel.pauseRoute() },
         onResumeRoute = { viewModel.resumeRoute() },
@@ -58,13 +56,16 @@ fun RouteActions(
     )
 
     when (dialog) {
-        RouteDialog.Config ->
+        RouteDialog.Config -> {
+            val startRecords = remember {
+                routePoints
+                    .firstOrNull()
+                    ?.let { viewModel.environmentRecordsAt(it.lat, it.lng) }
+                    .orEmpty()
+            }
             RouteConfigSheet(
-                uiState = uiState,
-                onDismiss = {
-                    dialog = null
-                    viewModel.cancelRouteSimulationOptions()
-                },
+                uiState = uiState.withMockCapabilities(startRecords),
+                onDismiss = { dialog = null },
                 onStartRoute = {
                     dialog = null
                     viewModel.startRoutePlanning()
@@ -82,6 +83,7 @@ fun RouteActions(
                 onAltitudeVariationChange = viewModel::setAltitudeVariation,
                 onSatelliteCountChange = viewModel::setSatelliteCount,
             )
+        }
 
         RouteDialog.Save ->
             SaveNameDialog(

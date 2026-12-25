@@ -13,6 +13,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.UpdateManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,6 +98,7 @@ class UpdateViewModel(
     private val okHttpClient = OkHttpClient()
     private val noRedirectClient = okHttpClient.newBuilder().followRedirects(false).build()
     private val apiJson = Json { ignoreUnknownKeys = true }
+    private var downloadJob: Job? = null
 
     val githubToken: String
         get() = settingsRepository.githubToken
@@ -232,40 +234,25 @@ class UpdateViewModel(
 
     private fun startDownload(url: String, fileName: String) {
         val downloadId = updateManager.downloadApk(url, fileName)
-        mutableUiState.update {
-            it.copy(
-                activeDownloadId = downloadId,
-                downloadProgress = 0,
-                downloadStatus = DownloadManager.STATUS_PENDING,
-            )
-        }
-        monitorDownload(downloadId)
+        mutableUiState.update { it.copy(activeDownloadId = downloadId) }
+        downloadJob = viewModelScope.launch { monitorDownload(downloadId) }
     }
 
-    private fun monitorDownload(downloadId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            while (true) {
-                val status = updateManager.getDownloadStatus(downloadId)
-                val progress = updateManager.getDownloadProgress(downloadId)
-
-                withContext(Dispatchers.Main) {
-                    mutableUiState.update {
-                        it.copy(
-                            downloadStatus = status,
-                            downloadProgress = progress,
-                        )
-                    }
+    private suspend fun monitorDownload(downloadId: Long) {
+        do {
+            val (status, progress) =
+                withContext(Dispatchers.IO) {
+                    updateManager.getDownloadStatus(downloadId) to
+                        updateManager.getDownloadProgress(downloadId)
                 }
-
-                if (
-                    status == DownloadManager.STATUS_SUCCESSFUL ||
-                        status == DownloadManager.STATUS_FAILED
-                ) {
-                    break
-                }
-                delay(500)
+            if (status == DownloadManager.STATUS_FAILED) {
+                clearDownload()
+                AppSnackbar.show(context.getString(R.string.update_download_failed), long = true)
+                return
             }
-        }
+            mutableUiState.update { it.copy(downloadStatus = status, downloadProgress = progress) }
+            delay(500)
+        } while (status != DownloadManager.STATUS_SUCCESSFUL)
     }
 
     fun installApk() {
@@ -275,15 +262,19 @@ class UpdateViewModel(
     }
 
     fun cancelDownload() {
-        mutableUiState.value.activeDownloadId?.let { downloadId ->
-            updateManager.cancelDownload(downloadId)
-            mutableUiState.update {
-                it.copy(
-                    activeDownloadId = null,
-                    downloadProgress = 0,
-                    downloadStatus = DownloadManager.STATUS_PENDING,
-                )
-            }
+        val downloadId = mutableUiState.value.activeDownloadId ?: return
+        downloadJob?.cancel()
+        updateManager.cancelDownload(downloadId)
+        clearDownload()
+    }
+
+    private fun clearDownload() {
+        mutableUiState.update {
+            it.copy(
+                activeDownloadId = null,
+                downloadProgress = 0,
+                downloadStatus = DownloadManager.STATUS_PENDING,
+            )
         }
     }
 

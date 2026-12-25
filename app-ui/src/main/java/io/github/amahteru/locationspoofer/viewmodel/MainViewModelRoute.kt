@@ -18,7 +18,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.withLock
 
 internal fun MainViewModel.addRoutePoint(lat: Double, lng: Double) {
-    mutableUiState.update { it.copy(routePoints = it.routePoints + RoutePoint(lat, lng)) }
+    val point = RoutePoint(lat, lng)
+    mutableUiState.update {
+        if (it.routePoints.lastOrNull() == point) it
+        else it.copy(routePoints = it.routePoints + point)
+    }
 }
 
 internal fun MainViewModel.undoLastRoutePoint() {
@@ -391,6 +395,7 @@ private fun MainViewModel.resetRouteState() {
             routePlanStage = RoutePlanStage.IDLE,
             routePoints = emptyList(),
             routeRunMode = RouteRunMode.LOOP,
+            selectedCollectionRouteId = null,
         )
     }
 }
@@ -520,7 +525,8 @@ internal fun MainViewModel.renameSavedLocation(location: SavedLocation, name: St
 }
 
 internal fun MainViewModel.canReplaceRoute(): Boolean {
-    if (mutableUiState.value.routePlanStage != RoutePlanStage.RUNNING) return true
+    val state = mutableUiState.value
+    if (state.routePlanStage != RoutePlanStage.RUNNING && !state.isFetchingRoute) return true
     AppSnackbar.show(context.getString(R.string.stop_route_first))
     return false
 }

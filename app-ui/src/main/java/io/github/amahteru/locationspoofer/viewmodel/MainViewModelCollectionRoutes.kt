@@ -129,33 +129,3 @@ internal fun MainViewModel.environmentRecordsAt(lat: Double, lng: Double): List<
         lng,
         mutableUiState.value.selectedCollectionRouteId,
     )
-
-internal fun MainViewModel.prepareRouteSimulationOptions(onReady: () -> Unit) {
-    val point = mutableUiState.value.routePoints.firstOrNull() ?: return
-    routeOptionsBackup = mutableUiState.value
-    viewModelScope.launch {
-        mutableUiState.update {
-            it.copy(latitudeInput = point.lat.toString(), longitudeInput = point.lng.toString())
-        }
-        evaluateMockCapabilitiesSuspend(point.lat, point.lng)
-        onReady()
-    }
-}
-
-internal fun MainViewModel.cancelRouteSimulationOptions() {
-    val backup = routeOptionsBackup ?: return
-    routeOptionsBackup = null
-    settingsRepository.mockWifi = backup.mockWifi
-    settingsRepository.mockCell = backup.mockCell
-    settingsRepository.mockBluetooth = backup.mockBluetooth
-    mutableUiState.update {
-        it.copy(
-            latitudeInput = backup.latitudeInput,
-            longitudeInput = backup.longitudeInput,
-            mockWifi = backup.mockWifi,
-            mockCell = backup.mockCell,
-            mockBluetooth = backup.mockBluetooth,
-        )
-    }
-    evaluateMockCapabilities()
-}

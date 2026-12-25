@@ -12,6 +12,7 @@ import com.amap.api.location.AMapLocationClient
 import com.amap.api.location.AMapLocationClientOption
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.db.displayName
+import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.model.WifiAccessPoint
@@ -22,7 +23,6 @@ import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.MacVendorHelper
-import java.util.*
 import kotlin.coroutines.resume
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
@@ -269,14 +269,16 @@ internal fun MainViewModel.applyEnvironment(
 ) {
     val environment = EnvironmentResolver.resolve(records, lat, lng, pinnedLocationRecordId)
     mutableUiState.update {
-        it.copy(
-            canMockWifi = EnvironmentResolver.hasWifi(records),
-            canMockCell = EnvironmentResolver.hasCell(records),
-            canMockBluetooth = EnvironmentResolver.hasBluetooth(records),
-            collectedEnvironment = environment,
-        )
+        it.withMockCapabilities(records).copy(collectedEnvironment = environment)
     }
 }
+
+internal fun AppState.withMockCapabilities(records: List<CompleteLocation>): AppState =
+    copy(
+        canMockWifi = EnvironmentResolver.hasWifi(records),
+        canMockCell = EnvironmentResolver.hasCell(records),
+        canMockBluetooth = EnvironmentResolver.hasBluetooth(records),
+    )
 
 internal suspend fun MainViewModel.fetchMissingEnvironment(
     lat: Double,
@@ -293,13 +295,7 @@ internal suspend fun MainViewModel.fetchMissingEnvironment(
 }
 
 private fun MainViewModel.importRemark(lat: Double, lng: Double): String =
-    String.format(
-        Locale.US,
-        "%s (%.6f, %.6f)",
-        context.getString(R.string.lat_lng_format_prefix),
-        lng,
-        lat,
-    )
+    "${context.getString(R.string.lat_lng_format_prefix)} (${CoordinateUtils.displayText(lat, lng)})"
 
 private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Double): Boolean {
     val token = settingsRepository.getWigleApiToken()
