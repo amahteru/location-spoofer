@@ -13,9 +13,9 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
@@ -40,6 +40,9 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
@@ -197,6 +200,7 @@ private fun statusColor(state: MotionController.State, colors: ColorScheme): Col
         else -> colors.primary
     }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FloatingJoystickOverlay(
     state: MotionController.State,
@@ -262,15 +266,11 @@ private fun FloatingJoystickOverlay(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Column(
-                modifier = Modifier.padding(AppSpacing.md),
+                modifier =
+                    Modifier.padding(horizontal = AppSpacing.md).padding(bottom = AppSpacing.md),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Surface(
-                    modifier = Modifier.size(width = 32.dp, height = 4.dp),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                ) {}
-                Spacer(Modifier.height(AppSpacing.md))
+                BottomSheetDefaults.DragHandle()
 
                 if (state.hasPendingRecording) {
                     SaveRecordingForm(onSaveRecording, onDiscardRecording)
@@ -303,10 +303,8 @@ private fun CollapsedBubble(
     val colors = MaterialTheme.colorScheme
     Box(modifier = modifier) {
         Surface(
-            modifier =
-                Modifier.size(48.dp).pointerInput(Unit) {
-                    detectTapGestures(onTap = { onExpand() })
-                },
+            onClick = onExpand,
+            modifier = Modifier.size(48.dp),
             shape = CircleShape,
             color = colors.surfaceContainer,
             shadowElevation = 6.dp,
@@ -452,16 +450,22 @@ private fun SpeedSegments(
             )
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        presets.forEach { preset ->
-            FilledTonalIconToggleButton(
+        presets.forEachIndexed { index, preset ->
+            FilledTonalToggleButton(
                 checked = preset.name == state.preset.name,
                 onCheckedChange = { onPreset(preset) },
                 enabled = state.active,
-                shapes = IconButtonDefaults.toggleableShapes(),
-                modifier = Modifier.weight(1f),
+                shapes =
+                    when (index) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        presets.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                contentPadding = PaddingValues(),
+                modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
             ) {
                 Icon(
                     imageVector = icons[preset.name] ?: Icons.Rounded.Tune,
