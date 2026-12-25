@@ -34,7 +34,6 @@ fun MapTab(
     onTabChange: (BottomTab) -> Unit,
 ) {
     val context = LocalContext.current
-    val motionScheme = MaterialTheme.motionScheme
     val density = LocalDensity.current
     val panelState = rememberMapPanelState()
     val cameraInsets = mapPanelCameraInsets(panelState, bottomBarHeight)
@@ -112,9 +111,7 @@ fun MapTab(
         actions = {
             AnimatedContent(
                 targetState = tab,
-                transitionSpec = {
-                    AppMotion.layered(0, 1, motionScheme, slide = false)
-                },
+                transitionSpec = { AppMotion.page(back = false) },
                 contentAlignment = Alignment.BottomCenter,
             ) { target ->
                 Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {

@@ -80,7 +80,6 @@ fun MainScreen(
     viewModel: MainViewModel,
     uiState: AppState,
 ) {
-    val motionScheme = MaterialTheme.motionScheme
     val stage =
         when {
             uiState.isInitializing -> AppStage.Initializing
@@ -96,7 +95,7 @@ fun MainScreen(
             if (initialState == AppStage.Initializing) {
                 EnterTransition.None togetherWith ExitTransition.None
             } else {
-                AppMotion.layered(initialState.ordinal, targetState.ordinal, motionScheme)
+                AppMotion.fadeThrough()
             }
         },
         label = "app_stage_transition",
