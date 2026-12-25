@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
+import io.github.amahteru.locationspoofer.data.db.WifiDevice
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
@@ -45,21 +46,17 @@ fun EditLocationDataDialog(
             selectedBluetoothAddress: String?,
             selectedCellKey: String?,
         ) -> Unit,
-    onSaveWifi: (EditableWifiItem) -> Unit,
+    onSaveWifi: (original: EditableWifiItem?, edited: EditableWifiItem) -> Unit,
     onDeleteWifi: (bssid: String) -> Unit,
-    onSaveCell: (EditableCellItem) -> Unit,
+    onSaveCell: (original: EditableCellItem?, edited: EditableCellItem) -> Unit,
     onDeleteCell: (cellKey: String) -> Unit,
-    onSaveBluetooth: (EditableBluetoothItem) -> Unit,
+    onSaveBluetooth: (original: EditableBluetoothItem?, edited: EditableBluetoothItem) -> Unit,
     onDeleteBluetooth: (address: String) -> Unit,
 ) {
     var latText by
-        remember(item.location.id) {
-            mutableStateOf(CoordinateUtils.format(item.location.lat))
-        }
+        remember(item.location.id) { mutableStateOf(CoordinateUtils.format(item.location.lat)) }
     var lngText by
-        remember(item.location.id) {
-            mutableStateOf(CoordinateUtils.format(item.location.lng))
-        }
+        remember(item.location.id) { mutableStateOf(CoordinateUtils.format(item.location.lng)) }
     val latError = latText.isNotEmpty() && !latText.isValidLatitude()
     val lngError = lngText.isNotEmpty() && !lngText.isValidLongitude()
     var placeName by remember(item.location.id) { mutableStateOf(item.location.placeName) }
@@ -97,108 +94,52 @@ fun EditLocationDataDialog(
 
     val wifiList =
         remember(item, selectedWifiBssid) {
-            val list = mutableListOf<EditableWifiItem>()
-            val seenBssids = mutableSetOf<String>()
-
-            item.connectedWifi?.let { cw ->
-                seenBssids.add(cw.bssid.uppercase())
-                list.add(
+            val connected = item.connectedWifi
+            val connectedItem =
+                connected?.run {
+                    val device = WifiDevice(bssid, ssid, frequency, capabilities, vendor)
                     EditableWifiItem(
-                        bssid = cw.bssid,
-                        ssid = cw.ssid,
-                        frequency = cw.frequency,
-                        level = cw.level,
-                        capabilities = cw.capabilities,
-                        vendor = cw.vendor,
-                        isConnected = true,
-                        isDesignated =
-                            selectedWifiBssid?.equals(cw.bssid, ignoreCase = true) == true,
-                    )
-                )
-            }
-
-            item.wifis.forEach { lw ->
-                if (!seenBssids.contains(lw.device.bssid.uppercase())) {
-                    seenBssids.add(lw.device.bssid.uppercase())
-                    list.add(
-                        EditableWifiItem(
-                            bssid = lw.device.bssid,
-                            ssid = lw.device.ssid,
-                            frequency = lw.device.frequency,
-                            level = lw.locationWifi.level,
-                            capabilities = lw.device.capabilities,
-                            vendor = lw.device.vendor,
-                            isConnected = false,
-                            isDesignated =
-                                selectedWifiBssid?.equals(lw.device.bssid, ignoreCase = true) ==
-                                    true,
-                        )
+                        device,
+                        level,
+                        connected,
+                        bssid.equals(selectedWifiBssid, ignoreCase = true),
                     )
                 }
-            }
-            list
+            val scanned =
+                item.wifis.map {
+                    EditableWifiItem(
+                        it.device,
+                        it.locationWifi.level,
+                        null,
+                        it.device.bssid.equals(selectedWifiBssid, ignoreCase = true),
+                    )
+                }
+            (listOfNotNull(connectedItem) + scanned).distinctBy { it.device.bssid.uppercase() }
         }
 
     val cellList =
         remember(item, selectedCellKey) {
-            val list = mutableListOf<EditableCellItem>()
-            val seenKeys = mutableSetOf<String>()
-
-            item.cells.forEach { lc ->
-                if (!seenKeys.contains(lc.device.cellKey)) {
-                    seenKeys.add(lc.device.cellKey)
-                    list.add(
-                        EditableCellItem(
-                            cellKey = lc.device.cellKey,
-                            type = lc.device.type,
-                            mcc = lc.device.mcc,
-                            mnc = lc.device.mnc,
-                            tac = lc.device.tac,
-                            ci = lc.device.ci,
-                            pci = lc.device.pci,
-                            lac = lc.device.lac,
-                            cid = lc.device.cid,
-                            psc = lc.device.psc,
-                            nci = lc.device.nci,
-                            networkId = lc.device.networkId,
-                            systemId = lc.device.systemId,
-                            basestationId = lc.device.basestationId,
-                            dbm = lc.locationCell.dbm,
-                            isRegistered = lc.locationCell.isRegistered,
-                            isDesignated =
-                                selectedCellKey?.equals(lc.device.cellKey, ignoreCase = true) ==
-                                    true,
-                        )
-                    )
-                }
+            item.cells.map {
+                EditableCellItem(
+                    it.device,
+                    it.locationCell.dbm,
+                    it.locationCell.isRegistered,
+                    it.device.cellKey.equals(selectedCellKey, ignoreCase = true),
+                )
             }
-            list
         }
 
     val btList =
         remember(item, selectedBluetoothAddress) {
-            val list = mutableListOf<EditableBluetoothItem>()
-            val seenAddresses = mutableSetOf<String>()
-
-            item.bluetooths.forEach { lb ->
-                if (!seenAddresses.contains(lb.device.address.uppercase())) {
-                    seenAddresses.add(lb.device.address.uppercase())
-                    list.add(
-                        EditableBluetoothItem(
-                            address = lb.device.address,
-                            name = lb.device.name,
-                            scanRecordHex = lb.device.scanRecordHex,
-                            rssi = lb.locationBluetooth.rssi,
-                            isDesignated =
-                                selectedBluetoothAddress?.equals(
-                                    lb.device.address,
-                                    ignoreCase = true,
-                                ) == true,
-                        )
+            item.bluetooths
+                .map {
+                    EditableBluetoothItem(
+                        it.device,
+                        it.locationBluetooth.rssi,
+                        it.device.address.equals(selectedBluetoothAddress, ignoreCase = true),
                     )
                 }
-            }
-            list
+                .distinctBy { it.device.address.uppercase() }
         }
 
     Dialog(
@@ -401,10 +342,7 @@ fun EditLocationDataDialog(
                     }
                 }
 
-                AnimatedContent(
-                    targetState = selectedTab,
-                    label = "edit_data_tab",
-                ) { tab ->
+                AnimatedContent(targetState = selectedTab, label = "edit_data_tab") { tab ->
                     when (tab) {
                         EditDataTab.WIFI -> {
                             ManageWifiTabContent(
@@ -470,10 +408,9 @@ fun EditLocationDataDialog(
                 isNewWifiDialog = false
             },
             onSave = { wifi ->
-                onSaveWifi(wifi)
-                if (wifi.isDesignated) {
-                    selectedWifiBssid = wifi.bssid
-                }
+                onSaveWifi(wifiBeingEdited, wifi)
+                if (wifi.isDesignated) selectedWifiBssid = wifi.device.bssid
+                else if (wifiBeingEdited?.isDesignated == true) selectedWifiBssid = null
                 wifiBeingEdited = null
                 isNewWifiDialog = false
             },
@@ -502,10 +439,9 @@ fun EditLocationDataDialog(
                 isNewCellDialog = false
             },
             onSave = { cell ->
-                onSaveCell(cell)
-                if (cell.isDesignated) {
-                    selectedCellKey = cell.cellKey
-                }
+                onSaveCell(cellBeingEdited, cell)
+                if (cell.isDesignated) selectedCellKey = cell.device.cellKey
+                else if (cellBeingEdited?.isDesignated == true) selectedCellKey = null
                 cellBeingEdited = null
                 isNewCellDialog = false
             },
@@ -534,10 +470,9 @@ fun EditLocationDataDialog(
                 isNewBtDialog = false
             },
             onSave = { bt ->
-                onSaveBluetooth(bt)
-                if (bt.isDesignated) {
-                    selectedBluetoothAddress = bt.address
-                }
+                onSaveBluetooth(btBeingEdited, bt)
+                if (bt.isDesignated) selectedBluetoothAddress = bt.device.address
+                else if (btBeingEdited?.isDesignated == true) selectedBluetoothAddress = null
                 btBeingEdited = null
                 isNewBtDialog = false
             },

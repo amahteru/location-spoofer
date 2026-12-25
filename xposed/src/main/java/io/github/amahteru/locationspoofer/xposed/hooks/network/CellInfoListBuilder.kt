@@ -39,19 +39,20 @@ internal fun LocationHooker.buildFakeCellInfoList(
                     else -> lteCount++
                 }
 
-                val mcc = firstPositive(obj.mcc, default = 460)
-                val mnc = firstPositive(obj.mnc, default = 0)
+                val operator = obj.operatorNumeric()
                 val tacOrLac = cellAreaCode(obj, 10000)
                 val cellId = cellIdentityCode(obj)
-                val pci = firstPositive(obj.pci, obj.psc, default = (cellId % 504).toInt())
+                val (code, otherCode) =
+                    if (type == "WCDMA") obj.psc to obj.pci else obj.pci to obj.psc
+                val pci = firstPositive(code, otherCode, default = (cellId % 504).toInt())
                 val dbm = signalDbm(obj, i)
                 if (firstSummary == null) {
                     firstSummary =
-                        "$type/$mcc-$mnc area=$tacOrLac identity=$cellId dbm=$dbm registered=$isRegistered"
+                        "$type/$operator area=$tacOrLac identity=$cellId dbm=$dbm registered=$isRegistered"
                 }
                 if (LocationHooker.VERBOSE_CELL_BUILD_LOGS) {
                     XposedBridge.logOpenCellId(
-                        "buildFakeCellInfoList source[$i] type=$type registered=$isRegistered mcc=$mcc mnc=$mnc area=$tacOrLac identity=$cellId pci=$pci dbm=$dbm"
+                        "buildFakeCellInfoList source[$i] type=$type registered=$isRegistered operator=$operator area=$tacOrLac identity=$cellId pci=$pci dbm=$dbm"
                     )
                 }
 
@@ -143,23 +144,19 @@ internal fun LocationHooker.buildFakeCellInfoList(
                                 classLoader,
                             )
                     }
-                val mccStr = mcc.toString()
-                val mncStr = if (mnc < 10) "0$mnc" else mnc.toString()
                 val cellIdentity =
                     constructCellIdentityByType(
                         type,
                         cellIdentityClass,
-                        mcc,
-                        mccStr,
-                        mnc,
-                        mncStr,
+                        obj.mccString(),
+                        obj.mncString(),
                         tacOrLac,
                         cellId,
                         pci,
                     )
                 if (LocationHooker.VERBOSE_CELL_BUILD_LOGS) {
                     XposedBridge.logOpenCellId(
-                        "Built $type identity: MCC=$mcc MNC=$mnc TAC/LAC=$tacOrLac CI/CID=$cellId PCI=$pci -> ${cellIdentity.javaClass.simpleName}"
+                        "Built $type identity: operator=$operator TAC/LAC=$tacOrLac CI/CID=$cellId PCI=$pci -> ${cellIdentity.javaClass.simpleName}"
                     )
                 }
 
@@ -317,14 +314,15 @@ internal fun LocationHooker.cellIdentityCode(cell: CellTower): Long {
 internal fun registeredCell(cells: List<CellTower>?): CellTower? =
     cells?.firstOrNull { it.isRegistered } ?: cells?.firstOrNull()
 
-private fun CellTower.operatorMcc(): Int = firstPositive(mcc, default = 460)
+private fun CellTower.mccString(): String? =
+    if (mcc > 0) String.format(Locale.US, "%03d", mcc) else null
 
-private fun CellTower.operatorMnc(): Int = mnc.coerceAtLeast(0)
+private fun CellTower.mncString(): String? =
+    if (mcc > 0) String.format(Locale.US, "%02d", mnc.coerceAtLeast(0)) else null
 
-internal fun CellTower.operatorNumeric(): String =
-    String.format(Locale.US, "%d%02d", operatorMcc(), operatorMnc())
+internal fun CellTower.operatorNumeric(): String = mccString().orEmpty() + mncString().orEmpty()
 
-internal fun CellTower.operatorName(): String = CarrierNames.of(operatorMcc(), operatorMnc())
+internal fun CellTower.operatorName(): String = CarrierNames.of(mcc, mnc.coerceAtLeast(0))
 
 internal fun LocationHooker.registeredCellCodes(config: SpoofConfig): Pair<Int, Int>? {
     val cell = registeredCell(config.environment.cells) ?: return null
@@ -340,14 +338,3 @@ internal fun LocationHooker.signalDbm(cell: CellTower, index: Int): Int =
 
 internal fun LocationHooker.registeredCell(config: SpoofConfig?): CellTower? =
     registeredCell(config?.environment?.cells)
-
-internal fun LocationHooker.isTelephonyCallbackListener(
-    classLoader: ClassLoader,
-    callback: Any,
-    listenerName: String,
-): Boolean {
-    return LocationHooker.hasTypeByName(
-        callback.javaClass,
-        "android.telephony.TelephonyCallback\$$listenerName",
-    )
-}

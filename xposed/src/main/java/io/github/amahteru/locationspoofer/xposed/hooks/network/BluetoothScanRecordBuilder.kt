@@ -1,9 +1,8 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.le.ScanCallback
-import android.os.Parcelable
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+
+private const val MAX_SCAN_RECORD_BYTES = 62
 
 internal fun hexStringToByteArray(s: String): ByteArray {
     val len = s.length
@@ -42,11 +41,7 @@ internal fun isValidAdStructure(bytes: ByteArray): Boolean {
     return foundValidAd
 }
 
-internal fun buildScanRecordBytes(
-    name: String,
-    hexRecord: String,
-    address: String = "",
-): ByteArray {
+internal fun buildScanRecordBytes(name: String, hexRecord: String): ByteArray {
     val cleanHex =
         hexRecord
             .replace("0x", "", ignoreCase = true)
@@ -148,7 +143,7 @@ internal fun buildScanRecordBytes(
         )
     var synthetic = flags + defaultIBeacon
     val nameBytes = name.toByteArray(Charsets.UTF_8)
-    if (nameBytes.isNotEmpty() && synthetic.size + nameBytes.size + 2 <= 31) {
+    if (nameBytes.isNotEmpty() && synthetic.size + nameBytes.size + 2 <= MAX_SCAN_RECORD_BYTES) {
         val nameAd = byteArrayOf((nameBytes.size + 1).toByte(), 0x09) + nameBytes
         synthetic = synthetic + nameAd
     }
@@ -187,68 +182,6 @@ internal fun createBluetoothDevice(cl: ClassLoader, address: String): Any? {
         } catch (_: Throwable) {}
     }
     return null
-}
-
-internal fun isScanCallback(obj: Any?): Boolean {
-    if (obj == null) return false
-    if (obj is Parcelable || obj is String || obj is Number || obj is Boolean) return false
-    val cls = obj.javaClass
-    val name = cls.name
-    if (
-        name.contains("ScanFilter") ||
-            name.contains("ScanSettings") ||
-            name.contains("PendingIntent")
-    )
-        return false
-
-    var c: Class<*>? = cls
-    while (c != null && c != Any::class.java) {
-        val cName = c.name
-        if (cName == "android.bluetooth.le.ScanCallback" || cName.endsWith("ScanCallback")) {
-            return true
-        }
-        for (iface in c.interfaces) {
-            if (iface.name.contains("ScanCallback") || iface.name.contains("LeScanCallback")) {
-                return true
-            }
-        }
-        c = c.superclass
-    }
-    try {
-        if (
-            cls.methods.any { it.name == "onScanResult" || it.name == "onBatchScanResults" } ||
-                cls.declaredMethods.any {
-                    it.name == "onScanResult" || it.name == "onBatchScanResults"
-                }
-        ) {
-            return true
-        }
-    } catch (_: Throwable) {}
-
-    return obj is ScanCallback || obj is BluetoothAdapter.LeScanCallback
-}
-
-internal fun isLeScanCallback(obj: Any?): Boolean {
-    if (obj == null) return false
-    var cls: Class<*>? = obj.javaClass
-    while (cls != null && cls != Any::class.java) {
-        val name = cls.name
-        val sName = cls.simpleName
-        if (
-            name == "android.bluetooth.BluetoothAdapter\$LeScanCallback" ||
-                sName == "LeScanCallback" ||
-                name.endsWith("\$LeScanCallback")
-        ) {
-            return true
-        }
-        for (iface in cls.interfaces) {
-            if (iface.name.contains("LeScanCallback")) {
-                return true
-            }
-        }
-        cls = cls.superclass
-    }
-    return obj is BluetoothAdapter.LeScanCallback
 }
 
 internal fun createScanResult(

@@ -196,9 +196,8 @@ class EnvironmentScanner(private val context: Context) {
                 context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
             val cells = mutableListOf<CellTower>()
             val operator = telephonyManager.networkOperator.orEmpty()
-            val default = CellTower()
-            val operatorMcc = operator.take(3).toIntOrNull() ?: default.mcc
-            val operatorMnc = operator.drop(3).toIntOrNull() ?: default.mnc
+            val operatorMcc = operator.take(3).toIntOrNull() ?: 0
+            val operatorMnc = operator.drop(3).toIntOrNull() ?: 0
             try {
                 val allCellInfo =
                     try {
@@ -249,6 +248,8 @@ class EnvironmentScanner(private val context: Context) {
                             CellTower(
                                 isRegistered = true,
                                 type = "CDMA",
+                                mcc = operatorMcc,
+                                mnc = operatorMnc,
                                 networkId = cellLoc.networkId,
                                 systemId = cellLoc.systemId,
                                 basestationId = cellLoc.baseStationId,
@@ -322,6 +323,8 @@ class EnvironmentScanner(private val context: Context) {
                                 CellTower(
                                     isRegistered = registered,
                                     type = "CDMA",
+                                    mcc = operatorMcc,
+                                    mnc = operatorMnc,
                                     networkId = id.networkId,
                                     systemId = id.systemId,
                                     basestationId = id.basestationId,
@@ -329,7 +332,7 @@ class EnvironmentScanner(private val context: Context) {
                                 )
                             }
 
-                            else -> CellTower(isRegistered = registered, type = "UNKNOWN")
+                            else -> return@forEach
                         }
                 }
             } catch (e: Exception) {

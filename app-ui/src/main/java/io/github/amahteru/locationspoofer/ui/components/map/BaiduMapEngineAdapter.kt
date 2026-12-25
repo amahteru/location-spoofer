@@ -5,7 +5,6 @@ import android.graphics.Point
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.baidu.mapapi.animation.AlphaAnimation
 import com.baidu.mapapi.animation.Animation
@@ -327,22 +326,11 @@ fun BaiduMapViewContainer(
         )
     }
 
-    DisposableEffect(lifecycleOwner.lifecycle, baiduMapView) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_RESUME -> baiduMapView.onResume()
-                Lifecycle.Event.ON_PAUSE -> baiduMapView.onPause()
-                else -> {}
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            baiduMapView.onResume()
-        }
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            baiduMapView.onPause()
-            baiduMapView.onDestroy()
+    MapLifecycle(lifecycleOwner, baiduMapView::onDestroy) { event ->
+        when (event) {
+            Lifecycle.Event.ON_RESUME -> baiduMapView.onResume()
+            Lifecycle.Event.ON_PAUSE -> baiduMapView.onPause()
+            else -> {}
         }
     }
 

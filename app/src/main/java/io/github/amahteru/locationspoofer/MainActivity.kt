@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 if (!uiState.isInitializing) SideEffect { isContentReady = true }
                 val isDark = isSystemInDarkTheme()
+                LaunchedEffect(isDark) { enableEdgeToEdge() }
 
                 AppTheme(isDark = isDark) {
                     Surface(

@@ -265,18 +265,8 @@ fun ManageDataScreen(
                 }
                 editingItem = null
             },
-            onSaveWifi = { wifi ->
-                manageDataViewModel.saveOrUpdateLocationWifi(
-                    locationId = currentItem.location.id,
-                    bssid = wifi.bssid,
-                    ssid = wifi.ssid,
-                    frequency = wifi.frequency,
-                    level = wifi.level,
-                    capabilities = wifi.capabilities,
-                    vendor = wifi.vendor,
-                    isConnected = wifi.isConnected,
-                    isDesignatedSimulation = wifi.isDesignated,
-                )
+            onSaveWifi = { original, edited ->
+                manageDataViewModel.saveLocationWifi(currentItem.location.id, original, edited)
             },
             onDeleteWifi = { bssid ->
                 manageDataViewModel.deleteLocationWifi(
@@ -284,27 +274,8 @@ fun ManageDataScreen(
                     bssid = bssid,
                 )
             },
-            onSaveCell = { cell ->
-                manageDataViewModel.saveOrUpdateLocationCell(
-                    locationId = currentItem.location.id,
-                    cellKey = cell.cellKey,
-                    type = cell.type,
-                    mcc = cell.mcc,
-                    mnc = cell.mnc,
-                    tac = cell.tac,
-                    ci = cell.ci,
-                    pci = cell.pci,
-                    lac = cell.lac,
-                    cid = cell.cid,
-                    psc = cell.psc,
-                    nci = cell.nci,
-                    networkId = cell.networkId,
-                    systemId = cell.systemId,
-                    basestationId = cell.basestationId,
-                    dbm = cell.dbm,
-                    isRegistered = cell.isRegistered,
-                    isDesignated = cell.isDesignated,
-                )
+            onSaveCell = { original, edited ->
+                manageDataViewModel.saveLocationCell(currentItem.location.id, original, edited)
             },
             onDeleteCell = { cellKey ->
                 manageDataViewModel.deleteLocationCell(
@@ -312,15 +283,8 @@ fun ManageDataScreen(
                     cellKey = cellKey,
                 )
             },
-            onSaveBluetooth = { bt ->
-                manageDataViewModel.saveOrUpdateLocationBluetooth(
-                    locationId = currentItem.location.id,
-                    address = bt.address,
-                    name = bt.name,
-                    scanRecordHex = bt.scanRecordHex,
-                    rssi = bt.rssi,
-                    isDesignated = bt.isDesignated,
-                )
+            onSaveBluetooth = { original, edited ->
+                manageDataViewModel.saveLocationBluetooth(currentItem.location.id, original, edited)
             },
             onDeleteBluetooth = { address ->
                 manageDataViewModel.deleteLocationBluetooth(

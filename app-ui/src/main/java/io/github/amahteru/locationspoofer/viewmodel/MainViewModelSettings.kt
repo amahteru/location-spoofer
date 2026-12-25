@@ -36,9 +36,7 @@ internal fun MainViewModel.initialize() {
     }
     viewModelScope.launch(Dispatchers.IO) {
         val root = locationRepository.recoverAfterBoot(context)
-        val activeRoute = locationRepository.activeRoute()
         val activeConfig = locationRepository.activeConfig()
-        motionController.syncIfIdle(activeConfig)
 
         val restoredPosition =
             when {
@@ -55,14 +53,13 @@ internal fun MainViewModel.initialize() {
                 isSpoofingActive = activeConfig != null,
                 latitudeInput = restoredPosition?.first ?: it.latitudeInput,
                 longitudeInput = restoredPosition?.second ?: it.longitudeInput,
-                routePlanStage = RoutePlanStage.IDLE,
+                useRealRoute = activeConfig?.useRealRoute ?: it.useRealRoute,
                 amapApiKey = settingsRepository.getAmapApiKey(),
                 baiduApiKey = settingsRepository.getBaiduApiKey(),
                 googleApiKey = settingsRepository.getGoogleApiKey(),
                 appSha1 = getAppSignatureSHA1(),
             )
         }
-        activeRoute?.let { restoreActiveRoute(it) }
         if (restoredPosition == null) {
             fetchCurrentLocation(context)
         }

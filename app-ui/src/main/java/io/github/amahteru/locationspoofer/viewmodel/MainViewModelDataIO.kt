@@ -95,15 +95,12 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                 cell.pci,
                 default = if (identity > 0) (identity % 504).coerceIn(0, 503) else 0,
             )
-        val mcc = firstPositive(cell.mcc, default = 460)
-        val mnc = firstPositive(cell.mnc)
-        val cellKey = "${type}_${mcc}_${mnc}_${tac}_${ci}_${cid}_${basestationId}_${nci}_${pci}"
-        environmentDao.insertCellDevice(
+        val device =
             CellDevice(
-                cellKey = cellKey,
+                cellKey = "",
                 type = type,
-                mcc = mcc,
-                mnc = mnc,
+                mcc = firstPositive(cell.mcc),
+                mnc = firstPositive(cell.mnc),
                 tac = tac,
                 ci = ci,
                 pci = pci,
@@ -115,9 +112,12 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                 systemId = firstPositive(cell.systemId),
                 basestationId = basestationId,
             )
-        )
+                .withIdentityKey()
+        environmentDao.insertCellDevice(device)
         val dbm = cell.dbm.takeIf { it in -140..-40 } ?: (-70 - i * 3).coerceAtLeast(-110)
-        environmentDao.insertLocationCell(LocationCell(locId, cellKey, dbm, cell.isRegistered))
+        environmentDao.insertLocationCell(
+            LocationCell(locId, device.cellKey, dbm, cell.isRegistered)
+        )
     }
 
     environment.bluetooth.forEach { beacon ->
@@ -378,6 +378,8 @@ internal fun MainViewModel.applyImportPackage(
                     amapApiKey = settingsRepository.getAmapApiKey(),
                     baiduApiKey = settingsRepository.getBaiduApiKey(),
                     googleApiKey = settingsRepository.getGoogleApiKey(),
+                    wigleToken = settingsRepository.getWigleApiToken(),
+                    opencellidToken = settingsRepository.getOpencellidApiToken(),
                     mapType =
                         try {
                             AppMapType.valueOf(settingsRepository.getMapType())

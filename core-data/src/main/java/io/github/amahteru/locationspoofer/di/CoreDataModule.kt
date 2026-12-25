@@ -26,9 +26,10 @@ val coreDataModule = module {
     single {
         val config = get<ConfigManager>()
         MotionController(
-            sink = ConfigMotionSink(get(), config),
-            realismParams = config::realismParams,
-        )
+                sink = ConfigMotionSink(get(), config),
+                realismParams = config::realismParams,
+            )
+            .apply { config.desiredConfig()?.takeIf { it.active }?.let(::restore) }
     }
 
     single { AppDatabase.getDatabase(androidContext()) }

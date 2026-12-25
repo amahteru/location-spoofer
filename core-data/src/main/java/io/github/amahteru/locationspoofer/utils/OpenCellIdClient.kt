@@ -9,7 +9,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -77,41 +76,50 @@ class OpenCellIdClient {
     }
 
     private fun normalizeOpenCellIdCells(cells: JsonArray): List<CellTower> =
-        cells.mapIndexedNotNull { i, element ->
-            val source = element as? JsonObject ?: return@mapIndexedNotNull null
-            val type =
-                CellTower.normalizeType(source.string("radio") ?: source.string("type") ?: "LTE")
-            val mcc = source.positiveInt("mcc", default = 0)
-            val mnc = source.positiveInt("mnc", "net", default = 0)
-            val area = source.positiveInt("tac", "lac", "area", default = 0)
-            val cellId = source.positiveInt("ci", "cid", "cellid", "cell", default = 0)
-            if (mcc <= 0 || area <= 0 || cellId <= 0) return@mapIndexedNotNull null
-
-            CellTower(
-                type = type,
-                mcc = mcc,
-                mnc = mnc,
-                tac = area,
-                lac = area,
-                ci = cellId,
-                cid = cellId,
-                pci = source.positiveInt("pci", default = (cellId % 504).coerceIn(0, 503)),
-                dbm = signalDbm(source, i),
+        cells.filterIsInstance<JsonObject>().mapNotNull(::cellTower).mapIndexed { i, cell ->
+            cell.copy(
+                dbm = if (cell.dbm != 0) cell.dbm else (-70 - i * 3).coerceAtLeast(-110),
                 isRegistered = i == 0,
             )
         }
 
+    private fun cellTower(source: JsonObject): CellTower? {
+        val mcc = source.positiveInt("mcc", default = 0)
+        val area = source.positiveInt("tac", "lac", "area", default = 0)
+        val identity =
+            listOf("ci", "cid", "cellid", "cell").firstNotNullOfOrNull { key ->
+                source.number(key)?.toLong()?.takeIf { it > 0 }
+            } ?: return null
+        if (mcc <= 0 || area <= 0) return null
+        val type = CellTower.normalizeType(source.string("radio") ?: source.string("type") ?: "LTE")
+        val cellId = if (type == "NR") 0 else identity.toInt()
+        return CellTower(
+            type = type,
+            mcc = mcc,
+            mnc = source.positiveInt("mnc", "net", default = 0),
+            tac = area,
+            lac = area,
+            ci = cellId,
+            cid = cellId,
+            nci = if (type == "NR") identity else 0L,
+            pci = source.positiveInt("pci", default = (identity % 504).toInt()),
+            dbm = signalDbm(source),
+        )
+    }
+
     private fun JsonObject.string(key: String): String? =
         (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
-    private fun JsonObject.int(key: String): Int? =
-        (this[key] as? JsonPrimitive)?.let { it.intOrNull ?: it.doubleOrNull?.toInt() }
+    private fun JsonObject.number(key: String): Double? =
+        (this[key] as? JsonPrimitive)?.doubleOrNull
+
+    private fun JsonObject.int(key: String): Int? = number(key)?.toInt()
 
     private fun JsonObject.positiveInt(vararg keys: String, default: Int): Int =
         keys.firstNotNullOfOrNull { key -> int(key)?.takeIf { it > 0 } } ?: default
 
-    private fun signalDbm(source: JsonObject, index: Int): Int =
+    private fun signalDbm(source: JsonObject): Int =
         listOf("dbm", "averageSignalStrength", "signal").firstNotNullOfOrNull { key ->
             source.int(key)?.takeIf { it in -140..-40 }
-        } ?: (-70 - index * 3).coerceAtLeast(-110)
+        } ?: 0
 }

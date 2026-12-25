@@ -69,6 +69,15 @@ object RouteEngine {
         return SpoofedMotion(pos.lat, pos.lng, pos.bearing, currentSpeed)
     }
 
+    fun movingSeconds(config: SpoofConfig, now: Long): Double {
+        val elapsedSec = (now - config.startTimestamp).coerceAtLeast(0L) / 1000.0
+        if (!config.isRouteMode || !config.stopAtDestination) return elapsedSec
+        val path = routePath(config.routePoints).takeIf { it.isValid } ?: return elapsedSec
+        val remaining = (path.totalDistance - config.routeDistanceOffset).coerceAtLeast(0.0)
+        val speed = config.speedMs.coerceAtLeast(0.1)
+        return minOf(elapsedSec, realismSession(config).timeToTravel(speed, remaining))
+    }
+
     fun realisticAltitude(config: SpoofConfig, now: Long = System.currentTimeMillis()): Double {
         val base = config.altitude
         val drift = MotionRealism.Level.fromId(config.realismLevel).altitudeAmplitudeM

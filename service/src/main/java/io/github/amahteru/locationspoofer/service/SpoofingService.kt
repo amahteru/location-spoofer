@@ -32,6 +32,7 @@ class SpoofingService : Service(), KoinComponent {
         private const val CHANNEL_ID = "SpoofingServiceChannel"
         private const val NOTIFICATION_UPDATE_MS = 2000L
 
+        @Volatile
         var isRunning = false
             private set
     }
@@ -60,7 +61,6 @@ class SpoofingService : Service(), KoinComponent {
     private fun restoreAfterRestart() {
         val config = locationRepository.activeConfig() ?: return stopSelf()
         startSpoofing(config.lat, config.lng)
-        motionController.syncIfIdle(config)
     }
 
     private fun startSpoofing(lat: Double, lng: Double) {

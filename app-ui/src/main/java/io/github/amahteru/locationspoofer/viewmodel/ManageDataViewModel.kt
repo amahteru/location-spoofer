@@ -3,7 +3,7 @@ package io.github.amahteru.locationspoofer.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.*
-import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDataUiState
+import io.github.amahteru.locationspoofer.ui.screen.managedata.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
@@ -72,58 +72,18 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
         }
     }
 
-    fun saveOrUpdateLocationWifi(
-        locationId: Long,
-        bssid: String,
-        ssid: String,
-        frequency: Int,
-        level: Int,
-        capabilities: String,
-        vendor: String,
-        isConnected: Boolean,
-        isDesignatedSimulation: Boolean,
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val device =
-                WifiDevice(
-                    bssid = bssid.uppercase().trim(),
-                    ssid = ssid.trim(),
-                    frequency = frequency,
-                    capabilities = capabilities.ifBlank { "[WPA2-PSK-CCMP][RSN]" },
-                    vendor = vendor,
-                )
-            environmentDao.insertWifiDevice(device)
-            environmentDao.insertLocationWifi(
-                LocationWifi(
-                    locationId = locationId,
-                    bssid = bssid.uppercase().trim(),
-                    level = level,
-                )
-            )
-
-            if (isConnected) {
-                val conn =
-                    LocationConnectedWifi(
-                        locationId = locationId,
-                        bssid = bssid.uppercase().trim(),
-                        ssid = ssid.trim(),
-                        vendor = vendor,
-                        macAddress = bssid.uppercase().trim(),
-                        frequency = frequency,
-                        linkSpeed = 65,
-                        level = level,
-                        capabilities = capabilities.ifBlank { "[WPA2-PSK-CCMP][RSN]" },
-                        networkId = 1,
-                        wifiStandard = 6,
-                    )
-                environmentDao.insertConnectedWifi(conn)
-            }
-
-            if (isDesignatedSimulation) {
-                environmentDao.updateSelectedWifi(locationId, bssid.uppercase().trim())
-            }
+    fun saveLocationWifi(id: Long, original: EditableWifiItem?, edited: EditableWifiItem) =
+        editLocation(id) {
+            val bssid = edited.device.bssid
+            original?.let { deleteLocationWifi(id, it.device.bssid) }
+            insertWifiDevice(edited.device)
+            insertLocationWifi(LocationWifi(id, bssid, edited.level))
+            val connected = edited.connected
+            if (connected != null) insertConnectedWifi(connected.copy(locationId = id))
+            else if (original?.connected != null) deleteConnectedWifi(id)
+            if (edited.isDesignated) updateSelectedWifi(id, bssid)
+            else if (original?.isDesignated == true) updateSelectedWifi(id, null)
         }
-    }
 
     fun deleteLocationWifi(locationId: Long, bssid: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -138,58 +98,15 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
         }
     }
 
-    fun saveOrUpdateLocationCell(
-        locationId: Long,
-        cellKey: String,
-        type: String,
-        mcc: Int,
-        mnc: Int,
-        tac: Int,
-        ci: Int,
-        pci: Int,
-        lac: Int,
-        cid: Int,
-        psc: Int,
-        nci: Long,
-        networkId: Int,
-        systemId: Int,
-        basestationId: Int,
-        dbm: Int,
-        isRegistered: Boolean,
-        isDesignated: Boolean,
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val device =
-                CellDevice(
-                    cellKey = cellKey.trim(),
-                    type = type.uppercase().trim(),
-                    mcc = mcc,
-                    mnc = mnc,
-                    tac = tac,
-                    ci = ci,
-                    pci = pci,
-                    lac = lac,
-                    cid = cid,
-                    psc = psc,
-                    nci = nci,
-                    networkId = networkId,
-                    systemId = systemId,
-                    basestationId = basestationId,
-                )
-            environmentDao.insertCellDevice(device)
-            environmentDao.insertLocationCell(
-                LocationCell(
-                    locationId = locationId,
-                    cellKey = cellKey.trim(),
-                    dbm = dbm,
-                    isRegistered = isRegistered || isDesignated,
-                )
-            )
-            if (isDesignated) {
-                environmentDao.updateSelectedCell(locationId, cellKey.trim())
-            }
+    fun saveLocationCell(id: Long, original: EditableCellItem?, edited: EditableCellItem) =
+        editLocation(id) {
+            val cellKey = edited.device.cellKey
+            original?.let { deleteLocationCell(id, it.device.cellKey) }
+            insertCellDevice(edited.device)
+            insertLocationCell(LocationCell(id, cellKey, edited.dbm, edited.isRegistered))
+            if (edited.isDesignated) updateSelectedCell(id, cellKey)
+            else if (original?.isDesignated == true) updateSelectedCell(id, null)
         }
-    }
 
     fun deleteLocationCell(locationId: Long, cellKey: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -201,34 +118,19 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
         }
     }
 
-    fun saveOrUpdateLocationBluetooth(
-        locationId: Long,
-        address: String,
-        name: String,
-        scanRecordHex: String,
-        rssi: Int,
-        isDesignated: Boolean,
-    ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val device =
-                BluetoothDevice(
-                    address = address.uppercase().trim(),
-                    name = name.trim(),
-                    scanRecordHex = scanRecordHex.trim(),
-                )
-            environmentDao.insertBluetoothDevice(device)
-            environmentDao.insertLocationBluetooth(
-                LocationBluetooth(
-                    locationId = locationId,
-                    address = address.uppercase().trim(),
-                    rssi = rssi,
-                )
-            )
-            if (isDesignated) {
-                environmentDao.updateSelectedBluetooth(locationId, address.uppercase().trim())
-            }
+    fun saveLocationBluetooth(
+        id: Long,
+        original: EditableBluetoothItem?,
+        edited: EditableBluetoothItem,
+    ) =
+        editLocation(id) {
+            val address = edited.device.address
+            original?.let { deleteLocationBluetooth(id, it.device.address) }
+            insertBluetoothDevice(edited.device)
+            insertLocationBluetooth(LocationBluetooth(id, address, edited.rssi))
+            if (edited.isDesignated) updateSelectedBluetooth(id, address)
+            else if (original?.isDesignated == true) updateSelectedBluetooth(id, null)
         }
-    }
 
     fun deleteLocationBluetooth(locationId: Long, address: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -236,6 +138,15 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
             val target = mutableUiState.value.dataList.find { it.location.id == locationId }
             if (target?.location?.selectedBluetoothAddress.equals(address, ignoreCase = true)) {
                 environmentDao.updateSelectedBluetooth(locationId, null)
+            }
+        }
+    }
+
+    private fun editLocation(id: Long, edit: suspend EnvironmentDao.() -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            environmentDao.runInTransaction {
+                environmentDao.edit()
+                id
             }
         }
     }

@@ -22,33 +22,34 @@ fun ManageCellTabContent(
         autoLabel = stringResource(R.string.no_designated_cell),
         emptyText = stringResource(R.string.no_cell_data_in_record),
         items = cellList,
-        isSelected = { selectedCellKey?.equals(it.cellKey, ignoreCase = true) == true },
-        headline = { "${it.type.uppercase()} • MCC:${it.mcc} MNC:${it.mnc}" },
+        isSelected = { selectedCellKey?.equals(it.device.cellKey, ignoreCase = true) == true },
+        headline = { "${it.device.type.uppercase()} • MCC:${it.device.mcc} MNC:${it.device.mnc}" },
         badges = { cell ->
             buildList {
-                if (selectedCellKey?.equals(cell.cellKey, ignoreCase = true) == true)
+                if (selectedCellKey?.equals(cell.device.cellKey, ignoreCase = true) == true)
                     add(DeviceBadge(designatedLabel, LabelTone.Primary))
                 if (cell.isRegistered) add(DeviceBadge(registeredLabel, LabelTone.Warning))
             }
         },
         details = { cell ->
+            val device = cell.device
             listOf(
-                when (cell.type.uppercase()) {
+                when (device.type.uppercase()) {
                     "LTE" ->
-                        "TAC: ${cell.tac}  •  CI: ${cell.ci}  •  PCI: ${cell.pci}  •  ${cell.dbm} dBm"
+                        "TAC: ${device.tac}  •  CI: ${device.ci}  •  PCI: ${device.pci}  •  ${cell.dbm} dBm"
                     "NR" ->
-                        "TAC: ${cell.tac}  •  NCI: ${cell.nci}  •  PCI: ${cell.pci}  •  ${cell.dbm} dBm"
-                    "GSM" -> "LAC: ${cell.lac}  •  CID: ${cell.cid}  •  ${cell.dbm} dBm"
+                        "TAC: ${device.tac}  •  NCI: ${device.nci}  •  PCI: ${device.pci}  •  ${cell.dbm} dBm"
+                    "GSM" -> "LAC: ${device.lac}  •  CID: ${device.cid}  •  ${cell.dbm} dBm"
                     "WCDMA" ->
-                        "LAC: ${cell.lac}  •  CID: ${cell.cid}  •  PSC: ${cell.psc}  •  ${cell.dbm} dBm"
-                    else -> "Key: ${cell.cellKey}  •  ${cell.dbm} dBm"
+                        "LAC: ${device.lac}  •  CID: ${device.cid}  •  PSC: ${device.psc}  •  ${cell.dbm} dBm"
+                    else -> "Key: ${device.cellKey}  •  ${cell.dbm} dBm"
                 }
             )
         },
         onSelectAuto = { onSelectCellKey(null) },
-        onSelect = { onSelectCellKey(it.cellKey) },
+        onSelect = { onSelectCellKey(it.device.cellKey) },
         onAdd = onAddCell,
         onEdit = onEditCell,
-        onDelete = { onDeleteCell(it.cellKey) },
+        onDelete = { onDeleteCell(it.device.cellKey) },
     )
 }

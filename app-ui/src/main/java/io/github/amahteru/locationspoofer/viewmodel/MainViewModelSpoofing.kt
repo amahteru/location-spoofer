@@ -62,6 +62,7 @@ internal fun MainViewModel.startSpoofing() {
 
 private suspend fun MainViewModel.startStaticSession(lat: Double, lng: Double): Boolean {
     val state = mutableUiState.value
+    motionController.onStaticStarted(lat, lng)
     val started =
         locationRepository.startSpoofing(
             context,
@@ -76,10 +77,8 @@ private suspend fun MainViewModel.startStaticSession(lat: Double, lng: Double): 
                 enableJitter = state.enableJitter,
             ),
         )
-    if (started) {
-        motionController.onStaticStarted(lat, lng)
-        mutableUiState.update { it.copy(isSpoofingActive = true) }
-    }
+    if (started) mutableUiState.update { it.copy(isSpoofingActive = true) }
+    else motionController.onStopped()
     return started
 }
 

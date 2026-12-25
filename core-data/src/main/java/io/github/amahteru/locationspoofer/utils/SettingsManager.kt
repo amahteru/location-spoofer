@@ -109,7 +109,7 @@ class SettingsManager(context: Context) {
         set(value) = prefs.edit { putString("last_map_lng", value) }
 
     var satelliteCount: String
-        get() = prefs.getString("satellite_count", "10") ?: "10"
+        get() = prefs.getString("satellite_count", null) ?: DEFAULT_SATELLITE_COUNT
         set(value) = prefs.edit { putString("satellite_count", value) }
 
     fun getSavedLocations(): List<SavedLocation> {
@@ -137,5 +137,9 @@ class SettingsManager(context: Context) {
 
     fun saveLocationList(list: List<SavedLocation>) {
         prefs.edit { putString("saved_locations", Json.encodeToString(list)) }
+    }
+
+    companion object {
+        const val DEFAULT_SATELLITE_COUNT = "10"
     }
 }

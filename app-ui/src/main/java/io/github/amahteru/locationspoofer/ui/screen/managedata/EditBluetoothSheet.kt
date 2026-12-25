@@ -7,13 +7,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.amahteru.locationspoofer.data.db.BluetoothDevice
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import java.util.Locale
 
 @Composable
 fun EditBluetoothSheet(
@@ -22,10 +22,10 @@ fun EditBluetoothSheet(
     onSave: (EditableBluetoothItem) -> Unit,
 ) {
     val isEdit = initialItem != null
-    var name by remember { mutableStateOf(initialItem?.name ?: "") }
-    var address by remember { mutableStateOf(initialItem?.address ?: "") }
+    var name by remember { mutableStateOf(initialItem?.device?.name ?: "") }
+    var address by remember { mutableStateOf(initialItem?.device?.address ?: "") }
     var rssi by remember { mutableIntStateOf(initialItem?.rssi ?: -60) }
-    var scanRecordHex by remember { mutableStateOf(initialItem?.scanRecordHex ?: "") }
+    var scanRecordHex by remember { mutableStateOf(initialItem?.device?.scanRecordHex ?: "") }
     var isDesignated by remember { mutableStateOf(initialItem?.isDesignated ?: true) }
 
     AppBottomSheet(
@@ -92,25 +92,13 @@ fun EditBluetoothSheet(
 
         Button(
             onClick = {
-                val finalAddress = address.ifBlank {
-                    String.format(
-                        Locale.US,
-                        "02:00:00:%02X:%02X:%02X",
-                        (0..255).random(),
-                        (0..255).random(),
-                        (0..255).random(),
+                val device =
+                    BluetoothDevice(
+                        address = editedAddress(address, initialItem?.device?.address),
+                        name = name.trim().ifEmpty { if (isEdit) "" else "Mock_BLE" },
+                        scanRecordHex = scanRecordHex.trim(),
                     )
-                }
-                val finalName = name.ifBlank { "Mock_BLE" }
-                onSave(
-                    EditableBluetoothItem(
-                        address = finalAddress,
-                        name = finalName,
-                        scanRecordHex = scanRecordHex,
-                        rssi = rssi,
-                        isDesignated = isDesignated,
-                    )
-                )
+                onSave(EditableBluetoothItem(device, rssi, isDesignated))
             },
             modifier =
                 Modifier.fillMaxWidth()

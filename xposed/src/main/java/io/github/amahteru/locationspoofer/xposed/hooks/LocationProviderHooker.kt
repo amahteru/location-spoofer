@@ -14,67 +14,7 @@ import java.util.concurrent.Executor
 
 internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, currentPkg: String) {
     try {
-        try {
-            val locationManagerClazz =
-                XposedHelpers.findClass("android.location.LocationManager", classLoader)
-            XposedHelpers.hookAllMethods(
-                locationManagerClazz,
-                "addNmeaListener",
-            ) { chain, method ->
-                val args = chain.args.toTypedArray()
-                for (i in args.indices) {
-                    val arg = args[i] ?: continue
-
-                    val isOnNmea =
-                        try {
-                            LocationHooker.hasTypeByName(
-                                arg.javaClass,
-                                "android.location.OnNmeaMessageListener",
-                            )
-                        } catch (e: Exception) {
-                            false
-                        }
-
-                    val isGpsNmea =
-                        try {
-                            LocationHooker.hasTypeByName(
-                                arg.javaClass,
-                                "android.location.GpsStatus\$NmeaListener",
-                            )
-                        } catch (e: Exception) {
-                            false
-                        }
-
-                    if (isOnNmea) {
-                        args[i] =
-                            nmeaListenerProxies.getOrPut(arg) {
-                                createOnNmeaMessageListenerProxy(arg, classLoader)
-                            }
-                    } else if (isGpsNmea) {
-                        args[i] =
-                            nmeaListenerProxies.getOrPut(arg) {
-                                createGpsStatusNmeaListenerProxy(arg, classLoader)
-                            }
-                    }
-                }
-
-                return@hookAllMethods chain.proceed(args)
-            }
-
-            XposedHelpers.hookAllMethods(
-                locationManagerClazz,
-                "removeNmeaListener",
-            ) { chain, method ->
-                val args = chain.args.toTypedArray()
-                for (i in args.indices) {
-                    val arg = args[i] ?: continue
-                    nmeaListenerProxies.remove(arg)?.let { args[i] = it }
-                }
-                return@hookAllMethods chain.proceed(args)
-            }
-        } catch (e: Throwable) {
-            XposedBridge.log(e)
-        }
+        hookNmea(classLoader)
 
         try {
             val locationManagerClazz =
@@ -277,8 +217,7 @@ private fun isMapSdkListener(listener: Any): Boolean =
         .any { LocationHooker.hasTypeByName(listener.javaClass, it) }
 
 internal fun LocationHooker.hookLocationListenerClass(listenerClass: Class<*>) {
-    if (hookedCallbackClasses.putIfAbsent(listenerClass, true) != null) return
-    XposedHelpers.hookAllMethods(listenerClass, "onLocationChanged") { chain, _ ->
+    hookCallback(listenerClass, "onLocationChanged") { chain, _ ->
         val firstArg = chain.args.firstOrNull()
         if (firstArg is Location) locationRequests.delivered(chain.thisObject)
         val config = readConfig()
@@ -298,6 +237,6 @@ internal fun LocationHooker.hookLocationListenerClass(listenerClass: Class<*>) {
                 applySpoofedFix(loc, motion, config)
             }
         }
-        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+        return@hookCallback chain.proceed(chain.args.toTypedArray())
     }
 }

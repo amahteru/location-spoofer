@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
+import android.location.GpsStatus
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
@@ -8,33 +9,6 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
     try {
         val locationManagerClazz =
             XposedHelpers.findClass("android.location.LocationManager", classLoader)
-
-        try {
-            XposedHelpers.hookAllMethods(
-                locationManagerClazz,
-                "addGpsStatusListener",
-            ) { chain, method ->
-                val listener = chain.args[0]
-                if (listener != null) {
-                    val clazz = listener.javaClass
-                    if (hookedCallbackClasses.putIfAbsent(clazz, true) == null) {
-                        try {
-                            XposedHelpers.hookAllMethods(
-                                clazz,
-                                "onGpsStatusChanged",
-                            ) { innerChain, innerMethod ->
-                                return@hookAllMethods innerChain.proceed(
-                                    innerChain.args.toTypedArray()
-                                )
-                            }
-                        } catch (_: Throwable) {}
-                    }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (e: Throwable) {
-            XposedBridge.log(e)
-        }
 
         try {
             XposedHelpers.hookAllMethods(
@@ -55,36 +29,17 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
                     }
                 }
                 if (callbackObj != null) {
-                    val clazz = callbackObj.javaClass
-                    if (hookedCallbackClasses.putIfAbsent(clazz, true) == null) {
-                        try {
-                            XposedHelpers.hookAllMethods(
-                                clazz,
-                                "onSatelliteStatusChanged",
-                            ) { innerChain, innerMethod ->
-                                val statusObj = innerChain.args[0]
-                                val config = readConfig()
-                                if (config != null && config.active) {
-                                    val count = config.satelliteCount
-                                    val enableJitter = config.enableJitter
-                                    val spoofedStatus =
-                                        GnssFastMockEngine.getOrCreateSpoofedGnssStatus(
-                                            classLoader = clazz.classLoader ?: classLoader,
-                                            targetCount = count,
-                                            enableJitter = enableJitter,
-                                            fallbackOriginalObj = statusObj,
-                                        )
-                                    if (spoofedStatus != null) {
-                                        val args = innerChain.args.toTypedArray()
-                                        args[0] = spoofedStatus
-                                        return@hookAllMethods innerChain.proceed(args)
-                                    }
-                                }
-                                return@hookAllMethods innerChain.proceed(
-                                    innerChain.args.toTypedArray()
+                    hookCallback(callbackObj.javaClass, "onSatelliteStatusChanged") { inner, _ ->
+                        val args = inner.args.toTypedArray()
+                        val config = readConfig()
+                        if (config != null && config.active) {
+                            args[0] =
+                                GnssFastMockEngine.spoofedGnssStatus(
+                                    config.satelliteCount,
+                                    config.enableJitter,
                                 )
-                            }
-                        } catch (_: Throwable) {}
+                        }
+                        return@hookCallback inner.proceed(args)
                     }
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -94,18 +49,11 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
         }
 
         fun suppressRealCallbackWhenActive(callback: Any, vararg methodNames: String) {
-            val clazz = callback.javaClass
-            if (hookedCallbackClasses.putIfAbsent(clazz, true) != null) return
             for (methodName in methodNames) {
-                try {
-                    XposedHelpers.hookAllMethods(clazz, methodName) { innerChain, _ ->
-                        val config = readConfig()
-                        if (config != null && config.active) {
-                            return@hookAllMethods null
-                        }
-                        return@hookAllMethods innerChain.proceed(innerChain.args.toTypedArray())
-                    }
-                } catch (_: Throwable) {}
+                hookCallback(callback.javaClass, methodName) { innerChain, _ ->
+                    return@hookCallback if (readConfig()?.active == true) null
+                    else innerChain.proceed(innerChain.args.toTypedArray())
+                }
             }
         }
 
@@ -161,49 +109,21 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
             XposedBridge.log(e)
         }
 
-        try {
-            XposedHelpers.hookAllMethods(
-                locationManagerClazz,
-                "getGpsStatus",
-            ) { chain, method ->
-                val result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    val count = config.satelliteCount
-                    val statusObj = result ?: chain.args.firstOrNull()
-                    if (statusObj != null) {
-                        try {
-                            val satellites =
-                                GnssFastMockEngine.getOrCreateSpoofedGpsSatellites(
-                                    classLoader,
-                                    count,
-                                )
-                            XposedHelpers.setObjectField(statusObj, "mSatellites", satellites)
-                        } catch (_: Throwable) {}
-                    }
-                }
-                return@hookAllMethods result
+        XposedHelpers.hookAllMethods(locationManagerClazz, "getGpsStatus") { chain, _ ->
+            val status = chain.proceed(chain.args.toTypedArray()) as? GpsStatus
+            val config = readConfig()
+            if (status != null && config != null && config.active) {
+                XposedHelpers.callMethod(
+                    status,
+                    "setStatus",
+                    GnssFastMockEngine.spoofedGnssStatus(
+                        config.satelliteCount,
+                        config.enableJitter,
+                    ),
+                    status.timeToFirstFix,
+                )
             }
-        } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookMethod(
-                "android.location.GpsStatus",
-                classLoader,
-                "getSatellites",
-            ) { chain, method ->
-                val config = readConfig()
-                if (config != null && config.active) {
-                    val count = config.satelliteCount
-                    return@hookMethod GnssFastMockEngine.getOrCreateSpoofedGpsSatellites(
-                        classLoader,
-                        count,
-                    )
-                }
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (e: Throwable) {
-            XposedBridge.log(e)
+            return@hookAllMethods status
         }
 
         XposedBridge.log("[LocationSpoofer] GnssStatus hooks installed (High-Performance Engine)")

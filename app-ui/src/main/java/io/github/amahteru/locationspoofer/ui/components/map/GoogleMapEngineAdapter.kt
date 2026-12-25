@@ -1,7 +1,9 @@
 package io.github.amahteru.locationspoofer.ui.components.map
 
 import android.animation.ValueAnimator
+import android.content.ComponentCallbacks
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Point
 import android.os.Bundle
 import android.util.Log
@@ -12,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.core.animation.doOnEnd
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.gms.maps.CameraUpdateFactory as GCameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -293,23 +294,25 @@ fun GoogleMapViewContainer(
             }
     }
 
-    DisposableEffect(lifecycleOwner.lifecycle, gmapView) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_RESUME -> gmapView.onResume()
-                Lifecycle.Event.ON_PAUSE -> gmapView.onPause()
-                else -> {}
+    MapLifecycle(lifecycleOwner, gmapView::onDestroy) { event ->
+        when (event) {
+            Lifecycle.Event.ON_START -> gmapView.onStart()
+            Lifecycle.Event.ON_RESUME -> gmapView.onResume()
+            Lifecycle.Event.ON_PAUSE -> gmapView.onPause()
+            Lifecycle.Event.ON_STOP -> gmapView.onStop()
+            else -> {}
+        }
+    }
+    DisposableEffect(context, gmapView) {
+        val callbacks =
+            object : ComponentCallbacks {
+                override fun onConfigurationChanged(newConfig: Configuration) {}
+
+                @Deprecated("Deprecated in Java")
+                override fun onLowMemory() = gmapView.onLowMemory()
             }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            gmapView.onResume()
-        }
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            gmapView.onPause()
-            gmapView.onDestroy()
-        }
+        context.registerComponentCallbacks(callbacks)
+        onDispose { context.unregisterComponentCallbacks(callbacks) }
     }
 
     MapAndroidView(gmapView, modifier) {

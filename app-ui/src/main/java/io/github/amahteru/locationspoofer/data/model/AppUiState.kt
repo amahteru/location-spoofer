@@ -5,6 +5,7 @@ import io.github.amahteru.locationspoofer.data.db.LocationRecord
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.MotionRealism
+import io.github.amahteru.locationspoofer.utils.SettingsManager
 
 enum class SimMode(val speedMs: Double) {
     STILL(0.0),
@@ -93,7 +94,7 @@ data class AppState(
     val restartAppsOnSpoof: Boolean = true,
     val altitudeInput: String = "0.0",
     val altitudeVariationM: Int = AltitudeModel.DEFAULT_VARIATION_M,
-    val satelliteCountInput: String = "20",
+    val satelliteCountInput: String = SettingsManager.DEFAULT_SATELLITE_COUNT,
     val canMockWifi: Boolean = false,
     val canMockCell: Boolean = false,
     val canMockBluetooth: Boolean = false,

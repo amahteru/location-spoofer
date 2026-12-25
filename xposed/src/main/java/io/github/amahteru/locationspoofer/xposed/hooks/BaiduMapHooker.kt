@@ -490,11 +490,10 @@ private fun baiduMaxUpdates(client: Any): Int {
 }
 
 internal fun LocationHooker.hookBaiduListenerClass(listenerClass: Class<*>) {
-    if (hookedCallbackClasses.putIfAbsent(listenerClass, true) != null) return
-    XposedHelpers.hookAllMethods(listenerClass, "onReceiveLocation") { chain, _ ->
+    hookCallback(listenerClass, "onReceiveLocation") { chain, _ ->
         baiduRequests.delivered(chain.thisObject)
         val bdLoc = chain.args.getOrNull(0)
         if (readConfig()?.active == true && bdLoc != null) spoofBdLocation(bdLoc)
-        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+        return@hookCallback chain.proceed(chain.args.toTypedArray())
     }
 }

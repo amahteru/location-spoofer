@@ -19,16 +19,6 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
-data class ActiveRoute(
-    val points: List<RoutePoint>,
-    val simMode: String,
-    val speedMs: Double,
-    val startTimestamp: Long,
-    val distanceOffset: Double,
-    val stopAtDestination: Boolean,
-    val useRealRoute: Boolean,
-)
-
 class LocationRepository(
     private val configManager: ConfigManager,
     private val rootManager: RootManager,
@@ -78,22 +68,6 @@ class LocationRepository(
             endSession(context)
             false
         }
-    }
-
-    fun activeRoute(): ActiveRoute? {
-        val config = configManager.desiredConfig() ?: return null
-        if (!config.active || !config.isRouteMode) return null
-        val points = config.routePoints.map { RoutePoint(it.lat, it.lng) }
-        if (points.size < 2) return null
-        return ActiveRoute(
-            points = points,
-            simMode = config.simMode,
-            speedMs = config.speedMs,
-            startTimestamp = config.startTimestamp,
-            distanceOffset = config.routeDistanceOffset,
-            stopAtDestination = config.stopAtDestination,
-            useRealRoute = config.useRealRoute,
-        )
     }
 
     suspend fun stopSpoofing(context: Context) = runSessionCommand { endSession(context) }
@@ -165,7 +139,9 @@ class LocationRepository(
             config.copy(
                 active = true,
                 altitude = settingsManager.altitude.toDoubleOrNull() ?: 0.0,
-                satelliteCount = settingsManager.satelliteCount.toIntOrNull() ?: 20,
+                satelliteCount =
+                    settingsManager.satelliteCount.toIntOrNull()
+                        ?: SettingsManager.DEFAULT_SATELLITE_COUNT.toInt(),
                 realismLevel = realism.first,
                 speedFluctuationPct = realism.second,
             )

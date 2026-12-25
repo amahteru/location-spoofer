@@ -92,6 +92,7 @@
     <string name="restart_required_hint">Restart the app for API key changes to take effect</string>
     <string name="check_updates">Check for updates</string>
     <string name="location_permission_denied">Precise location permission not granted. Couldn’t get location</string>
+    <string name="stop_route_first">Stop the current route first</string>
     <string name="disable_continuous_scan_first">Stop collecting before simulating</string>
     <string name="disable_continuous_scan_route_first">Stop collecting before starting route</string>
     <string name="stop_spoofing_before_scan">Stop simulation before collecting</string>

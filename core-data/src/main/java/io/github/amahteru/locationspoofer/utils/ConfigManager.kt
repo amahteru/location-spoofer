@@ -1,10 +1,10 @@
 package io.github.amahteru.locationspoofer.utils
 
 import android.annotation.SuppressLint
+import android.app.LocaleManager
 import android.content.Context
 import android.location.Address
 import android.location.Geocoder
-import android.location.Location
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
@@ -22,13 +22,8 @@ import kotlinx.serialization.json.Json
 private const val GEOCODE_RETRY_MS = 30_000L
 private const val GEOCODE_TIMEOUT_MS = 5_000L
 
-class ConfigManager(
-    private val context: Context,
-    private val settingsManager: SettingsManager,
-) {
-    private var lastGeocodedLat = -999.0
-    private var lastGeocodedLng = -999.0
-    private var cachedAddress = SpoofAddress()
+class ConfigManager(private val context: Context, private val settingsManager: SettingsManager) {
+    private var geocoded: Pair<CoordinateUtils.LatLng, SpoofAddress>? = null
     private var lastGeocodeFailureMs = 0L
 
     suspend fun saveConfig(config: SpoofConfig): Boolean =
@@ -58,10 +53,46 @@ class ConfigManager(
             }
         }
 
-    suspend fun addressAt(lat: Double, lng: Double): SpoofAddress = geocodeMutex.withLock {
-        refreshGeocodeIfMoved(lat, lng)
-        cachedAddress
-    }
+    suspend fun addressAt(lat: Double, lng: Double): SpoofAddress =
+        geocodeMutex.withLock {
+            geocoded
+                ?.takeIf { (position, _) ->
+                    GeoMath.distance(position, CoordinateUtils.LatLng(lat, lng)) <= 500.0
+                }
+                ?.let {
+                    return it.second
+                }
+            val now = SystemClock.elapsedRealtime()
+            if (lastGeocodeFailureMs != 0L && now - lastGeocodeFailureMs < GEOCODE_RETRY_MS)
+                return SpoofAddress()
+            val address =
+                try {
+                    val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
+                    geocode(wgs.lat, wgs.lng)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+            if (address == null) {
+                lastGeocodeFailureMs = now
+                return SpoofAddress()
+            }
+            lastGeocodeFailureMs = 0L
+            address.toSpoofAddress().also { geocoded = CoordinateUtils.LatLng(lat, lng) to it }
+        }
+
+    private fun Address.toSpoofAddress() =
+        SpoofAddress(
+            province = adminArea ?: "",
+            city = locality ?: subAdminArea ?: "",
+            district = subLocality ?: "",
+            street = thoroughfare ?: "",
+            streetNum = subThoroughfare ?: "",
+            text = getAddressLine(0) ?: "",
+            country = countryName ?: "",
+            poiName = featureName ?: "",
+        )
 
     fun realismParams(): Pair<Int, Int> =
         lastConfig?.takeIf { it.active }?.let { it.realismLevel to it.speedFluctuationPct }
@@ -76,7 +107,10 @@ class ConfigManager(
     private suspend fun geocode(lat: Double, lng: Double): Address? =
         withTimeoutOrNull(GEOCODE_TIMEOUT_MS) {
             suspendCancellableCoroutine { cont ->
-                Geocoder(context)
+                Geocoder(
+                        context,
+                        context.getSystemService(LocaleManager::class.java).systemLocales[0],
+                    )
                     .getFromLocation(
                         lat,
                         lng,
@@ -93,50 +127,6 @@ class ConfigManager(
                     )
             }
         }
-
-    private suspend fun refreshGeocodeIfMoved(lat: Double, lng: Double) {
-        val dist = FloatArray(1)
-        if (lastGeocodedLat != -999.0) {
-            Location.distanceBetween(lastGeocodedLat, lastGeocodedLng, lat, lng, dist)
-        }
-        if (lastGeocodedLat != -999.0 && dist[0] <= 500f) return
-        val now = SystemClock.elapsedRealtime()
-        if (lastGeocodeFailureMs != 0L && now - lastGeocodeFailureMs < GEOCODE_RETRY_MS) return
-        val addr =
-            try {
-                val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
-                geocode(wgs.lat, wgs.lng)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null
-            }
-        if (addr == null) {
-            lastGeocodeFailureMs = now
-            setCachedAddress(null)
-            return
-        }
-        lastGeocodeFailureMs = 0L
-        lastGeocodedLat = lat
-        lastGeocodedLng = lng
-        setCachedAddress(addr)
-    }
-
-    private fun setCachedAddress(addr: Address?) {
-        cachedAddress =
-            if (addr == null) SpoofAddress()
-            else
-                SpoofAddress(
-                    province = addr.adminArea ?: "",
-                    city = addr.locality ?: addr.subAdminArea ?: "",
-                    district = addr.subLocality ?: "",
-                    street = addr.thoroughfare ?: "",
-                    streetNum = addr.subThoroughfare ?: "",
-                    text = addr.getAddressLine(0) ?: "",
-                    country = addr.countryName ?: "",
-                    poiName = addr.featureName ?: "",
-                )
-    }
 
     private val writeMutex = Mutex()
     private val geocodeMutex = Mutex()
@@ -172,9 +162,7 @@ class ConfigManager(
                     writeMutex.withLock {
                         val service = XposedModuleStatus.mService
                         if (publicationPending && service != null)
-                            lastConfig?.let {
-                                publishLocked(it, service, notifyFailure = false)
-                            }
+                            lastConfig?.let { publishLocked(it, service, notifyFailure = false) }
                     }
             }
         }

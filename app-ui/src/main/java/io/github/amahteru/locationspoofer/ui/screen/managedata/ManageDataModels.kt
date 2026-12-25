@@ -1,40 +1,27 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
+import io.github.amahteru.locationspoofer.data.db.BluetoothDevice
+import io.github.amahteru.locationspoofer.data.db.CellDevice
+import io.github.amahteru.locationspoofer.data.db.LocationConnectedWifi
+import io.github.amahteru.locationspoofer.data.db.WifiDevice
+import java.util.Locale
+
 data class EditableWifiItem(
-    val bssid: String,
-    val ssid: String,
-    val frequency: Int,
+    val device: WifiDevice,
     val level: Int,
-    val capabilities: String,
-    val vendor: String,
-    val isConnected: Boolean,
+    val connected: LocationConnectedWifi?,
     val isDesignated: Boolean,
 )
 
 data class EditableCellItem(
-    val cellKey: String,
-    val type: String,
-    val mcc: Int,
-    val mnc: Int,
-    val tac: Int,
-    val ci: Int,
-    val pci: Int,
-    val lac: Int,
-    val cid: Int,
-    val psc: Int,
-    val nci: Long,
-    val networkId: Int,
-    val systemId: Int,
-    val basestationId: Int,
+    val device: CellDevice,
     val dbm: Int,
     val isRegistered: Boolean,
     val isDesignated: Boolean,
 )
 
 data class EditableBluetoothItem(
-    val address: String,
-    val name: String,
-    val scanRecordHex: String,
+    val device: BluetoothDevice,
     val rssi: Int,
     val isDesignated: Boolean,
 )
@@ -44,3 +31,15 @@ enum class EditDataTab {
     CELL,
     BLUETOOTH,
 }
+
+internal fun editedAddress(input: String, original: String?): String {
+    val address = input.trim().uppercase(Locale.US)
+    return when {
+        address.isEmpty() -> original ?: randomAddress()
+        address.equals(original, ignoreCase = true) -> original!!
+        else -> address
+    }
+}
+
+private fun randomAddress(): String =
+    List(3) { (0..255).random() }.joinToString(":", "02:00:00:") { "%02X".format(Locale.US, it) }

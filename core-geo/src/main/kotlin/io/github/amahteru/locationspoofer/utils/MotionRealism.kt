@@ -78,6 +78,12 @@ object MotionRealism {
         fun distance(baseSpeed: Double, elapsedSec: Double): Double =
             baseSpeed * (elapsedSec + fluctuation * speedNoise.integral(elapsedSec))
 
+        fun timeToTravel(baseSpeed: Double, meters: Double): Double {
+            var elapsedSec = meters / baseSpeed
+            repeat(20) { elapsedSec += (meters - distance(baseSpeed, elapsedSec)) / baseSpeed }
+            return elapsedSec
+        }
+
         fun steps(baseCadenceSpm: Double, elapsedSec: Double): Double =
             baseCadenceSpm / 60.0 *
                 (elapsedSec +

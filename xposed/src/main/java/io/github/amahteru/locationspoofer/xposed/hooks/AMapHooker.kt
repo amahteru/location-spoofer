@@ -380,8 +380,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
 }
 
 internal fun LocationHooker.hookAMapListenerClass(listenerClass: Class<*>) {
-    if (hookedCallbackClasses.putIfAbsent(listenerClass, true) != null) return
-    XposedHelpers.hookAllMethods(listenerClass, "onLocationChanged") { chain, _ ->
+    hookCallback(listenerClass, "onLocationChanged") { chain, _ ->
         amapRequests.delivered(chain.thisObject)
         val config = readConfig()
         val amapLoc = chain.args.getOrNull(0)
@@ -406,6 +405,6 @@ internal fun LocationHooker.hookAMapListenerClass(listenerClass: Class<*>) {
             runCatching { XposedHelpers.setDoubleField(amapLoc, "mLatitude", motion.lat) }
             runCatching { XposedHelpers.setDoubleField(amapLoc, "mLongitude", motion.lng) }
         }
-        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+        return@hookCallback chain.proceed(chain.args.toTypedArray())
     }
 }

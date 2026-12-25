@@ -1,5 +1,7 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import android.telephony.CellInfo
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
@@ -96,10 +98,7 @@ internal fun LocationHooker.hookCellEnvironment(classLoader: ClassLoader) {
         XposedBridge.logOpenCellId("Install basic TelephonyManager cell hooks failed: $e")
     }
 
-    fun handleTelephonyMeta(
-        chain: XposedInterface.Chain,
-        method: Executable,
-    ): Any? {
+    fun handleTelephonyMeta(chain: XposedInterface.Chain, method: Executable): Any? {
         val methodName = method.name
         val config = cellConfig() ?: return chain.proceed(chain.args.toTypedArray())
         val cellArray = config.environment.cells
@@ -198,134 +197,6 @@ internal fun LocationHooker.hookCellEnvironment(classLoader: ClassLoader) {
     }
 
     try {
-        XposedHelpers.hookMethod(
-            "android.telephony.TelephonyManager",
-            classLoader,
-            "listen",
-            "android.telephony.PhoneStateListener",
-            Int::class.javaPrimitiveType!!,
-        ) { chain, method ->
-            val config =
-                cellConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            val listener =
-                chain.args[0] ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            val originalEvents = chain.args[1] as Int
-            val cellJsonCount = config.environment.cells.size
-            val needsCellInfo = (originalEvents and 0x400) != 0
-            val needsCellLocation = (originalEvents and 0x10) != 0
-            val needsServiceState = (originalEvents and 0x1) != 0
-            val needsSignalStrength = (originalEvents and 0x100) != 0
-            if (
-                !needsCellInfo && !needsCellLocation && !needsServiceState && !needsSignalStrength
-            ) {
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
-            XposedBridge.logOpenCellIdEvery(
-                "listen:called:${listener.javaClass.name}:$originalEvents:$cellJsonCount",
-                "TelephonyManager.listen called listener=${listener.javaClass.name} events=0x${
-                    originalEvents.toString(
-                        16
-                    )
-                } cellJsonCount=$cellJsonCount",
-            )
-            val fakeCells by lazy { buildFakeCellInfoList(classLoader, config) }
-            if ((originalEvents and 0x10) != 0) {
-                try {
-                    val cellCodes = registeredCellCodes(config)
-                    if (cellCodes != null) {
-                        val gsmCellLocationClass =
-                            XposedHelpers.findClass(
-                                "android.telephony.gsm.GsmCellLocation",
-                                classLoader,
-                            )
-                        val fakeLocation = XposedHelpers.newInstance(gsmCellLocationClass)
-                        val (lac, cid) = cellCodes
-                        XposedHelpers.callMethod(
-                            fakeLocation,
-                            "setLacAndCid",
-                            lac,
-                            cid,
-                        )
-                        XposedHelpers.callMethod(
-                            listener,
-                            "onCellLocationChanged",
-                            fakeLocation,
-                        )
-                        XposedBridge.logOpenCellIdEvery(
-                            "listen:onCellLocationChanged:$lac:$cid",
-                            "listen dispatched onCellLocationChanged lac=$lac cid=$cid",
-                        )
-                    }
-                } catch (e: Throwable) {
-                    XposedBridge.logOpenCellId("listen onCellLocationChanged failed: $e")
-                }
-            }
-            if ((originalEvents and 0x400) != 0) {
-                try {
-                    XposedHelpers.callMethod(listener, "onCellInfoChanged", fakeCells)
-                    XposedBridge.logOpenCellIdEvery(
-                        "listen:onCellInfoChanged:${fakeCells.size}",
-                        "listen dispatched onCellInfoChanged fakeCells=${fakeCells.size}",
-                    )
-                } catch (e: Throwable) {
-                    XposedBridge.logOpenCellId("listen onCellInfoChanged failed: $e")
-                }
-            }
-            if ((originalEvents and 0x1) != 0) {
-                try {
-                    buildFakeServiceState(classLoader, config.environment.cells)?.let {
-                        XposedHelpers.callMethod(
-                            listener,
-                            "onServiceStateChanged",
-                            it,
-                        )
-                    }
-                    XposedBridge.logOpenCellIdEvery(
-                        "listen:onServiceStateChanged",
-                        "listen dispatched onServiceStateChanged",
-                    )
-                } catch (e: Throwable) {
-                    XposedBridge.logOpenCellId("listen onServiceStateChanged failed: $e")
-                }
-            }
-            if ((originalEvents and 0x100) != 0) {
-                try {
-                    buildFakeSignalStrength(classLoader, config)?.let {
-                        XposedHelpers.callMethod(
-                            listener,
-                            "onSignalStrengthsChanged",
-                            it,
-                        )
-                    }
-                    XposedBridge.logOpenCellIdEvery(
-                        "listen:onSignalStrengthsChanged",
-                        "listen dispatched onSignalStrengthsChanged",
-                    )
-                } catch (e: Throwable) {
-                    XposedBridge.logOpenCellId("listen onSignalStrengthsChanged failed: $e")
-                }
-            }
-            var events = originalEvents
-            events = events and 0x1.inv()
-            events = events and 0x10.inv()
-            events = events and 0x100.inv()
-            events = events and 0x400.inv()
-            val newArgs = chain.args.toTypedArray().clone()
-            if (newArgs.size > 1) {
-                newArgs[1] = events
-            }
-            XposedBridge.logOpenCellIdEvery(
-                "listen:sanitized:$originalEvents:$events",
-                "TelephonyManager.listen sanitized events=0x${events.toString(16)}",
-            )
-            return@hookMethod chain.proceed(newArgs)
-        }
-        XposedBridge.logOpenCellId("Installed TelephonyManager.listen hook")
-    } catch (e: Throwable) {
-        XposedBridge.logOpenCellId("Install TelephonyManager.listen hook failed: $e")
-    }
-
-    try {
         XposedHelpers.hookAllMethods(
             XposedHelpers.findClass("android.telephony.TelephonyManager", classLoader),
             "requestCellInfoUpdate",
@@ -359,167 +230,41 @@ internal fun LocationHooker.hookCellEnvironment(classLoader: ClassLoader) {
         XposedBridge.logOpenCellId("Install TelephonyManager.requestCellInfoUpdate hook failed: $e")
     }
 
-    try {
-        XposedHelpers.hookAllMethods(
-            XposedHelpers.findClass("android.telephony.TelephonyManager", classLoader),
-            "registerTelephonyCallback",
-        ) { chain, method ->
-            val config = readConfig()
-            if (config == null) {
-                XposedBridge.logOpenCellIdEvery(
-                    "registerTelephonyCallback:config-null",
-                    "registerTelephonyCallback skipped: config=null",
-                    30_000L,
-                )
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-            if (!config.active) {
-                XposedBridge.logOpenCellIdEvery(
-                    "registerTelephonyCallback:inactive",
-                    "registerTelephonyCallback skipped: active=false",
-                    30_000L,
-                )
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-
-            val callback =
-                chain.args.firstOrNull { arg ->
-                    arg != null &&
-                        (arg.javaClass.interfaces.any { iface ->
-                            iface.name.contains("TelephonyCallback")
-                        } ||
-                            LocationHooker.hasTypeByName(
-                                arg.javaClass,
-                                "android.telephony.TelephonyCallback",
-                            ))
-                }
-            if (callback == null) {
-                XposedBridge.logOpenCellId(
-                    "registerTelephonyCallback called but callback not found args=${chain.args.map { it?.javaClass?.name }}"
-                )
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-
-            val callbackClass = callback.javaClass
-            XposedBridge.logOpenCellIdEvery(
-                "registerTelephonyCallback:called:${callbackClass.name}",
-                "registerTelephonyCallback called callback=${callbackClass.name} interfaces=${callbackClass.interfaces.joinToString { it.name }}",
-            )
-
-            if (
-                isTelephonyCallbackListener(
-                    classLoader,
-                    callback,
-                    "CellInfoListener",
-                )
-            ) {
-                XposedBridge.logOpenCellIdEvery(
-                    "registerTelephonyCallback:CellInfoListener:${callbackClass.name}",
-                    "registerTelephonyCallback installing CellInfoListener hook on ${callbackClass.name}",
-                    60_000L,
-                )
-                XposedHelpers.hookAllMethods(
-                    callbackClass,
-                    "onCellInfoChanged",
-                ) { innerChain, _ ->
-                    val freshConfig =
-                        cellConfig()
-                            ?: return@hookAllMethods innerChain.proceed(
-                                innerChain.args.toTypedArray()
-                            )
-                    val fakeCells =
-                        buildFakeCellInfoList(
-                            classLoader,
-                            freshConfig,
-                        )
-                    val newArgs = innerChain.args.toTypedArray().clone()
-                    if (newArgs.isNotEmpty()) {
-                        newArgs[0] = fakeCells
-                    }
-                    XposedBridge.logOpenCellId(
-                        "TelephonyCallback.onCellInfoChanged injected fakeCells=${fakeCells.size}"
-                    )
-                    return@hookAllMethods innerChain.proceed(newArgs)
-                }
-            }
-
-            if (
-                isTelephonyCallbackListener(
-                    classLoader,
-                    callback,
-                    "ServiceStateListener",
-                )
-            ) {
-                XposedBridge.logOpenCellIdEvery(
-                    "registerTelephonyCallback:ServiceStateListener:${callbackClass.name}",
-                    "registerTelephonyCallback installing ServiceStateListener hook on ${callbackClass.name}",
-                    60_000L,
-                )
-                XposedHelpers.hookAllMethods(
-                    callbackClass,
-                    "onServiceStateChanged",
-                ) { innerChain, _ ->
-                    val freshConfig =
-                        cellConfig()
-                            ?: return@hookAllMethods innerChain.proceed(
-                                innerChain.args.toTypedArray()
-                            )
-                    val fakeState =
-                        buildFakeServiceState(
-                            classLoader,
-                            freshConfig.environment.cells,
-                        )
-                    val newArgs = innerChain.args.toTypedArray().clone()
-                    if (fakeState != null && newArgs.isNotEmpty()) {
-                        newArgs[0] = fakeState
-                        XposedBridge.logOpenCellId(
-                            "TelephonyCallback.onServiceStateChanged injected fake ServiceState"
-                        )
-                    }
-                    return@hookAllMethods innerChain.proceed(newArgs)
-                }
-            }
-
-            if (
-                isTelephonyCallbackListener(
-                    classLoader,
-                    callback,
-                    "SignalStrengthsListener",
-                )
-            ) {
-                XposedBridge.logOpenCellIdEvery(
-                    "registerTelephonyCallback:SignalStrengthsListener:${callbackClass.name}",
-                    "registerTelephonyCallback installing SignalStrengthsListener hook on ${callbackClass.name}",
-                    60_000L,
-                )
-                XposedHelpers.hookAllMethods(
-                    callbackClass,
-                    "onSignalStrengthsChanged",
-                ) { innerChain, _ ->
-                    val freshConfig =
-                        cellConfig()
-                            ?: return@hookAllMethods innerChain.proceed(
-                                innerChain.args.toTypedArray()
-                            )
-                    val fakeSignal = buildFakeSignalStrength(classLoader, freshConfig)
-                    val newArgs = innerChain.args.toTypedArray().clone()
-                    if (fakeSignal != null && newArgs.isNotEmpty()) {
-                        newArgs[0] = fakeSignal
-                        XposedBridge.logOpenCellId(
-                            "TelephonyCallback.onSignalStrengthsChanged injected fake SignalStrength"
-                        )
-                    }
-                    return@hookAllMethods innerChain.proceed(newArgs)
-                }
-            }
-            return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-        }
-        XposedBridge.logOpenCellId("Installed TelephonyManager.registerTelephonyCallback hook")
-    } catch (e: Throwable) {
-        XposedBridge.logOpenCellId(
-            "Install TelephonyManager.registerTelephonyCallback hook failed: $e"
-        )
-    }
-
+    hookCellCallbacks(classLoader)
     XposedBridge.logOpenCellId("Cell environment hooks installed")
+}
+
+private fun LocationHooker.hookCellCallbacks(classLoader: ClassLoader) {
+    val fakes: Map<String, (SpoofConfig, Any?) -> Any?> =
+        mapOf(
+            "onCellInfoChanged" to { config, _ -> buildFakeCellInfoList(classLoader, config) },
+            "onCellLocationChanged" to
+                { config, _ ->
+                    val cells =
+                        buildFakeCellInfoList(classLoader, config).filterIsInstance<CellInfo>()
+                    (cells.firstOrNull { it.isRegistered } ?: cells.firstOrNull())?.cellIdentity
+                },
+            "onServiceStateChanged" to
+                { config, real ->
+                    buildFakeServiceState(classLoader, config.environment.cells) ?: real
+                },
+            "onSignalStrengthsChanged" to
+                { config, real ->
+                    buildFakeSignalStrength(classLoader, config) ?: real
+                },
+        )
+    for (owner in listOf("TelephonyCallback", "PhoneStateListener")) {
+        val stub =
+            XposedHelpers.findClassIfExists(
+                "android.telephony.$owner\$IPhoneStateListenerStub",
+                classLoader,
+            ) ?: continue
+        for ((callback, fake) in fakes) {
+            XposedHelpers.hookAllMethods(stub, callback) { chain, _ ->
+                val args = chain.args.toTypedArray()
+                cellConfig()?.let { args[0] = fake(it, args[0]) }
+                return@hookAllMethods chain.proceed(args)
+            }
+        }
+    }
 }

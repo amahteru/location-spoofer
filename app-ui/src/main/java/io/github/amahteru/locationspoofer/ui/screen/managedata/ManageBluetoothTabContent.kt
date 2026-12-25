@@ -21,23 +21,25 @@ fun ManageBluetoothTabContent(
         autoLabel = stringResource(R.string.no_designated_bt),
         emptyText = stringResource(R.string.no_bt_data_in_record),
         items = btList,
-        isSelected = { selectedBluetoothAddress?.equals(it.address, ignoreCase = true) == true },
-        headline = { it.name.ifBlank { "<Unknown Device>" } },
+        isSelected = {
+            selectedBluetoothAddress?.equals(it.device.address, ignoreCase = true) == true
+        },
+        headline = { it.device.name.ifBlank { "<Unknown Device>" } },
         badges = { bt ->
-            if (selectedBluetoothAddress?.equals(bt.address, ignoreCase = true) == true) {
+            if (selectedBluetoothAddress?.equals(bt.device.address, ignoreCase = true) == true) {
                 listOf(DeviceBadge(designatedLabel, LabelTone.Primary))
             } else emptyList()
         },
         details = { bt ->
             listOfNotNull(
-                "${bt.address}  •  ${bt.rssi} dBm",
-                bt.scanRecordHex.takeIf { it.isNotBlank() }?.let { "Hex: $it" },
+                "${bt.device.address}  •  ${bt.rssi} dBm",
+                bt.device.scanRecordHex.takeIf { it.isNotBlank() }?.let { "Hex: $it" },
             )
         },
         onSelectAuto = { onSelectAddress(null) },
-        onSelect = { onSelectAddress(it.address) },
+        onSelect = { onSelectAddress(it.device.address) },
         onAdd = onAddBluetooth,
         onEdit = onEditBluetooth,
-        onDelete = { onDeleteBluetooth(it.address) },
+        onDelete = { onDeleteBluetooth(it.device.address) },
     )
 }

@@ -162,8 +162,7 @@ private fun onPermissionDenied(task: Any, action: () -> Unit) {
 }
 
 internal fun LocationHooker.hookFusedCallbackClass(callbackClass: Class<*>) {
-    if (hookedCallbackClasses.putIfAbsent(callbackClass, true) != null) return
-    XposedHelpers.hookAllMethods(callbackClass, "onLocationResult") { chain, _ ->
+    hookCallback(callbackClass, "onLocationResult") { chain, _ ->
         fusedRequests.delivered(chain.thisObject)
         val config = readConfig()
         val result = chain.args.getOrNull(0)
@@ -181,6 +180,6 @@ internal fun LocationHooker.hookFusedCallbackClass(callbackClass: Class<*>) {
                 }
             }
         }
-        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+        return@hookCallback chain.proceed(chain.args.toTypedArray())
     }
 }

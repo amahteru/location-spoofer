@@ -6,12 +6,12 @@ import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.displayName
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.data.motion.MotionController
-import io.github.amahteru.locationspoofer.data.repository.ActiveRoute
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.GeoMath
+import io.github.amahteru.locationspoofer.utils.RoutePath
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.withLock
@@ -311,6 +311,18 @@ private fun MainViewModel.startSimulationWithPoints(
                 startPoint.lat,
                 startPoint.lng,
             )
+            val preset =
+                MotionController.SpeedPreset(
+                    mutableUiState.value.routeSimMode.name,
+                    joystickMaxSpeedMs().toDouble(),
+                )
+            motionController.onRouteStarted(
+                pointsToRun,
+                preset,
+                mutableUiState.value.stopAtDestination,
+                now,
+                startPaused = !isLoop,
+            )
             val started =
                 locationRepository.startSpoofing(
                     context,
@@ -325,6 +337,8 @@ private fun MainViewModel.startSimulationWithPoints(
                             isRouteMode = isLoop,
                             routePoints =
                                 pointsToRun.map { CoordinateUtils.LatLng(it.lat, it.lng) },
+                            routeSimMode = preset.name,
+                            routeSpeedMs = preset.speedMs,
                             stopAtDestination = state.stopAtDestination,
                             useRealRoute = realRoute,
                             environment = state.collectedEnvironment,
@@ -340,49 +354,11 @@ private fun MainViewModel.startSimulationWithPoints(
                 stopRoutePlanning(alreadyStopped = true)
                 return@runSessionCommand
             }
-            val preset =
-                MotionController.SpeedPreset(
-                    mutableUiState.value.routeSimMode.name,
-                    joystickMaxSpeedMs().toDouble(),
-                )
-            motionController.onRouteStarted(
-                pointsToRun,
-                preset,
-                mutableUiState.value.stopAtDestination,
-                now,
-                startPaused = !isLoop,
-            )
             if (!isLoop) locationRepository.setFloatingJoystickVisible(context, true)
             mutableUiState.update {
                 it.copy(isSpoofingActive = true)
             }
         }
-    }
-}
-
-internal fun MainViewModel.restoreActiveRoute(route: ActiveRoute) {
-    if (!motionController.state.value.hasRoute) {
-        val preset = MotionController.SpeedPreset(route.simMode, route.speedMs)
-        motionController.onRouteStarted(
-            route.points,
-            preset,
-            route.stopAtDestination,
-            route.startTimestamp,
-            distanceOffset = route.distanceOffset,
-        )
-    }
-    val simMode = SimMode.entries.firstOrNull { it.name == route.simMode }
-    mutableUiState.update {
-        it.copy(
-            isSpoofingActive = true,
-            routePlanStage = RoutePlanStage.RUNNING,
-            routePoints = route.points,
-            routeRunMode = RouteRunMode.LOOP,
-            useRealRoute = route.useRealRoute,
-            stopAtDestination = route.stopAtDestination,
-            routeSimMode = simMode ?: it.routeSimMode,
-            customSpeedMs = if (simMode == SimMode.CUSTOM) route.speedMs else it.customSpeedMs,
-        )
     }
 }
 
@@ -527,18 +503,26 @@ internal fun MainViewModel.renameSavedLocation(location: SavedLocation, name: St
     AppSnackbar.show(context.getString(R.string.save_success))
 }
 
-internal fun MainViewModel.loadSavedRoute(route: SavedRoute) {
+internal fun MainViewModel.canReplaceRoute(): Boolean {
+    if (mutableUiState.value.routePlanStage != RoutePlanStage.RUNNING) return true
+    AppSnackbar.show(context.getString(R.string.stop_route_first))
+    return false
+}
+
+internal fun MainViewModel.loadSavedRoute(route: SavedRoute): Boolean {
+    if (!canReplaceRoute()) return false
     mutableUiState.update {
         it.copy(
             routePoints = route.points,
             routePlanStage = RoutePlanStage.READY,
         )
     }
+    return true
 }
 
 internal fun MainViewModel.observeMotionController() {
     viewModelScope.launch {
-        var hadRoute = false
+        var lastPath: RoutePath? = null
         var lastStaticPosition: Pair<Double, Double>? = null
         var wasActive: Boolean? = null
         motionController.state.collect { st ->
@@ -548,11 +532,25 @@ internal fun MainViewModel.observeMotionController() {
                     mutableUiState.update { it.copy(isSpoofingActive = st.active) }
             }
             wasActive = st.active
-            val routeEnded = hadRoute && !st.hasRoute
-            hadRoute = st.hasRoute
-            if (routeEnded && mutableUiState.value.routePlanStage == RoutePlanStage.RUNNING) {
+            val route = st.route
+            if (route != null && route.path !== lastPath) {
+                mutableUiState.update {
+                    it.copy(
+                        routePlanStage = RoutePlanStage.RUNNING,
+                        routePoints = route.path.points.map { p -> RoutePoint(p.lat, p.lng) },
+                        routeRunMode =
+                            if (st.awaitingDeparture) RouteRunMode.MANUAL else RouteRunMode.LOOP,
+                        stopAtDestination = route.stopAtDestination,
+                    )
+                }
+            } else if (
+                route == null &&
+                    lastPath != null &&
+                    mutableUiState.value.routePlanStage == RoutePlanStage.RUNNING
+            ) {
                 resetRouteState()
             }
+            lastPath = route?.path
             if (st.paused != mutableUiState.value.isRoutePaused) {
                 mutableUiState.update { it.copy(isRoutePaused = st.paused) }
             }
@@ -566,8 +564,14 @@ internal fun MainViewModel.observeMotionController() {
                 updatePosition(st.lat, st.lng)
             }
             val simMode = SimMode.entries.firstOrNull { it.name == st.preset.name }
-            if (simMode != null && simMode != mutableUiState.value.routeSimMode) {
-                mutableUiState.update { it.copy(routeSimMode = simMode) }
+            if (st.hasRoute && simMode != null) {
+                mutableUiState.update {
+                    it.copy(
+                        routeSimMode = simMode,
+                        customSpeedMs =
+                            if (simMode == SimMode.CUSTOM) st.preset.speedMs else it.customSpeedMs,
+                    )
+                }
             }
         }
     }

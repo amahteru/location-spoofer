@@ -7,13 +7,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.amahteru.locationspoofer.data.db.LocationConnectedWifi
+import io.github.amahteru.locationspoofer.data.db.WifiDevice
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
 import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
 import io.github.amahteru.locationspoofer.ui.components.listItemBleed
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import java.util.Locale
 
 @Composable
 fun EditWifiSheet(
@@ -22,15 +23,14 @@ fun EditWifiSheet(
     onSave: (EditableWifiItem) -> Unit,
 ) {
     val isEdit = initialItem != null
-    var ssid by remember { mutableStateOf(initialItem?.ssid ?: "") }
-    var bssid by remember { mutableStateOf(initialItem?.bssid ?: "") }
+    var ssid by remember { mutableStateOf(initialItem?.device?.ssid ?: "") }
+    var bssid by remember { mutableStateOf(initialItem?.device?.bssid ?: "") }
     var level by remember { mutableIntStateOf(initialItem?.level ?: -55) }
-    var frequency by remember { mutableIntStateOf(initialItem?.frequency ?: 5180) }
+    var frequency by remember { mutableIntStateOf(initialItem?.device?.frequency ?: 5180) }
     var capabilities by remember {
-        mutableStateOf(initialItem?.capabilities ?: "[WPA2-PSK-CCMP][RSN]")
+        mutableStateOf(initialItem?.device?.capabilities ?: "[WPA2-PSK-CCMP][RSN]")
     }
-    var vendor by remember { mutableStateOf(initialItem?.vendor ?: "") }
-    var isConnected by remember { mutableStateOf(initialItem?.isConnected ?: false) }
+    var isConnected by remember { mutableStateOf(initialItem?.connected != null) }
     var isDesignated by remember { mutableStateOf(initialItem?.isDesignated ?: true) }
 
     AppBottomSheet(
@@ -125,27 +125,33 @@ fun EditWifiSheet(
 
         Button(
             onClick = {
-                val finalBssid = bssid.ifBlank {
-                    String.format(
-                        Locale.US,
-                        "02:00:00:%02X:%02X:%02X",
-                        (0..255).random(),
-                        (0..255).random(),
-                        (0..255).random(),
-                    )
-                }
-                val finalSsid = ssid.ifBlank { "Mock_WiFi" }
-                onSave(
-                    EditableWifiItem(
-                        bssid = finalBssid,
-                        ssid = finalSsid,
+                val address = editedAddress(bssid, initialItem?.device?.bssid)
+                val device =
+                    (initialItem?.device ?: WifiDevice(address)).copy(
+                        bssid = address,
+                        ssid = ssid.trim().ifEmpty { if (isEdit) "" else "Mock_WiFi" },
                         frequency = frequency,
-                        level = level,
-                        capabilities = capabilities,
-                        vendor = vendor,
-                        isConnected = isConnected,
-                        isDesignated = isDesignated,
+                        capabilities = capabilities.trim(),
                     )
+                val connected =
+                    (initialItem?.connected
+                            ?: LocationConnectedWifi(
+                                bssid = address,
+                                macAddress = address,
+                                linkSpeed = 65,
+                                networkId = 1,
+                                wifiStandard = 6,
+                            ))
+                        .copy(
+                            bssid = device.bssid,
+                            ssid = device.ssid,
+                            vendor = device.vendor,
+                            frequency = device.frequency,
+                            level = level,
+                            capabilities = device.capabilities,
+                        )
+                onSave(
+                    EditableWifiItem(device, level, connected.takeIf { isConnected }, isDesignated)
                 )
             },
             modifier =

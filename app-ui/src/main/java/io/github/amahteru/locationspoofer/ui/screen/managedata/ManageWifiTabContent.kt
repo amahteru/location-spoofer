@@ -22,25 +22,25 @@ fun ManageWifiTabContent(
         autoLabel = stringResource(R.string.no_designated_wifi),
         emptyText = stringResource(R.string.no_wifi_data_in_record),
         items = wifiList,
-        isSelected = { selectedWifiBssid?.equals(it.bssid, ignoreCase = true) == true },
-        headline = { it.ssid.ifBlank { "<Hidden SSID>" } },
+        isSelected = { selectedWifiBssid?.equals(it.device.bssid, ignoreCase = true) == true },
+        headline = { it.device.ssid.ifBlank { "<Hidden SSID>" } },
         badges = { wifi ->
             buildList {
-                if (selectedWifiBssid?.equals(wifi.bssid, ignoreCase = true) == true)
+                if (selectedWifiBssid?.equals(wifi.device.bssid, ignoreCase = true) == true)
                     add(DeviceBadge(designatedLabel, LabelTone.Primary))
-                if (wifi.isConnected) add(DeviceBadge(connectedLabel, LabelTone.Success))
+                if (wifi.connected != null) add(DeviceBadge(connectedLabel, LabelTone.Success))
             }
         },
         details = { wifi ->
             listOfNotNull(
-                "${wifi.bssid}  •  ${wifi.level} dBm  •  ${wifi.frequency} MHz",
-                wifi.capabilities.takeIf { it.isNotBlank() },
+                "${wifi.device.bssid}  •  ${wifi.level} dBm  •  ${wifi.device.frequency} MHz",
+                wifi.device.capabilities.takeIf { it.isNotBlank() },
             )
         },
         onSelectAuto = { onSelectBssid(null) },
-        onSelect = { onSelectBssid(it.bssid) },
+        onSelect = { onSelectBssid(it.device.bssid) },
         onAdd = onAddWifi,
         onEdit = onEditWifi,
-        onDelete = { onDeleteWifi(it.bssid) },
+        onDelete = { onDeleteWifi(it.device.bssid) },
     )
 }

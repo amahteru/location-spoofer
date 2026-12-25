@@ -99,10 +99,8 @@ internal fun LocationHooker.buildFakeSignalStrength(
 internal fun LocationHooker.constructCellIdentityByType(
     type: String,
     clazz: Class<*>,
-    mcc: Int,
-    mccStr: String,
-    mnc: Int,
-    mncStr: String,
+    mccStr: String?,
+    mncStr: String?,
     tacOrLac: Int,
     cellId: Long,
     pci: Int,
@@ -229,8 +227,6 @@ internal fun LocationHooker.constructCellIdentityByType(
                 else -> 3
             }
         runCatching { XposedHelpers.setIntField(obj, "mType", typeInt) }
-        runCatching { XposedHelpers.setIntField(obj, "mMcc", mcc) }
-        runCatching { XposedHelpers.setIntField(obj, "mMnc", mnc) }
         runCatching { XposedHelpers.setObjectField(obj, "mMccStr", mccStr) }
         runCatching { XposedHelpers.setObjectField(obj, "mMncStr", mncStr) }
         runCatching { XposedHelpers.setObjectField(obj, "mAlphaLong", "") }
@@ -305,8 +301,6 @@ internal fun LocationHooker.constructCellIdentityByType(
         } catch (e: Throwable) {
             throw IllegalStateException("Cannot construct ${clazz.name}: $e")
         }
-    runCatching { XposedHelpers.setIntField(fallbackObj, "mMcc", mcc) }
-    runCatching { XposedHelpers.setIntField(fallbackObj, "mMnc", mnc) }
     runCatching { XposedHelpers.setObjectField(fallbackObj, "mMccStr", mccStr) }
     runCatching { XposedHelpers.setObjectField(fallbackObj, "mMncStr", mncStr) }
     when (type) {

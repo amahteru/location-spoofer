@@ -18,6 +18,8 @@ data class SpoofConfig(
     val isRouteMode: Boolean = false,
     val routePoints: List<LatLng> = emptyList(),
     val routeDistanceOffset: Double = 0.0,
+    val routeSimMode: String = "",
+    val routeSpeedMs: Double = 0.0,
     val stopAtDestination: Boolean = false,
     val useRealRoute: Boolean = false,
     val environment: SignalEnvironment = SignalEnvironment(),

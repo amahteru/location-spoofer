@@ -60,7 +60,7 @@ private fun LocationHooker.buildFakeScanResult(
     val ssid =
         wifi.ssid.takeUnless { it.isEmpty() || it == "<unknown ssid>" }
             ?: "WIFI_${wifi.bssid.takeLast(5).replace(":", "")}"
-    XposedHelpers.setObjectField(fakeScanResult, "SSID", ssid)
+    XposedHelpers.callMethod(fakeScanResult, "setWifiSsid", wifiSsidOf(ssid))
     XposedHelpers.setObjectField(fakeScanResult, "BSSID", wifi.bssid)
     XposedHelpers.setIntField(fakeScanResult, "level", wifi.level)
     XposedHelpers.setIntField(fakeScanResult, "frequency", wifi.frequency)

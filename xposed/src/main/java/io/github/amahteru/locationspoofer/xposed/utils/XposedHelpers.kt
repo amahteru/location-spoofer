@@ -5,6 +5,7 @@ import io.github.amahteru.locationspoofer.xposed.BuildConfig
 import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import java.lang.reflect.*
+import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 
 object XposedHelpers {
@@ -12,8 +13,18 @@ object XposedHelpers {
 
     fun isModuleInitialized(): Boolean = ::module.isInitialized
 
-    private val fieldCache = ConcurrentHashMap<String, Field?>()
-    private val methodCache = ConcurrentHashMap<String, Method?>()
+    private data class MethodKey(
+        val clazz: Class<*>,
+        val name: String,
+        val isStatic: Boolean,
+        val argTypes: List<Class<*>?>,
+    )
+
+    private val fieldCache = ConcurrentHashMap<Pair<Class<*>, String>, Optional<Field>>()
+    private val methodCache = ConcurrentHashMap<MethodKey, Optional<Method>>()
+
+    private fun hierarchy(clazz: Class<*>): Sequence<Class<*>> =
+        generateSequence(clazz) { it.superclass }
 
     fun findClass(className: String, classLoader: ClassLoader?): Class<*> {
         return Class.forName(className, false, classLoader ?: ClassLoader.getSystemClassLoader())
@@ -27,105 +38,77 @@ object XposedHelpers {
         }
     }
 
-    private fun findFieldInternal(clazz: Class<*>, fieldName: String): Field? {
-        val key = "${clazz.name}#$fieldName"
-        if (fieldCache.containsKey(key)) {
-            return fieldCache[key]
-        }
-        var c: Class<*>? = clazz
-        while (c != null) {
-            try {
-                val f = c.getDeclaredField(fieldName)
-                f.isAccessible = true
-                fieldCache[key] = f
-                return f
-            } catch (e: NoSuchFieldException) {
-                c = c.superclass
+    private fun findField(clazz: Class<*>, fieldName: String): Field =
+        fieldCache
+            .getOrPut(clazz to fieldName) {
+                val field =
+                    hierarchy(clazz).firstNotNullOfOrNull {
+                        runCatching { it.getDeclaredField(fieldName) }.getOrNull()
+                    }
+                Optional.ofNullable(field?.apply { isAccessible = true })
             }
-        }
-        fieldCache[key] = null
-        return null
-    }
+            .orElseThrow { NoSuchFieldException(fieldName) }
 
     fun getObjectField(obj: Any, fieldName: String): Any? {
-        val field =
-            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
-        return field.get(obj)
+        return findField(obj.javaClass, fieldName).get(obj)
     }
 
     fun setObjectField(obj: Any, fieldName: String, value: Any?) {
-        val field =
-            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
-        field.set(obj, value)
+        findField(obj.javaClass, fieldName).set(obj, value)
     }
 
     fun setIntField(obj: Any, fieldName: String, value: Int) {
-        val field =
-            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
-        field.setInt(obj, value)
+        findField(obj.javaClass, fieldName).setInt(obj, value)
     }
 
     fun setDoubleField(obj: Any, fieldName: String, value: Double) {
-        val field =
-            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
-        field.setDouble(obj, value)
+        findField(obj.javaClass, fieldName).setDouble(obj, value)
     }
 
     fun setBooleanField(obj: Any, fieldName: String, value: Boolean) {
-        val field =
-            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
-        field.setBoolean(obj, value)
+        findField(obj.javaClass, fieldName).setBoolean(obj, value)
     }
 
     fun setLongField(obj: Any, fieldName: String, value: Long) {
-        val field =
-            findFieldInternal(obj.javaClass, fieldName) ?: throw NoSuchFieldException(fieldName)
-        field.setLong(obj, value)
+        findField(obj.javaClass, fieldName).setLong(obj, value)
     }
 
-    fun callMethod(obj: Any, methodName: String, vararg args: Any?): Any? {
-        val key = "${obj.javaClass.name}#$methodName#${args.size}"
-        val cachedMethod = methodCache[key]
-        if (cachedMethod != null) {
-            return cachedMethod.invoke(obj, *args)
-        }
-        var clazz: Class<*>? = obj.javaClass
-        while (clazz != null) {
-            for (m in clazz.declaredMethods) {
-                if (m.name == methodName && m.parameterCount == args.size) {
-                    m.isAccessible = true
-                    methodCache[key] = m
-                    return m.invoke(obj, *args)
-                }
-            }
-            clazz = clazz.superclass
-        }
-        throw NoSuchMethodException(methodName)
-    }
+    private fun accepts(type: Class<*>, arg: Any?): Boolean =
+        if (arg == null) !type.isPrimitive else type.kotlin.javaObjectType.isInstance(arg)
 
-    fun callStaticMethod(clazz: Class<*>, methodName: String, vararg args: Any?): Any? {
-        val key = "${clazz.name}#$methodName#${args.size}#static"
-        val cachedMethod = methodCache[key]
-        if (cachedMethod != null) {
-            return cachedMethod.invoke(null, *args)
-        }
-        var c: Class<*>? = clazz
-        while (c != null) {
-            for (m in c.declaredMethods) {
-                if (
-                    m.name == methodName &&
-                        m.parameterCount == args.size &&
-                        Modifier.isStatic(m.modifiers)
-                ) {
-                    m.isAccessible = true
-                    methodCache[key] = m
-                    return m.invoke(null, *args)
-                }
+    private fun invokeMethod(
+        clazz: Class<*>,
+        target: Any?,
+        methodName: String,
+        args: Array<out Any?>,
+    ): Any? =
+        methodCache
+            .getOrPut(MethodKey(clazz, methodName, target == null, args.map { it?.javaClass })) {
+                val candidates =
+                    hierarchy(clazz)
+                        .flatMap { it.declaredMethods.asSequence() }
+                        .filter {
+                            it.name == methodName &&
+                                it.parameterCount == args.size &&
+                                (target != null || Modifier.isStatic(it.modifiers))
+                        }
+                        .toList()
+                val method =
+                    candidates.firstOrNull { method ->
+                        method.parameterTypes.indices.all {
+                            accepts(method.parameterTypes[it], args[it])
+                        }
+                    } ?: candidates.firstOrNull()
+                Optional.ofNullable(method?.apply { isAccessible = true })
             }
-            c = c.superclass
-        }
-        throw NoSuchMethodException(methodName)
-    }
+            .orElseThrow { NoSuchMethodException(methodName) }
+            .invoke(target, *args)
+
+    fun callMethod(obj: Any, methodName: String, vararg args: Any?): Any? =
+        invokeMethod(obj.javaClass, obj, methodName, args)
+
+    fun callStaticMethod(clazz: Class<*>, methodName: String, vararg args: Any?): Any? =
+        invokeMethod(clazz, null, methodName, args)
 
     fun findMethodExact(
         clazz: Class<*>,
@@ -160,8 +143,7 @@ object XposedHelpers {
         classLoader: ClassLoader?,
         methodName: String,
         vararg paramTypes: Any,
-        crossinline interceptor:
-            (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?,
+        crossinline interceptor: (XposedInterface.Chain, Executable) -> Any?,
     ) {
         try {
             val clazz = findClass(className, classLoader)
@@ -177,69 +159,50 @@ object XposedHelpers {
                     .toTypedArray()
 
             val method = findMethodExact(clazz, methodName, *paramTypesClass)
-            module
-                .hook(method)
-                .intercept(
-                    object : io.github.libxposed.api.XposedInterface.Hooker {
-                        override fun intercept(
-                            chain: io.github.libxposed.api.XposedInterface.Chain
-                        ): Any? {
-                            return interceptor(chain, method)
-                        }
-                    }
-                )
+            hookExecutable(method, interceptor)
         } catch (_: Throwable) {}
+    }
+
+    inline fun hookExecutable(
+        executable: Executable,
+        crossinline interceptor: (XposedInterface.Chain, Executable) -> Any?,
+    ) {
+        module
+            .hook(executable)
+            .intercept(
+                object : XposedInterface.Hooker {
+                    override fun intercept(
+                        chain: XposedInterface.Chain
+                    ): Any? {
+                        return interceptor(chain, executable)
+                    }
+                }
+            )
     }
 
     inline fun hookAllMethods(
         clazz: Class<*>,
         methodName: String,
-        crossinline interceptor:
-            (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?,
-    ): List<io.github.libxposed.api.XposedInterface.HookHandle> {
-        val handles = mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
+        crossinline interceptor: (XposedInterface.Chain, Executable) -> Any?,
+    ) {
         for (method in clazz.declaredMethods) {
             if (method.name == methodName && !Modifier.isAbstract(method.modifiers)) {
                 try {
-                    val handle =
-                        module
-                            .hook(method)
-                            .intercept(
-                                object : io.github.libxposed.api.XposedInterface.Hooker {
-                                    override fun intercept(
-                                        chain: io.github.libxposed.api.XposedInterface.Chain
-                                    ): Any? {
-                                        return interceptor(chain, method)
-                                    }
-                                }
-                            )
-                    handles.add(handle)
+                    hookExecutable(method, interceptor)
                 } catch (e: Throwable) {
                     XposedBridge.log("[LocationSpoofer] hook ${clazz.name}#$methodName failed: $e")
                 }
             }
         }
-        return handles
     }
 
     inline fun hookAllConstructors(
         clazz: Class<*>,
-        crossinline interceptor:
-            (io.github.libxposed.api.XposedInterface.Chain, Executable) -> Any?,
+        crossinline interceptor: (XposedInterface.Chain, Executable) -> Any?,
     ) {
         for (constructor in clazz.declaredConstructors) {
             try {
-                module
-                    .hook(constructor)
-                    .intercept(
-                        object : io.github.libxposed.api.XposedInterface.Hooker {
-                            override fun intercept(
-                                chain: io.github.libxposed.api.XposedInterface.Chain
-                            ): Any? {
-                                return interceptor(chain, constructor)
-                            }
-                        }
-                    )
+                hookExecutable(constructor, interceptor)
             } catch (_: Throwable) {}
         }
     }

@@ -94,6 +94,7 @@
     <string name="restart_required_hint">修改 API 密钥后需重启应用生效</string>
     <string name="check_updates">检查更新</string>
     <string name="location_permission_denied">未授予精准定位权限，无法获取位置</string>
+    <string name="stop_route_first">请先停止当前路线</string>
     <string name="disable_continuous_scan_first">请先停止采集再开启定点模拟</string>
     <string name="disable_continuous_scan_route_first">请先停止采集再开启路线模拟</string>
     <string name="stop_spoofing_before_scan">请先停止模拟再开始采集</string>

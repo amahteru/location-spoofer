@@ -124,11 +124,7 @@ data class LocationConnectedWifi(
     indices = [Index("bssid")],
 )
 @Serializable
-data class LocationWifi(
-    val locationId: Long = 0,
-    val bssid: String,
-    val level: Int = -60,
-)
+data class LocationWifi(val locationId: Long = 0, val bssid: String, val level: Int = -60)
 
 @Serializable
 @Entity(tableName = "bluetooth_devices")
@@ -159,11 +155,7 @@ data class BluetoothDevice(
     indices = [Index("address")],
 )
 @Serializable
-data class LocationBluetooth(
-    val locationId: Long = 0,
-    val address: String,
-    val rssi: Int = -70,
-)
+data class LocationBluetooth(val locationId: Long = 0, val address: String, val rssi: Int = -70)
 
 @Serializable
 @Entity(tableName = "cell_devices")
@@ -182,7 +174,10 @@ data class CellDevice(
     val networkId: Int = 0,
     val systemId: Int = 0,
     val basestationId: Int = 0,
-)
+) {
+    fun withIdentityKey() =
+        copy(cellKey = "${type}_${mcc}_${mnc}_${tac}_${ci}_${cid}_${basestationId}_${nci}_${pci}")
+}
 
 @Entity(
     tableName = "location_cells",

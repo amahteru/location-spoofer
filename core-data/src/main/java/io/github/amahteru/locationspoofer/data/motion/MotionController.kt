@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 
 class MotionController(
     private val sink: MotionSink,
@@ -22,24 +23,7 @@ class MotionController(
     private val autoTick: Boolean = true,
 ) {
     interface MotionSink {
-        suspend fun writeManual(
-            lat: Double,
-            lng: Double,
-            bearing: Float,
-            speedMs: Double,
-            timestamp: Long,
-        )
-
-        suspend fun writeRoute(
-            lat: Double,
-            lng: Double,
-            bearing: Float,
-            preset: SpeedPreset,
-            points: List<RoutePoint>,
-            startTimestamp: Long,
-            distanceOffset: Double,
-            stopAtDestination: Boolean,
-        )
+        suspend fun write(state: State, speedMs: Double, timestamp: Long)
 
         suspend fun saveRoute(name: String, points: List<RoutePoint>)
     }
@@ -53,13 +37,20 @@ class MotionController(
 
     data class SpeedPreset(val name: String, val speedMs: Double)
 
+    data class Route(
+        val path: RoutePath,
+        val stopAtDestination: Boolean,
+        val startTimestamp: Long,
+        val offset: Double = 0.0,
+        val pausedAt: LatLng? = null,
+    )
+
     data class State(
         val mode: Mode = Mode.IDLE,
         val lat: Double = 0.0,
         val lng: Double = 0.0,
         val bearing: Float = 0f,
-        val hasRoute: Boolean = false,
-        val paused: Boolean = false,
+        val route: Route? = null,
         val returning: Boolean = false,
         val preset: SpeedPreset = PRESETS.first(),
         val recording: Boolean = false,
@@ -68,6 +59,15 @@ class MotionController(
     ) {
         val active: Boolean
             get() = mode != Mode.IDLE
+
+        val hasRoute: Boolean
+            get() = route != null
+
+        val paused: Boolean
+            get() = route?.pausedAt != null
+
+        val awaitingDeparture: Boolean
+            get() = paused && route?.offset == 0.0
 
         val joystickEnabled: Boolean
             get() = active && mode != Mode.ROUTE && !returning
@@ -79,15 +79,8 @@ class MotionController(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var tickJob: Job? = null
 
-    private var path: RoutePath? = null
-    private var stopAtDestination = false
-    private var routeStartTs = 0L
-    private var routeOffset = 0.0
-    private var pausePoint: LatLng? = null
-    private var pauseDistance = 0.0
-
-    @Volatile private var joyBearing = 0.0
-    @Volatile private var joyIntensity = 0f
+    private var joyBearing = 0.0
+    private var joyIntensity = 0f
     private var lastTickTs = 0L
 
     private var lastWriteTs = 0L
@@ -96,95 +89,100 @@ class MotionController(
 
     private val recorded = ArrayList<LatLng>()
 
-    @Volatile private var pendingWrite: (suspend () -> Unit)? = null
-    private val writeSignal = Channel<Unit>(Channel.CONFLATED)
+    private var writes = Channel<suspend () -> Unit>(Channel.CONFLATED)
+    private var writer: Job? = null
 
-    init {
-        scope.launch {
-            for (ignored in writeSignal) {
-                val job = pendingWrite ?: continue
-                pendingWrite = null
-                try {
-                    job()
-                } catch (e: Exception) {
-                    Log.w("LocationSpoofer", "Motion config write failed", e)
-                }
-            }
-        }
-    }
-
+    @Synchronized
     fun onStaticStarted(lat: Double, lng: Double) {
-        clearRoute()
-        joyIntensity = 0f
-        pendingWrite = null
+        beginSession()
         _state.update {
-            it.copy(
-                mode = Mode.STATIC,
-                lat = lat,
-                lng = lng,
-                hasRoute = false,
-                paused = false,
-                returning = false,
-            )
+            it.copy(mode = Mode.STATIC, lat = lat, lng = lng, route = null, returning = false)
         }
-        tickJob?.cancel()
-        tickJob = null
+        stopTicking()
     }
 
+    @Synchronized
     fun onRouteStarted(
         points: List<RoutePoint>,
         preset: SpeedPreset,
         stopAtDestination: Boolean,
         startTimestamp: Long,
         startPaused: Boolean = false,
-        distanceOffset: Double = 0.0,
     ) {
-        val routePath = RoutePath(points.map { LatLng(it.lat, it.lng) })
-        if (!routePath.isValid) return
-        path = routePath
-        this.stopAtDestination = stopAtDestination
-        routeStartTs = startTimestamp
-        routeOffset = distanceOffset
-        joyIntensity = 0f
-        val start = routePath.points.first()
-        if (startPaused) {
-            pausePoint = start
-            pauseDistance = 0.0
-        } else {
-            pausePoint = null
-        }
+        val path = RoutePath(points.map { LatLng(it.lat, it.lng) })
+        if (!path.isValid) return
+        val start = path.points.first()
+        beginRoute(
+            Route(path, stopAtDestination, startTimestamp, pausedAt = start.takeIf { startPaused }),
+            preset,
+            start,
+        )
+    }
+
+    @Synchronized
+    fun onStopped() {
+        beginSession()
+        _state.update { it.copy(mode = Mode.IDLE, route = null, returning = false) }
+        stopTicking()
+    }
+
+    @Synchronized
+    fun restore(config: SpoofConfig) {
+        val path = RoutePath(config.routePoints)
+        if (!path.isValid) return onStaticStarted(config.lat, config.lng)
+        val offset = config.routeDistanceOffset
+        val pausedAt =
+            path
+                .positionAt(offset, config.stopAtDestination)
+                .takeUnless { config.isRouteMode }
+                ?.let { LatLng(it.lat, it.lng) }
+        beginRoute(
+            Route(path, config.stopAtDestination, config.startTimestamp, offset, pausedAt),
+            if (config.isRouteMode) SpeedPreset(config.simMode, config.speedMs)
+            else
+                SpeedPreset(config.routeSimMode, config.routeSpeedMs).takeIf { it.speedMs > 0.0 }
+                    ?: PRESETS.first(),
+            LatLng(config.lat, config.lng),
+        )
+    }
+
+    private fun beginRoute(route: Route, preset: SpeedPreset, position: LatLng) {
+        beginSession()
         _state.update {
             it.copy(
-                mode = if (startPaused) Mode.MANUAL else Mode.ROUTE,
-                lat = start.lat,
-                lng = start.lng,
-                hasRoute = true,
-                paused = startPaused,
-                returning = false,
-                preset = preset,
-            )
+                    mode = if (route.pausedAt != null) Mode.MANUAL else Mode.ROUTE,
+                    lat = position.lat,
+                    lng = position.lng,
+                    route = route,
+                    returning = false,
+                    preset = preset,
+                )
+                .advanced(clock(), 0.0)
         }
         ensureTicking()
     }
 
-    fun onStopped() {
-        clearRoute()
-        joyIntensity = 0f
-        pendingWrite = null
+    private fun beginSession() {
         if (_state.value.recording) finishRecording()
-        _state.update {
-            it.copy(mode = Mode.IDLE, hasRoute = false, paused = false, returning = false)
-        }
-        tickJob?.cancel()
-        tickJob = null
+        joyIntensity = 0f
+        writer?.cancel()
+        val sessionWrites = Channel<suspend () -> Unit>(Channel.CONFLATED)
+        writes = sessionWrites
+        writer =
+            scope.launch {
+                for (write in sessionWrites) {
+                    try {
+                        write()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w("LocationSpoofer", "Motion config write failed", e)
+                    }
+                }
+            }
     }
 
-    fun syncIfIdle(activeConfig: SpoofConfig?) {
-        if (_state.value.mode == Mode.IDLE && activeConfig != null && !activeConfig.isRouteMode) {
-            onStaticStarted(activeConfig.lat, activeConfig.lng)
-        }
-    }
-
+    @Synchronized
     fun joystick(bearing: Double, intensity: Float) {
         val s = _state.value
         if (!s.joystickEnabled) return
@@ -196,70 +194,72 @@ class MotionController(
         joyBearing = bearing
         joyIntensity = intensity.coerceIn(0f, 1f)
         if (wasMoving && joyIntensity == 0f) {
-            val cur = _state.value
-            requestManualWrite(cur.lat, cur.lng, cur.bearing, 0.0, clock())
+            requestWrite(_state.value, 0.0, clock())
         }
     }
 
+    @Synchronized
     fun pause() {
         val s = _state.value
-        val routePath = path ?: return
+        val route = s.route ?: return
         if (s.mode != Mode.ROUTE) return
         val now = clock()
-        val traveled = traveledAt(now)
-        val pos = routePath.positionAt(traveled, stopAtDestination)
-        pauseDistance = traveled
-        pausePoint = LatLng(pos.lat, pos.lng)
+        val traveled = traveled(route, s.preset, now)
+        val position = route.path.positionAt(traveled, route.stopAtDestination)
+        val pausedAt = LatLng(position.lat, position.lng)
         joyIntensity = 0f
-        _state.update {
-            it.copy(
+        val paused =
+            s.copy(
                 mode = Mode.MANUAL,
-                lat = pos.lat,
-                lng = pos.lng,
-                bearing = pos.bearing,
-                paused = true,
+                lat = position.lat,
+                lng = position.lng,
+                bearing = position.bearing,
+                route = route.copy(offset = traveled, pausedAt = pausedAt),
             )
-        }
-        requestManualWrite(pos.lat, pos.lng, pos.bearing, 0.0, now)
+        _state.value = paused
+        requestWrite(paused, 0.0, now)
     }
 
+    @Synchronized
     fun resume() {
-        val s = _state.value
-        val target = pausePoint ?: return
-        if (!s.paused) return
+        if (!_state.value.paused) return
         joyIntensity = 0f
-        if (GeoMath.distance(LatLng(s.lat, s.lng), target) < 1.0) {
-            resumeRoute(clock())
-        } else {
-            _state.update { it.copy(returning = true) }
-        }
+        _state.update { it.copy(returning = true) }
+        advance(clock(), 0.0)
     }
 
+    @Synchronized
     fun setSpeedPreset(preset: SpeedPreset) {
-        val s = _state.value
-        if (s.mode == Mode.ROUTE && path != null) {
-            val now = clock()
-            routeOffset = traveledAt(now)
-            routeStartTs = now
-            _state.update { it.copy(preset = preset) }
-            requestRouteWrite(now)
-        } else {
-            _state.update { it.copy(preset = preset) }
-        }
+        val now = clock()
+        val next =
+            _state.updateAndGet { s ->
+                val route = s.route
+                s.copy(
+                    preset = preset,
+                    route =
+                        if (s.mode == Mode.ROUTE && route != null)
+                            route.copy(
+                                offset = traveled(route, s.preset, now),
+                                startTimestamp = now,
+                            )
+                        else route,
+                )
+            }
+        if (next.hasRoute) requestWrite(next, lastWrittenSpeed, now)
     }
 
+    @Synchronized
     fun startRecording() {
         val s = _state.value
         if (!s.active || s.recording) return
-        synchronized(recorded) {
-            recorded.clear()
-            recorded += LatLng(s.lat, s.lng)
-        }
+        recorded.clear()
+        recorded += LatLng(s.lat, s.lng)
         _state.update {
             it.copy(recording = true, recordedDistanceM = 0.0, hasPendingRecording = false)
         }
     }
 
+    @Synchronized
     fun stopRecording() {
         if (_state.value.recording) finishRecording()
     }
@@ -267,167 +267,143 @@ class MotionController(
     suspend fun saveRecording(name: String): Boolean {
         if (name.isBlank()) return false
         val points =
-            synchronized(recorded) { recorded.map { RoutePoint(it.lat, it.lng) } }
+            synchronized(this) { recorded.map { RoutePoint(it.lat, it.lng) } }
                 .takeIf { it.size >= 2 } ?: return false
         sink.saveRoute(name.trim(), points)
         discardRecording()
         return true
     }
 
+    @Synchronized
     fun discardRecording() {
-        synchronized(recorded) { recorded.clear() }
+        recorded.clear()
         _state.update {
             it.copy(recording = false, hasPendingRecording = false, recordedDistanceM = 0.0)
         }
     }
 
-    private fun clearRoute() {
-        path = null
-        routeOffset = 0.0
-        pausePoint = null
-    }
-
     private fun finishRecording() {
         val s = _state.value
         appendRecordedPoint(LatLng(s.lat, s.lng), force = true)
-        val pending = synchronized(recorded) { recorded.size >= 2 }
-        _state.update { it.copy(recording = false, hasPendingRecording = pending) }
+        _state.update { it.copy(recording = false, hasPendingRecording = recorded.size >= 2) }
     }
 
-    private fun realism(start: Long): MotionRealism.Session {
+    private fun traveled(route: Route, preset: SpeedPreset, now: Long): Double {
+        val elapsed = (now - route.startTimestamp).coerceAtLeast(0L) / 1000.0
         val (level, pct) = realismParams()
-        return MotionRealism.session(start, level, pct)
-    }
-
-    private fun traveledAt(now: Long): Double {
-        val elapsed = (now - routeStartTs).coerceAtLeast(0L) / 1000.0
-        return routeOffset + realism(routeStartTs).distance(_state.value.preset.speedMs, elapsed)
+        return route.offset +
+            MotionRealism.session(route.startTimestamp, level, pct)
+                .distance(preset.speedMs, elapsed)
     }
 
     private fun ensureTicking() {
         if (!autoTick || tickJob?.isActive == true) return
         lastTickTs = clock()
-        tickJob = scope.launch {
-            while (isActive) {
-                tick(clock())
-                delay(TICK_MS)
-            }
-        }
-    }
-
-    internal fun tick(now: Long) {
-        val dt = ((now - lastTickTs).coerceIn(0L, 1000L)) / 1000.0
-        lastTickTs = now
-        val s = _state.value
-        when {
-            s.mode == Mode.ROUTE -> {
-                val routePath = path ?: return
-                val pos = routePath.positionAt(traveledAt(now), stopAtDestination)
-                _state.update { it.copy(lat = pos.lat, lng = pos.lng, bearing = pos.bearing) }
-            }
-
-            s.returning -> {
-                val target = pausePoint ?: return
-                val here = LatLng(s.lat, s.lng)
-                val remaining = GeoMath.distance(here, target)
-                val step = s.preset.speedMs * dt
-                if (remaining <= maxOf(step, 1.0)) {
-                    _state.update { it.copy(lat = target.lat, lng = target.lng) }
-                    resumeRoute(now)
-                } else {
-                    val bearing = GeoMath.bearing(here, target)
-                    moveBy(here, bearing, step, s.preset.speedMs, now)
+        tickJob =
+            scope.launch {
+                while (isActive) {
+                    tick(clock())
+                    delay(TICK_MS)
                 }
             }
-
-            s.mode == Mode.MANUAL && joyIntensity > 0f -> {
-                val speed = s.preset.speedMs * joyIntensity
-                moveBy(LatLng(s.lat, s.lng), joyBearing.toFloat(), speed * dt, speed, now)
-            }
-        }
-        if (_state.value.recording)
-            appendRecordedPoint(LatLng(_state.value.lat, _state.value.lng), force = false)
     }
 
-    private fun moveBy(from: LatLng, bearing: Float, meters: Double, speed: Double, now: Long) {
+    private fun stopTicking() {
+        tickJob?.cancel()
+        tickJob = null
+    }
+
+    @Synchronized
+    internal fun tick(now: Long) {
+        val seconds = ((now - lastTickTs).coerceIn(0L, 1000L)) / 1000.0
+        lastTickTs = now
+        advance(now, seconds)
+        val s = _state.value
+        if (s.recording) appendRecordedPoint(LatLng(s.lat, s.lng), force = false)
+    }
+
+    private fun advance(now: Long, seconds: Double) {
+        val previous = _state.value
+        val next = previous.advanced(now, seconds)
+        if (next == previous) return
+        _state.value = next
+        when {
+            next.mode == Mode.MANUAL -> writeMovement(next, previous.movementSpeed(), now)
+            previous.mode == Mode.MANUAL -> requestWrite(next, next.preset.speedMs, now)
+        }
+    }
+
+    private fun State.movementSpeed() =
+        if (returning) preset.speedMs else preset.speedMs * joyIntensity
+
+    private fun State.advanced(now: Long, seconds: Double): State {
+        val here = LatLng(lat, lng)
+        val route = route
+        val target = route?.pausedAt
+        val step = movementSpeed() * seconds
+        return when {
+            mode == Mode.ROUTE && route != null -> {
+                val position =
+                    route.path.positionAt(traveled(route, preset, now), route.stopAtDestination)
+                copy(lat = position.lat, lng = position.lng, bearing = position.bearing)
+            }
+
+            returning && target != null ->
+                if (GeoMath.distance(here, target) <= maxOf(step, 1.0))
+                    copy(
+                        mode = Mode.ROUTE,
+                        lat = target.lat,
+                        lng = target.lng,
+                        route = route.copy(startTimestamp = now, pausedAt = null),
+                        returning = false,
+                    )
+                else moved(here, GeoMath.bearing(here, target), step)
+
+            mode == Mode.MANUAL && step > 0.0 -> moved(here, joyBearing.toFloat(), step)
+            else -> this
+        }
+    }
+
+    private fun State.moved(from: LatLng, bearing: Float, meters: Double): State {
         val next = GeoMath.destination(from, bearing.toDouble(), meters)
-        _state.update { it.copy(lat = next.lat, lng = next.lng, bearing = bearing) }
-        val bearingChanged = angleDiff(bearing, lastWrittenBearing) >= 20f
+        return copy(lat = next.lat, lng = next.lng, bearing = bearing)
+    }
+
+    private fun writeMovement(state: State, speed: Double, now: Long) {
+        val bearingChanged = angleDiff(state.bearing, lastWrittenBearing) >= 20f
         val speedChanged = abs(speed - lastWrittenSpeed) > maxOf(0.3 * lastWrittenSpeed, 0.2)
         val interval = now - lastWriteTs
         if (
             interval >= WRITE_INTERVAL_MS ||
                 ((bearingChanged || speedChanged) && interval >= MIN_WRITE_INTERVAL_MS)
         ) {
-            requestManualWrite(next.lat, next.lng, bearing, speed, now)
+            requestWrite(state, speed, now)
         }
     }
 
-    private fun resumeRoute(now: Long) {
-        val target = pausePoint ?: return
-        routeOffset = pauseDistance
-        routeStartTs = now
-        pausePoint = null
-        _state.update {
-            it.copy(
-                mode = Mode.ROUTE,
-                paused = false,
-                returning = false,
-                lat = target.lat,
-                lng = target.lng,
-            )
-        }
-        requestRouteWrite(now)
-    }
-
-    private fun requestManualWrite(
-        lat: Double,
-        lng: Double,
-        bearing: Float,
-        speed: Double,
-        now: Long,
-    ) {
+    private fun requestWrite(state: State, speed: Double, now: Long) {
         lastWriteTs = now
-        lastWrittenBearing = bearing
+        lastWrittenBearing = state.bearing
         lastWrittenSpeed = speed
-        enqueueWrite { sink.writeManual(lat, lng, bearing, speed, now) }
-    }
-
-    private fun requestRouteWrite(now: Long) {
-        val routePath = path ?: return
-        val s = _state.value
-        val offset = routeOffset
-        val start = routeStartTs
-        val points = routePath.points.map { RoutePoint(it.lat, it.lng) }
-        val stop = stopAtDestination
-        enqueueWrite {
-            sink.writeRoute(s.lat, s.lng, s.bearing, s.preset, points, start, offset, stop)
-        }
-    }
-
-    private fun enqueueWrite(block: suspend () -> Unit) {
-        pendingWrite = block
-        writeSignal.trySend(Unit)
+        writes.trySend { sink.write(state, speed, now) }
     }
 
     private fun appendRecordedPoint(p: LatLng, force: Boolean) {
-        synchronized(recorded) {
-            val last = recorded.lastOrNull()
-            if (last == null) {
-                recorded += p
-                return
-            }
-            val d = GeoMath.distance(last, p)
-            val turned =
-                recorded.size >= 2 &&
-                    angleDiff(
-                        GeoMath.bearing(recorded[recorded.size - 2], last),
-                        GeoMath.bearing(last, p),
-                    ) >= 25f
-            if (!(d >= 5.0 || (d >= 2.0 && turned) || (force && d >= 0.5))) return
+        val last = recorded.lastOrNull()
+        if (last == null) {
             recorded += p
-            _state.update { it.copy(recordedDistanceM = it.recordedDistanceM + d) }
+            return
         }
+        val d = GeoMath.distance(last, p)
+        val turned =
+            recorded.size >= 2 &&
+                angleDiff(
+                    GeoMath.bearing(recorded[recorded.size - 2], last),
+                    GeoMath.bearing(last, p),
+                ) >= 25f
+        if (!(d >= 5.0 || (d >= 2.0 && turned) || (force && d >= 0.5))) return
+        recorded += p
+        _state.update { it.copy(recordedDistanceM = it.recordedDistanceM + d) }
     }
 
     private fun angleDiff(a: Float, b: Float): Float {

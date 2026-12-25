@@ -26,12 +26,13 @@ object SensorStepHooker {
     }
 
     val capturedListeners = CopyOnWriteArrayList<CapturedSensorListener>()
-    private val hookedListenerClasses = ConcurrentHashMap<Class<*>, Boolean>()
 
-    private const val INITIAL_BOOT_STEPS = 2350.0
-    @Volatile private var stepBase: Double = INITIAL_BOOT_STEPS
-    @Volatile private var lastStepsFloat: Double = INITIAL_BOOT_STEPS
-    @Volatile private var lastStepInitTime: Long = 0L
+    private const val MOCK_SENSOR_START_STEPS = 2350f
+    private const val MIN_MOVING_SPEED = 0.05
+    private var finishedSteps = 0.0
+    private var segmentSteps = 0.0
+    private var segmentStart = 0L
+    @Volatile private var realCounter: Float? = null
 
     private val noiseRng = Random()
 
@@ -52,10 +53,12 @@ object SensorStepHooker {
             Sensor.TYPE_ROTATION_VECTOR,
         )
 
-    private fun stepSimulationActive(): Boolean {
-        val config = (XposedHelpers.module as? LocationHooker)?.readConfig() ?: return false
-        return config.active && config.enableStepSimulation
-    }
+    private fun currentConfig(): SpoofConfig? =
+        (XposedHelpers.module as? LocationHooker)?.readConfig()?.takeIf {
+            it.active && it.enableStepSimulation
+        }
+
+    private fun stepSimulationActive(): Boolean = currentConfig() != null
 
     fun hookSensorStepSimulation(classLoader: ClassLoader) {
         val targetClasses =
@@ -141,8 +144,6 @@ object SensorStepHooker {
                                 if (handle != null) {
                                     handleToTypeMap[handle] = targetSensor.type
                                 }
-
-                                hookConcreteListenerClass(listener.javaClass, classLoader)
                             }
                         }
 
@@ -190,33 +191,18 @@ object SensorStepHooker {
                     ?: return
 
             XposedHelpers.hookAllMethods(eventQueueClass, "dispatchSensorEvent") { chain, _ ->
-                val config = (XposedHelpers.module as? LocationHooker)?.readConfig()
-                if (config != null && config.active && config.enableStepSimulation) {
-                    val handle = chain.args.firstOrNull() as? Int
-                    val values = chain.args.getOrNull(1) as? FloatArray
-
-                    if (handle != null && values != null) {
-                        val sensorType = handleToTypeMap[handle]
-                        val speed = config.speedMs
-
-                        if (sensorType == Sensor.TYPE_STEP_COUNTER) {
-                            val curSteps = calculateCurrentSteps(config)
-                            values[0] = curSteps.toFloat()
-                        } else if (sensorType == Sensor.TYPE_STEP_DETECTOR) {
-                            return@hookAllMethods null
-                        } else if (sensorType == Sensor.TYPE_ACCELEROMETER && values.size >= 3) {
-                            if (speed > 0.1) {
-                                applySyntheticVibration(values, config, speed)
-                            }
-                        } else if (sensorType == Sensor.TYPE_GYROSCOPE && values.size >= 3) {
-                            if (speed > 0.1) {
-                                applySyntheticGyroscope(values, config, speed)
-                            }
-                        } else if (sensorType == Sensor.TYPE_ROTATION_VECTOR && values.size >= 3) {
-                            if (speed > 0.1) {
-                                applySyntheticRotationVector(values, config, speed)
-                            }
-                        }
+                val type = handleToTypeMap[chain.args.firstOrNull() as? Int ?: -1]
+                val values = chain.args.getOrNull(1) as? FloatArray
+                if (type == null || values == null) {
+                    return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+                }
+                if (type == Sensor.TYPE_STEP_COUNTER) {
+                    realCounter = values[0]
+                    values[0] = reportedSteps(values[0])
+                } else if (stepSimulationActive()) {
+                    if (type == Sensor.TYPE_STEP_DETECTOR) return@hookAllMethods null
+                    motionValues(type, System.currentTimeMillis())?.let {
+                        System.arraycopy(it, 0, values, 0, minOf(values.size, it.size))
                     }
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
@@ -229,20 +215,20 @@ object SensorStepHooker {
             capturedListeners
                 .map { arrayOf<Any?>(it.listener, it.sensor, it.handler) }
                 .toTypedArray(),
-            stepBase,
-            lastStepsFloat,
-            lastStepInitTime,
+            finishedSteps,
+            segmentSteps,
+            segmentStart,
             mockStepCounterSensor,
             mockStepDetectorSensor,
             mockAccelerometerSensor,
             handleToTypeMap.map { arrayOf(it.key, it.value) }.toTypedArray(),
             mockGyroscopeSensor,
             mockRotationVectorSensor,
+            realCounter,
         )
 
     internal fun clearReloadState() {
         capturedListeners.clear()
-        hookedListenerClasses.clear()
     }
 
     internal fun restoreReloadState(value: Any?) {
@@ -251,14 +237,10 @@ object SensorStepHooker {
             capturedListeners.add(
                 CapturedSensorListener(it[0]!!, it[1] as? Sensor, it[2] as? Handler)
             )
-            hookConcreteListenerClass(
-                it[0]!!.javaClass,
-                it[0]!!.javaClass.classLoader ?: ClassLoader.getSystemClassLoader(),
-            )
         }
-        stepBase = state[1] as Double
-        lastStepsFloat = state[2] as Double
-        lastStepInitTime = state[3] as Long
+        finishedSteps = state[1] as Double
+        segmentSteps = state[2] as Double
+        segmentStart = state[3] as Long
         mockStepCounterSensor = state[4] as? Sensor
         mockStepDetectorSensor = state[5] as? Sensor
         mockAccelerometerSensor = state[6] as? Sensor
@@ -267,122 +249,43 @@ object SensorStepHooker {
         }
         mockGyroscopeSensor = state.getOrNull(8) as? Sensor
         mockRotationVectorSensor = state.getOrNull(9) as? Sensor
+        realCounter = state.getOrNull(10) as? Float
     }
 
-    private fun hookConcreteListenerClass(clazz: Class<*>, classLoader: ClassLoader) {
-        if (hookedListenerClasses.putIfAbsent(clazz, true) == null) {
-            try {
-                XposedHelpers.hookAllMethods(clazz, "onSensorChanged") { chain, _ ->
-                    val event = chain.args.firstOrNull() as? SensorEvent
-                    if (event != null && event.sensor != null) {
-                        val config = (XposedHelpers.module as? LocationHooker)?.readConfig()
-                        if (config != null && config.active && config.enableStepSimulation) {
-                            val speed = config.speedMs
-                            if (
-                                event.sensor.type == Sensor.TYPE_STEP_COUNTER &&
-                                    event.values.isNotEmpty()
-                            ) {
-                                val curSteps = calculateCurrentSteps(config)
-                                event.values[0] = curSteps.toFloat()
-                                event.timestamp = SystemClock.elapsedRealtimeNanos()
-                            } else if (
-                                event.sensor.type == Sensor.TYPE_STEP_DETECTOR &&
-                                    event.values.isNotEmpty()
-                            ) {
-                                if (speed > 0.1) {
-                                    event.values[0] = 1.0f
-                                    event.timestamp = SystemClock.elapsedRealtimeNanos()
-                                }
-                            } else if (
-                                event.sensor.type == Sensor.TYPE_ACCELEROMETER &&
-                                    event.values.size >= 3 &&
-                                    speed > 0.1
-                            ) {
-                                applySyntheticVibration(event.values, config, speed)
-                                event.timestamp = SystemClock.elapsedRealtimeNanos()
-                            } else if (
-                                event.sensor.type == Sensor.TYPE_GYROSCOPE &&
-                                    event.values.size >= 3 &&
-                                    speed > 0.1
-                            ) {
-                                applySyntheticGyroscope(event.values, config, speed)
-                                event.timestamp = SystemClock.elapsedRealtimeNanos()
-                            } else if (
-                                event.sensor.type == Sensor.TYPE_ROTATION_VECTOR &&
-                                    event.values.size >= 3 &&
-                                    speed > 0.1
-                            ) {
-                                applySyntheticRotationVector(event.values, config, speed)
-                                event.timestamp = SystemClock.elapsedRealtimeNanos()
-                            }
-                        }
-                    }
-                    return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                }
-            } catch (_: Throwable) {}
+    @Synchronized
+    internal fun simulatedSteps(now: Long = System.currentTimeMillis()): Double {
+        val config = currentConfig()
+        if (config != null && config.speedMs > MIN_MOVING_SPEED) {
+            if (segmentStart != config.startTimestamp) {
+                segmentStart = config.startTimestamp
+                finishedSteps += segmentSteps
+                segmentSteps = 0.0
+            }
+            val steps =
+                RouteEngine.realismSession(config)
+                    .steps(
+                        calculateAutoCadence(config.speedMs).toDouble(),
+                        RouteEngine.movingSeconds(config, now),
+                    )
+            segmentSteps = maxOf(segmentSteps, steps)
         }
+        return finishedSteps + segmentSteps
     }
 
-    private fun currentMotionContext(config: SpoofConfig, speed: Double): Pair<Double, Double> {
-        val now = System.currentTimeMillis()
-        val stepsFloat = calculateCurrentStepsFloat(config, now)
-        val motionSpeed =
-            RouteEngine.calculateCurrentPosition(config, now).speed.toDouble().takeIf { it > 0.0 }
-                ?: speed
-        return stepsFloat to motionSpeed
-    }
+    private fun reportedSteps(real: Float): Float = real + simulatedSteps().toLong()
 
-    private fun applySyntheticVibration(values: FloatArray, config: SpoofConfig, speed: Double) {
-        val (stepsFloat, motionSpeed) = currentMotionContext(config, speed)
-        val synthetic =
-            RouteEngine.realismSession(config).accelerometer(stepsFloat, motionSpeed, noiseRng)
-        values[0] = synthetic[0]
-        values[1] = synthetic[1]
-        values[2] = synthetic[2]
-    }
-
-    private fun applySyntheticGyroscope(values: FloatArray, config: SpoofConfig, speed: Double) {
-        val (stepsFloat, motionSpeed) = currentMotionContext(config, speed)
-        val synthetic =
-            RouteEngine.realismSession(config).gyroscope(stepsFloat, motionSpeed, noiseRng)
-        values[0] = synthetic[0]
-        values[1] = synthetic[1]
-        values[2] = synthetic[2]
-    }
-
-    private fun applySyntheticRotationVector(
-        values: FloatArray,
-        config: SpoofConfig,
-        speed: Double,
-    ) {
-        val (stepsFloat, motionSpeed) = currentMotionContext(config, speed)
-        val synthetic =
-            RouteEngine.realismSession(config).rotationVector(stepsFloat, motionSpeed, noiseRng)
-        System.arraycopy(synthetic, 0, values, 0, minOf(values.size, synthetic.size))
-    }
-
-    fun calculateCurrentSteps(config: SpoofConfig, now: Long = System.currentTimeMillis()): Long =
-        calculateCurrentStepsFloat(config, now).toLong()
-
-    private fun calculateCurrentStepsFloat(config: SpoofConfig, now: Long): Double {
-        val startTime = config.startTimestamp
-        if (lastStepInitTime != startTime) {
-            lastStepInitTime = startTime
-            stepBase = lastStepsFloat
+    private fun motionValues(type: Int, now: Long): FloatArray? {
+        val config = currentConfig() ?: return null
+        val speed = RouteEngine.calculateCurrentPosition(config, now).speed.toDouble()
+        if (speed <= MIN_MOVING_SPEED) return null
+        val steps = simulatedSteps(now)
+        val session = RouteEngine.realismSession(config)
+        return when (type) {
+            Sensor.TYPE_ACCELEROMETER -> session.accelerometer(steps, speed, noiseRng)
+            Sensor.TYPE_GYROSCOPE -> session.gyroscope(steps, speed, noiseRng)
+            Sensor.TYPE_ROTATION_VECTOR -> session.rotationVector(steps, speed, noiseRng)
+            else -> null
         }
-
-        val speed = config.speedMs
-        if (speed <= 0.05) return lastStepsFloat
-
-        val elapsedSec = ((now - startTime).coerceAtLeast(0L)) / 1000.0
-        val baseCadence = calculateAutoCadence(speed)
-
-        val steps =
-            stepBase +
-                RouteEngine.realismSession(config, startTime)
-                    .steps(baseCadence.toDouble(), elapsedSec)
-        lastStepsFloat = steps
-        return steps
     }
 
     fun calculateAutoCadence(speedMs: Double): Int {
@@ -414,42 +317,29 @@ object SensorStepHooker {
     fun hasStepWork(config: SpoofConfig): Boolean =
         config.active &&
             config.enableStepSimulation &&
-            config.speedMs > 0.05 &&
+            config.speedMs > MIN_MOVING_SPEED &&
             capturedListeners.isNotEmpty()
 
-    fun dispatchStepEvents(config: SpoofConfig, classLoader: ClassLoader) {
-        if (!hasStepWork(config)) return
-        val speed = config.speedMs
-
-        val listeners = capturedListeners.toList()
-        if (listeners.isEmpty()) return
-
+    fun dispatchStepEvents() {
         val now = System.currentTimeMillis()
-        val totalSteps = calculateCurrentSteps(config, now)
-        val stepsFloat = calculateCurrentStepsFloat(config, now)
-        val motionSpeed =
-            RouteEngine.calculateCurrentPosition(config, now).speed.toDouble().takeIf { it > 0.0 }
-                ?: speed
-        val session = RouteEngine.realismSession(config)
-
-        val accel = session.accelerometer(stepsFloat, motionSpeed, noiseRng)
-        val gyro = session.gyroscope(stepsFloat, motionSpeed, noiseRng)
-        val rotVec = session.rotationVector(stepsFloat, motionSpeed, noiseRng)
-
-        for (entry in listeners) {
+        val totalSteps = simulatedSteps(now).toLong()
+        for (entry in capturedListeners) {
             val sensor = entry.sensor ?: continue
             val previousSteps = entry.deliveredSteps
             entry.deliveredSteps = totalSteps
             when (sensor.type) {
-                Sensor.TYPE_STEP_COUNTER ->
-                    if (totalSteps != previousSteps)
-                        deliverSensorEvent(entry, floatArrayOf(totalSteps.toFloat()))
+                Sensor.TYPE_STEP_COUNTER -> {
+                    val real =
+                        if (sensor === mockStepCounterSensor) MOCK_SENSOR_START_STEPS
+                        else realCounter
+                    if (real != null && totalSteps != previousSteps) {
+                        deliverSensorEvent(entry, floatArrayOf(real + totalSteps))
+                    }
+                }
                 Sensor.TYPE_STEP_DETECTOR ->
                     if (previousSteps in 0 until totalSteps)
                         deliverSensorEvent(entry, floatArrayOf(1.0f))
-                Sensor.TYPE_ACCELEROMETER -> if (speed > 0.1) deliverSensorEvent(entry, accel)
-                Sensor.TYPE_GYROSCOPE -> if (speed > 0.1) deliverSensorEvent(entry, gyro)
-                Sensor.TYPE_ROTATION_VECTOR -> if (speed > 0.1) deliverSensorEvent(entry, rotVec)
+                else -> motionValues(sensor.type, now)?.let { deliverSensorEvent(entry, it) }
             }
         }
     }

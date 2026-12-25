@@ -1,123 +1,72 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
-import android.content.Context
-import android.content.Intent
-import android.os.Handler
-import android.os.Looper
-import android.os.Parcelable
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
+import android.bluetooth.le.ScanRecord
+import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
+import android.os.ParcelUuid
 import android.os.SystemClock
+import io.github.amahteru.locationspoofer.model.BluetoothBeacon
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.libxposed.api.XposedInterface
+import java.lang.reflect.Executable
 import java.lang.reflect.Method
 import java.util.*
 import kotlin.random.Random
 
-internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
-    val mainHandler = Handler(Looper.getMainLooper())
+internal class BleScan(val callback: Any, val filters: List<ScanFilter>, val reportDelayMs: Long) {
+    private var nextDeliveryAt = 0L
 
-    val leScannerClass =
-        XposedHelpers.findClassIfExists("android.bluetooth.le.BluetoothLeScanner", classLoader)
-    if (leScannerClass != null) {
-        val scanMethodNames = arrayOf("startScan", "startScanFromSource")
-        for (scanName in scanMethodNames) {
-            try {
-                XposedHelpers.hookAllMethods(leScannerClass, scanName) { chain, method ->
-                    XposedBridge.log(
-                        "[LocationSpoofer] 捕获到 BluetoothLeScanner.$scanName: args=${chain.args.map { it?.javaClass?.simpleName }}"
-                    )
-                    val config = readConfig()
-                    if (config == null || !config.active || !config.mockBluetooth) {
-                        XposedBridge.log(
-                            "[LocationSpoofer] BluetoothLeScanner.$scanName 放行原生系统 (active/mock_bt 为 false)"
-                        )
-                        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                    }
-                    val callback =
-                        chain.args.firstOrNull { isScanCallback(it) }
-                            ?: chain.args.lastOrNull {
-                                it != null &&
-                                    it !is Collection<*> &&
-                                    !it.javaClass.name.contains("ScanFilter") &&
-                                    !it.javaClass.name.contains("ScanSettings") &&
-                                    !it.javaClass.name.contains("PendingIntent") &&
-                                    !it.javaClass.name.contains("WorkSource")
-                            }
-                    if (callback != null) {
-                        XposedBridge.log(
-                            "[LocationSpoofer] 成功拦截 $scanName, 目标回调=${callback.javaClass.name}, 启动心跳分发"
-                        )
-                        startBleTimer(callback, classLoader)
-                    } else {
-                        XposedBridge.log(
-                            "[LocationSpoofer] $scanName 未找到匹配的 ScanCallback, args=${chain.args.map { it?.javaClass?.name }}"
-                        )
-                    }
-                    if (method is Method && method.returnType == Int::class.javaPrimitiveType) {
-                        return@hookAllMethods 0
-                    }
-                    return@hookAllMethods null
-                }
-            } catch (e: Throwable) {
-                XposedBridge.log("[LocationSpoofer] Hook BluetoothLeScanner.$scanName 异常: $e")
-            }
-        }
+    fun save(): Array<Any> = arrayOf(callback, filters.toTypedArray(), reportDelayMs)
 
-        try {
-            XposedHelpers.hookAllMethods(leScannerClass, "stopScan") { chain, _ ->
-                val callback =
-                    chain.args.firstOrNull { isScanCallback(it) }
-                        ?: chain.args.lastOrNull {
-                            it != null &&
-                                it !is List<*> &&
-                                !it.javaClass.name.contains("PendingIntent")
-                        }
-                if (callback != null) {
-                    stopBleTimer(callback)
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
+    fun takeIfDue(now: Long): BleScan? {
+        if (now < nextDeliveryAt) return null
+        nextDeliveryAt = now + maxOf(LocationHooker.BLE_DISPATCH_INTERVAL_MS, reportDelayMs)
+        return this
     }
 
+    fun deliver(results: List<ScanResult>) {
+        val matched =
+            results.filter { result -> filters.isEmpty() || filters.any { it.matches(result) } }
+        when {
+            matched.isEmpty() -> return
+            callback is BluetoothAdapter.LeScanCallback ->
+                matched.forEach { callback.onLeScan(it.device, it.rssi, it.scanRecord?.bytes) }
+            reportDelayMs > 0 -> (callback as ScanCallback).onBatchScanResults(matched)
+            else ->
+                matched.forEach {
+                    (callback as ScanCallback).onScanResult(
+                        ScanSettings.CALLBACK_TYPE_ALL_MATCHES,
+                        it,
+                    )
+                }
+        }
+    }
+
+    companion object {
+        fun restore(saved: Array<*>) =
+            BleScan(
+                saved[0]!!,
+                (saved[1] as Array<*>).filterIsInstance<ScanFilter>(),
+                saved[2] as Long,
+            )
+    }
+}
+
+internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
+    val leScannerClass =
+        XposedHelpers.findClassIfExists("android.bluetooth.le.BluetoothLeScanner", classLoader)
     val bluetoothAdapterClass =
         XposedHelpers.findClassIfExists("android.bluetooth.BluetoothAdapter", classLoader)
+    if (leScannerClass != null) hookBleScans(leScannerClass)
+    if (bluetoothAdapterClass != null) hookLegacyBleScans(bluetoothAdapterClass)
+
     if (bluetoothAdapterClass != null) {
-        try {
-            XposedHelpers.hookAllMethods(bluetoothAdapterClass, "startLeScan") { chain, _ ->
-                XposedBridge.log(
-                    "[LocationSpoofer] 捕获到 BluetoothAdapter.startLeScan: args=${chain.args.map { it?.javaClass?.simpleName }}"
-                )
-                val config = readConfig()
-                if (config == null || !config.active || !config.mockBluetooth) {
-                    return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                }
-                val callback =
-                    chain.args.firstOrNull { isLeScanCallback(it) }
-                        ?: chain.args.lastOrNull { it != null && it !is Array<*> }
-                if (callback != null) {
-                    XposedBridge.log(
-                        "[LocationSpoofer] 成功拦截 startLeScan, 目标回调=${callback.javaClass.name}"
-                    )
-                    startOldLeScanTimer(callback, classLoader)
-                }
-                return@hookAllMethods true
-            }
-        } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookAllMethods(bluetoothAdapterClass, "stopLeScan") { chain, _ ->
-                val callback =
-                    chain.args.firstOrNull { isLeScanCallback(it) }
-                        ?: chain.args.lastOrNull { it != null && it !is Array<*> }
-                if (callback != null) {
-                    stopBleTimer(callback)
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
-
         try {
             XposedHelpers.hookAllMethods(bluetoothAdapterClass, "getRemoteDevice") { chain, _ ->
                 val result = chain.proceed(chain.args.toTypedArray())
@@ -234,80 +183,10 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
             }
         } catch (_: Throwable) {}
 
-        try {
-            XposedHelpers.hookAllMethods(bluetoothAdapterClass, "startDiscovery") { chain, _ ->
-                val config =
-                    readConfig() ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                if (!config.active || !config.mockBluetooth) {
-                    return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                }
-                val bluetoothArray = config.environment.bluetooth
-                if (bluetoothArray.isNotEmpty()) {
-                    try {
-                        val activityThreadClass =
-                            XposedHelpers.findClassIfExists(
-                                "android.app.ActivityThread",
-                                classLoader,
-                            )
-                        val app =
-                            if (activityThreadClass != null) {
-                                XposedHelpers.callStaticMethod(
-                                    activityThreadClass,
-                                    "currentApplication",
-                                ) as? Context
-                            } else null
-
-                        if (app != null) {
-                            mainHandler.postDelayed(
-                                {
-                                    try {
-                                        app.sendBroadcast(
-                                            Intent(
-                                                "android.bluetooth.adapter.action.DISCOVERY_STARTED"
-                                            )
-                                        )
-                                    } catch (_: Throwable) {}
-                                },
-                                50,
-                            )
-                            for (i in 0 until bluetoothArray.size) {
-                                val obj = bluetoothArray[i]
-                                val address = obj.address
-                                if (address.isEmpty()) continue
-                                val name = obj.name
-                                val rssi = obj.rssi
-                                val dev = createBluetoothDevice(classLoader, address) ?: continue
-                                mainHandler.postDelayed(
-                                    {
-                                        try {
-                                            val foundIntent =
-                                                Intent("android.bluetooth.device.action.FOUND")
-                                                    .apply {
-                                                        putExtra(
-                                                            "android.bluetooth.device.extra.DEVICE",
-                                                            dev as Parcelable,
-                                                        )
-                                                        putExtra(
-                                                            "android.bluetooth.device.extra.NAME",
-                                                            name,
-                                                        )
-                                                        putExtra(
-                                                            "android.bluetooth.device.extra.RSSI",
-                                                            rssi.toShort(),
-                                                        )
-                                                    }
-                                            app.sendBroadcast(foundIntent)
-                                        } catch (_: Throwable) {}
-                                    },
-                                    (100 + i * 150).toLong(),
-                                )
-                            }
-                        }
-                    } catch (_: Throwable) {}
-                }
-                return@hookAllMethods true
-            }
-        } catch (_: Throwable) {}
+        XposedHelpers.hookAllMethods(bluetoothAdapterClass, "startDiscovery") { chain, _ ->
+            return@hookAllMethods if (bluetoothConfig() != null) false
+            else chain.proceed(chain.args.toTypedArray())
+        }
     }
 
     val bluetoothDeviceClass =
@@ -469,51 +348,6 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
         } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookAllMethods(bluetoothDeviceClass, "connectGatt") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val gattCallback =
-                        chain.args.firstOrNull {
-                            it != null && it.javaClass.name.contains("GattCallback")
-                        }
-                    val result = chain.proceed(chain.args.toTypedArray())
-                    if (gattCallback != null && result != null) {
-                        mainHandler.postDelayed(
-                            {
-                                try {
-                                    XposedHelpers.callMethod(
-                                        gattCallback,
-                                        "onConnectionStateChange",
-                                        result,
-                                        0,
-                                        2,
-                                    )
-                                } catch (_: Throwable) {}
-                            },
-                            200,
-                        )
-                    }
-                    return@hookAllMethods result
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
-    }
-
-    val scanFilterClass =
-        XposedHelpers.findClassIfExists("android.bluetooth.le.ScanFilter", classLoader)
-    if (scanFilterClass != null) {
-        try {
-            XposedHelpers.hookAllMethods(scanFilterClass, "matches") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    return@hookAllMethods true
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
     }
 
     val bluetoothManagerClass =
@@ -594,233 +428,126 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
     XposedBridge.log("[LocationSpoofer] Bluetooth LE hooks installed")
 }
 
-internal fun LocationHooker.dispatchScanResultToCallback(callback: Any, scanResultObj: Any) {
-    var dispatched = false
-    var c: Class<*>? = callback.javaClass
-    while (c != null && c != Any::class.java) {
-        for (m in c.declaredMethods) {
-            if (m.name == "onScanResult") {
-                if (m.parameterCount == 2) {
-                    try {
-                        m.isAccessible = true
-                        m.invoke(callback, 1, scanResultObj)
-                        dispatched = true
-                        break
-                    } catch (e: Throwable) {
-                        XposedBridge.log(
-                            "[LocationSpoofer] dispatch onScanResult (2-args) direct error: ${e.cause ?: e}"
-                        )
-                    }
-                } else if (m.parameterCount == 1) {
-                    try {
-                        m.isAccessible = true
-                        m.invoke(callback, scanResultObj)
-                        dispatched = true
-                        break
-                    } catch (e: Throwable) {
-                        XposedBridge.log(
-                            "[LocationSpoofer] dispatch onScanResult (1-arg) direct error: ${e.cause ?: e}"
-                        )
-                    }
-                }
-            }
-        }
-        if (dispatched) break
-        c = c.superclass
+private fun LocationHooker.proceedWithRealScan(
+    chain: XposedInterface.Chain,
+    method: Executable,
+): Any? =
+    try {
+        chain.proceed(chain.args.toTypedArray())
+    } catch (e: Throwable) {
+        if (bluetoothConfig() == null) throw e
+        LocationHooker.primitiveDefault((method as Method).returnType)
     }
-    if (!dispatched) {
-        try {
-            XposedHelpers.callMethod(callback, "onScanResult", 1, scanResultObj)
-            dispatched = true
-        } catch (_: Throwable) {
-            try {
-                XposedHelpers.callMethod(callback, "onScanResult", scanResultObj)
-                dispatched = true
-            } catch (_: Throwable) {}
-        }
-    }
-    if (!dispatched) {
-        try {
-            val inner =
-                XposedHelpers.getObjectField(callback, "mScanCallback")
-                    ?: XposedHelpers.getObjectField(callback, "mCallback")
-            if (inner != null) {
-                dispatchScanResultToCallback(inner, scanResultObj)
-            }
-        } catch (_: Throwable) {}
-    }
+
+private fun LocationHooker.trackBleScan(scan: BleScan): Boolean {
+    val isNew = bleScans.putIfAbsent(scan.callback, scan) == null
+    if (isNew) wakeConfigWorker()
+    return isNew
 }
 
-internal fun LocationHooker.dispatchBatchResultsToCallback(callback: Any, results: List<Any>) {
-    var dispatched = false
-    var c: Class<*>? = callback.javaClass
-    while (c != null && c != Any::class.java) {
-        for (m in c.declaredMethods) {
-            if (m.name == "onBatchScanResults" && m.parameterCount == 1) {
-                try {
-                    m.isAccessible = true
-                    m.invoke(callback, results)
-                    dispatched = true
-                    break
-                } catch (_: Throwable) {}
-            }
+private fun LocationHooker.hookBleScans(scannerClass: Class<*>) {
+    XposedHelpers.hookAllMethods(scannerClass, "startScan") { chain, method ->
+        val callback = chain.args.firstNotNullOfOrNull { it as? ScanCallback }
+        if (callback == null) {
+            return@hookAllMethods if (bluetoothConfig() != null) 0
+            else chain.proceed(chain.args.toTypedArray())
         }
-        if (dispatched) break
-        c = c.superclass
-    }
-    if (!dispatched) {
-        try {
-            XposedHelpers.callMethod(callback, "onBatchScanResults", results)
-        } catch (_: Throwable) {}
-    }
-}
-
-internal fun LocationHooker.deliverBleScanResults(
-    config: SpoofConfig,
-    callback: Any,
-    cl: ClassLoader,
-) {
-    val handler = mainHandler ?: return
-    if (!config.mockBluetooth) return
-    val bluetoothArray = config.environment.bluetooth
-    if (bluetoothArray.size == 0) return
-
-    val results = ArrayList<Any>()
-    val targetScanRecordClass =
-        XposedHelpers.findClassIfExists("android.bluetooth.le.ScanRecord", cl)
-    val timestampNanos = SystemClock.elapsedRealtimeNanos()
-
-    for (i in 0 until bluetoothArray.size) {
-        try {
-            val obj = bluetoothArray[i]
-            val address = obj.address
-            if (address.isEmpty()) continue
-            val name = obj.name
-            val baseRssi = obj.rssi
-            val rssi = baseRssi + (if (config.enableJitter) Random.nextInt(-2, 3) else 0)
-            val hexRecord = obj.scanRecordHex
-            val rawBytes = buildScanRecordBytes(name, hexRecord, address)
-
-            val device = createBluetoothDevice(cl, address)
-            if (device == null) {
-                XposedBridge.log("[LocationSpoofer] 创建虚拟蓝牙设备失败 address=$address")
-                continue
-            }
-
-            var scanRecord: Any? = null
-            if (targetScanRecordClass != null && rawBytes.isNotEmpty()) {
-                try {
-                    scanRecord =
-                        XposedHelpers.callStaticMethod(
-                            targetScanRecordClass,
-                            "parseFromBytes",
-                            rawBytes,
-                        )
-                } catch (e: Throwable) {
-                    XposedBridge.log("[LocationSpoofer] ScanRecord.parseFromBytes 异常: $e")
-                }
-            }
-
-            val scanResultObj = createScanResult(cl, device, scanRecord, rssi, timestampNanos)
-            if (scanResultObj != null) {
-                results.add(scanResultObj)
-                handler.post {
-                    try {
-                        dispatchScanResultToCallback(callback, scanResultObj)
-                        XposedBridge.log(
-                            "[LocationSpoofer] 成功派发 onScanResult 给 ${callback.javaClass.name} | MAC=$address RSSI=$rssi 广播包长=${rawBytes.size}"
-                        )
-                    } catch (e: Throwable) {
-                        XposedBridge.log("[LocationSpoofer] 派发 onScanResult 异常: $e")
-                    }
-                }
-            } else {
-                XposedBridge.log("[LocationSpoofer] 创建 ScanResult 失败 address=$address")
-            }
+        val filters = chain.args.firstNotNullOfOrNull { it as? List<*> }.orEmpty()
+        val settings = chain.args.firstNotNullOfOrNull { it as? ScanSettings }
+        val scan =
+            BleScan(
+                callback,
+                filters.filterIsInstance<ScanFilter>(),
+                settings?.reportDelayMillis ?: 0L,
+            )
+        val isNew = trackBleScan(scan)
+        return@hookAllMethods try {
+            proceedWithRealScan(chain, method)
         } catch (e: Throwable) {
-            XposedBridge.log("[LocationSpoofer] 构造虚拟BLE失败: $e")
+            if (isNew) bleScans.remove(callback)
+            throw e
         }
     }
-    if (results.isNotEmpty()) {
-        handler.post {
-            try {
-                dispatchBatchResultsToCallback(callback, results)
-            } catch (_: Throwable) {}
+    XposedHelpers.hookAllMethods(scannerClass, "stopScan") { chain, method ->
+        chain.args.firstOrNull()?.let { bleScans.remove(it) }
+        return@hookAllMethods proceedWithRealScan(chain, method)
+    }
+    XposedHelpers.hookAllMethods(scannerClass, "postCallbackError") { chain, _ ->
+        if (bluetoothConfig() != null) return@hookAllMethods null
+        if (chain.args[1] != ScanCallback.SCAN_FAILED_ALREADY_STARTED) {
+            chain.args[0]?.let { bleScans.remove(it) }
+        }
+        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+    }
+    val systemCallback =
+        XposedHelpers.findClassIfExists(
+            "${scannerClass.name}\$BleScanCallbackWrapper",
+            scannerClass.classLoader,
+        ) ?: return
+    for (name in listOf("onScanResult", "onBatchScanResults", "onFoundOrLost")) {
+        XposedHelpers.hookAllMethods(systemCallback, name) { chain, _ ->
+            return@hookAllMethods if (bluetoothConfig() != null) null
+            else chain.proceed(chain.args.toTypedArray())
         }
     }
 }
 
-internal fun LocationHooker.startBleTimer(callback: Any, cl: ClassLoader) =
-    startScanTimer(callback, "LocationSpoofer-BleTimer") {
-        deliverBleScanResults(it, callback, cl)
+private fun LocationHooker.hookLegacyBleScans(adapterClass: Class<*>) {
+    XposedHelpers.hookAllMethods(adapterClass, "startLeScan") { chain, method ->
+        val started = proceedWithRealScan(chain, method)
+        val callback = chain.args.last()
+        if (started == true || callback == null || bluetoothConfig() == null) {
+            return@hookAllMethods started
+        }
+        val running =
+            XposedHelpers.getObjectField(chain.thisObject!!, "mLeScanClients") as Map<*, *>
+        if (callback in running) return@hookAllMethods false
+        val filters =
+            chain.args
+                .firstNotNullOfOrNull { it as? Array<*> }
+                .orEmpty()
+                .filterIsInstance<UUID>()
+                .map { ScanFilter.Builder().setServiceUuid(ParcelUuid(it)).build() }
+        trackBleScan(BleScan(callback, filters, 0L))
+        return@hookAllMethods true
     }
-
-internal fun LocationHooker.startOldLeScanTimer(callback: Any, cl: ClassLoader) =
-    startScanTimer(callback, "LocationSpoofer-OldBleTimer") {
-        deliverOldLeScanResults(it, callback, cl)
+    XposedHelpers.hookAllMethods(adapterClass, "stopLeScan") { chain, method ->
+        chain.args.firstOrNull()?.let { bleScans.remove(it) }
+        return@hookAllMethods proceedWithRealScan(chain, method)
     }
-
-private fun LocationHooker.startScanTimer(
-    callback: Any,
-    name: String,
-    deliver: (SpoofConfig) -> Unit,
-) {
-    bleScanTimers.remove(callback)?.cancel()
-    val timer = Timer(name, true)
-    bleScanTimers[callback] = timer
-
-    readConfig()?.takeIf { it.active && it.mockBluetooth }?.let(deliver)
-
-    timer.schedule(
-        object : TimerTask() {
-            override fun run() {
-                val cfg = readConfig()
-                if (cfg == null || !cfg.active || !cfg.mockBluetooth) {
-                    timer.cancel()
-                    bleScanTimers.remove(callback, timer)
-                    return
-                }
-                deliver(cfg)
-            }
-        },
-        200L,
-        200L,
-    )
 }
 
-internal fun LocationHooker.stopBleTimer(callback: Any) {
-    bleScanTimers.remove(callback)?.cancel()
+internal fun LocationHooker.deliverBleScans(config: SpoofConfig, classLoader: ClassLoader) {
+    val now = SystemClock.elapsedRealtime()
+    val due = bleScans.values.mapNotNull { it.takeIfDue(now) }
+    if (due.isEmpty()) return
+    val results =
+        config.environment.bluetooth.mapNotNull { buildScanResult(it, config, classLoader) }
+    mainHandler?.post {
+        for (scan in due) {
+            if (bleScans[scan.callback] !== scan || bluetoothConfig() == null) continue
+            runCatching { scan.deliver(results) }.onFailure { XposedBridge.log(it) }
+        }
+    }
 }
 
-internal fun LocationHooker.deliverOldLeScanResults(
+private fun LocationHooker.buildScanResult(
+    beacon: BluetoothBeacon,
     config: SpoofConfig,
-    callback: Any,
-    cl: ClassLoader,
-) {
-    val handler = mainHandler ?: return
-    if (!config.mockBluetooth) return
-    val bluetoothArray = config.environment.bluetooth
-    if (bluetoothArray.size == 0) return
-
-    for (i in 0 until bluetoothArray.size) {
-        try {
-            val obj = bluetoothArray[i]
-            val address = obj.address
-            if (address.isEmpty()) continue
-            val name = obj.name
-            val baseRssi = obj.rssi
-            val rssi = baseRssi + (if (config.enableJitter) Random.nextInt(-2, 3) else 0)
-            val hexRecord = obj.scanRecordHex
-            val rawBytes = buildScanRecordBytes(name, hexRecord, address)
-
-            val device = createBluetoothDevice(cl, address) ?: continue
-            handler.post {
-                try {
-                    XposedHelpers.callMethod(callback, "onLeScan", device, rssi, rawBytes)
-                } catch (_: Throwable) {}
-            }
-        } catch (e: Throwable) {
-            XposedBridge.log("[LocationSpoofer] 构造旧版LeScan失败: $e")
+    classLoader: ClassLoader,
+): ScanResult? =
+    runCatching {
+            if (beacon.address.isEmpty()) return null
+            val device = createBluetoothDevice(classLoader, beacon.address) ?: return null
+            val record =
+                XposedHelpers.callStaticMethod(
+                    ScanRecord::class.java,
+                    "parseFromBytes",
+                    buildScanRecordBytes(beacon.name, beacon.scanRecordHex),
+                )
+            val rssi = beacon.rssi + if (config.enableJitter) Random.nextInt(-2, 3) else 0
+            createScanResult(classLoader, device, record, rssi, SystemClock.elapsedRealtimeNanos())
+                as? ScanResult
         }
-    }
-}
+        .onFailure { XposedBridge.log("[LocationSpoofer] 构造虚拟BLE失败: $it") }
+        .getOrNull()

@@ -3,82 +3,23 @@ package io.github.amahteru.locationspoofer.xposed.hooks
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
+import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import io.github.amahteru.locationspoofer.xposed.utils.getAppTargetCoordinate
-import java.lang.reflect.InvocationHandler
-import java.lang.reflect.Method
-import java.lang.reflect.Proxy
 import java.util.*
 
-internal fun LocationHooker.createOnNmeaMessageListenerProxy(
-    original: Any,
-    classLoader: ClassLoader,
-): Any {
-    val interfaceClass = classLoader.loadClass("android.location.OnNmeaMessageListener")
-    val proxy =
-        Proxy.newProxyInstance(
-            classLoader,
-            arrayOf(interfaceClass),
-            object : InvocationHandler {
-                override fun invoke(
-                    proxy: Any,
-                    method: Method,
-                    args: Array<out Any>?,
-                ): Any? {
-                    if (method.name == "onNmeaMessage" && args != null && args.size >= 1) {
-                        val originalMsg = args[0] as? String
-                        if (originalMsg != null) {
-                            val spoofedMsg = spoofNmeaMessage(originalMsg)
-                            if (spoofedMsg == null) return null
-                            val newArgs = arrayOfNulls<Any>(args.size)
-                            for (i in args.indices) {
-                                newArgs[i] = if (i == 0) spoofedMsg else args[i]
-                            }
-                            return method.invoke(original, *newArgs)
-                        }
-                    }
-                    val methodArgs =
-                        if (args == null) emptyArray<Any>() else Array(args.size) { i -> args[i] }
-                    return method.invoke(original, *methodArgs)
-                }
-            },
-        )
-    return proxy
-}
+private const val NMEA_UNITS_PER_MINUTE = 100_000L
 
-internal fun LocationHooker.createGpsStatusNmeaListenerProxy(
-    original: Any,
-    classLoader: ClassLoader,
-): Any {
-    val interfaceClass = classLoader.loadClass("android.location.GpsStatus\$NmeaListener")
-    val proxy =
-        Proxy.newProxyInstance(
+internal fun LocationHooker.hookNmea(classLoader: ClassLoader) {
+    val transport =
+        XposedHelpers.findClassIfExists(
+            "android.location.LocationManager\$GnssNmeaTransport",
             classLoader,
-            arrayOf(interfaceClass),
-            object : InvocationHandler {
-                override fun invoke(
-                    proxy: Any,
-                    method: Method,
-                    args: Array<out Any>?,
-                ): Any? {
-                    if (method.name == "onNmeaReceived" && args != null && args.size >= 2) {
-                        val originalMsg = args[1] as? String
-                        if (originalMsg != null) {
-                            val spoofedMsg = spoofNmeaMessage(originalMsg)
-                            if (spoofedMsg == null) return null
-                            val newArgs = arrayOfNulls<Any>(args.size)
-                            for (i in args.indices) {
-                                newArgs[i] = if (i == 1) spoofedMsg else args[i]
-                            }
-                            return method.invoke(original, *newArgs)
-                        }
-                    }
-                    val methodArgs =
-                        if (args == null) emptyArray<Any>() else Array(args.size) { i -> args[i] }
-                    return method.invoke(original, *methodArgs)
-                }
-            },
-        )
-    return proxy
+        ) ?: return
+    XposedHelpers.hookAllMethods(transport, "onNmeaReceived") { chain, _ ->
+        val args = chain.args.toTypedArray()
+        args[1] = spoofNmeaMessage(args[1] as String) ?: return@hookAllMethods null
+        return@hookAllMethods chain.proceed(args)
+    }
 }
 
 internal fun LocationHooker.spoofNmeaMessage(sentence: String): String? {
@@ -96,12 +37,10 @@ internal fun LocationHooker.spoofNmeaMessage(sentence: String): String? {
         val fields = mainPart.split(",").toMutableList()
 
         fun putPosition(index: Int) {
-            val (latStr, latDir) = convertToNmeaLatitude(targetLat)
-            val (lngStr, lngDir) = convertToNmeaLongitude(targetLng)
-            fields[index] = latStr
-            fields[index + 1] = latDir
-            fields[index + 2] = lngStr
-            fields[index + 3] = lngDir
+            fields[index] = nmeaAngle(targetLat, 2)
+            fields[index + 1] = if (targetLat >= 0) "N" else "S"
+            fields[index + 2] = nmeaAngle(targetLng, 3)
+            fields[index + 3] = if (targetLng >= 0) "E" else "W"
         }
 
         val knots = String.format(Locale.US, "%.2f", motion.speed * 1.943844f)
@@ -160,22 +99,15 @@ internal fun LocationHooker.spoofNmeaMessage(sentence: String): String? {
     }
 }
 
-internal fun LocationHooker.convertToNmeaLatitude(lat: Double): Pair<String, String> {
-    val absLat = Math.abs(lat)
-    val degrees = absLat.toInt()
-    val minutes = (absLat - degrees) * 60.0
-    val latStr = String.format(Locale.US, "%02d%08.5f", degrees, minutes)
-    val dir = if (lat >= 0) "N" else "S"
-    return Pair(latStr, dir)
-}
-
-internal fun LocationHooker.convertToNmeaLongitude(lng: Double): Pair<String, String> {
-    val absLng = Math.abs(lng)
-    val degrees = absLng.toInt()
-    val minutes = (absLng - degrees) * 60.0
-    val lngStr = String.format(Locale.US, "%03d%08.5f", degrees, minutes)
-    val dir = if (lng >= 0) "E" else "W"
-    return Pair(lngStr, dir)
+private fun nmeaAngle(value: Double, degreeDigits: Int): String {
+    val units = Math.round(Math.abs(value) * 60 * NMEA_UNITS_PER_MINUTE)
+    val unitsPerDegree = 60 * NMEA_UNITS_PER_MINUTE
+    return String.format(
+        Locale.US,
+        "%0${degreeDigits}d%08.5f",
+        units / unitsPerDegree,
+        (units % unitsPerDegree) / NMEA_UNITS_PER_MINUTE.toDouble(),
+    )
 }
 
 internal fun LocationHooker.calculateNmeaChecksum(sentence: String): String {

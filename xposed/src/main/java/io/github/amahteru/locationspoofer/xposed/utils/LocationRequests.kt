@@ -100,8 +100,8 @@ internal class LocationRequests(
         }
     }
 
-    fun push(deliver: (Any) -> Unit) {
-        val due = mutableListOf<Any>()
+    fun push(deliver: (owner: Any, listener: Any) -> Unit) {
+        val due = mutableListOf<Pair<Any, Any>>()
         val finished = mutableListOf<Pair<Any, Any>>()
         synchronized(requests) {
             val now = SystemClock.elapsedRealtime()
@@ -110,7 +110,7 @@ internal class LocationRequests(
             active.forEach { it.consume() }
             for (request in active) {
                 for (listener in request.listeners) {
-                    if (due.none { it === listener }) due += listener
+                    if (due.none { it.second === listener }) due += request.owner to listener
                     val isDone = active.none { it.remaining > 0 && it.has(listener) }
                     if (isDone && finished.none { it.second === listener }) {
                         finished += request.owner to listener
@@ -122,7 +122,7 @@ internal class LocationRequests(
         for ((owner, listener) in finished) runCatching { cancel(owner, listener) }
         pushThread = Thread.currentThread()
         try {
-            for (listener in due) runCatching { deliver(listener) }
+            for ((owner, listener) in due) runCatching { deliver(owner, listener) }
         } finally {
             pushThread = null
         }

@@ -6,11 +6,9 @@ import android.os.Bundle
 import android.util.Log
 import android.view.MotionEvent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.amap.api.maps.AMap
 import com.amap.api.maps.AMapOptions
@@ -316,22 +314,11 @@ fun AMapViewContainer(
         view
     }
 
-    DisposableEffect(lifecycleOwner.lifecycle, amapView) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_RESUME -> amapView.onResume()
-                Lifecycle.Event.ON_PAUSE -> amapView.onPause()
-                else -> {}
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            amapView.onResume()
-        }
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            amapView.onPause()
-            amapView.onDestroy()
+    MapLifecycle(lifecycleOwner, amapView::onDestroy) { event ->
+        when (event) {
+            Lifecycle.Event.ON_RESUME -> amapView.onResume()
+            Lifecycle.Event.ON_PAUSE -> amapView.onPause()
+            else -> {}
         }
     }
 

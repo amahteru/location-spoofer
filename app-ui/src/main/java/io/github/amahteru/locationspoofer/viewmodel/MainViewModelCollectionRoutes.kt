@@ -99,6 +99,7 @@ internal fun MainViewModel.skipCollectionRouteInfo() {
 internal fun MainViewModel.selectCollectedRoute(id: Long) {
     val route = collectionRoutes.value.firstOrNull { it.route.id == id } ?: return
     val points = route.route.geometry().takeIf { it.isNotEmpty() } ?: return
+    if (!canReplaceRoute()) return
     pinnedLocationRecordId = null
     mutableUiState.update {
         it.copy(

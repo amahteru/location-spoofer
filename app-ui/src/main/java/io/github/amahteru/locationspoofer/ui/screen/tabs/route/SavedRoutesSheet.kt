@@ -53,8 +53,8 @@ fun SavedRoutesSheet(
                 items(uiState.savedRoutes) { route ->
                     ListItem(
                         onClick = {
-                            viewModel.loadSavedRoute(route)
-                            if (route.points.size >= 2) {
+                            val loaded = viewModel.loadSavedRoute(route)
+                            if (loaded && route.points.size >= 2) {
                                 mapController?.fitRoute(
                                     route.points,
                                     density,

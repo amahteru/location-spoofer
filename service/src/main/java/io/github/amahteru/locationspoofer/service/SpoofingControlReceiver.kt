@@ -54,6 +54,7 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
                 loc.lat,
                 loc.lng,
             )
+        motionController.onStaticStarted(loc.lat, loc.lng)
         val started =
             locationRepository.startSpoofing(
                 context,
@@ -70,8 +71,7 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
                     enableJitter = settingsRepository.enableJitter,
                 ),
             )
-        if (started) motionController.onStaticStarted(loc.lat, loc.lng)
-        else motionController.onStopped()
+        if (!started) motionController.onStopped()
     }
 
     private suspend fun handleStop(context: Context) {

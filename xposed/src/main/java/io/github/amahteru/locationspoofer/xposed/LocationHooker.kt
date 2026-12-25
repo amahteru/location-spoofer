@@ -15,9 +15,13 @@ import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
 import io.github.amahteru.locationspoofer.xposed.hooks.*
 import io.github.amahteru.locationspoofer.xposed.hooks.network.*
 import io.github.amahteru.locationspoofer.xposed.utils.*
+import io.github.libxposed.api.XposedInterface
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface
 import java.io.File
+import java.lang.reflect.Executable
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy
 import java.text.SimpleDateFormat
 import java.util.*
@@ -31,9 +35,9 @@ class LocationHooker : XposedModule() {
         XposedHelpers.module = this
     }
 
-    internal val nmeaListenerProxies = ConcurrentHashMap<Any, Any>()
-    internal val bleScanTimers = ConcurrentHashMap<Any, Timer>()
+    internal val bleScans = ConcurrentHashMap<Any, BleScan>()
     internal val hookedCallbackClasses = ConcurrentHashMap<Class<*>, Boolean>()
+    internal val hookedCallbacks: MutableSet<Method> = ConcurrentHashMap.newKeySet()
 
     @Volatile internal var environmentHooksInstalled = false
 
@@ -81,7 +85,7 @@ class LocationHooker : XposedModule() {
                 "host" to HotReloadHost(currentPackageName, loader).save(),
                 "callbacks" to
                     allRequests.map { it.save() }.toTypedArray() +
-                        bleScanTimers.keys.toTypedArray<Any?>(),
+                        bleScans.values.map { it.save() }.toTypedArray<Any?>(),
                 "sensor" to SensorStepHooker.saveReloadState(),
             )
         )
@@ -101,9 +105,7 @@ class LocationHooker : XposedModule() {
         configReceiver?.close()
         configReceiver = null
         lastConfig = null
-        nmeaListenerProxies.clear()
-        bleScanTimers.values.forEach { it.cancel() }
-        bleScanTimers.clear()
+        bleScans.clear()
         SensorStepHooker.clearReloadState()
         allRequests.forEach { it.clear() }
         return true
@@ -124,15 +126,9 @@ class LocationHooker : XposedModule() {
                     requests.restore(callbacks?.getOrNull(index))
                 }
                 SensorStepHooker.restoreReloadState(state?.get("sensor"))
-                (callbacks?.getOrNull(5) as? Array<*>)?.filterNotNull()?.forEach { callback ->
-                    if (
-                        hasTypeByName(
-                            callback.javaClass,
-                            "android.bluetooth.BluetoothAdapter\$LeScanCallback",
-                        )
-                    ) {
-                        startOldLeScanTimer(callback, host.classLoader)
-                    } else startBleTimer(callback, host.classLoader)
+                (callbacks?.getOrNull(5) as? Array<*>)?.filterIsInstance<Array<*>>()?.forEach {
+                    val scan = BleScan.restore(it)
+                    bleScans[scan.callback] = scan
                 }
                 XposedBridge.log("[HotReload] Reinstalled hooks in ${param.processName}")
             },
@@ -143,6 +139,7 @@ class LocationHooker : XposedModule() {
         internal const val VERBOSE_CELL_BUILD_LOGS = false
         private const val LOCATION_PUSH_INTERVAL_MS = 1_000L
         private const val STEP_DISPATCH_INTERVAL_MS = 40L
+        internal const val BLE_DISPATCH_INTERVAL_MS = 200L
 
         internal fun primitiveDefault(type: Class<*>): Any? =
             when (type) {
@@ -263,6 +260,22 @@ class LocationHooker : XposedModule() {
         } catch (_: Throwable) {}
     }
 
+    internal inline fun hookCallback(
+        callbackClass: Class<*>,
+        methodName: String,
+        crossinline interceptor: (XposedInterface.Chain, Executable) -> Any?,
+    ) {
+        for (method in callbackClass.methods) {
+            if (
+                method.name == methodName &&
+                    !Modifier.isAbstract(method.modifiers) &&
+                    hookedCallbacks.add(method)
+            ) {
+                XposedHelpers.hookExecutable(method, interceptor)
+            }
+        }
+    }
+
     private fun isSystemProcess(pkg: String, processName: String): Boolean =
         pkg == "android" ||
             pkg == "system" ||
@@ -307,10 +320,7 @@ class LocationHooker : XposedModule() {
                     onConfig = { snapshot ->
                         val config = snapshot.config
                         lastConfig = config
-                        configLock.withLock {
-                            configVersion++
-                            configChanged.signalAll()
-                        }
+                        wakeConfigWorker()
                         logOpenCellConfigLoaded(snapshot.source, config)
                     },
                     onError = { error ->
@@ -353,6 +363,9 @@ class LocationHooker : XposedModule() {
 
     internal fun cellConfig(): SpoofConfig? = lastConfig?.takeIf { it.active && it.mockCell }
 
+    internal fun bluetoothConfig(): SpoofConfig? =
+        lastConfig?.takeIf { it.active && it.mockBluetooth }
+
     internal fun wifiConfig(): SpoofConfig? = lastConfig?.takeIf { it.active && it.mockWifi }
 
     private fun startConfigWorker() {
@@ -376,7 +389,10 @@ class LocationHooker : XposedModule() {
 
                                 val cl = currentClassLoader
                                 val stepping = cl != null && SensorStepHooker.hasStepWork(config)
-                                if (stepping) SensorStepHooker.dispatchStepEvents(config, cl)
+                                if (stepping) SensorStepHooker.dispatchStepEvents()
+                                val scanning =
+                                    cl != null && config.mockBluetooth && bleScans.isNotEmpty()
+                                if (scanning) deliverBleScans(config, cl)
 
                                 val now = SystemClock.elapsedRealtime()
                                 if (now >= nextLocationPushAt) {
@@ -386,8 +402,11 @@ class LocationHooker : XposedModule() {
 
                                 val untilPush = nextLocationPushAt - SystemClock.elapsedRealtime()
                                 val delay =
-                                    if (stepping) minOf(STEP_DISPATCH_INTERVAL_MS, untilPush)
-                                    else untilPush
+                                    when {
+                                        stepping -> minOf(STEP_DISPATCH_INTERVAL_MS, untilPush)
+                                        scanning -> minOf(BLE_DISPATCH_INTERVAL_MS, untilPush)
+                                        else -> untilPush
+                                    }
                                 awaitConfigChange(seenVersion, delay.coerceAtLeast(1L))
                             } catch (_: InterruptedException) {
                                 break
@@ -409,6 +428,13 @@ class LocationHooker : XposedModule() {
                     worker.start()
                 }
             }
+        }
+    }
+
+    internal fun wakeConfigWorker() {
+        configLock.withLock {
+            configVersion++
+            configChanged.signalAll()
         }
     }
 
@@ -460,9 +486,11 @@ class LocationHooker : XposedModule() {
                 jittered(lat, lng)
             }
 
-            locationRequests.push { (it as LocationListener).onLocationChanged(buildFix()) }
+            locationRequests.push { _, listener ->
+                (listener as LocationListener).onLocationChanged(buildFix())
+            }
 
-            fusedRequests.push { callback ->
+            fusedRequests.push { _, callback ->
                 val resultClass =
                     XposedHelpers.findClass(
                         "com.google.android.gms.location.LocationResult",
@@ -474,7 +502,7 @@ class LocationHooker : XposedModule() {
             }
 
             val amapFix by lazyFix("GCJ-02")
-            amapRequests.push { listener ->
+            amapRequests.push { _, listener ->
                 val (aMapPushLat, aMapPushLng) = amapFix
                 val listenerCl = listener.javaClass.classLoader
                 val amapLocationClass =
@@ -507,7 +535,7 @@ class LocationHooker : XposedModule() {
             }
 
             val baiduFix by lazyFix("BD-09")
-            baiduRequests.push { listener ->
+            baiduRequests.push { _, listener ->
                 val (baiduPushLat, baiduPushLng) = baiduFix
                 val listenerCl = listener.javaClass.classLoader
                 val bdLocationClass =
@@ -536,10 +564,10 @@ class LocationHooker : XposedModule() {
                 XposedHelpers.callMethod(listener, "onReceiveLocation", mockBDLoc)
             }
 
-            val tencentFix by lazyFix("GCJ-02")
-            tencentRequests.push { listener ->
+            tencentRequests.push { manager, listener ->
                 val loader = listener.javaClass.classLoader
-                val (tencentPushLat, tencentPushLng) = tencentFix
+                val system = tencentCoordinateSystem(manager)
+                val (tencentPushLat, tencentPushLng) = lazyFix(system).value
                 val tencentLocInterface =
                     Class.forName("com.tencent.map.geolocation.TencentLocation", false, loader)
                 val proxyLoc =
@@ -556,6 +584,9 @@ class LocationHooker : XposedModule() {
                             "getSpeed" -> pushSpeed
                             "getBearing" -> pushBearing
                             "getTime" -> timeNow
+                            "getCoordinateType" ->
+                                if (system == "WGS-84") TENCENT_COORDINATE_WGS84
+                                else TENCENT_COORDINATE_GCJ02
                             "hashCode" -> System.identityHashCode(proxy)
                             "equals" -> proxy === args?.getOrNull(0)
                             "toString" -> "TencentLocation($tencentPushLat,$tencentPushLng)"
