@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.ui.screen
 import androidx.activity.compose.BackHandler
 import androidx.annotation.RawRes
 import androidx.compose.animation.*
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -24,6 +23,7 @@ import io.github.amahteru.locationspoofer.ui.screen.tabs.FeaturesTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.LocationTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.RouteTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
+import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.handleSpoofingIntent
@@ -446,20 +446,11 @@ fun MainScaffoldScreen(
     }
 }
 
-private const val CoveredTabHoldMillis = 300
-
-// 功能页和设置页自带底色，只淡化上层页面，下层保持不透明，避免透出底下的地图。
+// 只淡化上层页面，下层保持不透明，等被盖住后再淡出，避免透出底下的地图和两页共有的部分闪动。
 internal fun mainTabTransition(from: Int, to: Int, motionScheme: MotionScheme): ContentTransform {
     val transition =
-        when {
-            maxOf(from, to) <= BottomTab.Route.ordinal ->
-                fadeIn(motionScheme.fastEffectsSpec()) togetherWith
-                    fadeOut(motionScheme.slowEffectsSpec())
-            to > from ->
-                fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
-                    fadeOut(snap(CoveredTabHoldMillis))
-            else ->
-                EnterTransition.None togetherWith fadeOut(motionScheme.defaultEffectsSpec())
-        }
+        if (to > from)
+            fadeIn(motionScheme.defaultEffectsSpec()) togetherWith AppDefaults.CoveredFadeOut
+        else EnterTransition.None togetherWith fadeOut(motionScheme.defaultEffectsSpec())
     return transition.apply { targetContentZIndex = to.toFloat() }
 }

@@ -1,5 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.theme
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
@@ -17,6 +19,9 @@ import androidx.compose.ui.unit.dp
 object AppDefaults {
     val MapControlSize = 56.dp
     val MapToolbarPadding = PaddingValues(AppSpacing.xs)
+
+    // 等上层内容淡入盖住后再淡出，两层相同的部分不会变暗。
+    val CoveredFadeOut = fadeOut(tween(durationMillis = 150, delayMillis = 150))
 
     val mapPanelShape: Shape
         @Composable @ReadOnlyComposable get() = MaterialTheme.shapes.extraLarge
