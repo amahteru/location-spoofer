@@ -1,13 +1,13 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.rounded.Layers
@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -112,12 +113,7 @@ fun ScannerMapScreen(
                 contentPadding = AppDefaults.MapToolbarPadding,
                 modifier = Modifier.height(AppDefaults.MapControlSize),
             ) {
-                IconButton(onClick = onClose) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.back),
-                    )
-                }
+                BackButton(onClose)
             }
 
             Column(
@@ -140,7 +136,7 @@ fun ScannerMapScreen(
                             else Icons.Rounded.PauseCircle,
                             contentDescription = null,
                             tint =
-                                if (uiState.isContinuousScanning) MaterialTheme.colorScheme.primary
+                                if (uiState.isContinuousScanning) MaterialTheme.colorScheme.tertiary
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),
                         )
@@ -157,18 +153,16 @@ fun ScannerMapScreen(
                                 } else {
                                     stringResource(R.string.scanning_status_inactive)
                                 },
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleSmallEmphasized,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 }
                 AnimatedVisibility(
                     visible = uiState.isContinuousScanning,
-                    enter = fadeIn(),
-                    exit = fadeOut(),
                 ) {
                     ElevatedCard(
-                        shape = MaterialTheme.shapes.large,
+                        shape = MaterialTheme.shapes.largeIncreased,
                         colors = AppDefaults.mapOverlayColors(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -180,66 +174,21 @@ fun ScannerMapScreen(
                                 ),
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Wifi,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Text(
-                                    text =
-                                        stringResource(
-                                            R.string.scanned_wifi_count,
-                                            uiState.scannedWifiCount,
-                                        ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                            ) {
-                                Icon(
-                                    Icons.Rounded.CellTower,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Text(
-                                    text =
-                                        stringResource(
-                                            R.string.scanned_cell_count,
-                                            uiState.scannedCellCount,
-                                        ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Bluetooth,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Text(
-                                    text =
-                                        stringResource(
-                                            R.string.scanned_bt_count,
-                                            uiState.scannedBluetoothCount,
-                                        ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
+                            ScannedCount(
+                                Icons.Rounded.Wifi,
+                                R.string.scanned_wifi_count,
+                                uiState.scannedWifiCount,
+                            )
+                            ScannedCount(
+                                Icons.Rounded.CellTower,
+                                R.string.scanned_cell_count,
+                                uiState.scannedCellCount,
+                            )
+                            ScannedCount(
+                                Icons.Rounded.Bluetooth,
+                                R.string.scanned_bt_count,
+                                uiState.scannedBluetoothCount,
+                            )
                         }
                     }
                 }
@@ -262,8 +211,8 @@ fun ScannerMapScreen(
         AnimatedVisibility(
             visible = uiState.isDrawingCollectionRoute,
             modifier = Modifier.align(Alignment.Center),
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
         ) {
             Icon(
                 Icons.Rounded.MyLocation,
@@ -292,5 +241,21 @@ fun ScannerMapScreen(
             onMapEngineChange = { viewModel.setMapEngine(it) },
             onDismiss = { showMapTypeDialog = false },
         )
+    }
+}
+
+@Composable
+private fun ScannedCount(icon: ImageVector, @StringRes text: Int, count: Int) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(stringResource(text, count), style = MaterialTheme.typography.bodyMedium)
     }
 }

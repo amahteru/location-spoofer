@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -73,17 +74,14 @@ fun CustomCoordinateDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
+                text = stringResource(R.string.confirm),
                 onClick = { onConfirm(lat.toDouble(), lng.toDouble()) },
                 enabled = lat.isValidLatitude() && lng.isValidLongitude(),
-            ) {
-                Text(stringResource(R.string.confirm))
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            AppTextButton(stringResource(R.string.cancel), onDismiss)
         },
     )
 }

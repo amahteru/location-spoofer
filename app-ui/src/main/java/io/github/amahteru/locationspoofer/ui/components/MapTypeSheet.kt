@@ -1,8 +1,8 @@
 package io.github.amahteru.locationspoofer.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -12,10 +12,8 @@ import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapTypeSheet(
     currentMapType: AppMapType,
@@ -42,46 +40,32 @@ fun MapTypeSheet(
         title = stringResource(R.string.layers_and_engine_title),
         onDismiss = onDismiss,
     ) {
-        SectionTitle(
-            text = stringResource(R.string.map_layers),
-            modifier =
-                Modifier.padding(
-                    start = AppSpacing.md,
-                    end = AppSpacing.screenMargin,
-                    bottom = AppSpacing.sm,
-                ),
-        )
-        SingleChoiceSegmentedRow(
-            options = mapTypes,
-            selected = { (type, _) -> currentMapType == type },
-            onSelect = { (type, _) -> onMapTypeChange(type) },
+        Column(
             modifier = Modifier.padding(horizontal = AppSpacing.screenMargin),
-        ) { (_, label) ->
-            Text(stringResource(label), maxLines = 1)
-        }
-
-        SectionTitle(
-            text = stringResource(R.string.map_engine_service),
-            modifier =
-                Modifier.padding(
-                    start = AppSpacing.md,
-                    end = AppSpacing.screenMargin,
-                    top = AppSpacing.xl - AppSpacing.sm,
-                    bottom = AppSpacing.sm,
-                ),
-        )
-        Column(modifier = Modifier.selectableGroup()) {
-            engines.forEach { (engine, icon, label) ->
-                val selected = currentMapEngine == engine
-                ListItem(
-                    selected = selected,
-                    onClick = { onMapEngineChange(engine) },
-                    modifier = Modifier.padding(horizontal = AppSpacing.sm),
-                    leadingContent = { Icon(icon, contentDescription = null) },
-                    trailingContent = { RadioButton(selected = selected, onClick = null) },
-                    colors = AppDefaults.listItemColors(),
-                ) {
-                    Text(stringResource(label))
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
+        ) {
+            Column {
+                SectionTitle(stringResource(R.string.map_layers))
+                ChoiceRow(
+                    options = mapTypes,
+                    selected = { (type, _) -> currentMapType == type },
+                    onSelect = { (type, _) -> onMapTypeChange(type) },
+                ) { (_, label) ->
+                    ChoiceLabel(stringResource(label))
+                }
+            }
+            ListSection(title = stringResource(R.string.map_engine_service)) {
+                engines.forEach { (engine, icon, label) ->
+                    item { shapes ->
+                        RadioItem(
+                            shapes = shapes,
+                            selected = currentMapEngine == engine,
+                            onSelect = { onMapEngineChange(engine) },
+                            trailing = { Icon(icon, contentDescription = null) },
+                        ) {
+                            Text(stringResource(label))
+                        }
+                    }
                 }
             }
         }

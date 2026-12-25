@@ -2,19 +2,28 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -41,7 +50,13 @@ import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRe
 import com.google.android.libraries.places.api.net.PlacesClient
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.components.AppIconButton
+import io.github.amahteru.locationspoofer.ui.components.ClearTextButton
+import io.github.amahteru.locationspoofer.ui.components.EmptyState
+import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
+import io.github.amahteru.locationspoofer.ui.components.mapPanelItemColors
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.resume
@@ -51,7 +66,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PlaceSearchBar(
     mapEngine: MapEngine,
@@ -78,23 +93,20 @@ fun PlaceSearchBar(
             }
     }
 
+    val colors = SearchBarDefaults.containedColors(searchBarState)
     val inputField =
         @Composable {
             SearchBarDefaults.InputField(
                 textFieldState = textFieldState,
                 searchBarState = searchBarState,
                 onSearch = {},
+                colors = colors.inputFieldColors,
                 placeholder = {
                     Text(stringResource(R.string.search_place_building_coord_hint), maxLines = 1)
                 },
                 leadingIcon = {
                     if (searchBarState.targetValue == SearchBarValue.Expanded) {
-                        IconButton(onClick = collapse) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                            )
-                        }
+                        AppIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), collapse)
                     } else {
                         Icon(Icons.Rounded.Search, contentDescription = null)
                     }
@@ -102,54 +114,91 @@ fun PlaceSearchBar(
                 trailingIcon = {
                     Row {
                         if (textFieldState.text.isNotEmpty()) {
-                            IconButton(onClick = { textFieldState.clearText() }) {
-                                Icon(
-                                    Icons.Rounded.Close,
-                                    contentDescription = stringResource(R.string.clear_text),
-                                )
-                            }
+                            ClearTextButton { textFieldState.clearText() }
                         }
                         if (searchBarState.targetValue == SearchBarValue.Collapsed) {
-                            IconButton(onClick = onLayersClick) {
-                                Icon(
-                                    Icons.Rounded.Layers,
-                                    contentDescription = stringResource(R.string.map_layers),
-                                )
-                            }
+                            AppIconButton(Icons.Rounded.Layers, stringResource(R.string.map_layers), onLayersClick)
                         }
                     }
                 },
             )
         }
 
-    SearchBar(state = searchBarState, inputField = inputField, modifier = modifier)
-    ExpandedFullScreenSearchBar(state = searchBarState, inputField = inputField) {
-        LazyColumn {
-            if (outcome?.places?.isEmpty() == true) {
-                item {
-                    ListItem(colors = AppDefaults.listItemColors()) {
-                        Text(outcome?.failure ?: stringResource(R.string.no_search_results))
+    SearchBar(
+        state = searchBarState,
+        inputField = inputField,
+        modifier = modifier,
+        colors = colors,
+    )
+    ExpandedFullScreenContainedSearchBar(
+        state = searchBarState,
+        inputField = inputField,
+        colors = colors,
+    ) {
+        AnimatedContent(
+            targetState = SearchPage(outcome, textFieldState.text.isNotBlank()),
+            transitionSpec = { AppMotion.fadeThrough() },
+            contentKey = { it.content },
+        ) { page ->
+            val places = page.outcome?.places.orEmpty()
+            when (page.content) {
+                SearchContent.Searching ->
+                    Box(
+                        Modifier.fillMaxWidth().padding(AppSpacing.xxl),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        LoadingIndicator()
                     }
-                }
-            }
-            items(outcome?.places.orEmpty()) { poi ->
-                ListItem(
-                    onClick = {
-                        onResultClick(poi)
-                        collapse()
-                    },
-                    supportingContent =
-                        if (poi.snippet.isNotBlank()) {
-                            { Text(poi.snippet) }
-                        } else null,
-                    leadingContent = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                    colors = AppDefaults.listItemColors(),
-                ) {
-                    Text(poi.title)
-                }
+
+                SearchContent.Nothing ->
+                    EmptyState(
+                        icon = Icons.Rounded.SearchOff,
+                        title = page.outcome?.failure ?: stringResource(R.string.no_search_results),
+                    )
+
+                SearchContent.Places ->
+                    LazyColumn(
+                        contentPadding = PaddingValues(AppSpacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                    ) {
+                        itemsIndexed(places) { index, poi ->
+                            SegmentedListItem(
+                                onClick = {
+                                    onResultClick(poi)
+                                    collapse()
+                                },
+                                shapes = ListItemDefaults.segmentedShapes(index, places.size),
+                                leadingContent = { ShapeBadge(Icons.Rounded.Place) },
+                                supportingContent =
+                                    poi.snippet
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let { { Text(it) } },
+                                colors = mapPanelItemColors(),
+                            ) {
+                                Text(poi.title)
+                            }
+                        }
+                    }
+
+                null -> Spacer(Modifier.fillMaxWidth())
             }
         }
     }
+}
+
+private enum class SearchContent {
+    Searching,
+    Nothing,
+    Places,
+}
+
+private data class SearchPage(val outcome: SearchOutcome?, val hasQuery: Boolean) {
+    val content =
+        when {
+            outcome == null -> if (hasQuery) SearchContent.Searching else null
+            outcome.places.isEmpty() -> SearchContent.Nothing
+            else -> SearchContent.Places
+        }
 }
 
 private data class SearchOutcome(val places: List<AppPoiItem>, val failure: String? = null)

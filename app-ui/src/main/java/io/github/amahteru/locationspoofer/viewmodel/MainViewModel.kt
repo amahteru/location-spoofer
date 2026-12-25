@@ -11,7 +11,6 @@ import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
 import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import io.github.amahteru.locationspoofer.data.repository.WifiRepository
-import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingUiState
 import io.github.amahteru.locationspoofer.utils.EnvironmentScanner
 import io.github.amahteru.locationspoofer.utils.LSPosedManager
 import io.github.amahteru.locationspoofer.utils.OpenCellIdClient
@@ -61,9 +60,6 @@ class MainViewModel(
                 .withSettings(settingsRepository)
         )
     val uiState: StateFlow<AppState> = mutableUiState.asStateFlow()
-
-    internal val mutableSpoofingUiState = MutableStateFlow(SpoofingUiState())
-    val spoofingUiState: StateFlow<SpoofingUiState> = mutableSpoofingUiState.asStateFlow()
 
     internal var continuousScanJob: Job? = null
 

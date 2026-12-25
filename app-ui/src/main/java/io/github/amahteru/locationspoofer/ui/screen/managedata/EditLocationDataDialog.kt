@@ -1,10 +1,10 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
-import androidx.compose.animation.AnimatedContent
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.*
@@ -20,7 +20,12 @@ import androidx.compose.ui.window.DialogProperties
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.db.WifiDevice
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppIconButton
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.ui.components.AppTextButton
+import io.github.amahteru.locationspoofer.ui.components.ChoiceLabel
+import io.github.amahteru.locationspoofer.ui.components.ChoiceRow
+import io.github.amahteru.locationspoofer.ui.components.ClearTextButton
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
@@ -76,17 +81,8 @@ fun EditLocationDataDialog(
 
     var selectedTab by remember { mutableStateOf(EditDataTab.WIFI) }
 
-    var wifiBeingEdited by remember { mutableStateOf<EditableWifiItem?>(null) }
-    var isNewWifiDialog by remember { mutableStateOf(false) }
-    var wifiToDelete by remember { mutableStateOf<String?>(null) }
-
-    var cellBeingEdited by remember { mutableStateOf<EditableCellItem?>(null) }
-    var isNewCellDialog by remember { mutableStateOf(false) }
-    var cellToDelete by remember { mutableStateOf<String?>(null) }
-
-    var btBeingEdited by remember { mutableStateOf<EditableBluetoothItem?>(null) }
-    var isNewBtDialog by remember { mutableStateOf(false) }
-    var btToDelete by remember { mutableStateOf<String?>(null) }
+    var editor by remember { mutableStateOf<DeviceEditor?>(null) }
+    var pendingDelete by remember { mutableStateOf<PendingDelete?>(null) }
 
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
     val timeStr =
@@ -153,12 +149,11 @@ fun EditLocationDataDialog(
             topBar = {
                 TopAppBar(
                     navigationIcon = {
-                        IconButton(onClick = onDismiss) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.close),
-                            )
-                        }
+                        AppIconButton(
+                            Icons.Rounded.Close,
+                            stringResource(R.string.close),
+                            onDismiss,
+                        )
                     },
                     title = {
                         Text(
@@ -168,7 +163,8 @@ fun EditLocationDataDialog(
                         )
                     },
                     actions = {
-                        TextButton(
+                        AppTextButton(
+                            text = stringResource(R.string.save_changes),
                             onClick = {
                                 onSave(
                                     latText.trim().toDouble(),
@@ -181,315 +177,239 @@ fun EditLocationDataDialog(
                                 )
                             },
                             enabled = latText.isValidLatitude() && lngText.isValidLongitude(),
-                        ) {
-                            Text(stringResource(R.string.save_changes))
-                        }
+                        )
                     },
                 )
             },
         ) { innerPadding ->
-            Column(
-                modifier =
-                    Modifier.padding(innerPadding)
-                        .imePadding()
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
+            LazyColumn(
+                modifier = Modifier.padding(innerPadding).imePadding().fillMaxSize(),
+                contentPadding =
+                    PaddingValues(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.edit_coordinates_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = "#${item.location.id} · $timeStr",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
-                ) {
-                    OutlinedTextField(
-                        value = lngText,
-                        onValueChange = { lngText = it },
-                        label = { Text(stringResource(R.string.longitude)) },
-                        singleLine = true,
-                        isError = lngError,
-                        supportingText =
-                            if (lngError) {
-                                { Text(stringResource(R.string.longitude_range_error)) }
-                            } else {
-                                null
-                            },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f),
-                    )
-                    OutlinedTextField(
-                        value = latText,
-                        onValueChange = { latText = it },
-                        label = { Text(stringResource(R.string.latitude)) },
-                        singleLine = true,
-                        isError = latError,
-                        supportingText =
-                            if (latError) {
-                                { Text(stringResource(R.string.latitude_range_error)) }
-                            } else {
-                                null
-                            },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                    StatusLabel(
-                        text = "${wifiList.size} Wi-Fi",
-                        icon = Icons.Rounded.Wifi,
-                        tone = LabelTone.Primary,
-                    )
-                    StatusLabel(
-                        text = "${cellList.size} ${stringResource(R.string.tag_cell)}",
-                        icon = Icons.Rounded.CellTower,
-                        tone = LabelTone.Warning,
-                    )
-                    StatusLabel(
-                        text = "${btList.size} ${stringResource(R.string.tag_bluetooth)}",
-                        icon = Icons.Rounded.Bluetooth,
-                        tone = LabelTone.Tertiary,
-                    )
-                }
+                item(key = "fields") {
+                    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.edit_coordinates_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = "#${item.location.id} · $timeStr",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                        ) {
+                            OutlinedTextField(
+                                value = lngText,
+                                onValueChange = { lngText = it },
+                                label = { Text(stringResource(R.string.longitude)) },
+                                singleLine = true,
+                                isError = lngError,
+                                supportingText =
+                                    if (lngError) {
+                                        { Text(stringResource(R.string.longitude_range_error)) }
+                                    } else {
+                                        null
+                                    },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.weight(1f),
+                            )
+                            OutlinedTextField(
+                                value = latText,
+                                onValueChange = { latText = it },
+                                label = { Text(stringResource(R.string.latitude)) },
+                                singleLine = true,
+                                isError = latError,
+                                supportingText =
+                                    if (latError) {
+                                        { Text(stringResource(R.string.latitude_range_error)) }
+                                    } else {
+                                        null
+                                    },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
+                            StatusLabel(
+                                text = "${wifiList.size} Wi-Fi",
+                                icon = Icons.Rounded.Wifi,
+                                tone = LabelTone.Primary,
+                            )
+                            StatusLabel(
+                                text = "${cellList.size} ${stringResource(R.string.tag_cell)}",
+                                icon = Icons.Rounded.CellTower,
+                                tone = LabelTone.Warning,
+                            )
+                            StatusLabel(
+                                text = "${btList.size} ${stringResource(R.string.tag_bluetooth)}",
+                                icon = Icons.Rounded.Bluetooth,
+                                tone = LabelTone.Tertiary,
+                            )
+                        }
 
-                OutlinedTextField(
-                    value = placeName,
-                    onValueChange = { placeName = it },
-                    label = { Text(stringResource(R.string.collection_location_name)) },
-                    placeholder = { Text(stringResource(R.string.set_place_name_hint)) },
-                    leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                    trailingIcon =
-                        if (placeName.isNotEmpty()) {
-                            {
-                                IconButton(onClick = { placeName = "" }) {
-                                    Icon(
-                                        Icons.Rounded.Close,
-                                        contentDescription = stringResource(R.string.clear_text),
-                                    )
-                                }
-                            }
-                        } else null,
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = remark,
-                    onValueChange = { remark = it },
-                    label = { Text(stringResource(R.string.remark_note)) },
-                    placeholder = { Text(stringResource(R.string.add_remark_hint)) },
-                    leadingIcon = {
-                        Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null)
-                    },
-                    trailingIcon =
-                        if (remark.isNotEmpty()) {
-                            {
-                                IconButton(onClick = { remark = "" }) {
-                                    Icon(
-                                        Icons.Rounded.Close,
-                                        contentDescription = stringResource(R.string.clear_text),
-                                    )
-                                }
-                            }
-                        } else null,
-                    minLines = 1,
-                    maxLines = 3,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                PrimaryTabRow(selectedTabIndex = selectedTab.ordinal) {
-                    EditDataTab.entries.forEach { tab ->
-                        Tab(
-                            selected = selectedTab == tab,
-                            onClick = { selectedTab = tab },
-                            text = {
-                                Text(
-                                    text =
-                                        when (tab) {
-                                            EditDataTab.WIFI ->
-                                                stringResource(
-                                                    R.string.manage_tab_wifi,
-                                                    wifiList.size,
-                                                )
-                                            EditDataTab.CELL ->
-                                                stringResource(
-                                                    R.string.manage_tab_cell,
-                                                    cellList.size,
-                                                )
-                                            EditDataTab.BLUETOOTH ->
-                                                stringResource(
-                                                    R.string.manage_tab_bluetooth,
-                                                    btList.size,
-                                                )
-                                        },
-                                    maxLines = 1,
-                                )
+                        OutlinedTextField(
+                            value = placeName,
+                            onValueChange = { placeName = it },
+                            label = { Text(stringResource(R.string.collection_location_name)) },
+                            placeholder = { Text(stringResource(R.string.set_place_name_hint)) },
+                            leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
+                            trailingIcon =
+                                if (placeName.isNotEmpty()) {
+                                    { ClearTextButton { placeName = "" } }
+                                } else null,
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = remark,
+                            onValueChange = { remark = it },
+                            label = { Text(stringResource(R.string.remark_note)) },
+                            placeholder = { Text(stringResource(R.string.add_remark_hint)) },
+                            leadingIcon = {
+                                Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null)
                             },
+                            trailingIcon =
+                                if (remark.isNotEmpty()) {
+                                    { ClearTextButton { remark = "" } }
+                                } else null,
+                            minLines = 1,
+                            maxLines = 3,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
-
-                AnimatedContent(targetState = selectedTab, label = "edit_data_tab") { tab ->
-                    when (tab) {
-                        EditDataTab.WIFI -> {
-                            ManageWifiTabContent(
-                                wifiList = wifiList,
-                                selectedWifiBssid = selectedWifiBssid,
-                                onSelectBssid = { selectedWifiBssid = it },
-                                onAddWifi = {
-                                    isNewWifiDialog = true
-                                    wifiBeingEdited = null
-                                },
-                                onEditWifi = { wifi ->
-                                    wifiBeingEdited = wifi
-                                    isNewWifiDialog = false
-                                },
-                                onDeleteWifi = { bssid -> wifiToDelete = bssid },
-                            )
-                        }
-
-                        EditDataTab.CELL -> {
-                            ManageCellTabContent(
-                                cellList = cellList,
-                                selectedCellKey = selectedCellKey,
-                                onSelectCellKey = { selectedCellKey = it },
-                                onAddCell = {
-                                    isNewCellDialog = true
-                                    cellBeingEdited = null
-                                },
-                                onEditCell = { cell ->
-                                    cellBeingEdited = cell
-                                    isNewCellDialog = false
-                                },
-                                onDeleteCell = { cellKey -> cellToDelete = cellKey },
-                            )
-                        }
-
-                        EditDataTab.BLUETOOTH -> {
-                            ManageBluetoothTabContent(
-                                btList = btList,
-                                selectedBluetoothAddress = selectedBluetoothAddress,
-                                onSelectAddress = { selectedBluetoothAddress = it },
-                                onAddBluetooth = {
-                                    isNewBtDialog = true
-                                    btBeingEdited = null
-                                },
-                                onEditBluetooth = { bt ->
-                                    btBeingEdited = bt
-                                    isNewBtDialog = false
-                                },
-                                onDeleteBluetooth = { address -> btToDelete = address },
-                            )
-                        }
+                item(key = "tabs") {
+                    ChoiceRow(
+                        options = EditDataTab.entries,
+                        selected = { it == selectedTab },
+                        onSelect = { selectedTab = it },
+                        modifier = Modifier.padding(top = AppSpacing.lg),
+                    ) { tab ->
+                        ChoiceLabel(
+                            when (tab) {
+                                EditDataTab.WIFI ->
+                                    stringResource(R.string.manage_tab_wifi, wifiList.size)
+                                EditDataTab.CELL ->
+                                    stringResource(R.string.manage_tab_cell, cellList.size)
+                                EditDataTab.BLUETOOTH ->
+                                    stringResource(R.string.manage_tab_bluetooth, btList.size)
+                            }
+                        )
                     }
+                }
+                when (selectedTab) {
+                    EditDataTab.WIFI ->
+                        wifiItems(
+                            items = wifiList,
+                            onSelect = { selectedWifiBssid = it },
+                            onAdd = { editor = DeviceEditor.Wifi(null) },
+                            onEdit = { editor = DeviceEditor.Wifi(it) },
+                            onDelete = { bssid ->
+                                pendingDelete =
+                                    PendingDelete(R.string.delete_wifi_confirm, bssid) {
+                                        onDeleteWifi(bssid)
+                                        if (bssid.equals(selectedWifiBssid, ignoreCase = true))
+                                            selectedWifiBssid = null
+                                    }
+                            },
+                        )
+                    EditDataTab.CELL ->
+                        cellItems(
+                            items = cellList,
+                            onSelect = { selectedCellKey = it },
+                            onAdd = { editor = DeviceEditor.Cell(null) },
+                            onEdit = { editor = DeviceEditor.Cell(it) },
+                            onDelete = { cellKey ->
+                                pendingDelete =
+                                    PendingDelete(R.string.delete_cell_confirm, cellKey) {
+                                        onDeleteCell(cellKey)
+                                        if (cellKey.equals(selectedCellKey, ignoreCase = true))
+                                            selectedCellKey = null
+                                    }
+                            },
+                        )
+                    EditDataTab.BLUETOOTH ->
+                        bluetoothItems(
+                            items = btList,
+                            onSelect = { selectedBluetoothAddress = it },
+                            onAdd = { editor = DeviceEditor.Bluetooth(null) },
+                            onEdit = { editor = DeviceEditor.Bluetooth(it) },
+                            onDelete = { address ->
+                                pendingDelete =
+                                    PendingDelete(R.string.delete_bt_confirm, address) {
+                                        onDeleteBluetooth(address)
+                                        if (
+                                            address.equals(
+                                                selectedBluetoothAddress,
+                                                ignoreCase = true,
+                                            )
+                                        )
+                                            selectedBluetoothAddress = null
+                                    }
+                            },
+                        )
                 }
             }
         }
     }
 
-    if (wifiBeingEdited != null || isNewWifiDialog) {
-        EditWifiSheet(
-            initialItem = wifiBeingEdited,
-            onDismiss = {
-                wifiBeingEdited = null
-                isNewWifiDialog = false
-            },
-            onSave = { wifi ->
-                onSaveWifi(wifiBeingEdited, wifi)
+    val closeEditor = { editor = null }
+    when (val current = editor) {
+        is DeviceEditor.Wifi ->
+            EditWifiSheet(current.original, closeEditor) { wifi ->
+                onSaveWifi(current.original, wifi)
                 if (wifi.isDesignated) selectedWifiBssid = wifi.device.bssid
-                else if (wifiBeingEdited?.isDesignated == true) selectedWifiBssid = null
-                wifiBeingEdited = null
-                isNewWifiDialog = false
-            },
-        )
-    }
-
-    wifiToDelete?.let { targetBssid ->
-        ManageDeleteConfirmDialog(
-            message = stringResource(R.string.delete_wifi_confirm, targetBssid),
-            onDismiss = { wifiToDelete = null },
-            onConfirm = {
-                onDeleteWifi(targetBssid)
-                if (selectedWifiBssid?.equals(targetBssid, ignoreCase = true) == true) {
-                    selectedWifiBssid = null
-                }
-                wifiToDelete = null
-            },
-        )
-    }
-
-    if (cellBeingEdited != null || isNewCellDialog) {
-        EditCellSheet(
-            initialItem = cellBeingEdited,
-            onDismiss = {
-                cellBeingEdited = null
-                isNewCellDialog = false
-            },
-            onSave = { cell ->
-                onSaveCell(cellBeingEdited, cell)
+                else if (current.original?.isDesignated == true) selectedWifiBssid = null
+                closeEditor()
+            }
+        is DeviceEditor.Cell ->
+            EditCellSheet(current.original, closeEditor) { cell ->
+                onSaveCell(current.original, cell)
                 if (cell.isDesignated) selectedCellKey = cell.device.cellKey
-                else if (cellBeingEdited?.isDesignated == true) selectedCellKey = null
-                cellBeingEdited = null
-                isNewCellDialog = false
-            },
-        )
-    }
-
-    cellToDelete?.let { targetCellKey ->
-        ManageDeleteConfirmDialog(
-            message = stringResource(R.string.delete_cell_confirm, targetCellKey),
-            onDismiss = { cellToDelete = null },
-            onConfirm = {
-                onDeleteCell(targetCellKey)
-                if (selectedCellKey?.equals(targetCellKey, ignoreCase = true) == true) {
-                    selectedCellKey = null
-                }
-                cellToDelete = null
-            },
-        )
-    }
-
-    if (btBeingEdited != null || isNewBtDialog) {
-        EditBluetoothSheet(
-            initialItem = btBeingEdited,
-            onDismiss = {
-                btBeingEdited = null
-                isNewBtDialog = false
-            },
-            onSave = { bt ->
-                onSaveBluetooth(btBeingEdited, bt)
+                else if (current.original?.isDesignated == true) selectedCellKey = null
+                closeEditor()
+            }
+        is DeviceEditor.Bluetooth ->
+            EditBluetoothSheet(current.original, closeEditor) { bt ->
+                onSaveBluetooth(current.original, bt)
                 if (bt.isDesignated) selectedBluetoothAddress = bt.device.address
-                else if (btBeingEdited?.isDesignated == true) selectedBluetoothAddress = null
-                btBeingEdited = null
-                isNewBtDialog = false
-            },
-        )
+                else if (current.original?.isDesignated == true) selectedBluetoothAddress = null
+                closeEditor()
+            }
+        null -> Unit
     }
 
-    btToDelete?.let { targetAddress ->
+    pendingDelete?.let { pending ->
         ManageDeleteConfirmDialog(
-            message = stringResource(R.string.delete_bt_confirm, targetAddress),
-            onDismiss = { btToDelete = null },
+            message = stringResource(pending.message, pending.id),
+            onDismiss = { pendingDelete = null },
             onConfirm = {
-                onDeleteBluetooth(targetAddress)
-                if (selectedBluetoothAddress?.equals(targetAddress, ignoreCase = true) == true) {
-                    selectedBluetoothAddress = null
-                }
-                btToDelete = null
+                pending.delete()
+                pendingDelete = null
             },
         )
     }
 }
+
+// original 为空表示新增。
+private sealed interface DeviceEditor {
+    class Wifi(val original: EditableWifiItem?) : DeviceEditor
+
+    class Cell(val original: EditableCellItem?) : DeviceEditor
+
+    class Bluetooth(val original: EditableBluetoothItem?) : DeviceEditor
+}
+
+private class PendingDelete(@StringRes val message: Int, val id: String, val delete: () -> Unit)

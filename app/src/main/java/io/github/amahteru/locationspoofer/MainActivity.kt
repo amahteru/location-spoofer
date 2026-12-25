@@ -15,14 +15,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.screen.CollectionInfoDialogHost
 import io.github.amahteru.locationspoofer.ui.screen.LanguageSelectionScreen
 import io.github.amahteru.locationspoofer.ui.screen.MainScaffoldScreen
 import io.github.amahteru.locationspoofer.ui.screen.PermissionSetupScreen
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppTheme
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -90,7 +89,6 @@ fun MainScreen(
                 AppStage.PermissionSetup
             else -> AppStage.Main
         }
-    val slideDistance = with(LocalDensity.current) { 30.dp.roundToPx() }
 
     AnimatedContent(
         targetState = stage,
@@ -98,10 +96,7 @@ fun MainScreen(
             if (initialState == AppStage.Initializing) {
                 EnterTransition.None togetherWith ExitTransition.None
             } else {
-                (slideInHorizontally(motionScheme.defaultSpatialSpec()) { slideDistance } +
-                    fadeIn(motionScheme.defaultEffectsSpec())) togetherWith
-                    (slideOutHorizontally(motionScheme.defaultSpatialSpec()) { -slideDistance } +
-                        fadeOut(motionScheme.fastEffectsSpec()))
+                AppMotion.layered(initialState.ordinal, targetState.ordinal, motionScheme)
             }
         },
         label = "app_stage_transition",

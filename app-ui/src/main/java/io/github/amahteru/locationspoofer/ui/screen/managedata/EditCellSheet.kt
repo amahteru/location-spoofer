@@ -1,9 +1,8 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -12,10 +11,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import io.github.amahteru.locationspoofer.data.db.CellDevice
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.AppBottomSheet
-import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
-import io.github.amahteru.locationspoofer.ui.components.SwitchListItem
-import io.github.amahteru.locationspoofer.ui.components.listItemBleed
+import io.github.amahteru.locationspoofer.ui.components.FormBottomSheet
+import io.github.amahteru.locationspoofer.ui.components.LabeledChoice
+import io.github.amahteru.locationspoofer.ui.components.ListSection
+import io.github.amahteru.locationspoofer.ui.components.SwitchItem
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
@@ -33,124 +32,87 @@ fun EditCellSheet(
     val device =
         if (form == initialForm) initialItem?.device else form.toDevice(initialItem?.device)
 
-    AppBottomSheet(
+    FormBottomSheet(
         title = stringResource(if (isEdit) R.string.edit_cell_title else R.string.new_cell_title),
+        confirmText = stringResource(R.string.save_cell),
+        confirmEnabled = device != null,
+        onConfirm = {
+            device?.let { onSave(EditableCellItem(it, dbm, isRegistered, isDesignated)) }
+        },
         onDismiss = onDismiss,
-        skipPartiallyExpanded = true,
     ) {
-        Column(
-            modifier =
-                Modifier.weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
-                    .imePadding()
-                    .padding(horizontal = AppSpacing.screenMargin),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
-        ) {
-            Text(
-                text = stringResource(R.string.cell_type_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            val types =
-                listOf("LTE", "NR", "GSM", "WCDMA") +
-                    listOfNotNull("CDMA".takeIf { initialForm.type == "CDMA" })
-            SingleChoiceSegmentedRow(
-                options = types,
-                selected = { t -> form.type == t },
-                onSelect = { t -> form = form.copy(type = t) },
-            ) { t ->
-                Text(text = t, maxLines = 1)
+        LabeledChoice(
+            label = stringResource(R.string.cell_type_label),
+            options =
+                (listOf("LTE", "NR", "GSM", "WCDMA") +
+                        listOfNotNull("CDMA".takeIf { initialForm.type == "CDMA" }))
+                    .map { it to it },
+            selected = form.type,
+            onSelect = { form = form.copy(type = it) },
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+            DigitsField(R.string.cell_mcc_label, form.mcc, Modifier.weight(1f)) {
+                form = form.copy(mcc = it)
             }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                OutlinedTextField(
-                    value = form.mcc,
-                    onValueChange = { form = form.copy(mcc = it.digits()) },
-                    label = { Text(stringResource(R.string.cell_mcc_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f),
-                )
-                OutlinedTextField(
-                    value = form.mnc,
-                    onValueChange = { form = form.copy(mnc = it.digits()) },
-                    label = { Text(stringResource(R.string.cell_mnc_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f),
-                )
+            DigitsField(R.string.cell_mnc_label, form.mnc, Modifier.weight(1f)) {
+                form = form.copy(mnc = it)
             }
-            OutlinedTextField(
-                value = form.area,
-                onValueChange = { form = form.copy(area = it.digits()) },
-                label = { Text(stringResource(R.string.cell_tac_label)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                OutlinedTextField(
-                    value = form.identity,
-                    onValueChange = { form = form.copy(identity = it.digits()) },
-                    label = { Text(stringResource(R.string.cell_ci_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1.2f),
-                )
-                OutlinedTextField(
-                    value = form.pci,
-                    onValueChange = { form = form.copy(pci = it.digits()) },
-                    label = { Text(stringResource(R.string.cell_pci_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(0.8f),
-                )
+        }
+        DigitsField(R.string.cell_tac_label, form.area, Modifier.fillMaxWidth()) {
+            form = form.copy(area = it)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+            DigitsField(R.string.cell_ci_label, form.identity, Modifier.weight(1.2f)) {
+                form = form.copy(identity = it)
             }
-
-            Text(
-                text = stringResource(R.string.cell_dbm_label, dbm),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            val options = listOf(-65 to "-65", -80 to "-80", -95 to "-95", -110 to "-110")
-            SingleChoiceSegmentedRow(
-                options = options,
-                selected = { (lvl, _) -> dbm == lvl },
-                onSelect = { (lvl, _) -> dbm = lvl },
-            ) { (_, lbl) ->
-                Text(text = lbl, maxLines = 1)
+            DigitsField(R.string.cell_pci_label, form.pci, Modifier.weight(0.8f)) {
+                form = form.copy(pci = it)
             }
-
-            SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.cell_is_registered_label),
-                checked = isRegistered,
-                onCheckedChange = { isRegistered = it },
-            )
-            SwitchListItem(
-                modifier = Modifier.listItemBleed(),
-                title = stringResource(R.string.designated_cell_badge),
-                checked = isDesignated,
-                onCheckedChange = { isDesignated = it },
-            )
         }
 
-        Button(
-            onClick = {
-                device?.let { onSave(EditableCellItem(it, dbm, isRegistered, isDesignated)) }
-            },
-            modifier =
-                Modifier.fillMaxWidth()
-                    .padding(
-                        start = AppSpacing.screenMargin,
-                        end = AppSpacing.screenMargin,
-                        top = AppSpacing.lg,
-                    ),
-            enabled = device != null,
-        ) {
-            Text(stringResource(R.string.save_cell))
+        LabeledChoice(
+            label = stringResource(R.string.cell_dbm_label, dbm),
+            options = listOf(-65 to "-65", -80 to "-80", -95 to "-95", -110 to "-110"),
+            selected = dbm,
+            onSelect = { dbm = it },
+        )
+
+        ListSection {
+            item { shapes ->
+                SwitchItem(
+                    shapes = shapes,
+                    title = stringResource(R.string.cell_is_registered_label),
+                    checked = isRegistered,
+                    onCheckedChange = { isRegistered = it },
+                )
+            }
+            item { shapes ->
+                SwitchItem(
+                    shapes = shapes,
+                    title = stringResource(R.string.designated_cell_badge),
+                    checked = isDesignated,
+                    onCheckedChange = { isDesignated = it },
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun DigitsField(
+    @StringRes label: Int,
+    value: String,
+    modifier: Modifier,
+    onValueChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { text -> onValueChange(text.filter { it.isDigit() }) },
+        label = { Text(stringResource(label)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = modifier,
+    )
 }
 
 private data class CellForm(
@@ -161,8 +123,6 @@ private data class CellForm(
     val identity: String,
     val pci: String,
 )
-
-private fun String.digits() = filter { it.isDigit() }
 
 private fun CellDevice?.toForm(): CellForm {
     if (this == null) return CellForm("LTE", "", "", "", "", "")

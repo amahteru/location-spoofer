@@ -1,45 +1,21 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.components.SubPage
+import io.github.amahteru.locationspoofer.ui.screen.LanguageList
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
 import io.github.amahteru.locationspoofer.viewmodel.selectLanguage
 
 @Composable
-fun LanguageSettingsScreen(
-    viewModel: MainViewModel,
-    uiState: AppState,
-    onClose: () -> Unit,
-) {
-    SubPageScaffold(
-        title = stringResource(R.string.select_language),
-        onBack = onClose,
-    ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-            Column(modifier = Modifier.selectableGroup()) {
-                LANGUAGES.forEach { lang ->
-                    val isSelected = viewModel.getSavedLanguage() == lang.code
-                    ListItem(
-                        selected = isSelected,
-                        onClick = { viewModel.selectLanguage(lang.code) },
-                        leadingContent = { RadioButton(selected = isSelected, onClick = null) },
-                        colors = AppDefaults.listItemColors(),
-                    ) {
-                        Text(lang.nativeName)
-                    }
-                }
-            }
-        }
+fun LanguageSettingsScreen(viewModel: MainViewModel, onClose: () -> Unit) {
+    SubPage(title = stringResource(R.string.select_language), onBack = onClose) {
+        LanguageList(
+            selected = viewModel.getSavedLanguage(),
+            onSelect = { viewModel.selectLanguage(it) },
+        )
     }
 }

@@ -1,20 +1,15 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.ui.components.PrimaryButton
 import io.github.amahteru.locationspoofer.ui.components.SecretTextField
-import io.github.amahteru.locationspoofer.ui.components.SubPageScaffold
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.components.SubPage
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.setOpencellidApiToken
 import io.github.amahteru.locationspoofer.viewmodel.setWigleApiToken
@@ -30,39 +25,26 @@ fun EnvTokensScreen(
     var localOpencellidToken by
         remember(uiState.opencellidToken) { mutableStateOf(uiState.opencellidToken) }
 
-    SubPageScaffold(
-        title = stringResource(R.string.env_datasource_tokens_title),
-        onBack = onClose,
-    ) {
-        Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-            Column(modifier = Modifier.padding(AppSpacing.lg)) {
-                Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                    SecretTextField(
-                        label = stringResource(R.string.custom_wigle_token),
-                        value = localWigleToken,
-                        onValueChange = { localWigleToken = it },
-                        placeholder = stringResource(R.string.custom_wigle_token_hint),
-                    )
-
-                    SecretTextField(
-                        label = stringResource(R.string.custom_opencellid_token),
-                        value = localOpencellidToken,
-                        onValueChange = { localOpencellidToken = it },
-                        placeholder = stringResource(R.string.custom_opencellid_token_hint),
-                    )
-                }
-            }
-        }
-
-        Button(
+    SubPage(title = stringResource(R.string.env_datasource_tokens_title), onBack = onClose) {
+        SecretTextField(
+            label = stringResource(R.string.custom_wigle_token),
+            value = localWigleToken,
+            onValueChange = { localWigleToken = it },
+            placeholder = stringResource(R.string.custom_wigle_token_hint),
+        )
+        SecretTextField(
+            label = stringResource(R.string.custom_opencellid_token),
+            value = localOpencellidToken,
+            onValueChange = { localOpencellidToken = it },
+            placeholder = stringResource(R.string.custom_opencellid_token_hint),
+        )
+        PrimaryButton(
+            text = stringResource(R.string.save),
             onClick = {
                 viewModel.setWigleApiToken(localWigleToken)
                 viewModel.setOpencellidApiToken(localOpencellidToken)
                 AppSnackbar.show(resources.getString(R.string.save_success))
             },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(stringResource(R.string.save))
-        }
+        )
     }
 }

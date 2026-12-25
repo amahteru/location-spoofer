@@ -2,7 +2,19 @@ package io.github.amahteru.locationspoofer.ui.screen.tabs
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.FolderShared
+import androidx.compose.material.icons.rounded.ImportExport
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -12,11 +24,18 @@ import io.github.amahteru.locationspoofer.data.model.ImportExportCounts
 import io.github.amahteru.locationspoofer.data.model.ImportExportSelection
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.ui.components.ConnectedActions
+import io.github.amahteru.locationspoofer.ui.components.ConnectedButton
+import io.github.amahteru.locationspoofer.ui.components.ConnectedPosition
 import io.github.amahteru.locationspoofer.ui.components.ImportExportSelectionDialog
-import io.github.amahteru.locationspoofer.ui.components.MainTabPage
-import io.github.amahteru.locationspoofer.ui.components.TabSectionTitle
-import io.github.amahteru.locationspoofer.ui.screen.ImportExportDataCard
-import io.github.amahteru.locationspoofer.ui.screen.LocalDataGroup
+import io.github.amahteru.locationspoofer.ui.components.LargeTitlePage
+import io.github.amahteru.locationspoofer.ui.components.ListSection
+import io.github.amahteru.locationspoofer.ui.components.NavigationItem
+import io.github.amahteru.locationspoofer.ui.components.SectionBlock
+import io.github.amahteru.locationspoofer.ui.components.SectionBlockHeader
+import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
+import io.github.amahteru.locationspoofer.ui.screen.MainSubScreen
+import io.github.amahteru.locationspoofer.ui.theme.success
 import io.github.amahteru.locationspoofer.viewmodel.*
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -27,8 +46,7 @@ fun FeaturesTab(
     viewModel: MainViewModel,
     uiState: AppState,
     bottomBarHeight: Dp,
-    onNavigateToScanner: () -> Unit,
-    onNavigateToManageData: () -> Unit,
+    onNavigate: (MainSubScreen) -> Unit,
 ) {
     val resources = LocalResources.current
 
@@ -65,26 +83,85 @@ fun FeaturesTab(
         )
     }
 
-    MainTabPage(
-        title = stringResource(R.string.features_tab_title),
-        bottomBarHeight = bottomBarHeight,
-    ) {
-        item { TabSectionTitle(stringResource(R.string.features_group_local_data)) }
-        item {
-            LocalDataGroup(
-                uiState = uiState,
-                onScannerClick = onNavigateToScanner,
-                onManageDataClick = onNavigateToManageData,
-            )
+    LargeTitlePage(title = stringResource(R.string.features_tab_title), bottomBarHeight) {
+        LocalDataSection(uiState, onNavigate)
+        BackupSection(
+            onImportClick = importData,
+            onExportClick = { viewModel.collectExportCounts { counts -> exportCounts = counts } },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun LocalDataSection(uiState: AppState, onNavigate: (MainSubScreen) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val scanning = uiState.isContinuousScanning
+    ListSection(title = stringResource(R.string.features_group_local_data)) {
+        item { shapes ->
+            NavigationItem(
+                shapes = shapes,
+                title = stringResource(R.string.env_map_scan),
+                onClick = { onNavigate(MainSubScreen.ScannerMap) },
+                summary =
+                    if (scanning)
+                        stringResource(
+                            R.string.scanning_reference_points,
+                            uiState.scannedPointCount,
+                        )
+                    else null,
+                summaryColor = colors.tertiary,
+            ) {
+                ShapeBadge(
+                    icon = Icons.Rounded.Map,
+                    shape = if (scanning) MaterialShapes.SoftBurst else MaterialShapes.Cookie7Sided,
+                    containerColor = if (scanning) colors.tertiary else colors.primaryContainer,
+                )
+            }
         }
-        item { TabSectionTitle(stringResource(R.string.features_group_backup)) }
-        item {
-            ImportExportDataCard(
-                onImportClick = importData,
-                onExportClick = {
-                    viewModel.collectExportCounts { counts -> exportCounts = counts }
-                },
-            )
+        item { shapes ->
+            NavigationItem(
+                shapes = shapes,
+                title = stringResource(R.string.title_manage_data),
+                onClick = { onNavigate(MainSubScreen.ManageData) },
+            ) {
+                ShapeBadge(
+                    icon = Icons.Rounded.FolderShared,
+                    shape = MaterialShapes.Clover4Leaf,
+                    containerColor = colors.tertiaryContainer,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackupSection(onImportClick: () -> Unit, onExportClick: () -> Unit) {
+    ListSection(title = stringResource(R.string.features_group_backup)) {
+        item { shapes ->
+            SectionBlock(shapes) {
+                SectionBlockHeader(
+                    Icons.Rounded.ImportExport,
+                    stringResource(R.string.env_data_sharing),
+                )
+                ConnectedActions {
+                    ConnectedButton(
+                        text = stringResource(R.string.import_data),
+                        icon = Icons.Rounded.FileDownload,
+                        onClick = onImportClick,
+                        position = ConnectedPosition.First,
+                        colors = ButtonDefaults.filledTonalButtonColors(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    ConnectedButton(
+                        text = stringResource(R.string.export_data),
+                        icon = Icons.Rounded.FileUpload,
+                        onClick = onExportClick,
+                        position = ConnectedPosition.Last,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }

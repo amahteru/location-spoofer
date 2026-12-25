@@ -3,18 +3,17 @@ package io.github.amahteru.locationspoofer.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.components.ListSection
+import io.github.amahteru.locationspoofer.ui.components.PageHero
+import io.github.amahteru.locationspoofer.ui.components.PrimaryButton
+import io.github.amahteru.locationspoofer.ui.components.RadioItem
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.selectLanguage
@@ -50,78 +49,36 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
                     end = AppSpacing.lg,
                     bottom = AppSpacing.md,
                 ),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xl, Alignment.CenterVertically),
         ) {
-            Box(
-                modifier =
-                    Modifier.size(72.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.Language,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(40.dp),
-                )
-            }
-
-            Text(
-                text = "Select Language / 选择语言",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-
-            Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-                Column(modifier = Modifier.selectableGroup()) {
-                    LANGUAGES.forEach { lang ->
-                        LanguageItem(
-                            option = lang,
-                            isSelected = selectedLang == lang.code,
-                            onClick = { selectedLang = lang.code },
-                        )
-                    }
-                }
-            }
+            PageHero(Icons.Rounded.Language, "Select Language / 选择语言")
+            LanguageList(selected = selectedLang, onSelect = { selectedLang = it })
         }
 
-        Button(
-            onClick = {
-                viewModel.selectLanguage(selectedLang)
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text =
-                    when (selectedLang) {
-                        "zh" -> "继续"
-                        else -> "Continue"
-                    }
-            )
-        }
+        PrimaryButton(
+            text = if (selectedLang == "zh") "继续" else "Continue",
+            onClick = { viewModel.selectLanguage(selectedLang) },
+        )
     }
 }
 
 @Composable
-fun LanguageItem(
-    option: LanguageOption,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    ListItem(
-        selected = isSelected,
-        onClick = onClick,
-        leadingContent = { RadioButton(selected = isSelected, onClick = null) },
-        supportingContent = { Text(option.name) },
-        colors = AppDefaults.listItemColors(),
-    ) {
-        Text(option.nativeName)
+fun LanguageList(selected: String?, onSelect: (String) -> Unit) {
+    ListSection(modifier = Modifier.selectableGroup()) {
+        LANGUAGES.forEach { lang ->
+            item { shapes ->
+                RadioItem(
+                    shapes = shapes,
+                    selected = selected == lang.code,
+                    onSelect = { onSelect(lang.code) },
+                    supporting = { Text(lang.name) },
+                ) {
+                    Text(lang.nativeName)
+                }
+            }
+        }
     }
 }

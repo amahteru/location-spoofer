@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.location
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -21,35 +20,39 @@ import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 
 @Composable
-fun LocationPanelHeader(uiState: AppState, onClearPinnedLocation: () -> Unit) {
-    val latitude = uiState.latitudeInput.toDoubleOrNull() ?: 0.0
-    val longitude = uiState.longitudeInput.toDoubleOrNull() ?: 0.0
+fun locationPanelInfo(uiState: AppState): MapPanelInfo {
     val active = uiState.isSpoofingActive
-
-    MapPanelHeader(
+    val error = uiState.showCoordinateError
+    return MapPanelInfo(
         icon =
             when {
-                uiState.showCoordinateError -> Icons.Rounded.WrongLocation
+                error -> Icons.Rounded.WrongLocation
                 active -> Icons.Rounded.Sensors
                 else -> Icons.Rounded.LocationOn
             },
-        title = CoordinateUtils.displayText(latitude, longitude),
+        title =
+            CoordinateUtils.displayText(
+                uiState.latitudeInput.toDoubleOrNull() ?: 0.0,
+                uiState.longitudeInput.toDoubleOrNull() ?: 0.0,
+            ),
         status =
             stringResource(
                 when {
-                    uiState.showCoordinateError -> R.string.invalid_coordinates
+                    error -> R.string.invalid_coordinates
                     active -> R.string.simulating_location
                     else -> R.string.target_coordinates
                 }
             ),
         active = active,
-        error = uiState.showCoordinateError,
+        error = error,
     )
-    var pinnedName by remember { mutableStateOf("") }
-    if (uiState.pinnedCollectedLocationId != null) pinnedName = uiState.pinnedLocationName.orEmpty()
-    AnimatedVisibility(visible = uiState.pinnedCollectedLocationId != null) {
-        PinnedLocationChip(name = pinnedName, onClear = onClearPinnedLocation)
-    }
+}
+
+@Composable
+fun PinnedLocation(name: String?, visible: Boolean, onClear: () -> Unit) {
+    var shownName by remember { mutableStateOf("") }
+    if (visible) shownName = name.orEmpty()
+    AnimatedVisibility(visible) { PinnedLocationChip(shownName, onClear) }
 }
 
 @Composable
@@ -109,16 +112,6 @@ private fun SpoofingButton(
 ) {
     val colors = MaterialTheme.colorScheme
     val spoofing = uiState.isSpoofingActive
-    val containerColor by
-        animateColorAsState(
-            if (spoofing) colors.tertiary else colors.primary,
-            MaterialTheme.motionScheme.defaultEffectsSpec(),
-        )
-    val contentColor by
-        animateColorAsState(
-            if (spoofing) colors.onTertiary else colors.onPrimary,
-            MaterialTheme.motionScheme.defaultEffectsSpec(),
-        )
     ConnectedButton(
         text =
             stringResource(if (spoofing) R.string.stop_simulation else R.string.fixed_simulation),
@@ -128,10 +121,12 @@ private fun SpoofingButton(
         enabled = spoofing || !uiState.isSavingConfig,
         loading = !spoofing && uiState.isSavingConfig,
         colors =
-            ButtonDefaults.buttonColors(
-                containerColor = containerColor,
-                contentColor = contentColor,
-            ),
+            if (spoofing)
+                ButtonDefaults.buttonColors(
+                    containerColor = colors.tertiary,
+                    contentColor = colors.onTertiary,
+                )
+            else ButtonDefaults.buttonColors(),
         modifier = modifier,
     )
 }
@@ -169,7 +164,7 @@ private fun PinnedLocationChip(name: String, onClear: () -> Unit) {
 fun SavedLocationsList(
     savedLocations: List<SavedLocation>,
     onSelect: (SavedLocation) -> Unit,
-    onRename: (SavedLocation) -> Unit,
+    onRename: (SavedLocation, String) -> Unit,
     onDelete: (SavedLocation) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -195,7 +190,7 @@ fun SavedLocationsList(
                         index = index,
                         count = savedLocations.size,
                         onClick = { onSelect(location) },
-                        onRename = { onRename(location) },
+                        onRename = { onRename(location, it) },
                         onDelete = { onDelete(location) },
                         modifier = Modifier.animateItem(),
                     )

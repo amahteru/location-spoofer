@@ -1,15 +1,20 @@
 package io.github.amahteru.locationspoofer.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 
 private val ActionHeight = 56.dp
 private val IconActionWidth = 48.dp
@@ -27,6 +32,8 @@ enum class ConnectedPosition(start: Dp, end: Dp) {
         RoundedCornerShape(topStart = start, topEnd = end, bottomEnd = end, bottomStart = start)
 }
 
+private data class ActionLabel(val text: String, val icon: ImageVector?)
+
 @Composable
 fun ConnectedActions(content: @Composable RowScope.() -> Unit) {
     Row(
@@ -36,6 +43,7 @@ fun ConnectedActions(content: @Composable RowScope.() -> Unit) {
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ConnectedButton(
     text: String,
@@ -47,29 +55,37 @@ fun ConnectedButton(
     loading: Boolean = false,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
 ) {
+    val colorSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val containerColor by animateColorAsState(colors.containerColor, colorSpec)
+    val contentColor by animateColorAsState(colors.contentColor, colorSpec)
     Button(
         onClick = onClick,
         shapes = ButtonShapes(shape = position.shape, pressedShape = PressedShape),
         enabled = enabled,
-        colors = colors,
+        colors = colors.copy(containerColor = containerColor, contentColor = contentColor),
         contentPadding = PaddingValues(horizontal = 12.dp),
         modifier = modifier.heightIn(ActionHeight),
     ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(24.dp),
-                color = LocalContentColor.current,
-                strokeWidth = 2.dp,
-            )
-        } else {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+        AnimatedContent(
+            targetState = ActionLabel(text, icon.takeUnless { loading }),
+            transitionSpec = { AppMotion.fadeThrough() },
+            contentKey = { it.icon },
+            contentAlignment = Alignment.Center,
+        ) { label ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (label.icon == null) {
+                    LoadingIndicator(Modifier.size(24.dp), color = LocalContentColor.current)
+                } else {
+                    Icon(label.icon, contentDescription = null, modifier = Modifier.size(24.dp))
+                }
+                Spacer(Modifier.width(8.dp))
+                SingleLineText(
+                    label.text,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    minFontSize = MaterialTheme.typography.labelMedium.fontSize,
+                )
+            }
         }
-        Spacer(Modifier.width(8.dp))
-        SingleLineText(
-            text,
-            style = MaterialTheme.typography.titleMediumEmphasized,
-            minFontSize = MaterialTheme.typography.labelMedium.fontSize,
-        )
     }
 }
 

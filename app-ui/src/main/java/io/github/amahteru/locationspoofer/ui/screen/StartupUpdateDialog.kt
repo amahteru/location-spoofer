@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.viewmodel.LatestBuild
 import java.time.Instant
 import java.time.ZoneId
@@ -39,24 +40,22 @@ fun StartupUpdateDialog(
         title = { Text(stringResource(R.string.new_version_found)) },
         text = { Text(lines.joinToString("\n")) },
         confirmButton = {
-            TextButton(
+            AppTextButton(
+                text = stringResource(R.string.view),
                 onClick = {
                     onDismiss()
                     onNavigateToUpdate()
                 }
-            ) {
-                Text(stringResource(R.string.view))
-            }
+            )
         },
         dismissButton = {
-            TextButton(
+            AppTextButton(
+                text = stringResource(R.string.ignore),
                 onClick = {
                     onIgnore(latestBuild.sha)
                     onDismiss()
                 }
-            ) {
-                Text(stringResource(R.string.ignore))
-            }
+            )
         },
     )
 }

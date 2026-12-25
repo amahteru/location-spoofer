@@ -15,14 +15,10 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun UpdateCheckCard(
-    newVersionName: String,
-    onCheckClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun UpdateCheckCard(newVersionName: String, onClick: () -> Unit) {
     Card(
-        onClick = onCheckClick,
-        modifier = modifier.fillMaxWidth(),
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors =
             CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),

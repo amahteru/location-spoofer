@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 import java.util.Locale
@@ -126,17 +127,14 @@ private fun CollectionDetailsDialog(
             }
         },
         dismissButton = {
-            TextButton(enabled = !saving, onClick = onDismiss) {
-                Text(dismissLabel)
-            }
+            AppTextButton(dismissLabel, onDismiss, enabled = !saving)
         },
         confirmButton = {
-            TextButton(
+            AppTextButton(
+                text = stringResource(if (saving) R.string.collection_info_saving else R.string.save),
                 enabled = !saving && (!nameRequired || name.isNotBlank()),
                 onClick = { onSave(name, remark) },
-            ) {
-                Text(stringResource(if (saving) R.string.collection_info_saving else R.string.save))
-            }
+            )
         },
     )
 }

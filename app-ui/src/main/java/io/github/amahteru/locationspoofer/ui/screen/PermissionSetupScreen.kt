@@ -10,10 +10,14 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -22,19 +26,20 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppButton
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.SectionTitle
+import io.github.amahteru.locationspoofer.ui.components.ListSection
+import io.github.amahteru.locationspoofer.ui.components.PageHero
+import io.github.amahteru.locationspoofer.ui.components.PrimaryButton
+import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
@@ -188,16 +193,14 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { AppSnackbar.Host() },
         bottomBar = {
-            Button(
+            PrimaryButton(
+                text = stringResource(R.string.permission_continue),
                 onClick = { viewModel.completePermissionSetup() },
                 enabled = environmentReady,
                 modifier =
-                    Modifier.fillMaxWidth()
-                        .navigationBarsPadding()
+                    Modifier.navigationBarsPadding()
                         .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md),
-            ) {
-                Text(stringResource(R.string.permission_continue))
-            }
+            )
         },
     ) { innerPadding ->
         Column(
@@ -208,32 +211,7 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
                     .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.sm),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
-            ) {
-                Box(
-                    modifier =
-                        Modifier.size(72.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Rounded.Shield,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(40.dp),
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.permission_setup_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            PageHero(Icons.Rounded.Shield, stringResource(R.string.permission_setup_title))
 
             EnvironmentGroup(
                 hasRoot = uiState.hasRootAccess,
@@ -286,73 +264,30 @@ private fun EnvironmentGroup(
     onCheckRoot: () -> Unit,
     onRestart: () -> Unit,
 ) {
-    GroupCard(title = stringResource(R.string.permission_group_environment)) {
-        ListItem(
-            leadingContent = {
-                Icon(
-                    Icons.Rounded.Tag,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            supportingContent = { Text(stringResource(R.string.env_root_desc)) },
-            trailingContent = {
-                if (hasRoot) {
-                    GrantedIcon()
-                } else {
-                    FilledTonalButton(onClick = { if (!checkingRoot) onCheckRoot() }) {
-                        Text(stringResource(R.string.env_check))
-                    }
-                }
-            },
-            colors = AppDefaults.listItemColors(),
-        ) {
-            Text(stringResource(R.string.env_root_title))
+    ListSection(title = stringResource(R.string.permission_group_environment)) {
+        item { shapes ->
+            SetupItem(
+                shapes = shapes,
+                icon = Icons.Rounded.Tag,
+                title = stringResource(R.string.env_root_title),
+                description = stringResource(R.string.env_root_desc),
+                done = hasRoot,
+                actionText = stringResource(R.string.env_check),
+                onAction = { if (!checkingRoot) onCheckRoot() },
+            )
         }
-        ListItem(
-            leadingContent = {
-                Icon(
-                    Icons.Rounded.Extension,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            supportingContent = { Text(stringResource(R.string.env_lsposed_desc)) },
-            trailingContent = {
-                if (isLSPosedActive) {
-                    GrantedIcon()
-                } else {
-                    FilledTonalButton(onClick = onRestart) {
-                        Text(stringResource(R.string.env_restart))
-                    }
-                }
-            },
-            colors = AppDefaults.listItemColors(),
-        ) {
-            Text(stringResource(R.string.env_lsposed_title))
+        item { shapes ->
+            SetupItem(
+                shapes = shapes,
+                icon = Icons.Rounded.Extension,
+                title = stringResource(R.string.env_lsposed_title),
+                description = stringResource(R.string.env_lsposed_desc),
+                done = isLSPosedActive,
+                actionText = stringResource(R.string.env_restart),
+                onAction = onRestart,
+            )
         }
     }
-}
-
-@Composable
-private fun GroupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-        SectionTitle(title)
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = AppDefaults.cardColors(),
-            content = content,
-        )
-    }
-}
-
-@Composable
-private fun GrantedIcon() {
-    Icon(
-        Icons.Rounded.CheckCircle,
-        contentDescription = stringResource(R.string.permission_granted),
-        tint = MaterialTheme.colorScheme.primary,
-    )
 }
 
 @Composable
@@ -363,59 +298,84 @@ private fun PermissionGroup(
     isBlocked: (AppPermission) -> Boolean,
     onRequest: (AppPermission) -> Unit,
 ) {
-    GroupCard(title = title) {
+    ListSection(title = title) {
         permissions.forEach { permission ->
-            val enabled =
-                permission != AppPermission.BACKGROUND_LOCATION || AppPermission.LOCATION in granted
-            PermissionItem(
-                permission = permission,
-                isGranted = permission in granted,
-                isBlocked = isBlocked(permission),
-                enabled = enabled,
-                onRequest = { onRequest(permission) },
-            )
+            item { shapes ->
+                val enabled =
+                    permission != AppPermission.BACKGROUND_LOCATION ||
+                        AppPermission.LOCATION in granted
+                SetupItem(
+                    shapes = shapes,
+                    icon = permission.icon,
+                    title = stringResource(permission.titleRes),
+                    description =
+                        stringResource(
+                            if (enabled) permission.descRes
+                            else R.string.perm_background_location_requires
+                        ),
+                    done = permission in granted,
+                    actionText =
+                        stringResource(
+                            if (isBlocked(permission)) R.string.go_to_settings
+                            else R.string.permission_allow
+                        ),
+                    enabled = enabled,
+                    onAction = { onRequest(permission) },
+                )
+            }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun PermissionItem(
-    permission: AppPermission,
-    isGranted: Boolean,
-    isBlocked: Boolean,
-    enabled: Boolean,
-    onRequest: () -> Unit,
+private fun SetupItem(
+    shapes: ListItemShapes,
+    icon: ImageVector,
+    title: String,
+    description: String,
+    done: Boolean,
+    actionText: String,
+    onAction: () -> Unit,
+    enabled: Boolean = true,
 ) {
-    ListItem(
+    val colors = MaterialTheme.colorScheme
+    SegmentedListItem(
+        shapes = shapes,
         leadingContent = {
-            Icon(
-                permission.icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+            ShapeBadge(
+                icon = icon,
+                shape = if (done) MaterialShapes.Sunny else MaterialShapes.Cookie7Sided,
+                containerColor = if (done) colors.primaryContainer else colors.secondaryContainer,
             )
         },
-        supportingContent = {
-            Text(
-                stringResource(
-                    if (enabled) permission.descRes else R.string.perm_background_location_requires
-                )
-            )
-        },
+        supportingContent = { Text(description) },
         trailingContent = {
-            if (isGranted) {
-                GrantedIcon()
-            } else {
-                FilledTonalButton(onClick = onRequest, enabled = enabled) {
-                    Text(
-                        stringResource(
-                            if (isBlocked) R.string.go_to_settings else R.string.permission_allow
-                        )
+            AnimatedContent(
+                targetState = done,
+                transitionSpec = {
+                    fadeIn() + scaleIn(initialScale = 0.6f) togetherWith fadeOut() + scaleOut()
+                },
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                if (it) {
+                    Icon(
+                        Icons.Rounded.CheckCircle,
+                        contentDescription = stringResource(R.string.permission_granted),
+                        tint = colors.primary,
+                    )
+                } else {
+                    AppButton(
+                        text = actionText,
+                        onClick = onAction,
+                        enabled = enabled,
+                        colors = ButtonDefaults.filledTonalButtonColors(),
                     )
                 }
             }
         },
         colors = AppDefaults.listItemColors(),
     ) {
-        Text(stringResource(permission.titleRes))
+        Text(title)
     }
 }

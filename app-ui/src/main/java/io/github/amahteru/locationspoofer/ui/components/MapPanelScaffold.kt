@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -115,8 +116,8 @@ fun MapPanelScaffold(
             modifier =
                 Modifier.align(Alignment.BottomEnd)
                     .padding(bottom = if (compact) 0.dp else state.collapsedHeight),
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
         ) {
             toolbar()
         }
@@ -157,57 +158,69 @@ private fun Modifier.reserveAbove(height: Dp) = layout { measurable, constraints
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
+data class MapPanelInfo(
+    val icon: ImageVector,
+    val title: String,
+    val status: String?,
+    val active: Boolean = false,
+    val error: Boolean = false,
+    val loading: Boolean = false,
+)
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MapPanelHeader(
-    icon: ImageVector,
-    title: String,
-    status: String?,
-    active: Boolean = false,
-    error: Boolean = false,
-    loading: Boolean = false,
-) {
+fun MapPanelHeader(info: MapPanelInfo) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (loading) {
-            ContainedLoadingIndicator(Modifier.size(48.dp))
-        } else {
-            ShapeBadge(
-                icon = icon,
-                size = 48.dp,
-                shape =
-                    if (active && !error) MaterialShapes.SoftBurst
-                    else MaterialShapes.Cookie9Sided,
-                containerColor =
-                    when {
-                        error -> colors.errorContainer
-                        active -> colors.tertiary
-                        else -> colors.tertiaryContainer
-                    },
-            )
-        }
-        Column(Modifier.weight(1f)) {
-            SingleLineText(
-                title,
-                style = MaterialTheme.typography.titleLargeEmphasized,
-                minFontSize = MaterialTheme.typography.titleSmall.fontSize,
-            )
-            if (status != null) {
-                SingleLineText(
-                    status,
-                    style = MaterialTheme.typography.bodyMedium,
-                    minFontSize = MaterialTheme.typography.labelSmall.fontSize,
-                    color =
+        Crossfade(info.loading, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) {
+            loading ->
+            if (loading) {
+                ContainedLoadingIndicator(Modifier.size(48.dp))
+            } else {
+                ShapeBadge(
+                    icon = info.icon,
+                    size = 48.dp,
+                    shape =
+                        if (info.active && !info.error) MaterialShapes.SoftBurst
+                        else MaterialShapes.Cookie9Sided,
+                    containerColor =
                         when {
-                            error -> colors.error
-                            active -> colors.tertiary
-                            else -> colors.onSurfaceVariant
+                            info.error -> colors.errorContainer
+                            info.active -> colors.tertiary
+                            else -> colors.tertiaryContainer
                         },
                 )
+            }
+        }
+        AnimatedContent(
+            targetState = info,
+            modifier = Modifier.weight(1f),
+            transitionSpec = { AppMotion.fadeThrough() },
+            contentKey = { it.status },
+        ) {
+            Column {
+                SingleLineText(
+                    it.title,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    minFontSize = MaterialTheme.typography.titleSmall.fontSize,
+                )
+                if (it.status != null) {
+                    SingleLineText(
+                        it.status,
+                        style = MaterialTheme.typography.bodyMedium,
+                        minFontSize = MaterialTheme.typography.labelSmall.fontSize,
+                        color =
+                            when {
+                                it.error -> colors.error
+                                it.active -> colors.tertiary
+                                else -> colors.onSurfaceVariant
+                            },
+                    )
+                }
             }
         }
     }

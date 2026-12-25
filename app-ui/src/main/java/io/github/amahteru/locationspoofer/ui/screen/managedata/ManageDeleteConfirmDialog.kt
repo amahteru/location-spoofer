@@ -4,6 +4,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 
 @Composable
 fun ManageDeleteConfirmDialog(
@@ -17,18 +18,14 @@ fun ManageDeleteConfirmDialog(
         title = { Text(text = title) },
         text = { Text(text = message) },
         confirmButton = {
-            TextButton(
+            AppTextButton(
+                text = stringResource(R.string.delete),
                 onClick = onConfirm,
-                colors =
-                    ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) {
-                Text(stringResource(R.string.delete))
-            }
+                destructive = true,
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
+            AppTextButton(stringResource(R.string.cancel), onDismiss)
         },
     )
 }

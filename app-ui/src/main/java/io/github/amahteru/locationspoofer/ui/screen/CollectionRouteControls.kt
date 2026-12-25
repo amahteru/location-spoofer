@@ -7,15 +7,18 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.CollectionIssue
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
-import io.github.amahteru.locationspoofer.ui.components.SingleChoiceSegmentedRow
+import io.github.amahteru.locationspoofer.ui.components.ChoiceLabel
+import io.github.amahteru.locationspoofer.ui.components.ChoiceRow
+import io.github.amahteru.locationspoofer.ui.components.ConnectedActions
+import io.github.amahteru.locationspoofer.ui.components.ConnectedButton
+import io.github.amahteru.locationspoofer.ui.components.ConnectedIconButton
+import io.github.amahteru.locationspoofer.ui.components.ConnectedPosition
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
@@ -28,10 +31,10 @@ fun CollectionRouteControls(
     modifier: Modifier = Modifier,
 ) {
     val busy = state.isContinuousScanning || state.isStoppingCollection
-    val size = ButtonDefaults.MediumContainerHeight
+    val colors = MaterialTheme.colorScheme
     ElevatedCard(
-        colors = AppDefaults.mapPanelColors(),
-        shape = AppDefaults.mapPanelShape,
+        colors = AppDefaults.mapOverlayColors(),
+        shape = MaterialTheme.shapes.extraLarge,
         modifier = modifier.fillMaxWidth().padding(horizontal = AppSpacing.lg),
     ) {
         Column(Modifier.padding(AppSpacing.lg)) {
@@ -41,13 +44,13 @@ fun CollectionRouteControls(
                         false to R.string.collection_point_mode,
                         true to R.string.collection_route_mode,
                     )
-                SingleChoiceSegmentedRow(
+                ChoiceRow(
                     options = modes,
                     selected = { (route, _) -> state.isRouteCollection == route },
                     onSelect = { (route, _) -> viewModel.setRouteCollection(route) },
-                    modifier = Modifier.padding(bottom = AppSpacing.sm),
+                    modifier = Modifier.padding(bottom = AppSpacing.md),
                 ) { (_, label) ->
-                    Text(stringResource(label), maxLines = 1)
+                    ChoiceLabel(stringResource(label))
                 }
             }
 
@@ -72,23 +75,18 @@ fun CollectionRouteControls(
                 targetState = state.isRouteCollection && state.isDrawingCollectionRoute,
                 label = "collection_controls_mode",
             ) { isDrawing ->
-                if (isDrawing) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        FilledTonalIconButton(
-                            enabled = state.collectionRoutePoints.isNotEmpty(),
+                ConnectedActions {
+                    if (isDrawing) {
+                        ConnectedIconButton(
+                            icon = Icons.AutoMirrored.Rounded.Undo,
+                            contentDescription = stringResource(R.string.undo),
                             onClick = viewModel::undoCollectionRoutePoint,
-                            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.Undo,
-                                contentDescription = stringResource(R.string.undo),
-                                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                            )
-                        }
-                        Button(
+                            position = ConnectedPosition.First,
+                            enabled = state.collectionRoutePoints.isNotEmpty(),
+                        )
+                        ConnectedButton(
+                            text = stringResource(R.string.collection_route_add_point),
+                            icon = Icons.Rounded.AddLocation,
                             onClick = {
                                 val lat =
                                     map?.cameraTargetLat ?: state.latitudeInput.toDoubleOrNull()
@@ -97,112 +95,53 @@ fun CollectionRouteControls(
                                 if (lat != null && lng != null)
                                     viewModel.addCollectionRoutePoint(lat, lng)
                             },
-                            contentPadding =
-                                ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
-                            modifier = Modifier.weight(1f).heightIn(size),
-                        ) {
-                            Icon(
-                                Icons.Rounded.AddLocation,
-                                contentDescription = null,
-                                modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
-                            )
-                            Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
-                            Text(
-                                stringResource(R.string.collection_route_add_point),
-                                style = ButtonDefaults.textStyleFor(size),
-                                maxLines = 1,
-                            )
-                        }
-                        FilledTonalIconButton(
-                            enabled = state.collectionRoutePoints.size >= 2,
+                            position = ConnectedPosition.Middle,
+                            modifier = Modifier.weight(1f),
+                        )
+                        ConnectedIconButton(
+                            icon = Icons.Rounded.Check,
+                            contentDescription = stringResource(R.string.collection_route_done),
                             onClick = viewModel::finishCollectionRouteDrawing,
-                            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
-                        ) {
-                            Icon(
-                                Icons.Rounded.Check,
-                                contentDescription = stringResource(R.string.collection_route_done),
-                                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                            )
-                        }
-                    }
-                } else {
-                    val scanning = state.isContinuousScanning
-                    val containerColor by
-                        animateColorAsState(
-                            if (scanning) MaterialTheme.colorScheme.errorContainer
-                            else MaterialTheme.colorScheme.primary,
-                            MaterialTheme.motionScheme.defaultEffectsSpec(),
+                            position = ConnectedPosition.Last,
+                            enabled = state.collectionRoutePoints.size >= 2,
                         )
-                    val contentColor by
-                        animateColorAsState(
-                            if (scanning) MaterialTheme.colorScheme.onErrorContainer
-                            else MaterialTheme.colorScheme.onPrimary,
-                            MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        AnimatedVisibility(visible = state.isRouteCollection && !busy) {
-                            FilledTonalIconButton(
+                    } else {
+                        val scanning = state.isContinuousScanning
+                        val editable = state.isRouteCollection && !busy
+                        if (editable) {
+                            ConnectedIconButton(
+                                icon = Icons.Rounded.Edit,
+                                contentDescription =
+                                    stringResource(R.string.collection_route_edit_drawing),
                                 onClick = viewModel::drawCollectionRoute,
-                                modifier =
-                                    Modifier.padding(end = AppSpacing.sm)
-                                        .size(IconButtonDefaults.mediumContainerSize()),
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Edit,
-                                    contentDescription =
-                                        stringResource(R.string.collection_route_edit_drawing),
-                                    modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                                )
-                            }
-                        }
-                        Button(
-                            enabled = !state.isStoppingCollection,
-                            onClick = viewModel::toggleContinuousScanning,
-                            contentPadding =
-                                ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = containerColor,
-                                    contentColor = contentColor,
-                                ),
-                            modifier = Modifier.weight(1f).heightIn(size),
-                        ) {
-                            when {
-                                state.isStoppingCollection ->
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
-                                        color = LocalContentColor.current,
-                                        strokeWidth = 2.dp,
-                                    )
-                                scanning ->
-                                    Icon(
-                                        Icons.Rounded.Stop,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
-                                    )
-                                else ->
-                                    Icon(
-                                        Icons.Rounded.Radar,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
-                                    )
-                            }
-                            Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
-                            Text(
-                                text =
-                                    stringResource(
-                                        when {
-                                            state.isStoppingCollection ->
-                                                R.string.collection_stopping
-                                            scanning -> R.string.stop_collection
-                                            state.isRouteCollection ->
-                                                R.string.collection_route_start
-                                            else -> R.string.start_collection
-                                        }
-                                    ),
-                                style = ButtonDefaults.textStyleFor(size),
+                                position = ConnectedPosition.First,
                             )
                         }
+                        ConnectedButton(
+                            text =
+                                stringResource(
+                                    when {
+                                        state.isStoppingCollection -> R.string.collection_stopping
+                                        scanning -> R.string.stop_collection
+                                        state.isRouteCollection -> R.string.collection_route_start
+                                        else -> R.string.start_collection
+                                    }
+                                ),
+                            icon = if (scanning) Icons.Rounded.Stop else Icons.Rounded.Radar,
+                            onClick = viewModel::toggleContinuousScanning,
+                            position =
+                                if (editable) ConnectedPosition.Last else ConnectedPosition.Only,
+                            enabled = !state.isStoppingCollection,
+                            loading = state.isStoppingCollection,
+                            colors =
+                                if (scanning)
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = colors.tertiary,
+                                        contentColor = colors.onTertiary,
+                                    )
+                                else ButtonDefaults.buttonColors(),
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }
