@@ -22,6 +22,7 @@ import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import java.util.Locale
 
 private data class RoutePanelStage(val stage: RoutePlanStage?, val pointCount: Int)
@@ -376,7 +377,7 @@ fun WaypointList(
                     leadingContent = { WaypointBadge(style) },
                     colors = mapPanelItemColors(),
                 ) {
-                    Text(String.format(Locale.US, "%.5f, %.5f", point.lng, point.lat))
+                    Text(CoordinateUtils.displayText(point.lat, point.lng))
                 }
             }
         }

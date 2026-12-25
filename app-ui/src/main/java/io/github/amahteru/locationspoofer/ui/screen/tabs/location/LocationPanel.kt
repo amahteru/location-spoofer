@@ -18,12 +18,12 @@ import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.data.model.isAt
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
-import java.util.Locale
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 
 @Composable
 fun LocationPanelHeader(uiState: AppState, onClearPinnedLocation: () -> Unit) {
-    val longitude = uiState.longitudeInput.ifEmpty { "0.0" }
-    val latitude = uiState.latitudeInput.ifEmpty { "0.0" }
+    val latitude = uiState.latitudeInput.toDoubleOrNull() ?: 0.0
+    val longitude = uiState.longitudeInput.toDoubleOrNull() ?: 0.0
     val active = uiState.isSpoofingActive
 
     MapPanelHeader(
@@ -33,7 +33,7 @@ fun LocationPanelHeader(uiState: AppState, onClearPinnedLocation: () -> Unit) {
                 active -> Icons.Rounded.Sensors
                 else -> Icons.Rounded.LocationOn
             },
-        title = "$longitude, $latitude",
+        title = CoordinateUtils.displayText(latitude, longitude),
         status =
             stringResource(
                 when {
@@ -187,8 +187,7 @@ fun SavedLocationsList(
                 itemsIndexed(savedLocations, key = { _, it -> "${it.lat}_${it.lng}" }) {
                     index,
                     location ->
-                    val coordinates =
-                        String.format(Locale.US, "%.5f, %.5f", location.lng, location.lat)
+                    val coordinates = CoordinateUtils.displayText(location.lat, location.lng)
                     MapPanelSavedItem(
                         icon = Icons.Rounded.Place,
                         name = location.name,

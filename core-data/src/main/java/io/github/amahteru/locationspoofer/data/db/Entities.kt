@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.data.db
 import androidx.room.*
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import java.util.*
 import kotlinx.serialization.Serializable
 
@@ -39,7 +40,7 @@ data class LocationRecord(
 )
 
 val LocationRecord.coordinateText: String
-    get() = String.format(Locale.US, "%.5f, %.5f", lng, lat)
+    get() = CoordinateUtils.displayText(lat, lng)
 
 fun LocationRecord.displayName(fallback: String = "($coordinateText)"): String =
     placeName.ifBlank { remark }.ifBlank { fallback }
