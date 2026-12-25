@@ -21,6 +21,13 @@ import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
+private enum class LocalDataContent {
+    Loading,
+    Empty,
+    NoMatch,
+    Records,
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LocalEnvironmentDataSheet(
@@ -93,20 +100,20 @@ fun LocalEnvironmentDataSheet(
                     ),
             )
         }
-        val listState =
+        val content =
             when {
-                isLoading -> 0
-                dataList.isEmpty() && collectionRoutes.isEmpty() -> 1
-                filteredList.isEmpty() && filteredRoutes.isEmpty() -> 2
-                else -> 3
+                isLoading -> LocalDataContent.Loading
+                dataList.isEmpty() && collectionRoutes.isEmpty() -> LocalDataContent.Empty
+                filteredList.isEmpty() && filteredRoutes.isEmpty() -> LocalDataContent.NoMatch
+                else -> LocalDataContent.Records
             }
         AnimatedContent(
-            targetState = listState,
+            targetState = content,
             modifier = Modifier.weight(1f, fill = false),
             label = "local_data_list_state",
-        ) { state ->
-            when (state) {
-                0 ->
+        ) { shown ->
+            when (shown) {
+                LocalDataContent.Loading ->
                     Box(
                         modifier = Modifier.fillMaxWidth().height(180.dp),
                         contentAlignment = Alignment.Center,
@@ -114,7 +121,7 @@ fun LocalEnvironmentDataSheet(
                         LoadingIndicator()
                     }
 
-                1 ->
+                LocalDataContent.Empty ->
                     EmptyState(
                         icon = Icons.Rounded.FolderOff,
                         title = stringResource(R.string.no_local_env_data),
@@ -129,13 +136,13 @@ fun LocalEnvironmentDataSheet(
                         },
                     )
 
-                2 ->
+                LocalDataContent.NoMatch ->
                     EmptyState(
                         icon = Icons.Rounded.SearchOff,
                         title = stringResource(R.string.no_matching_collected_points),
                     )
 
-                else ->
+                LocalDataContent.Records ->
                     LazyColumn(
                         modifier = Modifier.fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = AppSpacing.lg),

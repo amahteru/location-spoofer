@@ -1,13 +1,13 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
 import android.content.ClipData
+import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.List
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -157,7 +158,9 @@ fun RestartHookedAppsConfirmDialog(
                         )
                     )
                     Text(
-                        text = apps.joinToString("、") { it.appName },
+                        text =
+                            ListFormatter.getInstance(LocalLocale.current.platformLocale)
+                                .format(apps.map { it.appName }),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
