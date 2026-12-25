@@ -22,7 +22,7 @@ fun CustomCoordinateDialog(
     initialLat: String,
     initialLng: String,
     onDismiss: () -> Unit,
-    onConfirm: (String, String) -> Unit,
+    onConfirm: (Double, Double) -> Unit,
 ) {
     var lat by remember { mutableStateOf(initialLat) }
     var lng by remember { mutableStateOf(initialLng) }
@@ -74,7 +74,7 @@ fun CustomCoordinateDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(lat, lng) },
+                onClick = { onConfirm(lat.toDouble(), lng.toDouble()) },
                 enabled = lat.isValidLatitude() && lng.isValidLongitude(),
             ) {
                 Text(stringResource(R.string.confirm))

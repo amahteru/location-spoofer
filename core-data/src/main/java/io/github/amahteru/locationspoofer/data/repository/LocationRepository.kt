@@ -12,7 +12,11 @@ import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.ConfigManager
 import io.github.amahteru.locationspoofer.utils.RootManager
 import io.github.amahteru.locationspoofer.utils.SettingsManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.job
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 data class ActiveRoute(
@@ -32,6 +36,15 @@ class LocationRepository(
     private val savedRouteDao: SavedRouteDao,
     private val spoofingServiceController: SpoofingServiceController,
 ) {
+    private var sessionCommand: Job? = null
+
+    suspend fun <T> runSessionCommand(block: suspend () -> T): T =
+        withContext(Dispatchers.Main.immediate) {
+            sessionCommand?.cancel()
+            sessionCommand = coroutineContext.job
+            block()
+        }
+
     suspend fun checkRootAccess(): Boolean = rootManager.checkRootAccess()
 
     suspend fun testRootSetup(): RootSetupTestResult = rootManager.testRootSetup()
@@ -62,7 +75,7 @@ class LocationRepository(
             true
         } catch (e: ForegroundServiceStartNotAllowedException) {
             Log.w("LocationSpoofer", "Start from background refused, reverting spoofing", e)
-            stopSpoofing(context)
+            endSession(context)
             false
         }
     }
@@ -83,7 +96,9 @@ class LocationRepository(
         )
     }
 
-    suspend fun stopSpoofing(context: Context) {
+    suspend fun stopSpoofing(context: Context) = runSessionCommand { endSession(context) }
+
+    private suspend fun endSession(context: Context) {
         configManager.saveConfig(SpoofConfig())
 
         spoofingServiceController.stop(context)

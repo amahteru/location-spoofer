@@ -29,10 +29,11 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
 
     override fun onReceive(context: Context, intent: Intent) {
         val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(Dispatchers.Main.immediate).launch {
             try {
                 when (intent.action) {
-                    ACTION_START -> handleStart(context, intent)
+                    ACTION_START ->
+                        locationRepository.runSessionCommand { handleStart(context, intent) }
                     ACTION_STOP -> handleStop(context)
                 }
             } finally {
@@ -74,7 +75,7 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
     }
 
     private suspend fun handleStop(context: Context) {
-        locationRepository.stopSpoofing(context)
         motionController.onStopped()
+        locationRepository.stopSpoofing(context)
     }
 }

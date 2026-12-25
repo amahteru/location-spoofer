@@ -10,8 +10,7 @@ import android.os.SystemClock
 import android.util.Log
 import io.github.amahteru.locationspoofer.model.SpoofAddress
 import io.github.amahteru.locationspoofer.model.SpoofConfig
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,6 +20,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 
 private const val GEOCODE_RETRY_MS = 30_000L
+private const val GEOCODE_TIMEOUT_MS = 5_000L
 
 class ConfigManager(
     private val context: Context,
@@ -36,7 +36,10 @@ class ConfigManager(
             val positioned =
                 if (config.active) config.copy(address = addressAt(config.lat, config.lng))
                 else config
-            write(withPersistentSettings(positioned))
+            writeMutex.withLock {
+                ensureActive()
+                writeLocked(withPersistentSettings(positioned))
+            }
         }
 
     private val _writeFailures =
@@ -55,10 +58,9 @@ class ConfigManager(
             }
         }
 
-    @Synchronized
-    fun addressAt(lat: Double, lng: Double): SpoofAddress {
+    suspend fun addressAt(lat: Double, lng: Double): SpoofAddress = geocodeMutex.withLock {
         refreshGeocodeIfMoved(lat, lng)
-        return cachedAddress
+        cachedAddress
     }
 
     fun realismParams(): Pair<Int, Int> =
@@ -71,33 +73,28 @@ class ConfigManager(
             enableStepSimulation = settingsManager.stepSimulationEnabled,
         )
 
-    private fun geocodeBlocking(
-        geocoder: Geocoder,
-        lat: Double,
-        lng: Double,
-    ): List<Address>? {
-        val latch = CountDownLatch(1)
-        var result: List<Address>? = null
-        geocoder.getFromLocation(
-            lat,
-            lng,
-            1,
-            object : Geocoder.GeocodeListener {
-                override fun onGeocode(addresses: MutableList<Address>) {
-                    result = addresses
-                    latch.countDown()
-                }
+    private suspend fun geocode(lat: Double, lng: Double): Address? =
+        withTimeoutOrNull(GEOCODE_TIMEOUT_MS) {
+            suspendCancellableCoroutine { cont ->
+                Geocoder(context)
+                    .getFromLocation(
+                        lat,
+                        lng,
+                        1,
+                        object : Geocoder.GeocodeListener {
+                            override fun onGeocode(addresses: MutableList<Address>) {
+                                cont.resume(addresses.firstOrNull())
+                            }
 
-                override fun onError(errorMessage: String?) {
-                    latch.countDown()
-                }
-            },
-        )
-        latch.await(5, TimeUnit.SECONDS)
-        return result
-    }
+                            override fun onError(errorMessage: String?) {
+                                cont.resume(null)
+                            }
+                        },
+                    )
+            }
+        }
 
-    private fun refreshGeocodeIfMoved(lat: Double, lng: Double) {
+    private suspend fun refreshGeocodeIfMoved(lat: Double, lng: Double) {
         val dist = FloatArray(1)
         if (lastGeocodedLat != -999.0) {
             Location.distanceBetween(lastGeocodedLat, lastGeocodedLng, lat, lng, dist)
@@ -108,7 +105,9 @@ class ConfigManager(
         val addr =
             try {
                 val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
-                geocodeBlocking(Geocoder(context), wgs.lat, wgs.lng)?.firstOrNull()
+                geocode(wgs.lat, wgs.lng)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 null
             }
@@ -140,6 +139,7 @@ class ConfigManager(
     }
 
     private val writeMutex = Mutex()
+    private val geocodeMutex = Mutex()
 
     private val transportPrefs =
         context.getSharedPreferences("framework_config_state", Context.MODE_PRIVATE)
@@ -178,10 +178,6 @@ class ConfigManager(
                     }
             }
         }
-    }
-
-    private suspend fun write(config: SpoofConfig): Boolean = writeMutex.withLock {
-        writeLocked(config)
     }
 
     @SuppressLint("UseKtx")

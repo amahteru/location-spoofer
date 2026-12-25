@@ -260,7 +260,8 @@ fun ManageDataScreen(
                         lat,
                         lng,
                     )
-                    viewModel.selectCollectedLocation(currentItem.location.id)
+                    if (uiState.pinnedCollectedLocationId == currentItem.location.id)
+                        viewModel.selectCollectedLocation(currentItem.location.id)
                 }
                 editingItem = null
             },

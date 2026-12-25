@@ -91,9 +91,9 @@ class SpoofingService : Service(), KoinComponent {
 
     private fun revertSpoofing() {
         val appContext = applicationContext
-        CoroutineScope(Dispatchers.IO).launch {
-            locationRepository.stopSpoofing(appContext)
+        CoroutineScope(Dispatchers.Main.immediate).launch {
             motionController.onStopped()
+            locationRepository.stopSpoofing(appContext)
         }
     }
 

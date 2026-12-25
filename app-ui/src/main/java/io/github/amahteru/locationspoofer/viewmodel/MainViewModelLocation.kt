@@ -205,25 +205,6 @@ private fun nativeToGcj02(ctx: Context, location: Location): Pair<Double, Double
     return gcj.latitude to gcj.longitude
 }
 
-internal fun MainViewModel.updateLongitude(value: String) {
-    if (isValidCoord(value)) {
-        mutableUiState.update { it.copy(longitudeInput = value, showCoordinateError = false) }
-        evaluateMockCapabilities()
-    }
-}
-
-internal fun MainViewModel.updateLatitude(value: String) {
-    if (isValidCoord(value)) {
-        mutableUiState.update { it.copy(latitudeInput = value, showCoordinateError = false) }
-        evaluateMockCapabilities()
-    }
-}
-
-private fun MainViewModel.isValidCoord(value: String): Boolean {
-    if (value.isEmpty() || value == "-") return true
-    return value.toDoubleOrNull() != null
-}
-
 internal fun MainViewModel.evaluateMockCapabilities() {
     mockCapabilitiesJob?.cancel()
     val state = mutableUiState.value
@@ -258,14 +239,12 @@ internal fun MainViewModel.selectCollectedLocation(locationId: Long, announce: B
             val name = record.location.displayName()
             mutableUiState.update {
                 it.copy(
-                    latitudeInput = record.location.lat.toString(),
-                    longitudeInput = record.location.lng.toString(),
                     selectedCollectionRouteId = null,
                     pinnedCollectedLocationId = locationId,
                     pinnedLocationName = name,
                 )
             }
-            evaluateMockCapabilitiesSuspend(record.location.lat, record.location.lng)
+            selectPoint(record.location.lat, record.location.lng)
             if (announce)
                 AppSnackbar.show(context.getString(R.string.pinned_collected_location_toast, name))
         }

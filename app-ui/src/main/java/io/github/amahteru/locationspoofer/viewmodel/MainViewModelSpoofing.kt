@@ -41,42 +41,46 @@ internal fun MainViewModel.startSpoofing() {
 
     viewModelScope.launch {
         mutableUiState.update { it.copy(isSavingConfig = true) }
-
-        val fetched = fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
-        evaluateMockCapabilitiesSuspend(lat, lng, fetched)
-
-        val updatedState = mutableUiState.value
-        val started =
-            locationRepository.startSpoofing(
-                context,
-                SpoofConfig(
-                    lat = lat,
-                    lng = lng,
-                    startTimestamp = System.currentTimeMillis(),
-                    environment = updatedState.collectedEnvironment,
-                    mockWifi = updatedState.simulatedWifi,
-                    mockCell = updatedState.simulatedCell,
-                    mockBluetooth = updatedState.simulatedBluetooth,
-                    enableJitter = updatedState.enableJitter,
-                ),
-            )
-        if (!started) {
-            showStartRefused()
+        try {
+            val started =
+                locationRepository.runSessionCommand {
+                    val fetched = fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
+                    evaluateMockCapabilitiesSuspend(lat, lng, fetched)
+                    startStaticSession(lat, lng)
+                }
+            if (!started) {
+                showStartRefused()
+                return@launch
+            }
+            delay(200)
+            if (state.restartAppsOnSpoof) restartHookedAppsSilently()
+        } finally {
             mutableUiState.update { it.copy(isSavingConfig = false) }
-            return@launch
-        }
-        motionController.onStaticStarted(lat, lng)
-
-        kotlinx.coroutines.delay(200)
-
-        if (updatedState.restartAppsOnSpoof) {
-            restartHookedAppsSilently()
-        }
-
-        mutableUiState.update {
-            it.copy(isSpoofingActive = true, isSavingConfig = false)
         }
     }
+}
+
+private suspend fun MainViewModel.startStaticSession(lat: Double, lng: Double): Boolean {
+    val state = mutableUiState.value
+    val started =
+        locationRepository.startSpoofing(
+            context,
+            SpoofConfig(
+                lat = lat,
+                lng = lng,
+                startTimestamp = System.currentTimeMillis(),
+                environment = state.collectedEnvironment,
+                mockWifi = state.simulatedWifi,
+                mockCell = state.simulatedCell,
+                mockBluetooth = state.simulatedBluetooth,
+                enableJitter = state.enableJitter,
+            ),
+        )
+    if (started) {
+        motionController.onStaticStarted(lat, lng)
+        mutableUiState.update { it.copy(isSpoofingActive = true) }
+    }
+    return started
 }
 
 internal fun MainViewModel.showStartRefused() {
@@ -93,12 +97,8 @@ private suspend fun MainViewModel.restartHookedAppsSilently() {
 
 internal fun MainViewModel.stopSpoofing(alreadyStopped: Boolean = false) {
     motionController.onStopped()
-    viewModelScope.launch {
-        if (!alreadyStopped) locationRepository.stopSpoofing(context)
-        mutableUiState.update {
-            it.copy(isSpoofingActive = false)
-        }
-    }
+    mutableUiState.update { it.copy(isSpoofingActive = false) }
+    if (!alreadyStopped) viewModelScope.launch { locationRepository.stopSpoofing(context) }
 }
 
 internal fun MainViewModel.ensureOverlayPermission(): Boolean {

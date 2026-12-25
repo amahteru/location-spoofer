@@ -105,19 +105,9 @@ private fun MainViewModel.getEffectiveSpeedMs(): Double {
 internal fun MainViewModel.joystickMaxSpeedMs(): Float =
     getEffectiveSpeedMs().takeIf { it > 0.0 }?.toFloat() ?: SimMode.WALKING.speedMs.toFloat()
 
-internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging: Boolean = false) {
+internal fun MainViewModel.selectPoint(lat: Double, lng: Double, isDragging: Boolean = false) {
     if (motionController.state.value.hasRoute) return
-    val before = mutableUiState.value
-    val currentLat = before.latitudeInput.toDoubleOrNull()
-    val currentLng = before.longitudeInput.toDoubleOrNull()
-    val unchanged =
-        currentLat != null &&
-            currentLng != null &&
-            GeoMath.distance(
-                CoordinateUtils.LatLng(currentLat, currentLng),
-                CoordinateUtils.LatLng(lat, lng),
-            ) < 1.0
-    if (unchanged && (isDragging || !mapDragPending)) return
+    if (!isDragging) mapMoveJob?.cancel()
     mapDragPending = isDragging
     mutableUiState.update {
         it.copy(
@@ -128,8 +118,9 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
     }
     evaluateMockCapabilities()
     val state = mutableUiState.value
-    if (state.isSpoofingActive) {
-        viewModelScope.launch {
+    if (!state.isSpoofingActive) return
+    viewModelScope.launch {
+        locationRepository.runSessionCommand {
             val fetched =
                 !isDragging && fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
             evaluateMockCapabilitiesSuspend(
@@ -150,6 +141,21 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
             motionController.onStaticStarted(lat, lng)
         }
     }
+}
+
+internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging: Boolean = false) {
+    val state = mutableUiState.value
+    val selectedLat = state.latitudeInput.toDoubleOrNull()
+    val selectedLng = state.longitudeInput.toDoubleOrNull()
+    val alreadySelected =
+        selectedLat != null &&
+            selectedLng != null &&
+            GeoMath.distance(
+                CoordinateUtils.LatLng(selectedLat, selectedLng),
+                CoordinateUtils.LatLng(lat, lng),
+            ) < 1.0
+    if (alreadySelected && (isDragging || !mapDragPending)) return
+    selectPoint(lat, lng, isDragging)
 }
 
 internal fun MainViewModel.setUseRealRoute(use: Boolean) {
@@ -299,54 +305,57 @@ private fun MainViewModel.startSimulationWithPoints(
     val speed = getEffectiveSpeedMs()
 
     viewModelScope.launch {
-        applyEnvironment(
-            environmentRecordsAt(startPoint.lat, startPoint.lng),
-            startPoint.lat,
-            startPoint.lng,
-        )
-        val started =
-            locationRepository.startSpoofing(
-                context,
-                mutableUiState.value.let { state ->
-                    SpoofConfig(
-                        lat = startPoint.lat,
-                        lng = startPoint.lng,
-                        simMode =
-                            if (isLoop) state.routeSimMode.name else SpoofConfig.SIM_MODE_STILL,
-                        speedMs = speed,
-                        startTimestamp = now,
-                        isRouteMode = isLoop,
-                        routePoints = pointsToRun.map { CoordinateUtils.LatLng(it.lat, it.lng) },
-                        stopAtDestination = state.stopAtDestination,
-                        useRealRoute = realRoute,
-                        environment = state.collectedEnvironment,
-                        mockWifi = state.simulatedWifi,
-                        mockCell = state.simulatedCell,
-                        mockBluetooth = state.simulatedBluetooth,
-                        enableJitter = state.enableJitter,
-                    )
-                },
+        locationRepository.runSessionCommand {
+            applyEnvironment(
+                environmentRecordsAt(startPoint.lat, startPoint.lng),
+                startPoint.lat,
+                startPoint.lng,
             )
-        if (!started) {
-            showStartRefused()
-            stopRoutePlanning(alreadyStopped = true)
-            return@launch
-        }
-        val preset =
-            MotionController.SpeedPreset(
-                mutableUiState.value.routeSimMode.name,
-                joystickMaxSpeedMs().toDouble(),
+            val started =
+                locationRepository.startSpoofing(
+                    context,
+                    mutableUiState.value.let { state ->
+                        SpoofConfig(
+                            lat = startPoint.lat,
+                            lng = startPoint.lng,
+                            simMode =
+                                if (isLoop) state.routeSimMode.name else SpoofConfig.SIM_MODE_STILL,
+                            speedMs = speed,
+                            startTimestamp = now,
+                            isRouteMode = isLoop,
+                            routePoints =
+                                pointsToRun.map { CoordinateUtils.LatLng(it.lat, it.lng) },
+                            stopAtDestination = state.stopAtDestination,
+                            useRealRoute = realRoute,
+                            environment = state.collectedEnvironment,
+                            mockWifi = state.simulatedWifi,
+                            mockCell = state.simulatedCell,
+                            mockBluetooth = state.simulatedBluetooth,
+                            enableJitter = state.enableJitter,
+                        )
+                    },
+                )
+            if (!started) {
+                showStartRefused()
+                stopRoutePlanning(alreadyStopped = true)
+                return@runSessionCommand
+            }
+            val preset =
+                MotionController.SpeedPreset(
+                    mutableUiState.value.routeSimMode.name,
+                    joystickMaxSpeedMs().toDouble(),
+                )
+            motionController.onRouteStarted(
+                pointsToRun,
+                preset,
+                mutableUiState.value.stopAtDestination,
+                now,
+                startPaused = !isLoop,
             )
-        motionController.onRouteStarted(
-            pointsToRun,
-            preset,
-            mutableUiState.value.stopAtDestination,
-            now,
-            startPaused = !isLoop,
-        )
-        if (!isLoop) locationRepository.setFloatingJoystickVisible(context, true)
-        mutableUiState.update {
-            it.copy(isSpoofingActive = true)
+            if (!isLoop) locationRepository.setFloatingJoystickVisible(context, true)
+            mutableUiState.update {
+                it.copy(isSpoofingActive = true)
+            }
         }
     }
 }
@@ -423,15 +432,17 @@ private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepSta
         )
     }
     viewModelScope.launch {
-        val state = mutableUiState.value
-        locationRepository.moveStatic(
-            lat = lat,
-            lng = lng,
-            mockWifi = state.simulatedWifi,
-            mockCell = state.simulatedCell,
-            mockBluetooth = state.simulatedBluetooth,
-            enableJitter = state.enableJitter,
-        )
+        locationRepository.runSessionCommand {
+            val state = mutableUiState.value
+            locationRepository.moveStatic(
+                lat = lat,
+                lng = lng,
+                mockWifi = state.simulatedWifi,
+                mockCell = state.simulatedCell,
+                mockBluetooth = state.simulatedBluetooth,
+                enableJitter = state.enableJitter,
+            )
+        }
     }
 }
 
@@ -485,16 +496,6 @@ internal fun MainViewModel.syncFavoriteCoordinateIfExists(
             .distinctBy { it.lat to it.lng }
     )
     mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
-}
-
-internal fun MainViewModel.loadSavedLocation(loc: SavedLocation) {
-    mutableUiState.update {
-        it.copy(
-            latitudeInput = CoordinateUtils.format(loc.lat),
-            longitudeInput = CoordinateUtils.format(loc.lng),
-        )
-    }
-    evaluateMockCapabilities()
 }
 
 internal fun MainViewModel.removeSavedLocation(location: SavedLocation) {

@@ -46,6 +46,10 @@ fun LocationTab(
     val resources = LocalResources.current
     val spoofingUiState by viewModel.spoofingUiState.collectAsStateWithLifecycle()
     val onIntent = { intent: SpoofingIntent -> viewModel.handleSpoofingIntent(intent) }
+    val goTo = { lat: Double, lng: Double ->
+        viewModel.selectPoint(lat, lng)
+        mapController?.animateCamera(lat, lng, STREET_ZOOM)
+    }
     var showLocalDataDialog by remember { mutableStateOf(false) }
     var renamingLocation by remember { mutableStateOf<SavedLocation?>(null) }
 
@@ -82,10 +86,7 @@ fun LocationTab(
                 onIntent(SpoofingIntent.SetStartSpoofingDialogVisible(true))
             },
             onStopSpoofing = { viewModel.stopSpoofing() },
-            onSelectSavedLocation = { location ->
-                viewModel.loadSavedLocation(location)
-                mapController?.animateCamera(location.lat, location.lng, STREET_ZOOM)
-            },
+            onSelectSavedLocation = { location -> goTo(location.lat, location.lng) },
             onRenameSavedLocation = { renamingLocation = it },
             onDeleteSavedLocation = { location ->
                 viewModel.removeSavedLocation(location)
@@ -94,11 +95,7 @@ fun LocationTab(
             searchBar = { slotModifier ->
                 PlaceSearchBar(
                     mapEngine = uiState.mapEngine,
-                    onResultClick = { poi ->
-                        viewModel.updateLatitude(poi.lat.toString())
-                        viewModel.updateLongitude(poi.lng.toString())
-                        mapController?.animateCamera(poi.lat, poi.lng, STREET_ZOOM)
-                    },
+                    onResultClick = { poi -> goTo(poi.lat, poi.lng) },
                     modifier =
                         slotModifier.onGloballyPositioned {
                             panelSearchTop = it.boundsInRoot().top
@@ -174,8 +171,7 @@ fun LocationTab(
             savedLocations = uiState.savedLocations,
             onDismiss = { onIntent(SpoofingIntent.SetSavedLocationsVisible(false)) },
             onSelect = { location ->
-                viewModel.loadSavedLocation(location)
-                mapController?.animateCamera(location.lat, location.lng, STREET_ZOOM)
+                goTo(location.lat, location.lng)
                 onIntent(SpoofingIntent.SetSavedLocationsVisible(false))
             },
             onDelete = viewModel::removeSavedLocation,
@@ -230,13 +226,7 @@ fun LocationTab(
             initialLng = uiState.longitudeInput,
             onDismiss = { onIntent(SpoofingIntent.SetCustomCoordDialogVisible(false)) },
             onConfirm = { lat, lng ->
-                viewModel.updateLatitude(lat)
-                viewModel.updateLongitude(lng)
-                lat.toDoubleOrNull()?.let { latVal ->
-                    lng.toDoubleOrNull()?.let { lngVal ->
-                        mapController?.animateCamera(latVal, lngVal, STREET_ZOOM)
-                    }
-                }
+                goTo(lat, lng)
                 onIntent(SpoofingIntent.SetCustomCoordDialogVisible(false))
             },
         )

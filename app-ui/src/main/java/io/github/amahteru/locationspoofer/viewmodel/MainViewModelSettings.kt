@@ -280,7 +280,6 @@ internal fun MainViewModel.handleSpoofingIntent(intent: SpoofingIntent) {
         }
 
         is SpoofingIntent.ConfirmMapPoint -> {
-            mapMoveJob?.cancel()
             confirmMapPoint(intent.lat, intent.lng)
         }
 
