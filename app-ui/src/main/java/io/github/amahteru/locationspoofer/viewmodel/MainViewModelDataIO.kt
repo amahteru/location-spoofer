@@ -198,6 +198,11 @@ internal fun MainViewModel.exportEnvironmentData(
                         satelliteCount = settingsRepository.satelliteCount,
                         mapType = settingsRepository.getMapType(),
                         mapEngine = settingsRepository.getMapEngine(),
+                        restartAppsOnSpoof = settingsRepository.restartAppsOnSpoof,
+                        realismLevel = settingsRepository.realismLevel,
+                        speedFluctuationPct = settingsRepository.speedFluctuationPct,
+                        stepSimulationEnabled = settingsRepository.stepSimulationEnabled,
+                        keepLastMapPosition = settingsRepository.keepLastMapPosition,
                     )
                 } else null
             val apiKeys =
@@ -243,12 +248,6 @@ internal fun MainViewModel.exportEnvironmentData(
             Log.w("LocationSpoofer", "Data export failed", e)
             launch(Dispatchers.Main) { onResult(false) }
         }
-    }
-}
-
-internal fun MainViewModel.importEnvironmentData(uri: Uri, onComplete: (Int) -> Unit) {
-    parseImportPackage(uri, onError = onComplete) { pkg ->
-        applyImportPackage(pkg, ImportExportSelection(), onComplete)
     }
 }
 
@@ -346,6 +345,11 @@ internal fun MainViewModel.applyImportPackage(
                         settingsRepository.satelliteCount = s.satelliteCount
                     if (s.mapType.isNotBlank()) settingsRepository.setMapType(s.mapType)
                     if (s.mapEngine.isNotBlank()) settingsRepository.setMapEngine(s.mapEngine)
+                    s.restartAppsOnSpoof?.let { settingsRepository.restartAppsOnSpoof = it }
+                    s.realismLevel?.let { settingsRepository.realismLevel = it }
+                    s.speedFluctuationPct?.let { settingsRepository.speedFluctuationPct = it }
+                    s.stepSimulationEnabled?.let { settingsRepository.stepSimulationEnabled = it }
+                    s.keepLastMapPosition?.let { settingsRepository.keepLastMapPosition = it }
                 }
             }
             if (selection.apiKeys) {
@@ -362,38 +366,7 @@ internal fun MainViewModel.applyImportPackage(
                 }
             }
 
-            val updatedSaved = settingsRepository.getSavedLocations()
-
-            mutableUiState.update {
-                it.copy(
-                    savedLocations = updatedSaved,
-                    mockWifi = settingsRepository.mockWifi,
-                    mockCell = settingsRepository.mockCell,
-                    mockBluetooth = settingsRepository.mockBluetooth,
-                    enableJitter = settingsRepository.enableJitter,
-                    altitudeInput = settingsRepository.altitude.ifBlank { it.altitudeInput },
-                    altitudeVariationM = settingsRepository.altitudeVariationM,
-                    satelliteCountInput =
-                        settingsRepository.satelliteCount.ifBlank { it.satelliteCountInput },
-                    amapApiKey = settingsRepository.getAmapApiKey(),
-                    baiduApiKey = settingsRepository.getBaiduApiKey(),
-                    googleApiKey = settingsRepository.getGoogleApiKey(),
-                    wigleToken = settingsRepository.getWigleApiToken(),
-                    opencellidToken = settingsRepository.getOpencellidApiToken(),
-                    mapType =
-                        try {
-                            AppMapType.valueOf(settingsRepository.getMapType())
-                        } catch (e: Exception) {
-                            it.mapType
-                        },
-                    mapEngine =
-                        try {
-                            MapEngine.valueOf(settingsRepository.getMapEngine())
-                        } catch (e: Exception) {
-                            it.mapEngine
-                        },
-                )
-            }
+            mutableUiState.update { it.withSettings(settingsRepository) }
 
             launch(Dispatchers.Main) {
                 onComplete(R.string.import_merge_success)

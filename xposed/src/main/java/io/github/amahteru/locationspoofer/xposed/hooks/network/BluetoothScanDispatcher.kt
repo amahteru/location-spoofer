@@ -449,7 +449,8 @@ private fun LocationHooker.hookBleScans(scannerClass: Class<*>) {
     XposedHelpers.hookAllMethods(scannerClass, "startScan") { chain, method ->
         val callback = chain.args.firstNotNullOfOrNull { it as? ScanCallback }
         if (callback == null) {
-            return@hookAllMethods if (bluetoothConfig() != null) 0
+            return@hookAllMethods if (bluetoothConfig() != null)
+                ScanCallback.SCAN_FAILED_FEATURE_UNSUPPORTED
             else chain.proceed(chain.args.toTypedArray())
         }
         val filters = chain.args.firstNotNullOfOrNull { it as? List<*> }.orEmpty()

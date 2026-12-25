@@ -46,7 +46,7 @@ class LocationRepository(
 
         val active = activeConfig()
         if (active != null) {
-            spoofingServiceController.startForeground(context, active.lat, active.lng)
+            startService(context, active)
         } else if (spoofingServiceController.isRunning) {
             stopSpoofing(context)
         }
@@ -59,8 +59,11 @@ class LocationRepository(
     suspend fun startSpoofing(context: Context, config: SpoofConfig): Boolean {
         rootManager.clearMockLocationApp()
         save(config, settingsManager.realismLevel to settingsManager.speedFluctuationPct)
+        return startService(context, config)
+    }
 
-        return try {
+    private suspend fun startService(context: Context, config: SpoofConfig): Boolean =
+        try {
             spoofingServiceController.startForeground(context, config.lat, config.lng)
             true
         } catch (e: ForegroundServiceStartNotAllowedException) {
@@ -68,7 +71,6 @@ class LocationRepository(
             endSession(context)
             false
         }
-    }
 
     suspend fun stopSpoofing(context: Context) = runSessionCommand { endSession(context) }
 

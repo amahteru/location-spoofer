@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.xposed.hooks
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -10,7 +11,6 @@ import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
-import java.lang.reflect.Constructor
 import java.lang.reflect.Field
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -18,8 +18,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 object SensorStepHooker {
     data class CapturedSensorListener(
-        val listener: Any,
-        val sensor: Sensor?,
+        val listener: SensorEventListener,
+        val sensor: Sensor,
         val handler: Handler?,
     ) {
         var deliveredSteps = -1L
@@ -36,21 +36,17 @@ object SensorStepHooker {
 
     private val noiseRng = Random()
 
-    private var mockStepCounterSensor: Sensor? = null
-    private var mockStepDetectorSensor: Sensor? = null
-    private var mockAccelerometerSensor: Sensor? = null
-    private var mockGyroscopeSensor: Sensor? = null
-    private var mockRotationVectorSensor: Sensor? = null
+    private val mockSensors = ConcurrentHashMap<Int, Sensor>()
 
     private val handleToTypeMap = ConcurrentHashMap<Int, Int>()
 
-    private val simulatedTypes =
-        setOf(
-            Sensor.TYPE_STEP_COUNTER,
-            Sensor.TYPE_STEP_DETECTOR,
-            Sensor.TYPE_ACCELEROMETER,
-            Sensor.TYPE_GYROSCOPE,
-            Sensor.TYPE_ROTATION_VECTOR,
+    private val simulatedSensors =
+        mapOf(
+            Sensor.TYPE_STEP_COUNTER to "Step Counter Sensor",
+            Sensor.TYPE_STEP_DETECTOR to "Step Detector Sensor",
+            Sensor.TYPE_ACCELEROMETER to "Accelerometer Sensor",
+            Sensor.TYPE_GYROSCOPE to "Gyroscope Sensor",
+            Sensor.TYPE_ROTATION_VECTOR to "Rotation Vector Sensor",
         )
 
     private fun currentConfig(): SpoofConfig? =
@@ -61,120 +57,45 @@ object SensorStepHooker {
     private fun stepSimulationActive(): Boolean = currentConfig() != null
 
     fun hookSensorStepSimulation(classLoader: ClassLoader) {
-        val targetClasses =
-            listOf(
-                "android.hardware.SensorManager",
-                "android.hardware.SystemSensorManager",
-            )
-
-        for (className in targetClasses) {
-            val managerClass = XposedHelpers.findClassIfExists(className, classLoader) ?: continue
-
-            try {
-                XposedHelpers.hookAllMethods(managerClass, "getDefaultSensor") { chain, _ ->
-                    val result = chain.proceed(chain.args.toTypedArray())
-                    val type = (chain.args.firstOrNull() as? Int) ?: return@hookAllMethods result
-                    if (result == null && type in simulatedTypes && stepSimulationActive()) {
-                        return@hookAllMethods getOrCreateMockSensor(type, classLoader)
-                    }
-                    return@hookAllMethods result
-                }
-            } catch (_: Throwable) {}
-
-            try {
-                XposedHelpers.hookAllMethods(managerClass, "getSensorList") { chain, _ ->
-                    val result = chain.proceed(chain.args.toTypedArray())
-                    val type = (chain.args.firstOrNull() as? Int) ?: return@hookAllMethods result
-                    if (
-                        result is List<*> &&
-                            result.isEmpty() &&
-                            type in simulatedTypes &&
-                            stepSimulationActive()
-                    ) {
-                        val mock = getOrCreateMockSensor(type, classLoader)
-                        if (mock != null) return@hookAllMethods listOf(mock)
-                    }
-                    return@hookAllMethods result
-                }
-            } catch (_: Throwable) {}
-
-            val regMethods = listOf("registerListener", "registerListenerImpl")
-            for (methodName in regMethods) {
-                try {
-                    XposedHelpers.hookAllMethods(managerClass, methodName) { chain, _ ->
-                        val args = chain.args
-                        var listener: Any? = null
-                        var sensor: Sensor? = null
-                        var handler: Handler? = null
-
-                        for (arg in args) {
-                            if (arg != null) {
-                                if (
-                                    arg is SensorEventListener ||
-                                        LocationHooker.hasTypeByName(
-                                            arg.javaClass,
-                                            "android.hardware.SensorEventListener",
-                                        )
-                                ) {
-                                    listener = arg
-                                } else if (arg is Sensor) {
-                                    sensor = arg
-                                } else if (arg is Handler) {
-                                    handler = arg
-                                }
-                            }
-                        }
-
-                        if (listener != null) {
-                            val targetSensor =
-                                sensor
-                                    ?: getOrCreateMockSensor(Sensor.TYPE_STEP_COUNTER, classLoader)
-                            if (targetSensor != null && targetSensor.type in simulatedTypes) {
-                                val entry = CapturedSensorListener(listener, targetSensor, handler)
-                                if (
-                                    !capturedListeners.any {
-                                        it.listener === listener &&
-                                            it.sensor?.type == targetSensor.type
-                                    }
-                                ) {
-                                    capturedListeners.add(entry)
-                                }
-
-                                val handle = getSensorHandle(targetSensor)
-                                if (handle != null) {
-                                    handleToTypeMap[handle] = targetSensor.type
-                                }
-                            }
-                        }
-
-                        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                    }
-                } catch (_: Throwable) {}
-            }
-
-            val unregMethods = listOf("unregisterListener", "unregisterListenerImpl")
-            for (methodName in unregMethods) {
-                try {
-                    XposedHelpers.hookAllMethods(managerClass, methodName) { chain, _ ->
-                        val args = chain.args
-                        val listener = args.firstOrNull {
-                            it != null &&
-                                (it is SensorEventListener ||
-                                    LocationHooker.hasTypeByName(
-                                        it.javaClass,
-                                        "android.hardware.SensorEventListener",
-                                    ))
-                        }
-                        if (listener != null) {
-                            capturedListeners.removeAll { it.listener === listener }
-                        }
-                        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                    }
-                } catch (_: Throwable) {}
+        XposedHelpers.hookAllMethods(SensorManager::class.java, "getDefaultSensor") { chain, _ ->
+            return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+                ?: mockSensor(chain.args[0] as Int)
+        }
+        XposedHelpers.hookAllMethods(SensorManager::class.java, "getSensorList") { chain, _ ->
+            val sensors = chain.proceed(chain.args.toTypedArray()) as List<*>
+            return@hookAllMethods sensors.ifEmpty {
+                listOfNotNull(mockSensor(chain.args[0] as Int))
             }
         }
-
+        hookSensorListeners(classLoader)
         hookSensorEventQueue(classLoader)
+    }
+
+    private fun hookSensorListeners(classLoader: ClassLoader) {
+        val managerClass =
+            XposedHelpers.findClassIfExists("android.hardware.SystemSensorManager", classLoader)
+                ?: return
+        XposedHelpers.hookAllMethods(managerClass, "registerListenerImpl") { chain, _ ->
+            val listener = chain.args[0] as? SensorEventListener
+            val sensor = chain.args[1] as? Sensor
+            if (listener != null && sensor != null && sensor.type in simulatedSensors) {
+                if (capturedListeners.none { it.listener === listener && it.sensor === sensor }) {
+                    val handler = chain.args.firstNotNullOfOrNull { it as? Handler }
+                    capturedListeners.add(CapturedSensorListener(listener, sensor, handler))
+                }
+                if (isMock(sensor)) return@hookAllMethods true
+                getSensorHandle(sensor)?.let { handleToTypeMap[it] = sensor.type }
+            }
+            return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+        }
+        XposedHelpers.hookAllMethods(managerClass, "unregisterListenerImpl") { chain, _ ->
+            val sensor = chain.args[1] as? Sensor
+            capturedListeners.removeAll {
+                it.listener === chain.args[0] && (sensor == null || it.sensor === sensor)
+            }
+            return@hookAllMethods if (sensor != null && isMock(sensor)) null
+            else chain.proceed(chain.args.toTypedArray())
+        }
     }
 
     private fun hookSensorEventQueue(classLoader: ClassLoader) {
@@ -218,12 +139,8 @@ object SensorStepHooker {
             finishedSteps,
             segmentSteps,
             segmentStart,
-            mockStepCounterSensor,
-            mockStepDetectorSensor,
-            mockAccelerometerSensor,
+            mockSensors.values.toTypedArray(),
             handleToTypeMap.map { arrayOf(it.key, it.value) }.toTypedArray(),
-            mockGyroscopeSensor,
-            mockRotationVectorSensor,
             realCounter,
         )
 
@@ -234,22 +151,19 @@ object SensorStepHooker {
     internal fun restoreReloadState(value: Any?) {
         val state = value as? Array<*> ?: return
         (state.getOrNull(0) as? Array<*>)?.filterIsInstance<Array<*>>()?.forEach {
+            val sensor = it[1] as? Sensor ?: return@forEach
             capturedListeners.add(
-                CapturedSensorListener(it[0]!!, it[1] as? Sensor, it[2] as? Handler)
+                CapturedSensorListener(it[0] as SensorEventListener, sensor, it[2] as? Handler)
             )
         }
         finishedSteps = state[1] as Double
         segmentSteps = state[2] as Double
         segmentStart = state[3] as Long
-        mockStepCounterSensor = state[4] as? Sensor
-        mockStepDetectorSensor = state[5] as? Sensor
-        mockAccelerometerSensor = state[6] as? Sensor
-        (state[7] as? Array<*>)?.filterIsInstance<Array<*>>()?.forEach {
+        (state[4] as? Array<*>)?.filterIsInstance<Sensor>()?.forEach { mockSensors[it.type] = it }
+        (state[5] as? Array<*>)?.filterIsInstance<Array<*>>()?.forEach {
             handleToTypeMap[it[0] as Int] = it[1] as Int
         }
-        mockGyroscopeSensor = state.getOrNull(8) as? Sensor
-        mockRotationVectorSensor = state.getOrNull(9) as? Sensor
-        realCounter = state.getOrNull(10) as? Float
+        realCounter = state[6] as? Float
     }
 
     @Synchronized
@@ -300,16 +214,11 @@ object SensorStepHooker {
     }
 
     private fun deliverSensorEvent(entry: CapturedSensorListener, values: FloatArray) {
-        val sensor = entry.sensor ?: return
-        val event = createSensorEvent(sensor, values) ?: return
+        val event = createSensorEvent(entry.sensor, values) ?: return
         val targetHandler = entry.handler ?: Handler(Looper.getMainLooper())
         targetHandler.post {
             try {
-                if (entry.listener is SensorEventListener) {
-                    entry.listener.onSensorChanged(event)
-                } else {
-                    XposedHelpers.callMethod(entry.listener, "onSensorChanged", event)
-                }
+                entry.listener.onSensorChanged(event)
             } catch (_: Throwable) {}
         }
     }
@@ -324,14 +233,12 @@ object SensorStepHooker {
         val now = System.currentTimeMillis()
         val totalSteps = simulatedSteps(now).toLong()
         for (entry in capturedListeners) {
-            val sensor = entry.sensor ?: continue
+            val sensor = entry.sensor
             val previousSteps = entry.deliveredSteps
             entry.deliveredSteps = totalSteps
             when (sensor.type) {
                 Sensor.TYPE_STEP_COUNTER -> {
-                    val real =
-                        if (sensor === mockStepCounterSensor) MOCK_SENSOR_START_STEPS
-                        else realCounter
+                    val real = if (isMock(sensor)) MOCK_SENSOR_START_STEPS else realCounter
                     if (real != null && totalSteps != previousSteps) {
                         deliverSensorEvent(entry, floatArrayOf(real + totalSteps))
                     }
@@ -354,51 +261,25 @@ object SensorStepHooker {
         }
     }
 
-    private fun getOrCreateMockSensor(type: Int, classLoader: ClassLoader): Sensor? {
-        if (type == Sensor.TYPE_STEP_COUNTER && mockStepCounterSensor != null)
-            return mockStepCounterSensor
-        if (type == Sensor.TYPE_STEP_DETECTOR && mockStepDetectorSensor != null)
-            return mockStepDetectorSensor
-        if (type == Sensor.TYPE_ACCELEROMETER && mockAccelerometerSensor != null)
-            return mockAccelerometerSensor
-        if (type == Sensor.TYPE_GYROSCOPE && mockGyroscopeSensor != null) return mockGyroscopeSensor
-        if (type == Sensor.TYPE_ROTATION_VECTOR && mockRotationVectorSensor != null)
-            return mockRotationVectorSensor
+    private fun isMock(sensor: Sensor): Boolean = mockSensors[sensor.type] === sensor
 
-        try {
-            val sensorClass = Class.forName("android.hardware.Sensor", false, classLoader)
-            val constructor: Constructor<*> = sensorClass.getDeclaredConstructor()
-            constructor.isAccessible = true
-            val sensor = constructor.newInstance() as Sensor
-
-            setSensorField(sensor, "mType", type)
-            setSensorField(
-                sensor,
-                "mName",
-                when (type) {
-                    Sensor.TYPE_STEP_COUNTER -> "Step Counter Sensor"
-                    Sensor.TYPE_STEP_DETECTOR -> "Step Detector Sensor"
-                    Sensor.TYPE_GYROSCOPE -> "Gyroscope Sensor"
-                    Sensor.TYPE_ROTATION_VECTOR -> "Rotation Vector Sensor"
-                    else -> "Accelerometer Sensor"
-                },
-            )
-            setSensorField(sensor, "mVendor", "Android")
-            setSensorField(sensor, "mVersion", 1)
-            setSensorField(sensor, "mResolution", 1.0f)
-            setSensorField(sensor, "mPower", 0.05f)
-
-            when (type) {
-                Sensor.TYPE_STEP_COUNTER -> mockStepCounterSensor = sensor
-                Sensor.TYPE_STEP_DETECTOR -> mockStepDetectorSensor = sensor
-                Sensor.TYPE_ACCELEROMETER -> mockAccelerometerSensor = sensor
-                Sensor.TYPE_GYROSCOPE -> mockGyroscopeSensor = sensor
-                Sensor.TYPE_ROTATION_VECTOR -> mockRotationVectorSensor = sensor
+    private fun mockSensor(type: Int): Sensor? {
+        val name = simulatedSensors[type]?.takeIf { stepSimulationActive() } ?: return null
+        return runCatching {
+                mockSensors.getOrPut(type) {
+                    val constructor = Sensor::class.java.getDeclaredConstructor()
+                    constructor.isAccessible = true
+                    constructor.newInstance().also {
+                        setSensorField(it, "mType", type)
+                        setSensorField(it, "mName", name)
+                        setSensorField(it, "mVendor", "Android")
+                        setSensorField(it, "mVersion", 1)
+                        setSensorField(it, "mResolution", 1.0f)
+                        setSensorField(it, "mPower", 0.05f)
+                    }
+                }
             }
-            return sensor
-        } catch (_: Throwable) {
-            return null
-        }
+            .getOrNull()
     }
 
     private fun setSensorField(sensor: Sensor, fieldName: String, value: Any) {

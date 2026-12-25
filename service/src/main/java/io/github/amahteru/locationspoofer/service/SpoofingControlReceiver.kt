@@ -9,9 +9,6 @@ import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
 import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import io.github.amahteru.locationspoofer.model.SpoofConfig
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -28,16 +25,11 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.Main.immediate).launch {
-            try {
-                when (intent.action) {
-                    ACTION_START ->
-                        locationRepository.runSessionCommand { handleStart(context, intent) }
-                    ACTION_STOP -> handleStop(context)
-                }
-            } finally {
-                pendingResult.finish()
+        launchAsync {
+            when (intent.action) {
+                ACTION_START ->
+                    locationRepository.runSessionCommand { handleStart(context, intent) }
+                ACTION_STOP -> handleStop(context)
             }
         }
     }

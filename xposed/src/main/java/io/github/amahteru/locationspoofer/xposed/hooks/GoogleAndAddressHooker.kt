@@ -100,47 +100,59 @@ internal fun LocationHooker.hookGoogleFusedLocation(classLoader: ClassLoader) {
                 classLoader,
             )
         if (hookedCallbackClasses.putIfAbsent(clientClazz, true) != null) return
-
-        XposedHelpers.hookAllMethods(clientClazz, "requestLocationUpdates") { chain, _ ->
-            val callback =
-                chain.args.firstOrNull {
-                    LocationHooker.hasTypeByName(
-                        it?.javaClass,
-                        "com.google.android.gms.location.LocationCallback",
-                    )
-                } ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            val options = chain.args[0]!!
-            val maxUpdates = runCatching {
-                XposedHelpers.callMethod(options, "getNumUpdates") as Int
-            }
-            val expiresAt = runCatching {
-                XposedHelpers.callMethod(options, "getExpirationTime") as Long
-            }
-            val request =
-                fusedRequests.start(
-                    owner = chain.thisObject!!,
-                    listener = callback,
-                    maxUpdates = maxUpdates.getOrDefault(LocationRequests.UNLIMITED),
-                    expiresAt = expiresAt.getOrDefault(Long.MAX_VALUE),
-                )
-            return@hookAllMethods try {
-                chain.proceed(chain.args.toTypedArray())?.also { task ->
-                    onPermissionDenied(task) { fusedRequests.drop(request) }
-                }
-            } catch (e: Throwable) {
-                fusedRequests.drop(request)
-                throw e
+        hookFusedClientClass(clientClazz)
+        XposedHelpers.hookAllMethods(
+            XposedHelpers.findClass(
+                "com.google.android.gms.location.LocationServices",
+                classLoader,
+            ),
+            "getFusedLocationProviderClient",
+        ) { chain, _ ->
+            chain.proceed(chain.args.toTypedArray())?.also {
+                if (hookedCallbackClasses.putIfAbsent(it.javaClass, true) == null)
+                    hookFusedClientClass(it.javaClass)
             }
         }
-
-        XposedHelpers.hookAllMethods(clientClazz, "removeLocationUpdates") { chain, _ ->
-            chain.args.forEach { if (it != null) fusedRequests.remove(it) }
-            return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-        }
-
         XposedBridge.log("[LocationSpoofer] Google FusedLocationProvider hooks installed")
     } catch (_: Throwable) {
         XposedBridge.log("[LocationSpoofer] Google Play Services location not found, skipped")
+    }
+}
+
+private fun LocationHooker.hookFusedClientClass(clientClazz: Class<*>) {
+    XposedHelpers.hookAllMethods(clientClazz, "requestLocationUpdates") { chain, _ ->
+        val callback =
+            chain.args.firstOrNull {
+                LocationHooker.hasTypeByName(
+                    it?.javaClass,
+                    "com.google.android.gms.location.LocationCallback",
+                )
+            } ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+        val options = chain.args[0]!!
+        val maxUpdates = runCatching { XposedHelpers.callMethod(options, "getNumUpdates") as Int }
+        val expiresAt = runCatching {
+            XposedHelpers.callMethod(options, "getExpirationTime") as Long
+        }
+        val request =
+            fusedRequests.start(
+                owner = chain.thisObject!!,
+                listener = callback,
+                maxUpdates = maxUpdates.getOrDefault(LocationRequests.UNLIMITED),
+                expiresAt = expiresAt.getOrDefault(Long.MAX_VALUE),
+            )
+        return@hookAllMethods try {
+            chain.proceed(chain.args.toTypedArray())?.also { task ->
+                onPermissionDenied(task) { fusedRequests.drop(request) }
+            }
+        } catch (e: Throwable) {
+            fusedRequests.drop(request)
+            throw e
+        }
+    }
+
+    XposedHelpers.hookAllMethods(clientClazz, "removeLocationUpdates") { chain, _ ->
+        chain.args.forEach { if (it != null) fusedRequests.remove(it) }
+        return@hookAllMethods chain.proceed(chain.args.toTypedArray())
     }
 }
 

@@ -6,6 +6,7 @@ import android.os.LocaleList
 import android.util.Log
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.model.*
+import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
@@ -23,6 +24,30 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
+internal fun AppState.withSettings(settings: SettingsRepository): AppState =
+    copy(
+        savedLocations = settings.getSavedLocations(),
+        mockWifi = settings.mockWifi,
+        mockCell = settings.mockCell,
+        mockBluetooth = settings.mockBluetooth,
+        enableJitter = settings.enableJitter,
+        restartAppsOnSpoof = settings.restartAppsOnSpoof,
+        altitudeInput = settings.altitude,
+        altitudeVariationM = settings.altitudeVariationM,
+        satelliteCountInput = settings.satelliteCount,
+        realismLevel = settings.realismLevel,
+        speedFluctuationPct = settings.speedFluctuationPct,
+        stepSimulationEnabled = settings.stepSimulationEnabled,
+        keepLastMapPosition = settings.keepLastMapPosition,
+        mapType = AppMapType.entries.find { it.name == settings.getMapType() } ?: mapType,
+        mapEngine = MapEngine.entries.find { it.name == settings.getMapEngine() } ?: mapEngine,
+        amapApiKey = settings.getAmapApiKey(),
+        baiduApiKey = settings.getBaiduApiKey(),
+        googleApiKey = settings.getGoogleApiKey(),
+        wigleToken = settings.getWigleApiToken(),
+        opencellidToken = settings.getOpencellidApiToken(),
+    )
+
 @OptIn(FlowPreview::class)
 internal fun MainViewModel.initialize() {
     viewModelScope.launch {
@@ -35,8 +60,10 @@ internal fun MainViewModel.initialize() {
         }
     }
     viewModelScope.launch(Dispatchers.IO) {
+        val wasActive = locationRepository.activeConfig() != null
         val root = locationRepository.recoverAfterBoot(context)
         val activeConfig = locationRepository.activeConfig()
+        if (wasActive && activeConfig == null) motionController.onStopped()
 
         val restoredPosition =
             when {
@@ -54,9 +81,6 @@ internal fun MainViewModel.initialize() {
                 latitudeInput = restoredPosition?.first ?: it.latitudeInput,
                 longitudeInput = restoredPosition?.second ?: it.longitudeInput,
                 useRealRoute = activeConfig?.useRealRoute ?: it.useRealRoute,
-                amapApiKey = settingsRepository.getAmapApiKey(),
-                baiduApiKey = settingsRepository.getBaiduApiKey(),
-                googleApiKey = settingsRepository.getGoogleApiKey(),
                 appSha1 = getAppSignatureSHA1(),
             )
         }

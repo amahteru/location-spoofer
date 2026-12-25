@@ -8,7 +8,6 @@ import io.github.amahteru.locationspoofer.model.WifiAccessPoint
 import io.github.amahteru.locationspoofer.model.WifiEnvironment
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
-import io.github.amahteru.locationspoofer.utils.MacVendorHelper
 
 data class SignalCounts(val wifi: Int, val cell: Int, val bluetooth: Int)
 
@@ -23,15 +22,17 @@ object EnvironmentResolver {
         preferredRouteId: Long? = null,
     ): List<CompleteLocation> {
         val position = LatLng(lat, lng)
-        val route = CollectionRouteMatcher.routeAt(routes, position, preferredRouteId)
-        if (route != null) return CollectionRouteMatcher.samplesAt(route, position)
-        return locations
-            .filter {
-                it.location.collectionRouteId == null &&
-                    GeoMath.distance(position, LatLng(it.location.lat, it.location.lng)) <=
-                        COVERAGE_RADIUS_M
-            }
-            .sortedBy { GeoMath.distance(position, LatLng(it.location.lat, it.location.lng)) }
+        fun distanceTo(record: CompleteLocation) =
+            GeoMath.distance(position, LatLng(record.location.lat, record.location.lng))
+        fun covering(records: List<CompleteLocation>) =
+            records.filter { distanceTo(it) <= COVERAGE_RADIUS_M }.sortedBy(::distanceTo)
+        val samples =
+            CollectionRouteMatcher.routeAt(routes, position, preferredRouteId)
+                ?.let { CollectionRouteMatcher.samplesAt(it, position) }
+                .orEmpty()
+        return covering(samples)
+            .ifEmpty { covering(locations.filter { it.location.collectionRouteId == null }) }
+            .ifEmpty { samples }
     }
 
     fun hasWifi(records: List<CompleteLocation>) = records.any {
@@ -93,7 +94,6 @@ object EnvironmentResolver {
                         vendor = it.vendor,
                         macAddress = it.macAddress,
                         frequency = it.frequency,
-                        channel = MacVendorHelper.frequencyToChannel(it.frequency),
                         linkSpeed = it.linkSpeed,
                         level = it.level,
                         capabilities = it.capabilities,
@@ -179,7 +179,6 @@ object EnvironmentResolver {
             ssid = ssid,
             vendor = vendor,
             frequency = frequency,
-            channel = MacVendorHelper.frequencyToChannel(frequency),
             capabilities = capabilities,
             level = level,
         )

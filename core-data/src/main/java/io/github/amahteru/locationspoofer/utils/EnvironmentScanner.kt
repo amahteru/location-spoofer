@@ -151,7 +151,6 @@ class EnvironmentScanner(private val context: Context) {
                             vendor = MacVendorHelper.getVendor(connectedBssid),
                             level = connectionInfo.rssi,
                             frequency = connectionInfo.frequency,
-                            channel = MacVendorHelper.frequencyToChannel(connectionInfo.frequency),
                             capabilities = match?.capabilities ?: "[WPA2-PSK-CCMP][ESS]",
                             macAddress = "02:00:00:00:00:00",
                             linkSpeed = connectionInfo.linkSpeed,
@@ -174,7 +173,6 @@ class EnvironmentScanner(private val context: Context) {
                         level = scanResult.level,
                         capabilities = scanResult.capabilities ?: "",
                         frequency = scanResult.frequency,
-                        channel = MacVendorHelper.frequencyToChannel(scanResult.frequency),
                     )
                 }
                 WifiEnvironment(

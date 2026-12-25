@@ -6,9 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.db.EnvironmentDao
-import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.data.model.AppState
-import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
 import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
@@ -57,37 +55,10 @@ class MainViewModel(
     internal val mutableUiState =
         MutableStateFlow(
             AppState(
-                mapType =
-                    try {
-                        AppMapType.valueOf(settingsRepository.getMapType())
-                    } catch (e: Exception) {
-                        AppMapType.NORMAL
-                    },
-                mapEngine =
-                    try {
-                        MapEngine.valueOf(settingsRepository.getMapEngine())
-                    } catch (e: Exception) {
-                        MapEngine.AUTO
-                    },
-                realismLevel = settingsRepository.realismLevel,
-                speedFluctuationPct = settingsRepository.speedFluctuationPct,
-                stepSimulationEnabled = settingsRepository.stepSimulationEnabled,
-                keepLastMapPosition = settingsRepository.keepLastMapPosition,
-                savedLocations = settingsRepository.getSavedLocations(),
-                savedRoutes = emptyList(),
                 isLanguageSet = settingsRepository.isLanguageSet(),
                 isPermissionSetupDone = settingsRepository.isPermissionSetupDone(),
-                mockWifi = settingsRepository.mockWifi,
-                mockCell = settingsRepository.mockCell,
-                mockBluetooth = settingsRepository.mockBluetooth,
-                enableJitter = settingsRepository.enableJitter,
-                restartAppsOnSpoof = settingsRepository.restartAppsOnSpoof,
-                altitudeInput = settingsRepository.altitude,
-                altitudeVariationM = settingsRepository.altitudeVariationM,
-                satelliteCountInput = settingsRepository.satelliteCount,
-                wigleToken = settingsRepository.getWigleApiToken(),
-                opencellidToken = settingsRepository.getOpencellidApiToken(),
             )
+                .withSettings(settingsRepository)
         )
     val uiState: StateFlow<AppState> = mutableUiState.asStateFlow()
 

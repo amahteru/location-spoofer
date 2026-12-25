@@ -1,7 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -16,7 +14,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,7 +40,6 @@ fun LocationTab(
     onCollectionRouteSelect: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val resources = LocalResources.current
     val spoofingUiState by viewModel.spoofingUiState.collectAsStateWithLifecycle()
     val onIntent = { intent: SpoofingIntent -> viewModel.handleSpoofingIntent(intent) }
     val goTo = { lat: Double, lng: Double ->
@@ -53,14 +49,7 @@ fun LocationTab(
     var showLocalDataDialog by remember { mutableStateOf(false) }
     var renamingLocation by remember { mutableStateOf<SavedLocation?>(null) }
 
-    val importLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            uri?.let {
-                viewModel.importEnvironmentData(it) { message ->
-                    AppSnackbar.show(resources.getString(message))
-                }
-            }
-        }
+    val importData = rememberDataImporter(viewModel)
 
     var tabBottom by remember { mutableFloatStateOf(0f) }
     var panelSearchTop by remember { mutableFloatStateOf(0f) }
@@ -159,9 +148,7 @@ fun LocationTab(
             onFavorite = { item -> viewModel.toggleCollectedLocationFavorite(item.location.id) },
             savedRoutes = uiState.savedRoutes,
             onFavoriteRoute = { route -> viewModel.toggleCollectedRouteFavorite(route.route) },
-            onImportClick = {
-                importLauncher.launch(arrayOf("application/json", "*/*"))
-            },
+            onImportClick = importData,
             onDismiss = { showLocalDataDialog = false },
         )
     }

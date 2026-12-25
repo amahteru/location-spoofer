@@ -23,7 +23,6 @@ import java.lang.reflect.Executable
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy
-import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -417,6 +416,8 @@ class LocationHooker : XposedModule() {
                                         ": " +
                                         t.message
                                 )
+                                runCatching { Thread.sleep(LOCATION_PUSH_INTERVAL_MS) }
+                                    .onFailure { workerThread.interrupt() }
                             }
                         }
                     }
@@ -534,34 +535,9 @@ class LocationHooker : XposedModule() {
                 XposedHelpers.callMethod(listener, "onLocationChanged", mockAMapLoc)
             }
 
-            val baiduFix by lazyFix("BD-09")
-            baiduRequests.push { _, listener ->
-                val (baiduPushLat, baiduPushLng) = baiduFix
-                val listenerCl = listener.javaClass.classLoader
-                val bdLocationClass =
-                    Class.forName("com.baidu.location.BDLocation", false, listenerCl)
-                val mockBDLoc = bdLocationClass.getConstructor().newInstance()
-                XposedHelpers.callMethod(mockBDLoc, "setLatitude", baiduPushLat)
-                XposedHelpers.callMethod(mockBDLoc, "setLongitude", baiduPushLng)
-                runCatching { XposedHelpers.setDoubleField(mockBDLoc, "mLatitude", baiduPushLat) }
-                runCatching { XposedHelpers.setDoubleField(mockBDLoc, "mLongitude", baiduPushLng) }
-                runCatching { XposedHelpers.callMethod(mockBDLoc, "setCoorType", "bd09ll") }
-                runCatching { XposedHelpers.setObjectField(mockBDLoc, "mCoorType", "bd09ll") }
-                XposedHelpers.callMethod(mockBDLoc, "setRadius", pushAccuracy)
-                XposedHelpers.callMethod(mockBDLoc, "setSpeed", pushSpeed * 3.6f)
-                XposedHelpers.callMethod(mockBDLoc, "setDirection", pushBearing)
-                XposedHelpers.callMethod(mockBDLoc, "setLocType", 61)
-                XposedHelpers.callMethod(mockBDLoc, "setSatelliteNumber", newConfig.satelliteCount)
-                XposedHelpers.callMethod(mockBDLoc, "setGpsCheckStatus", 1)
-                runCatching { XposedHelpers.callMethod(mockBDLoc, "setMockGps", 0) }
-                try {
-                    XposedHelpers.callMethod(
-                        mockBDLoc,
-                        "setTime",
-                        SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()),
-                    )
-                } catch (_: Throwable) {}
-                XposedHelpers.callMethod(listener, "onReceiveLocation", mockBDLoc)
+            baiduRequests.push { client, listener ->
+                val location = buildBdLocation(client, listener.javaClass.classLoader)
+                XposedHelpers.callMethod(listener, "onReceiveLocation", location)
             }
 
             tencentRequests.push { manager, listener ->

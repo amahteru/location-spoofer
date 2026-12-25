@@ -41,6 +41,11 @@ internal fun isValidAdStructure(bytes: ByteArray): Boolean {
     return foundValidAd
 }
 
+private val APPLE_ID = byteArrayOf(0x4C, 0x00)
+
+private fun manufacturerData(content: ByteArray): ByteArray =
+    byteArrayOf((content.size + 1).toByte(), 0xFF.toByte()) + content
+
 internal fun buildScanRecordBytes(name: String, hexRecord: String): ByteArray {
     val cleanHex =
         hexRecord
@@ -56,8 +61,6 @@ internal fun buildScanRecordBytes(name: String, hexRecord: String): ByteArray {
             .trim()
             .uppercase()
 
-    var rawPayload: ByteArray? = null
-
     if (cleanHex.isNotEmpty() && cleanHex.length >= 2) {
         try {
             val validHex =
@@ -65,49 +68,26 @@ internal fun buildScanRecordBytes(name: String, hexRecord: String): ByteArray {
                 else cleanHex
             val inputBytes = hexStringToByteArray(validHex)
 
-            if (isValidAdStructure(inputBytes)) {
-                rawPayload = inputBytes
-            } else if (validHex.startsWith("1AFF4C00") || validHex.startsWith("1EFF4C00")) {
-                val flags = byteArrayOf(0x02, 0x01, 0x06)
-                rawPayload = flags + inputBytes
-            } else if (validHex.startsWith("FF4C00") || validHex.startsWith("FF")) {
-                val flags = byteArrayOf(0x02, 0x01, 0x06)
-                val lenByte = byteArrayOf(inputBytes.size.toByte())
-                rawPayload = flags + lenByte + inputBytes
-            } else if (
-                validHex.startsWith("4C000215") ||
-                    validHex.startsWith("004C0215") ||
-                    validHex.startsWith("4C00")
-            ) {
-                val flags = byteArrayOf(0x02, 0x01, 0x06)
-                val mfrHeader = byteArrayOf((inputBytes.size + 1).toByte(), 0xFF.toByte())
-                rawPayload = flags + mfrHeader + inputBytes
-            } else if (validHex.startsWith("0215") && validHex.length >= 46) {
-                val flags = byteArrayOf(0x02, 0x01, 0x06)
-                val mfrHeader = byteArrayOf(0x1A, 0xFF.toByte(), 0x4C, 0x00)
-                rawPayload = flags + mfrHeader + inputBytes
-            } else if (validHex.length == 32) {
-                val flags = byteArrayOf(0x02, 0x01, 0x06)
-                val mfrData =
-                    byteArrayOf(
-                        0x1A,
-                        0xFF.toByte(),
-                        0x4C,
-                        0x00,
-                        0x02,
-                        0x15,
-                    ) + inputBytes + byteArrayOf(0x00, 0x01, 0x00, 0x01, 0xC5.toByte())
-                rawPayload = flags + mfrData
-            } else {
-                val flags = byteArrayOf(0x02, 0x01, 0x06)
-                val mfrHeader = byteArrayOf((inputBytes.size + 1).toByte(), 0xFF.toByte())
-                rawPayload = flags + mfrHeader + inputBytes
-            }
+            val advertisement =
+                when {
+                    isValidAdStructure(inputBytes) -> return inputBytes
+                    validHex.startsWith("1AFF4C00") || validHex.startsWith("1EFF4C00") -> inputBytes
+                    validHex.startsWith("FF") -> byteArrayOf(inputBytes.size.toByte()) + inputBytes
+                    validHex.startsWith("0215") && validHex.length >= 46 ->
+                        manufacturerData(APPLE_ID + inputBytes)
+                    validHex.length == 32 ->
+                        manufacturerData(
+                            APPLE_ID +
+                                byteArrayOf(0x02, 0x15) +
+                                inputBytes +
+                                byteArrayOf(0x00, 0x01, 0x00, 0x01, 0xC5.toByte())
+                        )
+                    validHex.startsWith("004C") ->
+                        manufacturerData(APPLE_ID + inputBytes.drop(2).toByteArray())
+                    else -> manufacturerData(inputBytes)
+                }
+            return byteArrayOf(0x02, 0x01, 0x06) + advertisement
         } catch (_: Throwable) {}
-    }
-
-    if (rawPayload != null && rawPayload.isNotEmpty()) {
-        return rawPayload
     }
 
     val flags = byteArrayOf(0x02, 0x01, 0x06)

@@ -26,24 +26,30 @@ class BootCompletedReceiver : BroadcastReceiver(), KoinComponent {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 val appContext = context.applicationContext
-                val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
-                    try {
-                        val hasRoot =
-                            withTimeoutOrNull(RECOVERY_TIMEOUT_MS) {
-                                locationRepository.recoverAfterBoot(appContext)
-                            }
-                        Log.i(
-                            TAG,
-                            "BootCompletedReceiver: action=${intent.action}, recoverAfterBoot 结果 hasRoot=${hasRoot ?: "TIMEOUT"}",
-                        )
-                    } catch (e: Throwable) {
-                        Log.w(TAG, "BootCompletedReceiver: 恢复流程异常", e)
-                    } finally {
-                        pendingResult.finish()
-                    }
+                launchAsync {
+                    val hasRoot =
+                        withTimeoutOrNull(RECOVERY_TIMEOUT_MS) {
+                            locationRepository.recoverAfterBoot(appContext)
+                        }
+                    Log.i(
+                        TAG,
+                        "BootCompletedReceiver: action=${intent.action}, recoverAfterBoot 结果 hasRoot=${hasRoot ?: "TIMEOUT"}",
+                    )
                 }
             }
+        }
+    }
+}
+
+internal fun BroadcastReceiver.launchAsync(block: suspend () -> Unit) {
+    val pendingResult = goAsync()
+    CoroutineScope(Dispatchers.Main.immediate).launch {
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.w("LocationSpoofer", "${this@launchAsync.javaClass.simpleName} failed", e)
+        } finally {
+            pendingResult.finish()
         }
     }
 }

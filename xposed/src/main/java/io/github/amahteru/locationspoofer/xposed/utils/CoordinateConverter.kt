@@ -118,6 +118,7 @@ internal fun LocationHooker.getAppTargetCoordinate(
         else -> Pair(rawGcjLat, rawGcjLng)
     }
 
+@Synchronized
 internal fun LocationHooker.getJitteredLocation(
     baseLat: Double,
     baseLng: Double,
@@ -149,6 +150,7 @@ internal fun LocationHooker.getJitteredLocation(
     return Pair(baseLat + hookDriftLat, baseLng + hookDriftLng)
 }
 
+@Synchronized
 internal fun LocationHooker.getJitteredAccuracy(): Float {
     hookAccuracyDrift += 0.1 * rng.nextGaussian() - 0.05 * hookAccuracyDrift
     return (2.2 + hookAccuracyDrift).coerceIn(1.5, 3.5).toFloat()

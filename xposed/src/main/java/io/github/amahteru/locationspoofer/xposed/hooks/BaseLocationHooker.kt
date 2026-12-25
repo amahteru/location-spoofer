@@ -7,6 +7,7 @@ import android.os.SystemClock
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.*
+import io.github.libxposed.api.XposedInterface
 
 private data class MotionSnapshot(
     val motion: SpoofedMotion,
@@ -19,9 +20,14 @@ private data class MotionSnapshot(
 internal fun LocationHooker.getCurrentSpoofedMotion(
     defaultSystem: String = "GCJ-02"
 ): SpoofedMotion? {
-    val config = readConfig() ?: return null
-    if (!config.active) return null
+    val config = readConfig()?.takeIf { it.active } ?: return null
+    return spoofedMotion(config, defaultSystem)
+}
 
+internal fun LocationHooker.spoofedMotion(
+    config: SpoofConfig,
+    defaultSystem: String,
+): SpoofedMotion {
     val now = System.currentTimeMillis()
     val cached = cachedMotionSnapshot
     if (cached != null && cached.system == defaultSystem && (now - cached.timestamp) in 0..300L) {
@@ -37,8 +43,20 @@ internal fun LocationHooker.getCurrentSpoofedMotion(
     return motion
 }
 
+internal typealias FakeGetter = (XposedInterface.Chain, SpoofConfig) -> Any?
+
+internal fun LocationHooker.hookGetters(clazz: Class<*>, getters: Map<String, FakeGetter>) {
+    for ((name, fake) in getters) {
+        XposedHelpers.hookAllMethods(clazz, name) { chain, _ ->
+            val config = readConfig()?.takeIf { it.active }
+            return@hookAllMethods if (config != null) fake(chain, config)
+            else chain.proceed(chain.args.toTypedArray())
+        }
+    }
+}
+
 internal fun LocationHooker.hookLocationAPIs(classLoader: ClassLoader, currentPkg: String) {
-    hookLocationGetters(classLoader, currentPkg)
+    hookLocationGetters(currentPkg)
     hookLocationProviders(classLoader, currentPkg)
 
     hookAllMapSdks(classLoader)
@@ -64,6 +82,9 @@ internal fun defaultCoordinateSystemOf(loc: Any?): String {
 
 internal fun defaultCoordinateSystemOfProvider(provider: String?): String =
     if (provider?.lowercase() == "baidu") "BD-09" else "WGS-84"
+
+internal fun isMockName(provider: String): Boolean =
+    listOf("mock", "test", "fake").any { provider.contains(it, ignoreCase = true) }
 
 internal fun putSatelliteExtras(extras: Bundle, satCount: Int) {
     extras.putInt("satellites", satCount)
@@ -103,6 +124,8 @@ internal fun LocationHooker.applySpoofedFix(
         putSatelliteExtras(extras, config.satelliteCount)
         loc.extras = extras
     } catch (_: Throwable) {}
+    runCatching { XposedHelpers.callMethod(loc, "removeMslAltitude") }
+    runCatching { XposedHelpers.callMethod(loc, "removeMslAltitudeAccuracy") }
     clearMockFlag(loc)
 }
 

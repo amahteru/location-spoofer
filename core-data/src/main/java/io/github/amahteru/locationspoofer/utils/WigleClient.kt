@@ -36,8 +36,8 @@ class WigleClient {
                 apiJson
                     .decodeFromString<WigleResponse>(response.body.string())
                     .results
-                    .take(MAX_RESULTS)
                     .filter { it.netid.isNotEmpty() && it.channel > 0 }
+                    .take(MAX_RESULTS)
                     .map { WigleNetwork(it.ssid.orEmpty(), it.netid, it.channel) }
             }
         }

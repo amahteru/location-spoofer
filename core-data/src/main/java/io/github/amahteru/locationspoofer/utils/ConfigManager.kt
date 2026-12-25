@@ -139,7 +139,8 @@ class ConfigManager(private val context: Context, private val settingsManager: S
     @Volatile
     private var lastConfig: SpoofConfig? =
         transportPrefs.getString("desired_config", null)?.let {
-            runCatching { Json.decodeFromString<SpoofConfig>(it) }.getOrNull()
+            runCatching { FrameworkConfigChannel.json.decodeFromString<SpoofConfig>(it) }
+                .getOrDefault(SpoofConfig())
         }
     @Volatile private var publicationPending = lastConfig != null
 

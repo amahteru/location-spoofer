@@ -183,15 +183,10 @@ object MacVendorHelper {
         return vendorMap[oui] ?: "Unknown"
     }
 
-    fun frequencyToChannel(freq: Int): Int {
-        return when {
-            freq == 2484 -> 14
-            freq in 2412..2472 -> (freq - 2412) / 5 + 1
-            freq in 5170..5825 -> (freq - 5170) / 5 + 34
-            else -> 0
-        }
-    }
-
     fun channelToFrequency(channel: Int): Int =
-        if (channel <= 14) 2407 + channel * 5 else 5000 + channel * 5
+        when {
+            channel == 14 -> 2484
+            channel < 14 -> 2407 + channel * 5
+            else -> 5000 + channel * 5
+        }
 }

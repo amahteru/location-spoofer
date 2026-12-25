@@ -46,6 +46,7 @@ internal fun LocationHooker.buildFakeScanResults(
     val wifi = config.environment.wifi
     val accessPoints = listOfNotNull(wifi.connected.takeIf { wifi.isConnected }) + wifi.nearby
     return accessPoints
+        .distinctBy { it.bssid.lowercase() }
         .ifEmpty { placeholderAccessPoints(config.lat, config.lng) }
         .map { buildFakeScanResult(scanResultClass, classLoader, it, baseTimestamp) }
 }

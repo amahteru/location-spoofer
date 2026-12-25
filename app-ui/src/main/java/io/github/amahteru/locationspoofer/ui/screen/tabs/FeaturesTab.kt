@@ -40,9 +40,7 @@ fun FeaturesTab(
 
     var exportCounts by remember { mutableStateOf<ImportExportCounts?>(null) }
     var exportSelection by remember { mutableStateOf(ImportExportSelection()) }
-    var pendingImportPackage by remember {
-        mutableStateOf<LocationSpooferDataPackage?>(null)
-    }
+    val importData = rememberDataImporter(viewModel)
 
     val exportLauncher =
         rememberLauncherForActivityResult(
@@ -59,20 +57,6 @@ fun FeaturesTab(
                 }
             }
         }
-    val importLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            uri?.let {
-                viewModel.parseImportPackage(
-                    it,
-                    onError = { message ->
-                        AppSnackbar.show(resources.getString(message), long = true)
-                    },
-                ) { pkg ->
-                    pendingImportPackage = pkg
-                }
-            }
-        }
-
     exportCounts?.let { counts ->
         ImportExportSelectionDialog(
             isExport = true,
@@ -84,27 +68,6 @@ fun FeaturesTab(
                 exportLauncher.launch("environment_data_$stamp.json")
             },
             onDismiss = { exportCounts = null },
-        )
-    }
-
-    pendingImportPackage?.let { pkg ->
-        ImportExportSelectionDialog(
-            isExport = false,
-            counts =
-                ImportExportCounts(
-                    locations = pkg.locations.size + pkg.collectionRoutes.size,
-                    savedLocations = pkg.savedLocations.size,
-                    savedRoutes = pkg.savedRoutes.size,
-                    settings = if (pkg.settings != null) 1 else 0,
-                    apiKeys = if (pkg.apiKeys != null) 1 else 0,
-                ),
-            onConfirm = { selection ->
-                pendingImportPackage = null
-                viewModel.applyImportPackage(pkg, selection) { message ->
-                    AppSnackbar.show(resources.getString(message))
-                }
-            },
-            onDismiss = { pendingImportPackage = null },
         )
     }
 
@@ -132,9 +95,7 @@ fun FeaturesTab(
                 }
                 item {
                     ImportExportDataCard(
-                        onImportClick = {
-                            importLauncher.launch(arrayOf("application/json", "*/*"))
-                        },
+                        onImportClick = importData,
                         onExportClick = {
                             viewModel.collectExportCounts { counts -> exportCounts = counts }
                         },
@@ -143,4 +104,46 @@ fun FeaturesTab(
             }
         }
     }
+}
+
+@Composable
+internal fun rememberDataImporter(viewModel: MainViewModel): () -> Unit {
+    val resources = LocalResources.current
+    var pendingImportPackage by remember { mutableStateOf<LocationSpooferDataPackage?>(null) }
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri?.let {
+                viewModel.parseImportPackage(
+                    it,
+                    onError = { message ->
+                        AppSnackbar.show(resources.getString(message), long = true)
+                    },
+                ) { pkg ->
+                    pendingImportPackage = pkg
+                }
+            }
+        }
+
+    pendingImportPackage?.let { pkg ->
+        ImportExportSelectionDialog(
+            isExport = false,
+            counts =
+                ImportExportCounts(
+                    locations = pkg.locations.size + pkg.collectionRoutes.size,
+                    savedLocations = pkg.savedLocations.size,
+                    savedRoutes = pkg.savedRoutes.size,
+                    settings = if (pkg.settings != null) 1 else 0,
+                    apiKeys = if (pkg.apiKeys != null) 1 else 0,
+                ),
+            onConfirm = { selection ->
+                pendingImportPackage = null
+                viewModel.applyImportPackage(pkg, selection) { message ->
+                    AppSnackbar.show(resources.getString(message))
+                }
+            },
+            onDismiss = { pendingImportPackage = null },
+        )
+    }
+
+    return { launcher.launch(arrayOf("application/json", "*/*")) }
 }

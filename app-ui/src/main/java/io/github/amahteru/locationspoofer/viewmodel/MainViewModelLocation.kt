@@ -1,8 +1,9 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
-import android.location.Location
+import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.CancellationSignal
 import android.util.Log
@@ -34,95 +35,40 @@ private fun oneShotLocationOption() =
         isLocationCacheEnable = false
     }
 
+internal fun MainViewModel.hasLocationPermission(): Boolean =
+    context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
+
 internal fun MainViewModel.fetchCurrentLocation(
     ctx: Context,
-    forceCallback: ((Double, Double) -> Unit)? = null,
+    onLocated: ((Double, Double) -> Unit)? = null,
 ) {
-    viewModelScope.launch(Dispatchers.Main) {
-        val client =
-            try {
-                AMapLocationClient(ctx.applicationContext)
-            } catch (e: Exception) {
-                fallbackToNativeLocation(ctx, forceCallback)
-                return@launch
-            }
-        client.setLocationOption(oneShotLocationOption())
-        client.setLocationListener { loc ->
-            if (loc != null && loc.errorCode == 0) {
-                if (
-                    mutableUiState.value.longitudeInput.isEmpty() ||
-                        mutableUiState.value.latitudeInput.isEmpty()
-                ) {
-                    mutableUiState.update {
-                        it.copy(
-                            latitudeInput = CoordinateUtils.format(loc.latitude),
-                            longitudeInput = CoordinateUtils.format(loc.longitude),
-                            showCoordinateError = false,
-                        )
+    viewModelScope.launch {
+        val (lat, lng) =
+            fetchRealLocation(ctx)
+                ?: run {
+                    if (onLocated != null) {
+                        val reason =
+                            if (hasLocationPermission()) R.string.location_unavailable
+                            else R.string.location_permission_denied
+                        AppSnackbar.show(ctx.getString(reason), long = true)
                     }
+                    return@launch
                 }
-                forceCallback?.invoke(loc.latitude, loc.longitude)
-            } else {
-                fallbackToNativeLocation(ctx, forceCallback)
-            }
-            client.stopLocation()
-            client.onDestroy()
-        }
-        client.startLocation()
-    }
-}
-
-@SuppressLint("MissingPermission")
-private fun MainViewModel.fallbackToNativeLocation(
-    ctx: Context,
-    forceCallback: ((Double, Double) -> Unit)?,
-) {
-    try {
-        val locationManager = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val provider =
-            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                LocationManager.NETWORK_PROVIDER
-            } else {
-                LocationManager.GPS_PROVIDER
-            }
-
-        locationManager.getCurrentLocation(provider, null, ctx.mainExecutor) { location ->
-            if (location != null) applyNativeLocation(ctx, location, forceCallback)
-            else if (forceCallback != null)
-                AppSnackbar.show(ctx.getString(R.string.location_unavailable), long = true)
-        }
-    } catch (e: SecurityException) {
-        if (forceCallback != null) {
-            AppSnackbar.show(ctx.getString(R.string.location_permission_denied), long = true)
-        }
-    } catch (e: Exception) {
-        Log.w("LocationSpoofer", "Native location request failed", e)
-    }
-}
-
-private fun MainViewModel.applyNativeLocation(
-    ctx: Context,
-    location: Location,
-    forceCallback: ((Double, Double) -> Unit)?,
-) {
-    val (finalLat, finalLng) = nativeToGcj02(ctx, location)
-
-    if (
-        mutableUiState.value.longitudeInput.isEmpty() ||
-            mutableUiState.value.latitudeInput.isEmpty()
-    ) {
         mutableUiState.update {
-            it.copy(
-                latitudeInput = CoordinateUtils.format(finalLat),
-                longitudeInput = CoordinateUtils.format(finalLng),
-                showCoordinateError = false,
-            )
+            if (it.longitudeInput.isNotEmpty() && it.latitudeInput.isNotEmpty()) it
+            else
+                it.copy(
+                    latitudeInput = CoordinateUtils.format(lat),
+                    longitudeInput = CoordinateUtils.format(lng),
+                    showCoordinateError = false,
+                )
         }
+        onLocated?.invoke(lat, lng)
     }
-    forceCallback?.invoke(finalLat, finalLng)
 }
 
-internal suspend fun MainViewModel.fetchRealLocationSilent(ctx: Context): Pair<Double, Double>? {
+internal suspend fun MainViewModel.fetchRealLocation(ctx: Context): Pair<Double, Double>? {
     val amapResult =
         withTimeoutOrNull(15_000) {
             suspendCancellableCoroutine<Pair<Double, Double>?> { cont ->
@@ -154,56 +100,35 @@ internal suspend fun MainViewModel.fetchRealLocationSilent(ctx: Context): Pair<D
                 if (cont.isActive) client.startLocation() else closeClient()
             }
         }
-    return amapResult ?: fallbackToNativeLocationSilent(ctx)
+    return amapResult ?: fetchNativeLocation(ctx)
 }
 
 @SuppressLint("MissingPermission")
-private suspend fun MainViewModel.fallbackToNativeLocationSilent(
-    ctx: Context
-): Pair<Double, Double>? =
-    withTimeoutOrNull(5_000) {
-        suspendCancellableCoroutine { cont ->
-            val locationManager = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-            val cancellation = CancellationSignal()
-            cont.invokeOnCancellation { cancellation.cancel() }
-            try {
-                val provider =
-                    when {
-                        locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ->
-                            LocationManager.NETWORK_PROVIDER
-                        locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ->
-                            LocationManager.GPS_PROVIDER
-                        else -> {
-                            cont.resume(null)
-                            return@suspendCancellableCoroutine
+private suspend fun fetchNativeLocation(ctx: Context): Pair<Double, Double>? =
+    suspendCancellableCoroutine { cont ->
+        val locationManager = ctx.getSystemService(LocationManager::class.java)
+        val cancellation = CancellationSignal()
+        cont.invokeOnCancellation { cancellation.cancel() }
+        val provider =
+            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER))
+                LocationManager.NETWORK_PROVIDER
+            else LocationManager.GPS_PROVIDER
+        try {
+            locationManager.getCurrentLocation(provider, cancellation, ctx.mainExecutor) { location
+                ->
+                if (cont.isActive)
+                    cont.resume(
+                        location?.let {
+                            val (lat, lng) = CoordinateUtils.wgs84ToGcj02(it.latitude, it.longitude)
+                            lat to lng
                         }
-                    }
-                val lastLocation = locationManager.getLastKnownLocation(provider)
-                if (lastLocation != null) {
-                    cont.resume(nativeToGcj02(ctx, lastLocation))
-                    return@suspendCancellableCoroutine
-                }
-                locationManager.getCurrentLocation(provider, cancellation, ctx.mainExecutor) {
-                    location ->
-                    if (cont.isActive)
-                        cont.resume(location?.let { nativeToGcj02(ctx, it) })
-                }
-            } catch (error: Exception) {
-                cancellation.cancel()
-                if (cont.isActive) cont.resume(null)
+                    )
             }
+        } catch (e: Exception) {
+            Log.w("LocationSpoofer", "Native location request failed", e)
+            if (cont.isActive) cont.resume(null)
         }
     }
-
-private fun nativeToGcj02(ctx: Context, location: Location): Pair<Double, Double> {
-    val converter =
-        com.amap.api.maps.CoordinateConverter(ctx).apply {
-            from(com.amap.api.maps.CoordinateConverter.CoordType.GPS)
-            coord(com.amap.api.maps.model.LatLng(location.latitude, location.longitude))
-        }
-    val gcj = converter.convert()
-    return gcj.latitude to gcj.longitude
-}
 
 internal fun MainViewModel.evaluateMockCapabilities() {
     mockCapabilitiesJob?.cancel()
@@ -393,7 +318,6 @@ private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Doubl
                 level = -50 - (i * 2),
                 capabilities = "[WPA2-PSK-CCMP][ESS]",
                 frequency = MacVendorHelper.channelToFrequency(ap.channel),
-                channel = ap.channel,
             )
         }
 

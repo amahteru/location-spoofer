@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.xposed.utils
 import io.github.amahteru.locationspoofer.model.ConfigEnvelope
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
-import kotlinx.serialization.json.Json
 
 internal data class FrameworkConfigSnapshot(
     val config: SpoofConfig,
@@ -13,7 +12,7 @@ internal data class FrameworkConfigSnapshot(
 ) {
     companion object {
         fun decode(text: String, readFile: (String) -> String): FrameworkConfigSnapshot {
-            val envelope = Json.decodeFromString<ConfigEnvelope>(text)
+            val envelope = FrameworkConfigChannel.json.decodeFromString<ConfigEnvelope>(text)
             require(envelope.version == FrameworkConfigChannel.VERSION) {
                 "Unsupported config version"
             }
@@ -28,7 +27,7 @@ internal data class FrameworkConfigSnapshot(
                     readFile(file)
                 }
             return FrameworkConfigSnapshot(
-                Json.decodeFromString<SpoofConfig>(payload),
+                FrameworkConfigChannel.json.decodeFromString<SpoofConfig>(payload),
                 if (file == null) "libxposed:remote-preferences" else "libxposed:remote-file",
                 envelope.publishedAt,
                 envelope.id,

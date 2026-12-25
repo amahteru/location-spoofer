@@ -187,14 +187,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                     }
                     val list = result as? List<*> ?: return@hookAllMethods result
                     val cleaned =
-                        list
-                            .filterIsInstance<String>()
-                            .filterNot {
-                                it.contains("mock", ignoreCase = true) ||
-                                    it.contains("test", ignoreCase = true) ||
-                                    it.contains("fake", ignoreCase = true)
-                            }
-                            .toMutableList()
+                        list.filterIsInstance<String>().filterNot(::isMockName).toMutableList()
                     if (!cleaned.contains(LocationManager.GPS_PROVIDER)) {
                         cleaned.add(LocationManager.GPS_PROVIDER)
                     }

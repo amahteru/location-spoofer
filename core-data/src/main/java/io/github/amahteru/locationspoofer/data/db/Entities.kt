@@ -258,6 +258,11 @@ data class ExportedSettings(
     val satelliteCount: String = "",
     val mapType: String = "",
     val mapEngine: String = "",
+    val restartAppsOnSpoof: Boolean? = null,
+    val realismLevel: Int? = null,
+    val speedFluctuationPct: Int? = null,
+    val stepSimulationEnabled: Boolean? = null,
+    val keepLastMapPosition: Boolean? = null,
 )
 
 @Serializable

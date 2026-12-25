@@ -194,6 +194,11 @@ internal fun MainViewModel.toggleContinuousScanning() {
     )
         return
 
+    if (!hasLocationPermission()) {
+        AppSnackbar.show(context.getString(R.string.location_permission_denied), long = true)
+        return
+    }
+
     mutableUiState.update {
         it.copy(
             isContinuousScanning = true,
@@ -220,7 +225,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
                         )
                     }
                     cycleStart = now
-                    val realLoc = fetchRealLocationSilent(context)
+                    val realLoc = fetchRealLocation(context)
                     val insideRoute =
                         !state.isRouteCollection ||
                             (realLoc != null &&

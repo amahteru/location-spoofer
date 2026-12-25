@@ -73,7 +73,6 @@ data class WifiAccessPoint(
     val vendor: String = "",
     val level: Int = -65,
     val frequency: Int = 2412,
-    val channel: Int = 0,
     val capabilities: String = "",
     val macAddress: String = "",
     val linkSpeed: Int = 65,
