@@ -1,25 +1,16 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.route
 
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
+import io.github.amahteru.locationspoofer.ui.components.MapCameraInsets
 import kotlin.math.cos
-
-val RouteCameraLeft = 36.dp
-val RouteCameraTop = 80.dp
-val RouteCameraRight = 96.dp
 
 fun AppMapController.fitRoute(
     points: List<RoutePoint>,
     density: Density,
-    bottomActionHeight: Dp,
-    bottomBarHeight: Dp,
+    insets: MapCameraInsets,
 ) {
-    val bottom =
-        if (bottomActionHeight > 0.dp) bottomActionHeight + bottomBarHeight + 24.dp
-        else bottomBarHeight + 160.dp
     val centerLat = (points.minOf { it.lat } + points.maxOf { it.lat }) / 2
     val centerLng = (points.minOf { it.lng } + points.maxOf { it.lng }) / 2
     val halfLat = MIN_ROUTE_SPAN_M / 2 / METERS_PER_DEGREE
@@ -33,10 +24,10 @@ fun AppMapController.fitRoute(
     with(density) {
         fitBounds(
             area,
-            RouteCameraLeft.roundToPx(),
-            RouteCameraTop.roundToPx(),
-            RouteCameraRight.roundToPx(),
-            bottom.roundToPx(),
+            insets.left.roundToPx(),
+            insets.top.roundToPx(),
+            insets.right.roundToPx(),
+            insets.bottom.roundToPx(),
         )
     }
 }

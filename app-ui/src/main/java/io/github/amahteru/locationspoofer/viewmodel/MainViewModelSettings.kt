@@ -281,11 +281,6 @@ internal fun MainViewModel.handleSpoofingIntent(intent: SpoofingIntent) {
                 it.copy(showSaveDialog = intent.visible)
             }
 
-        is SpoofingIntent.SetSavedLocationsVisible ->
-            mutableSpoofingUiState.update {
-                it.copy(showSavedLocationsDialog = intent.visible)
-            }
-
         is SpoofingIntent.SetMapTypeDialogVisible ->
             mutableSpoofingUiState.update {
                 it.copy(showMapTypeDialog = intent.visible)

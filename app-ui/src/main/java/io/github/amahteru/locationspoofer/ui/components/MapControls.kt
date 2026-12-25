@@ -6,10 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.IntOffset
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
-import kotlin.math.roundToInt
 
 @Composable
 fun MapControlGroupItem(
@@ -26,9 +24,7 @@ fun MapControlGroupItem(
 }
 
 @Composable
-fun BoxScope.MapControlToolbar(
-    anchorTop: Float,
-    containerBottom: Float,
+fun MapControlToolbar(
     fabIcon: ImageVector,
     fabContentDescription: String,
     onFabClick: () -> Unit,
@@ -38,12 +34,10 @@ fun BoxScope.MapControlToolbar(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
         modifier =
-            Modifier.align(Alignment.BottomEnd)
-                .padding(
-                    end = FloatingToolbarDefaults.ScreenOffset,
-                    bottom = FloatingToolbarDefaults.ScreenOffset,
-                )
-                .offset { IntOffset(0, (anchorTop - containerBottom).roundToInt()) },
+            Modifier.padding(
+                end = FloatingToolbarDefaults.ScreenOffset,
+                bottom = FloatingToolbarDefaults.ScreenOffset,
+            ),
     ) {
         VerticalFloatingToolbar(
             expanded = true,

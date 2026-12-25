@@ -1,37 +1,31 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
 import io.github.amahteru.locationspoofer.data.model.RouteRunMode
+import io.github.amahteru.locationspoofer.data.model.SavedRoute
 import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.PlaceSearchBar
+import io.github.amahteru.locationspoofer.ui.screen.RenameDialog
 import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog
 import io.github.amahteru.locationspoofer.ui.screen.tabs.route.*
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 import org.koin.androidx.compose.koinViewModel
 
@@ -50,18 +44,20 @@ fun RouteTab(
     var showMapTypeDialog by remember { mutableStateOf(false) }
     var showConfigDialog by remember { mutableStateOf(false) }
     var showSaveRouteDialog by remember { mutableStateOf(false) }
-    var showSavedRoutesDialog by remember { mutableStateOf(false) }
-    var bottomActionHeightPx by remember { mutableIntStateOf(0) }
-    var panelTop by remember { mutableFloatStateOf(0f) }
-    var tabBottom by remember { mutableFloatStateOf(0f) }
-    var tabRight by remember { mutableFloatStateOf(0f) }
+    var renamingRoute by remember { mutableStateOf<SavedRoute?>(null) }
+    var tabSize by remember { mutableStateOf(IntSize.Zero) }
+    val sheetState = rememberMapSheetState()
 
     val stage = uiState.routePlanStage
     val routePoints = uiState.routePoints
+    val waypointsKnown = !(uiState.useRealRoute && stage == RoutePlanStage.RUNNING)
 
     val density = LocalDensity.current
-    val bottomActionHeightDp = with(density) { bottomActionHeightPx.toDp() }
-    AppSnackbar.BottomInset(bottomActionHeightDp + AppSpacing.sm)
+    val cameraInsets = mapSheetCameraInsets(sheetState, bottomBarHeight)
+
+    LaunchedEffect(stage) {
+        if (stage == RoutePlanStage.RUNNING) sheetState.collapse()
+    }
 
     LaunchedEffect(mapController, uiState.mapType, isActive) {
         if (!isActive) return@LaunchedEffect
@@ -110,7 +106,7 @@ fun RouteTab(
             map,
             routePoints,
             palette,
-            showWaypoints = !(uiState.useRealRoute && stage == RoutePlanStage.RUNNING),
+            showWaypoints = waypointsKnown,
             extraMarkers =
                 if (uiState.isSpoofingActive && lat != null && lng != null) {
                     mapOf(CURRENT_MARKER to MapMarkerSpec(lat, lng, palette.current))
@@ -131,7 +127,7 @@ fun RouteTab(
                 (uiState.routePlanStage == RoutePlanStage.READY &&
                     uiState.selectedCollectionRouteId != null)) && routePoints.size >= 2
         ) {
-            mapController?.fitRoute(routePoints, density, bottomActionHeightDp, bottomBarHeight)
+            mapController?.fitRoute(routePoints, density, cameraInsets)
         }
     }
 
@@ -150,8 +146,11 @@ fun RouteTab(
         val inside =
             with(density) {
                 point.x in
-                    RouteCameraLeft.roundToPx()..(tabRight - RouteCameraRight.toPx()).toInt() &&
-                    point.y in RouteCameraTop.roundToPx()..panelTop.toInt()
+                    cameraInsets.left.roundToPx()..tabSize.width -
+                            cameraInsets.right.roundToPx() &&
+                    point.y in
+                        cameraInsets.top.roundToPx()..tabSize.height -
+                                cameraInsets.bottom.roundToPx()
             }
         when {
             uiState.routeRunMode == RouteRunMode.MANUAL -> map.moveCamera(lat, lng)
@@ -160,143 +159,96 @@ fun RouteTab(
         }
     }
 
-    Box(
-        modifier =
-            Modifier.fillMaxSize().onGloballyPositioned { coordinates ->
-                coordinates.boundsInRoot().let {
-                    tabBottom = it.bottom
-                    tabRight = it.right
-                }
-            }
-    ) {
-        AnimatedContent(
-            targetState =
-                routePoints.size.takeIf {
-                    it > 0 && (stage == RoutePlanStage.IDLE || stage == RoutePlanStage.SELECTING)
-                },
-            modifier =
-                Modifier.align(Alignment.TopCenter)
-                    .statusBarsPadding()
-                    .padding(top = AppSpacing.md),
-            contentKey = { it != null },
-            contentAlignment = Alignment.Center,
-            transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
-            label = "waypoint_count",
-        ) { count ->
-            if (count == null) return@AnimatedContent
-            HorizontalFloatingToolbar(
-                expanded = true,
-                colors = AppDefaults.mapToolbarColors(),
-                contentPadding = AppDefaults.MapToolbarPadding,
-                modifier = Modifier.height(AppDefaults.MapControlSize).animateContentSize(),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        pluralStringResource(R.plurals.selected_waypoints_count, count, count),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.sm),
-                    )
-
-                    VerticalDivider(modifier = Modifier.height(24.dp))
-
-                    IconButton(onClick = { viewModel.undoLastRoutePoint() }) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.Undo,
-                            contentDescription = stringResource(R.string.undo),
-                        )
-                    }
-
-                    IconButton(onClick = { viewModel.restartSelectingPoints() }) {
-                        Icon(
-                            Icons.Rounded.DeleteSweep,
-                            contentDescription = stringResource(R.string.reselect),
-                        )
-                    }
-                }
+    val confirmPoint = {
+        val lat = mapController?.cameraTargetLat ?: uiState.latitudeInput.toDoubleOrNull()
+        val lng = mapController?.cameraTargetLng ?: uiState.longitudeInput.toDoubleOrNull()
+        if (lat != null && lng != null) viewModel.addRoutePoint(lat, lng)
+    }
+    val openSavedRoute = { route: SavedRoute ->
+        val loaded = viewModel.loadSavedRoute(route)
+        if (loaded && route.points.size >= 2) {
+            mapController?.fitRoute(route.points, density, cameraInsets)
+        } else {
+            route.points.firstOrNull()?.let {
+                mapController?.animateCamera(it.lat, it.lng, STREET_ZOOM)
             }
         }
+        sheetState.collapse()
+    }
 
-        MapControlToolbar(
-            anchorTop = panelTop,
-            containerBottom = tabBottom,
-            fabIcon = Icons.Rounded.MyLocation,
-            fabContentDescription = stringResource(R.string.current_location),
-            onFabClick = {
-                viewModel.fetchCurrentLocation(context) { lat, lng ->
-                    mapController?.focusOn(lat, lng)
-                }
-            },
-        ) {
-            MapControlGroupItem(
-                icon = Icons.Rounded.Layers,
-                contentDescription = stringResource(R.string.map_layers),
-                onClick = { showMapTypeDialog = true },
-            )
-            MapControlGroupItem(
-                icon = Icons.Rounded.Star,
-                contentDescription = stringResource(R.string.route_library),
-                onClick = { showSavedRoutesDialog = true },
-            )
-        }
-
-        RouteBottomPanel(
-            modifier =
-                Modifier.align(Alignment.BottomCenter)
-                    .padding(
-                        bottom = bottomBarHeight + AppSpacing.sm,
-                        start = AppSpacing.lg,
-                        end = AppSpacing.lg,
-                    )
-                    .onGloballyPositioned { coordinates ->
-                        bottomActionHeightPx = coordinates.size.height
-                        panelTop = coordinates.boundsInRoot().top
-                    },
-            stage = stage,
-            routePoints = routePoints,
-            uiState = uiState,
-            onConfirmPoint = {
-                val tLat = mapController?.cameraTargetLat
-                val tLng = mapController?.cameraTargetLng
-                if (tLat != null && tLng != null) {
-                    viewModel.addRoutePoint(tLat, tLng)
-                } else {
-                    val fallbackLat = uiState.latitudeInput.toDoubleOrNull()
-                    val fallbackLng = uiState.longitudeInput.toDoubleOrNull()
-                    if (fallbackLat != null && fallbackLng != null) {
-                        viewModel.addRoutePoint(fallbackLat, fallbackLng)
-                    }
-                }
-            },
-            onFinishSelecting = {
-                viewModel.finishSelectingPoints()
-            },
-            onRestartSelecting = {
-                viewModel.restartSelectingPoints()
-            },
-            onSaveRoute = { showSaveRouteDialog = true },
-            onStartPlanning = {
-                viewModel.prepareRouteSimulationOptions { showConfigDialog = true }
-            },
-            onCancelPlanning = { viewModel.cancelRoutePlanning() },
-            onStopRoute = {
-                viewModel.stopRoutePlanning()
-            },
-            onPauseRoute = { viewModel.pauseRoute() },
-            onResumeRoute = { viewModel.resumeRoute() },
-            onHoldPosition = {
-                viewModel.holdRouteAtCurrentPosition()
-                onNavigateToLocation()
-            },
-            onReplanRoute = { viewModel.replanRouteFromCurrentPosition() },
+    Box(Modifier.fillMaxSize().onSizeChanged { tabSize = it }) {
+        MapSheetScaffold(
+            state = sheetState,
+            bottomBarHeight = bottomBarHeight,
             searchBar = { barModifier ->
                 PlaceSearchBar(
                     mapEngine = uiState.mapEngine,
                     onResultClick = { poi ->
+                        followArmed = false
                         mapController?.animateCamera(poi.lat, poi.lng, STREET_ZOOM)
                     },
                     modifier = barModifier,
                 )
+            },
+            toolbar = {
+                MapControlToolbar(
+                    fabIcon = Icons.Rounded.MyLocation,
+                    fabContentDescription = stringResource(R.string.current_location),
+                    onFabClick = {
+                        viewModel.fetchCurrentLocation(context) { lat, lng ->
+                            mapController?.focusOn(lat, lng)
+                        }
+                    },
+                ) {
+                    MapControlGroupItem(
+                        icon = Icons.Rounded.Layers,
+                        contentDescription = stringResource(R.string.map_layers),
+                        onClick = { showMapTypeDialog = true },
+                    )
+                }
+            },
+            header = {
+                RouteSheetHeader(
+                    uiState = uiState,
+                    stage = stage,
+                    pointCount = routePoints.size,
+                    waypointsKnown = waypointsKnown,
+                    onAddPoint = confirmPoint,
+                    onUndoPoint = { viewModel.undoLastRoutePoint() },
+                    onFinishSelecting = { viewModel.finishSelectingPoints() },
+                    onRestartSelecting = { viewModel.restartSelectingPoints() },
+                    onSaveRoute = { showSaveRouteDialog = true },
+                    onStartPlanning = {
+                        viewModel.prepareRouteSimulationOptions { showConfigDialog = true }
+                    },
+                    onCancelPlanning = { viewModel.cancelRoutePlanning() },
+                    onPauseRoute = { viewModel.pauseRoute() },
+                    onResumeRoute = { viewModel.resumeRoute() },
+                    onHoldPosition = {
+                        viewModel.holdRouteAtCurrentPosition()
+                        onNavigateToLocation()
+                    },
+                    onReplanRoute = { viewModel.replanRouteFromCurrentPosition() },
+                    onStopRoute = { viewModel.stopRoutePlanning() },
+                )
+            },
+            list = { listModifier ->
+                if (routePoints.isEmpty()) {
+                    SavedRoutesList(
+                        savedRoutes = uiState.savedRoutes,
+                        onSelect = openSavedRoute,
+                        onRename = { renamingRoute = it },
+                        onDelete = { viewModel.deleteSavedRoute(it) },
+                        modifier = listModifier,
+                    )
+                } else {
+                    WaypointList(
+                        points = routePoints,
+                        palette = palette,
+                        showWaypoints = waypointsKnown,
+                        modifier = listModifier,
+                    )
+                }
             },
         )
     }
@@ -355,14 +307,14 @@ fun RouteTab(
         )
     }
 
-    if (showSavedRoutesDialog) {
-        SavedRoutesSheet(
-            uiState = uiState,
-            viewModel = viewModel,
-            mapController = mapController,
-            bottomActionHeightDp = bottomActionHeightDp,
-            bottomBarHeight = bottomBarHeight,
-            onDismiss = { showSavedRoutesDialog = false },
+    renamingRoute?.let { target ->
+        RenameDialog(
+            initialName = target.name,
+            onConfirm = { name ->
+                viewModel.renameSavedRoute(target, name)
+                renamingRoute = null
+            },
+            onDismiss = { renamingRoute = null },
         )
     }
 }

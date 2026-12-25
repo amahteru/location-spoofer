@@ -170,6 +170,13 @@
         <item quantity="other">%d waypoints</item>
     </plurals>
     <string name="add_points_save_hint">Add waypoints, then tap “Favorite” to save the route</string>
+    <string name="simulating_location">Simulating this location</string>
+    <string name="no_waypoints">No waypoints yet</string>
+    <string name="pick_start_hint">Move the map to pick a start</string>
+    <string name="pick_start_or_favorite_hint">Move the map, or swipe up for favorites</string>
+    <string name="pick_next_point_hint">Move the map to pick the next point</string>
+    <string name="route_ready">Route ready</string>
+    <string name="waypoints">Waypoints</string>
     <string name="add_start_point">Start point</string>
     <string name="add_nth_point">Waypoint %d</string>
     <string name="reselect">Reselect</string>
@@ -268,9 +275,6 @@
     <string name="open_app_info_failed">Couldn’t open app info</string>
     <string name="amap_search_failed_quota">AMap search failed. Check your API key or quota</string>
     <string name="amap_search_failed_code_format">AMap search failed (error code: %d)</string>
-
-    <string name="no_saved_locations_card_hint">No favorites yet. Tap “Favorite” above to add one</string>
-
 
     <string name="manage_wifi_list_title">Simulated Wi-Fi</string>
     <string name="add_wifi_btn">Add Wi-Fi</string>
@@ -373,8 +377,6 @@
     <string name="clear_text">Clear</string>
     <string name="show_secret">Show</string>
     <string name="hide_secret">Hide</string>
-    <string name="expand">Expand</string>
-    <string name="collapse">Collapse</string>
     <string name="more_options">More options</string>
     <string name="collection_info_saving">Saving…</string>
     <string name="collection_stopping">Finishing collection…</string>
