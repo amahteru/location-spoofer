@@ -19,6 +19,9 @@ object CoordinateUtils {
 
     fun format(value: Double): String = String.format(Locale.US, "%.6f", value)
 
+    fun displayText(lat: Double, lng: Double): String =
+        String.format(Locale.US, "%.5f, %.5f", lng, lat)
+
     fun wgs84ToGcj02(wgsLat: Double, wgsLng: Double): LatLng {
         if (outOfChina(wgsLat, wgsLng)) return LatLng(wgsLat, wgsLng)
         val dLat = transformLat(wgsLng - 105.0, wgsLat - 35.0)
