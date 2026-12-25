@@ -169,7 +169,6 @@
     <string name="simulating_location">正在模拟此位置</string>
     <string name="no_waypoints">还没有路点</string>
     <string name="pick_start_hint">移动地图选起点</string>
-    <string name="pick_start_or_favorite_hint">移动地图选起点，或上拉打开收藏的路线</string>
     <string name="pick_next_point_hint">移动地图选下一个点</string>
     <string name="route_ready">路线已就绪</string>
     <string name="waypoints">路点</string>

@@ -201,7 +201,9 @@ fun MainScaffoldScreen(
                     MapCenterPin(
                         visible = selectedTab == BottomTab.Location.ordinal,
                         icon = Icons.Rounded.LocationOn,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint =
+                            if (uiState.isSpoofingActive) MaterialTheme.colorScheme.tertiary
+                            else MaterialTheme.colorScheme.primary,
                     )
                     MapCenterPin(
                         visible =

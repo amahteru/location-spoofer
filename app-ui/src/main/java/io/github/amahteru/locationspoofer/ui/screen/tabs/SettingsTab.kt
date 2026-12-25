@@ -1,13 +1,12 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -17,17 +16,18 @@ import androidx.compose.ui.unit.Dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.AppTopBar
-import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
-import io.github.amahteru.locationspoofer.ui.components.SectionTitle
+import io.github.amahteru.locationspoofer.ui.components.MainTabPage
+import io.github.amahteru.locationspoofer.ui.components.SegmentedNavigationItem
+import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
+import io.github.amahteru.locationspoofer.ui.components.TabSectionTitle
 import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
 import io.github.amahteru.locationspoofer.ui.screen.UpdateCheckCard
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateUiState
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsTab(
     viewModel: MainViewModel,
@@ -148,37 +148,38 @@ fun SettingsTab(
             ),
         )
 
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        AppTopBar(title = stringResource(R.string.tab_info))
+    val colors = MaterialTheme.colorScheme
+    val badgeStyles =
+        listOf(
+            MaterialShapes.Cookie7Sided to colors.primaryContainer,
+            MaterialShapes.Clover4Leaf to colors.tertiaryContainer,
+            MaterialShapes.Sunny to colors.secondaryContainer,
+        )
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = AppSpacing.lg),
-            contentPadding = PaddingValues(bottom = bottomBarHeight + AppSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-        ) {
-            if (newVersionName != null) {
-                item {
-                    UpdateCheckCard(
-                        newVersionName = newVersionName,
-                        onCheckClick = onNavigateToUpdate,
-                    )
-                }
+    MainTabPage(title = stringResource(R.string.tab_info), bottomBarHeight = bottomBarHeight) {
+        if (newVersionName != null) {
+            item {
+                UpdateCheckCard(
+                    newVersionName = newVersionName,
+                    onCheckClick = onNavigateToUpdate,
+                    modifier = Modifier.padding(top = AppSpacing.md),
+                )
             }
-
-            groups.forEach { group ->
-                item {
-                    SectionTitle(group.title)
-                }
-                item {
-                    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-                        group.entries.forEach { entry ->
-                            NavigationListItem(
-                                icon = entry.icon,
-                                title = entry.title,
-                                summary = entry.summary,
-                                trailing = entry.trailing,
-                                onClick = entry.onClick,
-                            )
+        }
+        groups.zip(badgeStyles).forEach { (group, style) ->
+            item { TabSectionTitle(group.title) }
+            item {
+                val (shape, containerColor) = style
+                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                    group.entries.forEachIndexed { index, entry ->
+                        SegmentedNavigationItem(
+                            title = entry.title,
+                            index = index,
+                            count = group.entries.size,
+                            onClick = entry.onClick,
+                            summary = entry.summary,
+                        ) {
+                            ShapeBadge(entry.icon, shape = shape, containerColor = containerColor)
                         }
                     }
                 }
@@ -197,5 +198,4 @@ private class SettingsEntry(
     val title: String,
     val onClick: () -> Unit,
     val summary: String? = null,
-    val trailing: (@Composable () -> Unit)? = null,
 )
