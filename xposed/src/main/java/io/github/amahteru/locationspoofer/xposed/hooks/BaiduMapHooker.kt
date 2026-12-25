@@ -9,7 +9,7 @@ import java.util.*
 
 private fun baiduCoorTypeOf(source: Any?): String {
     val type = runCatching { XposedHelpers.callMethod(source!!, "getCoorType") as? String }
-    return type.getOrNull()?.lowercase()?.takeIf { it in setOf("wgs84", "gcj02", "bd09mc") }
+    return type.getOrNull()?.lowercase()?.takeIf { it in setOf("wgs84", "gcj02", "bd09", "bd09mc") }
         ?: "bd09ll"
 }
 
@@ -21,7 +21,7 @@ private fun LocationHooker.baiduMotion(coorType: String, config: SpoofConfig): S
             else -> "BD-09"
         }
     val motion = spoofedMotion(config, system)
-    if (coorType != "bd09mc") return motion
+    if (coorType != "bd09" && coorType != "bd09mc") return motion
     val (lat, lng) = bd09llToBd09mc(motion.lat, motion.lng)
     return motion.copy(lat = lat, lng = lng)
 }
