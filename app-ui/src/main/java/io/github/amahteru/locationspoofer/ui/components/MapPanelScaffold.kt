@@ -2,59 +2,61 @@ package io.github.amahteru.locationspoofer.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 data class MapCameraInsets(val left: Dp, val top: Dp, val right: Dp, val bottom: Dp)
 
 private val CompactWindowHeight = 480.dp
-private val PanelMaxWidth = 640.dp
 private val ToolbarColumnWidth = 88.dp
-private val SwipeThreshold = 32.dp
+private val MinListHeight = 160.dp
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Stable
-class MapPanelState internal constructor(expanded: MutableState<Boolean>) {
-    var isExpanded by expanded
-        private set
+class MapPanelState internal constructor(
+    internal val sheet: SheetState,
+    private val scope: CoroutineScope,
+) {
+    var collapsedHeight by mutableStateOf(154.dp)
+        internal set
 
-    internal var headerHeight by mutableStateOf(64.dp)
-    internal var actionsHeight by mutableStateOf(88.dp)
-
-    val collapsedHeight: Dp
-        get() = headerHeight + actionsHeight + AppSpacing.lg
+    val isExpanded: Boolean
+        get() = sheet.targetValue == SheetValue.Expanded
 
     fun expand() {
-        isExpanded = true
+        scope.launch { sheet.expand() }
     }
 
     fun collapse() {
-        isExpanded = false
+        if (isExpanded) scope.launch { sheet.partialExpand() }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun rememberMapPanelState(): MapPanelState {
-    val expanded = rememberSaveable { mutableStateOf(false) }
-    return remember(expanded) { MapPanelState(expanded) }
+    val sheet =
+        rememberBottomSheetState(
+            initialValue = SheetValue.PartiallyExpanded,
+            enabledValues = setOf(SheetValue.PartiallyExpanded, SheetValue.Expanded),
+        )
+    val scope = rememberCoroutineScope()
+    return remember(sheet, scope) { MapPanelState(sheet, scope) }
 }
 
 @Composable
@@ -81,6 +83,7 @@ fun mapPanelCameraInsets(state: MapPanelState, bottomBarHeight: Dp): MapCameraIn
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapPanelScaffold(
     state: MapPanelState,
@@ -93,17 +96,12 @@ fun MapPanelScaffold(
     expandable: Boolean = true,
 ) {
     val density = LocalDensity.current
-    val motionScheme = MaterialTheme.motionScheme
     val sideWidth = sidePanelWidth()
     val compact = sideWidth != null
-    val panelTop =
-        if (compact) WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        else mapSearchBarBottom()
+    val listTopReserve = mapSearchBarBottom() + AppSpacing.sm
 
     BackHandler(enabled = state.isExpanded) { state.collapse() }
-    AppSnackbar.BottomInset(
-        if (state.isExpanded) state.actionsHeight + AppSpacing.lg else state.collapsedHeight
-    )
+    AppSnackbar.BottomInset(if (state.isExpanded) 0.dp else state.collapsedHeight)
 
     Box(Modifier.fillMaxSize().padding(bottom = bottomBarHeight)) {
         searchBar(
@@ -117,109 +115,47 @@ fun MapPanelScaffold(
             modifier =
                 Modifier.align(Alignment.BottomEnd)
                     .padding(bottom = if (compact) 0.dp else state.collapsedHeight),
-            enter = fadeIn(motionScheme.defaultEffectsSpec()),
-            exit = fadeOut(motionScheme.defaultEffectsSpec()),
+            enter = fadeIn(),
+            exit = fadeOut(),
         ) {
             toolbar()
         }
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            shadowElevation = 3.dp,
+        BottomSheetScaffold(
             modifier =
-                Modifier.align(if (compact) Alignment.BottomStart else Alignment.BottomCenter)
-                    .then(if (sideWidth != null) Modifier.width(sideWidth) else Modifier)
-                    .padding(
-                        start = AppSpacing.lg,
-                        end = if (compact) 0.dp else AppSpacing.lg,
-                        top = panelTop + AppSpacing.sm,
-                        bottom = AppSpacing.lg,
-                    )
-                    .widthIn(max = PanelMaxWidth)
-                    .fillMaxWidth()
-                    .expandOnSwipe(state, expandable),
-        ) {
-            Column {
-                AnimatedVisibility(visible = !compact || !state.isExpanded) {
-                    Column(
-                        modifier =
-                            Modifier.onSizeChanged {
-                                    state.headerHeight = with(density) { it.height.toDp() }
-                                }
-                                .padding(
-                                    start = AppSpacing.lg,
-                                    end = AppSpacing.lg,
-                                    top = AppSpacing.lg,
-                                ),
-                        content = header,
-                    )
-                }
-                AnimatedVisibility(
-                    visible = state.isExpanded,
-                    modifier = Modifier.weight(1f, fill = false),
-                    enter =
-                        expandVertically(motionScheme.defaultSpatialSpec()) +
-                            fadeIn(motionScheme.defaultEffectsSpec()),
-                    exit =
-                        shrinkVertically(motionScheme.defaultSpatialSpec()) +
-                            fadeOut(motionScheme.defaultEffectsSpec()),
-                ) {
-                    list(Modifier.fillMaxWidth().padding(top = AppSpacing.sm))
-                }
-                Box(
-                    Modifier.onSizeChanged {
-                            state.actionsHeight = with(density) { it.height.toDp() }
+                if (sideWidth == null) Modifier else Modifier.width(sideWidth).statusBarsPadding(),
+            scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = state.sheet),
+            sheetPeekHeight = state.collapsedHeight,
+            sheetContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            sheetDragHandle = null,
+            sheetSwipeEnabled = expandable,
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            sheetContent = {
+                Column(
+                    Modifier.onPlaced {
+                            state.collapsedHeight =
+                                with(density) { it.boundsInParent().bottom.toDp() }
                         }
                         .padding(AppSpacing.lg)
                 ) {
+                    header()
+                    Spacer(Modifier.height(AppSpacing.lg))
                     actions()
                 }
-            }
-        }
+                list(Modifier.fillMaxWidth().reserveAbove(listTopReserve))
+            },
+        ) {}
     }
 }
 
-@Composable
-private fun Modifier.expandOnSwipe(state: MapPanelState, enabled: Boolean): Modifier {
-    val threshold = with(LocalDensity.current) { SwipeThreshold.toPx() }
-    val swipe = remember(state, threshold) { PanelSwipe(state, threshold) }
-    return if (!enabled) this
-    else
-        nestedScroll(swipe)
-            .draggable(
-                state = rememberDraggableState(swipe::drag),
-                orientation = Orientation.Vertical,
-                onDragStarted = { swipe.reset() },
-            )
-}
-
-private class PanelSwipe(private val state: MapPanelState, private val threshold: Float) :
-    NestedScrollConnection {
-    private var distance = 0f
-
-    fun reset() {
-        distance = 0f
-    }
-
-    fun drag(delta: Float) {
-        distance += delta
-        if (distance < -threshold) state.expand() else if (distance > threshold) state.collapse()
-    }
-
-    override fun onPostScroll(
-        consumed: Offset,
-        available: Offset,
-        source: NestedScrollSource,
-    ): Offset {
-        if (consumed.y != 0f) reset()
-        else if (source == NestedScrollSource.UserInput && available.y > 0f) drag(available.y)
-        return Offset.Zero
-    }
-
-    override suspend fun onPreFling(available: Velocity): Velocity {
-        reset()
-        return Velocity.Zero
-    }
+private fun Modifier.reserveAbove(height: Dp) = layout { measurable, constraints ->
+    val available = constraints.maxHeight
+    val maxHeight =
+        (available - height.roundToPx())
+            .coerceAtLeast(MinListHeight.roundToPx())
+            .coerceAtMost(available)
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = maxHeight))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

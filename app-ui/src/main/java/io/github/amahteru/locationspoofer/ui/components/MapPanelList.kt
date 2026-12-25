@@ -42,7 +42,8 @@ fun MapPanelSectionTitle(text: String, action: @Composable () -> Unit = {}) {
 fun MapPanelItems(content: LazyListScope.() -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = AppSpacing.lg),
+        contentPadding =
+            PaddingValues(start = AppSpacing.lg, end = AppSpacing.lg, bottom = AppSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         content = content,
     )
