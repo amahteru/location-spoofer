@@ -95,10 +95,8 @@ fun AltitudeSettingsCard(
             }
             Slider(
                 state = sliderState,
-                onValueChange = {
-                    sliderState.value = it
-                    onVariationChange(it.toInt())
-                },
+                onValueChange = { sliderState.value = it },
+                onValueChangeFinished = { onVariationChange(sliderState.value.toInt()) },
             )
         }
     }

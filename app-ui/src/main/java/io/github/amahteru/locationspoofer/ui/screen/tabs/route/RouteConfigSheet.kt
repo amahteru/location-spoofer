@@ -181,9 +181,9 @@ fun RouteConfigSheet(
                     }
                     Slider(
                         state = speedSliderState,
-                        onValueChange = {
-                            speedSliderState.value = it
-                            onCustomSpeedChange(it.toDouble())
+                        onValueChange = { speedSliderState.value = it },
+                        onValueChangeFinished = {
+                            onCustomSpeedChange(speedSliderState.value.toDouble())
                         },
                     )
                     Row(
@@ -195,7 +195,6 @@ fun RouteConfigSheet(
                                 onClick = {
                                     val newVal =
                                         (speedSliderState.value + step).coerceIn(0.2f, 45.0f)
-                                    speedSliderState.value = newVal
                                     onCustomSpeedChange(newVal.toDouble())
                                 },
                                 contentPadding = ButtonDefaults.TextButtonContentPadding,
