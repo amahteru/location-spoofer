@@ -32,7 +32,7 @@ class MapPanelState internal constructor(
     internal val sheet: SheetState,
     private val scope: CoroutineScope,
 ) {
-    var collapsedHeight by mutableStateOf(154.dp)
+    var collapsedHeight by mutableStateOf(186.dp)
         internal set
 
     val isExpanded: Boolean
@@ -126,7 +126,6 @@ fun MapPanelScaffold(
             scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = state.sheet),
             sheetPeekHeight = state.collapsedHeight,
             sheetContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            sheetDragHandle = null,
             sheetSwipeEnabled = expandable,
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -136,7 +135,7 @@ fun MapPanelScaffold(
                             state.collapsedHeight =
                                 with(density) { it.boundsInParent().bottom.toDp() }
                         }
-                        .padding(AppSpacing.lg)
+                        .padding(start = AppSpacing.lg, end = AppSpacing.lg, bottom = AppSpacing.lg)
                 ) {
                     header()
                     Spacer(Modifier.height(AppSpacing.lg))
