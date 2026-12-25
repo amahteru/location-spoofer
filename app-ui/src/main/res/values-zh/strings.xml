@@ -166,6 +166,13 @@
         <item quantity="other">已选 %d 个路点</item>
     </plurals>
     <string name="add_points_save_hint">添加路点后点击「收藏」即可保存规划路线</string>
+    <string name="simulating_location">正在模拟此位置</string>
+    <string name="no_waypoints">还没有路点</string>
+    <string name="pick_start_hint">移动地图选起点</string>
+    <string name="pick_start_or_favorite_hint">移动地图选起点，或上拉打开收藏的路线</string>
+    <string name="pick_next_point_hint">移动地图选下一个点</string>
+    <string name="route_ready">路线已就绪</string>
+    <string name="waypoints">路点</string>
     <string name="add_start_point">添加起始点</string>
     <string name="add_nth_point">添加第 %d 点</string>
     <string name="reselect">重选</string>
@@ -265,9 +272,6 @@
     <string name="open_app_info_failed">打开应用信息失败</string>
     <string name="amap_search_failed_quota">高德搜索失败，请检查 API 密钥或额度</string>
     <string name="amap_search_failed_code_format">高德搜索失败（错误码：%d）</string>
-
-    <string name="no_saved_locations_card_hint">暂无收藏，点击上方「收藏」添加</string>
-
 
     <string name="manage_wifi_list_title">模拟 Wi-Fi</string>
     <string name="add_wifi_btn">添加 Wi-Fi</string>
@@ -370,8 +374,6 @@
     <string name="clear_text">清除</string>
     <string name="show_secret">显示</string>
     <string name="hide_secret">隐藏</string>
-    <string name="expand">展开</string>
-    <string name="collapse">收起</string>
     <string name="more_options">更多选项</string>
     <string name="collection_info_saving">保存中…</string>
     <string name="collection_stopping">正在完成采集…</string>

@@ -23,7 +23,6 @@ import io.github.amahteru.locationspoofer.ui.screen.tabs.FeaturesTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.LocationTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.RouteTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
-import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationPanelState
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.handleSpoofingIntent
@@ -133,11 +132,6 @@ fun MainScaffoldScreen(
             if (lat != null && lng != null)
                 viewModel.handleSpoofingIntent(SpoofingIntent.ConfirmMapPoint(lat, lng))
         }
-    }
-
-    var locationPanelState by remember { mutableStateOf(LocationPanelState.COLLAPSED) }
-    LaunchedEffect(uiState.isSpoofingActive) {
-        if (uiState.isSpoofingActive) locationPanelState = LocationPanelState.COLLAPSED
     }
 
     val selectPage: (Int) -> Unit = { index ->
@@ -253,8 +247,6 @@ fun MainScaffoldScreen(
                                         selectedTab = BottomTab.Route.ordinal
                                     },
                                     bottomBarHeight = paddingValues.calculateBottomPadding(),
-                                    panelState = locationPanelState,
-                                    onPanelStateChange = { locationPanelState = it },
                                 )
 
                             BottomTab.Route.ordinal ->

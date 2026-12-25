@@ -1,19 +1,11 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MyLocation
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,8 +15,8 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.*
 import io.github.amahteru.locationspoofer.ui.screen.spoofing.SpoofingIntent
-import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationControlPanel
-import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationPanelState
+import io.github.amahteru.locationspoofer.ui.screen.tabs.location.LocationSheetHeader
+import io.github.amahteru.locationspoofer.ui.screen.tabs.location.SavedLocationsList
 import io.github.amahteru.locationspoofer.viewmodel.*
 import org.koin.androidx.compose.koinViewModel
 
@@ -34,8 +26,6 @@ fun LocationTab(
     uiState: AppState,
     mapController: AppMapController?,
     bottomBarHeight: Dp,
-    panelState: LocationPanelState,
-    onPanelStateChange: (LocationPanelState) -> Unit,
     manageDataViewModel: ManageDataViewModel = koinViewModel(),
     onCollectionRouteSelect: () -> Unit = {},
 ) {
@@ -51,76 +41,69 @@ fun LocationTab(
 
     val importData = rememberDataImporter(viewModel)
 
-    var tabBottom by remember { mutableFloatStateOf(0f) }
-    var panelSearchTop by remember { mutableFloatStateOf(0f) }
-    val density = LocalDensity.current
-    if (panelSearchTop > 0f)
-        AppSnackbar.BottomInset(
-            with(density) { (tabBottom - panelSearchTop).toDp() } - bottomBarHeight
-        )
-
-    Box(
-        modifier =
-            Modifier.fillMaxSize().onGloballyPositioned { tabBottom = it.boundsInRoot().bottom }
-    ) {
-        LocationControlPanel(
-            modifier = Modifier.align(Alignment.BottomCenter),
-            uiState = uiState,
-            panelState = panelState,
-            onPanelStateChange = onPanelStateChange,
-            bottomBarHeight = bottomBarHeight,
-            onSaveClick = { onIntent(SpoofingIntent.SetSaveDialogVisible(true)) },
-            onCustomClick = { onIntent(SpoofingIntent.SetCustomCoordDialogVisible(true)) },
-            onStartFixedSpoofing = {
-                onIntent(SpoofingIntent.SetStartSpoofingDialogVisible(true))
-            },
-            onStopSpoofing = { viewModel.stopSpoofing() },
-            onSelectSavedLocation = { location -> goTo(location.lat, location.lng) },
-            onRenameSavedLocation = { renamingLocation = it },
-            onDeleteSavedLocation = { location ->
-                viewModel.removeSavedLocation(location)
-            },
-            onClearPinnedLocation = { viewModel.clearPinnedCollectedLocation() },
-            searchBar = { slotModifier ->
-                PlaceSearchBar(
-                    mapEngine = uiState.mapEngine,
-                    onResultClick = { poi -> goTo(poi.lat, poi.lng) },
-                    modifier =
-                        slotModifier.onGloballyPositioned {
-                            panelSearchTop = it.boundsInRoot().top
-                        },
-                )
-            },
-        )
-
-        MapControlToolbar(
-            anchorTop = panelSearchTop,
-            containerBottom = tabBottom,
-            fabIcon = Icons.Rounded.MyLocation,
-            fabContentDescription = stringResource(R.string.current_location),
-            onFabClick = {
-                viewModel.fetchCurrentLocation(context) { lat, lng ->
-                    mapController?.focusOn(lat, lng)
-                }
-            },
-        ) {
-            MapControlGroupItem(
-                icon = Icons.Rounded.Layers,
-                contentDescription = stringResource(R.string.map_layers),
-                onClick = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(true)) },
-            )
-            MapControlGroupItem(
-                icon = Icons.Rounded.Star,
-                contentDescription = stringResource(R.string.saved_locations),
-                onClick = { onIntent(SpoofingIntent.SetSavedLocationsVisible(true)) },
-            )
-            MapControlGroupItem(
-                icon = Icons.Rounded.Storage,
-                contentDescription = stringResource(R.string.local_collected_datasource),
-                onClick = { showLocalDataDialog = true },
-            )
-        }
+    val sheetState = rememberMapSheetState()
+    LaunchedEffect(uiState.isSpoofingActive) {
+        if (uiState.isSpoofingActive) sheetState.collapse()
     }
+
+    MapSheetScaffold(
+        state = sheetState,
+        bottomBarHeight = bottomBarHeight,
+        searchBar = { barModifier ->
+            PlaceSearchBar(
+                mapEngine = uiState.mapEngine,
+                onResultClick = { poi -> goTo(poi.lat, poi.lng) },
+                modifier = barModifier,
+            )
+        },
+        toolbar = {
+            MapControlToolbar(
+                fabIcon = Icons.Rounded.MyLocation,
+                fabContentDescription = stringResource(R.string.current_location),
+                onFabClick = {
+                    viewModel.fetchCurrentLocation(context) { lat, lng ->
+                        mapController?.focusOn(lat, lng)
+                    }
+                },
+            ) {
+                MapControlGroupItem(
+                    icon = Icons.Rounded.Layers,
+                    contentDescription = stringResource(R.string.map_layers),
+                    onClick = { onIntent(SpoofingIntent.SetMapTypeDialogVisible(true)) },
+                )
+                MapControlGroupItem(
+                    icon = Icons.Rounded.Storage,
+                    contentDescription = stringResource(R.string.local_collected_datasource),
+                    onClick = { showLocalDataDialog = true },
+                )
+            }
+        },
+        header = {
+            LocationSheetHeader(
+                uiState = uiState,
+                onCustomClick = { onIntent(SpoofingIntent.SetCustomCoordDialogVisible(true)) },
+                onSaveClick = { onIntent(SpoofingIntent.SetSaveDialogVisible(true)) },
+                onRemoveSavedLocation = viewModel::removeSavedLocation,
+                onClearPinnedLocation = { viewModel.clearPinnedCollectedLocation() },
+                onStartFixedSpoofing = {
+                    onIntent(SpoofingIntent.SetStartSpoofingDialogVisible(true))
+                },
+                onStopSpoofing = { viewModel.stopSpoofing() },
+            )
+        },
+        list = { listModifier ->
+            SavedLocationsList(
+                savedLocations = uiState.savedLocations,
+                onSelect = { location ->
+                    goTo(location.lat, location.lng)
+                    sheetState.collapse()
+                },
+                onRename = { renamingLocation = it },
+                onDelete = viewModel::removeSavedLocation,
+                modifier = listModifier,
+            )
+        },
+    )
 
     LaunchedEffect(mapController, uiState.pinnedCollectedLocationId) {
         if (uiState.pinnedCollectedLocationId == null) return@LaunchedEffect
@@ -150,19 +133,6 @@ fun LocationTab(
             onFavoriteRoute = { route -> viewModel.toggleCollectedRouteFavorite(route.route) },
             onImportClick = importData,
             onDismiss = { showLocalDataDialog = false },
-        )
-    }
-
-    if (spoofingUiState.showSavedLocationsDialog) {
-        SavedLocationsSheet(
-            savedLocations = uiState.savedLocations,
-            onDismiss = { onIntent(SpoofingIntent.SetSavedLocationsVisible(false)) },
-            onSelect = { location ->
-                goTo(location.lat, location.lng)
-                onIntent(SpoofingIntent.SetSavedLocationsVisible(false))
-            },
-            onDelete = viewModel::removeSavedLocation,
-            onRename = { renamingLocation = it },
         )
     }
 
