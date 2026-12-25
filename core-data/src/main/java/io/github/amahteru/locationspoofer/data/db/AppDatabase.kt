@@ -20,6 +20,7 @@ import androidx.room.RoomDatabase
             CollectionRouteRecord::class,
         ],
     version = 9,
+    exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun environmentDao(): EnvironmentDao
@@ -38,7 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
                                 AppDatabase::class.java,
                                 "environment_database",
                             )
-                            .fallbackToDestructiveMigrationFrom(true, 1, 2, 3, 4, 5, 6, 7, 8)
+                            .fallbackToDestructiveMigration(dropAllTables = true)
                             .build()
                     cachedInstance = instance
                     instance
