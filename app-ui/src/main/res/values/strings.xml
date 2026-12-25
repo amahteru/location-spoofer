@@ -173,7 +173,6 @@
     <string name="simulating_location">Simulating this location</string>
     <string name="no_waypoints">No waypoints yet</string>
     <string name="pick_start_hint">Move the map to pick a start</string>
-    <string name="pick_start_or_favorite_hint">Move the map, or swipe up for favorites</string>
     <string name="pick_next_point_hint">Move the map to pick the next point</string>
     <string name="route_ready">Route ready</string>
     <string name="waypoints">Waypoints</string>

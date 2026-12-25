@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.location
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -17,17 +18,47 @@ import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.data.model.isAt
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
-import io.github.amahteru.locationspoofer.ui.screen.ActionButtons
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import java.util.Locale
 
 @Composable
-fun LocationSheetHeader(
+fun LocationPanelHeader(uiState: AppState, onClearPinnedLocation: () -> Unit) {
+    val longitude = uiState.longitudeInput.ifEmpty { "0.0" }
+    val latitude = uiState.latitudeInput.ifEmpty { "0.0" }
+    val active = uiState.isSpoofingActive
+
+    MapPanelHeader(
+        icon =
+            when {
+                uiState.showCoordinateError -> Icons.Rounded.WrongLocation
+                active -> Icons.Rounded.Sensors
+                else -> Icons.Rounded.LocationOn
+            },
+        title = "$longitude, $latitude",
+        status =
+            stringResource(
+                when {
+                    uiState.showCoordinateError -> R.string.invalid_coordinates
+                    active -> R.string.simulating_location
+                    else -> R.string.target_coordinates
+                }
+            ),
+        active = active,
+        error = uiState.showCoordinateError,
+    )
+    var pinnedName by remember { mutableStateOf("") }
+    if (uiState.pinnedCollectedLocationId != null) pinnedName = uiState.pinnedLocationName.orEmpty()
+    AnimatedVisibility(visible = uiState.pinnedCollectedLocationId != null) {
+        PinnedLocationChip(name = pinnedName, onClear = onClearPinnedLocation)
+    }
+}
+
+@Composable
+fun LocationPanelActions(
+    state: MapPanelState,
     uiState: AppState,
     onCustomClick: () -> Unit,
     onSaveClick: () -> Unit,
     onRemoveSavedLocation: (SavedLocation) -> Unit,
-    onClearPinnedLocation: () -> Unit,
     onStartFixedSpoofing: () -> Unit,
     onStopSpoofing: () -> Unit,
 ) {
@@ -38,49 +69,20 @@ fun LocationSheetHeader(
             if (lat == null || lng == null) null
             else uiState.savedLocations.firstOrNull { it.isAt(lat, lng) }
         }
-    val longitude = uiState.longitudeInput.ifEmpty { "0.0" }
-    val latitude = uiState.latitudeInput.ifEmpty { "0.0" }
-
-    MapSheetHeader(
-        status =
-            stringResource(
-                when {
-                    uiState.showCoordinateError -> R.string.invalid_coordinates
-                    uiState.isSpoofingActive -> R.string.simulating_location
-                    else -> R.string.target_coordinates
-                }
-            ),
-        title = "$longitude, $latitude",
-        statusColor =
-            if (uiState.showCoordinateError) MaterialTheme.colorScheme.error
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-        active = uiState.isSpoofingActive && !uiState.showCoordinateError,
-        extra = {
-            var pinnedName by remember { mutableStateOf("") }
-            if (uiState.pinnedCollectedLocationId != null)
-                pinnedName = uiState.pinnedLocationName.orEmpty()
-            AnimatedVisibility(visible = uiState.pinnedCollectedLocationId != null) {
-                PinnedLocationChip(
-                    name = pinnedName,
-                    onClear = onClearPinnedLocation,
-                    modifier = Modifier.padding(horizontal = AppSpacing.xl),
-                )
-            }
-        },
-    ) {
-        ActionButtons(
+    ConnectedActions {
+        SpoofingButton(
             uiState = uiState,
             onStartFixedSpoofing = onStartFixedSpoofing,
             onStopSpoofing = onStopSpoofing,
             modifier = Modifier.weight(1f),
         )
-        MapSheetIconButton(
+        ConnectedIconButton(
             icon = Icons.Rounded.Edit,
             contentDescription = stringResource(R.string.custom_coordinate_btn),
             onClick = onCustomClick,
-            position = MapSheetActionPosition.Middle,
+            position = ConnectedPosition.Middle,
         )
-        MapSheetIconToggleButton(
+        ConnectedIconToggleButton(
             checked = favorite != null,
             onCheckedChange = {
                 if (favorite != null) onRemoveSavedLocation(favorite) else onSaveClick()
@@ -88,13 +90,54 @@ fun LocationSheetHeader(
             icon = if (favorite != null) Icons.Rounded.Star else Icons.Rounded.StarOutline,
             contentDescription =
                 stringResource(if (favorite != null) R.string.favorited else R.string.bookmark),
-            position = MapSheetActionPosition.Last,
+            position = ConnectedPosition.Middle,
+        )
+        MapPanelListToggle(
+            state = state,
+            icon = Icons.Rounded.Bookmarks,
+            contentDescription = stringResource(R.string.saved_locations),
         )
     }
 }
 
 @Composable
-private fun PinnedLocationChip(name: String, onClear: () -> Unit, modifier: Modifier = Modifier) {
+private fun SpoofingButton(
+    uiState: AppState,
+    onStartFixedSpoofing: () -> Unit,
+    onStopSpoofing: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val spoofing = uiState.isSpoofingActive
+    val containerColor by
+        animateColorAsState(
+            if (spoofing) colors.tertiary else colors.primary,
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
+        )
+    val contentColor by
+        animateColorAsState(
+            if (spoofing) colors.onTertiary else colors.onPrimary,
+            MaterialTheme.motionScheme.defaultEffectsSpec(),
+        )
+    ConnectedButton(
+        text =
+            stringResource(if (spoofing) R.string.stop_simulation else R.string.fixed_simulation),
+        icon = if (spoofing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+        onClick = { if (spoofing) onStopSpoofing() else onStartFixedSpoofing() },
+        position = ConnectedPosition.First,
+        enabled = spoofing || !uiState.isSavingConfig,
+        loading = !spoofing && uiState.isSavingConfig,
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = containerColor,
+                contentColor = contentColor,
+            ),
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun PinnedLocationChip(name: String, onClear: () -> Unit) {
     InputChip(
         selected = true,
         onClick = onClear,
@@ -119,7 +162,6 @@ private fun PinnedLocationChip(name: String, onClear: () -> Unit, modifier: Modi
                 modifier = Modifier.size(InputChipDefaults.IconSize),
             )
         },
-        modifier = modifier,
     )
 }
 
@@ -132,7 +174,7 @@ fun SavedLocationsList(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        MapSheetSectionTitle(stringResource(R.string.saved_locations))
+        MapPanelSectionTitle(stringResource(R.string.saved_locations))
         if (savedLocations.isEmpty()) {
             EmptyState(
                 icon = Icons.Rounded.StarOutline,
@@ -141,13 +183,13 @@ fun SavedLocationsList(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         } else {
-            MapSheetItems {
+            MapPanelItems {
                 itemsIndexed(savedLocations, key = { _, it -> "${it.lat}_${it.lng}" }) {
                     index,
                     location ->
                     val coordinates =
                         String.format(Locale.US, "%.5f, %.5f", location.lng, location.lat)
-                    MapSheetSavedItem(
+                    MapPanelSavedItem(
                         icon = Icons.Rounded.Place,
                         name = location.name,
                         supportingText = coordinates.takeIf { location.name != "($it)" },

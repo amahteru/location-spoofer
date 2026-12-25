@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -21,11 +20,12 @@ import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 @Composable
-fun MapSheetSectionTitle(text: String, action: @Composable () -> Unit = {}) {
+fun MapPanelSectionTitle(text: String, action: @Composable () -> Unit = {}) {
     Row(
         modifier =
             Modifier.fillMaxWidth()
-                .padding(start = AppSpacing.xl, end = AppSpacing.lg, bottom = AppSpacing.sm),
+                .padding(start = AppSpacing.xl, end = AppSpacing.sm)
+                .heightIn(min = 40.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -39,25 +39,24 @@ fun MapSheetSectionTitle(text: String, action: @Composable () -> Unit = {}) {
 }
 
 @Composable
-fun MapSheetItems(content: LazyListScope.() -> Unit) {
+fun MapPanelItems(content: LazyListScope.() -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        contentPadding =
-            PaddingValues(start = AppSpacing.lg, end = AppSpacing.lg, bottom = AppSpacing.lg),
+        contentPadding = PaddingValues(horizontal = AppSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         content = content,
     )
 }
 
 @Composable
-fun mapSheetItemColors(): ListItemColors =
+fun mapPanelItemColors(): ListItemColors =
     ListItemDefaults.segmentedColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
     )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun MapSheetSavedItem(
+fun MapPanelSavedItem(
     icon: ImageVector,
     name: String,
     supportingText: String?,
@@ -72,26 +71,10 @@ fun MapSheetSavedItem(
         onClick = onClick,
         shapes = ListItemDefaults.segmentedShapes(index, count),
         modifier = modifier,
-        leadingContent = {
-            Box(
-                Modifier.size(40.dp)
-                    .background(
-                        MaterialTheme.colorScheme.secondaryContainer,
-                        MaterialShapes.Cookie7Sided.toShape(),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        },
+        leadingContent = { ShapeBadge(icon) },
         supportingContent = supportingText?.let { { Text(it) } },
         trailingContent = { SavedItemMenu(onRename, onDelete) },
-        colors = mapSheetItemColors(),
+        colors = mapPanelItemColors(),
     ) {
         Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

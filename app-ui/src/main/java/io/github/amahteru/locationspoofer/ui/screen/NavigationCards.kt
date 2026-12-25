@@ -2,6 +2,8 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.FolderShared
 import androidx.compose.material.icons.rounded.ImportExport
 import androidx.compose.material.icons.rounded.Map
@@ -9,70 +11,95 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.NavigationListItem
-import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun LocalDataGroupCard(
+fun LocalDataGroup(
     uiState: AppState,
     onScannerClick: () -> Unit,
     onManageDataClick: () -> Unit,
 ) {
-    val scanStatus =
-        if (uiState.isContinuousScanning) {
-            stringResource(R.string.scanning_reference_points, uiState.scannedPointCount)
-        } else null
-    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-        NavigationListItem(
-            icon = Icons.Rounded.Map,
+    val colors = MaterialTheme.colorScheme
+    val scanning = uiState.isContinuousScanning
+    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        SegmentedNavigationItem(
             title = stringResource(R.string.env_map_scan),
-            summary = scanStatus,
+            index = 0,
+            count = 2,
             onClick = onScannerClick,
-            trailing =
-                if (uiState.isContinuousScanning) {
-                    { Badge(containerColor = MaterialTheme.colorScheme.primary) }
-                } else null,
-        )
-        NavigationListItem(
-            icon = Icons.Rounded.FolderShared,
+            summary =
+                if (scanning)
+                    stringResource(R.string.scanning_reference_points, uiState.scannedPointCount)
+                else null,
+            summaryColor = colors.tertiary,
+        ) {
+            ShapeBadge(
+                icon = Icons.Rounded.Map,
+                shape = if (scanning) MaterialShapes.SoftBurst else MaterialShapes.Cookie7Sided,
+                containerColor = if (scanning) colors.tertiary else colors.primaryContainer,
+            )
+        }
+        SegmentedNavigationItem(
             title = stringResource(R.string.title_manage_data),
+            index = 1,
+            count = 2,
             onClick = onManageDataClick,
-        )
+        ) {
+            ShapeBadge(
+                icon = Icons.Rounded.FolderShared,
+                shape = MaterialShapes.Clover4Leaf,
+                containerColor = colors.tertiaryContainer,
+            )
+        }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ImportExportDataCard(onImportClick: () -> Unit, onExportClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth(), colors = AppDefaults.cardColors()) {
-        ListItem(
-            leadingContent = {
-                Icon(
-                    Icons.Rounded.ImportExport,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.largeIncreased,
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            ),
+    ) {
+        Column(
+            modifier = Modifier.padding(AppSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ShapeBadge(icon = Icons.Rounded.ImportExport, shape = MaterialShapes.Sunny)
+                Text(
+                    stringResource(R.string.env_data_sharing),
+                    style = MaterialTheme.typography.bodyLargeEmphasized,
                 )
-            },
-            colors = AppDefaults.listItemColors(),
-        ) {
-            Text(stringResource(R.string.env_data_sharing))
-        }
-        Row(
-            modifier =
-                Modifier.fillMaxWidth()
-                    .padding(start = AppSpacing.lg, end = AppSpacing.lg, bottom = AppSpacing.md),
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm, Alignment.End),
-        ) {
-            OutlinedButton(onClick = onImportClick) {
-                Text(stringResource(R.string.import_data))
             }
-            FilledTonalButton(onClick = onExportClick) {
-                Text(stringResource(R.string.export_data))
+            ConnectedActions {
+                ConnectedButton(
+                    text = stringResource(R.string.import_data),
+                    icon = Icons.Rounded.FileDownload,
+                    onClick = onImportClick,
+                    position = ConnectedPosition.First,
+                    colors = ButtonDefaults.filledTonalButtonColors(),
+                    modifier = Modifier.weight(1f),
+                )
+                ConnectedButton(
+                    text = stringResource(R.string.export_data),
+                    icon = Icons.Rounded.FileUpload,
+                    onClick = onExportClick,
+                    position = ConnectedPosition.Last,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

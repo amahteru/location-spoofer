@@ -27,11 +27,82 @@ import java.util.Locale
 private data class RoutePanelStage(val stage: RoutePlanStage?, val pointCount: Int)
 
 @Composable
-fun RouteSheetHeader(
+fun RoutePanelHeader(
     uiState: AppState,
     stage: RoutePlanStage,
     pointCount: Int,
     waypointsKnown: Boolean,
+) {
+    val nodesCount = stringResource(R.string.route_nodes_count, pointCount)
+    when {
+        uiState.isFetchingRoute ->
+            MapPanelHeader(
+                icon = Icons.Rounded.Route,
+                title = stringResource(R.string.planning_route_trajectory),
+                status = nodesCount,
+                loading = true,
+            )
+
+        stage == RoutePlanStage.READY ->
+            MapPanelHeader(
+                icon = Icons.Rounded.Route,
+                title = stringResource(R.string.route_ready),
+                status = nodesCount,
+            )
+
+        stage == RoutePlanStage.RUNNING ->
+            RunningHeader(uiState, nodesCount.takeIf { waypointsKnown })
+
+        pointCount == 0 ->
+            MapPanelHeader(
+                icon = Icons.Rounded.Route,
+                title = stringResource(R.string.no_waypoints),
+                status = stringResource(R.string.pick_start_hint),
+            )
+
+        else ->
+            MapPanelHeader(
+                icon = Icons.Rounded.Route,
+                title =
+                    pluralStringResource(R.plurals.selected_waypoints_count, pointCount, pointCount),
+                status = stringResource(R.string.pick_next_point_hint),
+            )
+    }
+}
+
+@Composable
+private fun RunningHeader(uiState: AppState, nodesCount: String?) {
+    val paused = uiState.isRoutePaused
+    val isManual = uiState.routeRunMode == RouteRunMode.MANUAL
+    val speedMs =
+        if (uiState.routeSimMode == SimMode.CUSTOM) uiState.customSpeedMs
+        else uiState.routeSimMode.speedMs
+    val speed =
+        stringResource(R.string.route_speed_format, String.format(Locale.US, "%.1f", speedMs))
+    MapPanelHeader(
+        icon = if (paused) Icons.Rounded.Pause else Icons.Rounded.Navigation,
+        title =
+            stringResource(
+                when {
+                    isManual -> R.string.joystick_controlling_active
+                    paused -> R.string.route_paused
+                    else -> R.string.route_cruising
+                }
+            ),
+        status =
+            listOfNotNull(speed.takeIf { !isManual }, nodesCount).joinToString(" · ").ifEmpty {
+                null
+            },
+        active = !paused,
+    )
+}
+
+@Composable
+fun RoutePanelActions(
+    state: MapPanelState,
+    uiState: AppState,
+    stage: RoutePlanStage,
+    pointCount: Int,
     onAddPoint: () -> Unit,
     onUndoPoint: () -> Unit,
     onFinishSelecting: () -> Unit,
@@ -55,176 +126,118 @@ fun RouteSheetHeader(
             }
         },
         contentAlignment = Alignment.BottomCenter,
-        label = "route_sheet_stage",
+        label = "route_panel_stage",
     ) { (panelStage, count) ->
-        when (panelStage) {
-            null ->
-                MapSheetHeader(
-                    status = stringResource(R.string.route_nodes_count, count),
-                    title = stringResource(R.string.planning_route_trajectory),
-                    trailing = {
-                        CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                    },
-                ) {
-                    MapSheetButton(
+        ConnectedActions {
+            when (panelStage) {
+                null ->
+                    ConnectedButton(
                         text = stringResource(R.string.cancel),
                         icon = Icons.Rounded.Close,
                         onClick = onCancelPlanning,
-                        position = MapSheetActionPosition.Only,
+                        position = ConnectedPosition.Only,
                         colors = ButtonDefaults.filledTonalButtonColors(),
                         modifier = Modifier.weight(1f),
                     )
-                }
 
-            RoutePlanStage.IDLE,
-            RoutePlanStage.SELECTING ->
-                SelectingHeader(
-                    pointCount = count,
-                    hasSavedRoutes = uiState.savedRoutes.isNotEmpty(),
-                    onAddPoint = onAddPoint,
-                    onUndoPoint = onUndoPoint,
-                    onFinishSelecting = onFinishSelecting,
-                )
+                RoutePlanStage.IDLE,
+                RoutePlanStage.SELECTING ->
+                    SelectingActions(count, onAddPoint, onUndoPoint, onFinishSelecting)
 
-            RoutePlanStage.READY ->
-                MapSheetHeader(
-                    status = stringResource(R.string.route_nodes_count, count),
-                    title = stringResource(R.string.route_ready),
-                ) {
-                    MapSheetButton(
+                RoutePlanStage.READY -> {
+                    ConnectedButton(
                         text = stringResource(R.string.start_simulation),
                         icon = Icons.Rounded.PlayArrow,
                         onClick = onStartPlanning,
-                        position = MapSheetActionPosition.First,
+                        position = ConnectedPosition.First,
                         modifier = Modifier.weight(1f),
                     )
-                    MapSheetIconButton(
-                        icon = Icons.Rounded.StarBorder,
+                    ConnectedIconButton(
+                        icon = Icons.Rounded.StarOutline,
                         contentDescription = stringResource(R.string.bookmark),
                         onClick = onSaveRoute,
-                        position = MapSheetActionPosition.Middle,
+                        position = ConnectedPosition.Middle,
                     )
-                    MapSheetIconButton(
+                    ConnectedIconButton(
                         icon = Icons.Rounded.Refresh,
                         contentDescription = stringResource(R.string.reselect),
                         onClick = onRestartSelecting,
-                        position = MapSheetActionPosition.Last,
+                        position = ConnectedPosition.Middle,
                     )
                 }
 
-            RoutePlanStage.RUNNING ->
-                RunningHeader(
-                    uiState = uiState,
-                    pointCount = count.takeIf { waypointsKnown },
-                    onPauseRoute = onPauseRoute,
-                    onResumeRoute = onResumeRoute,
-                    onHoldPosition = onHoldPosition,
-                    onReplanRoute = onReplanRoute,
-                    onStopRoute = onStopRoute,
-                )
+                RoutePlanStage.RUNNING -> {
+                    val paused = uiState.isRoutePaused
+                    ConnectedButton(
+                        text =
+                            stringResource(
+                                if (paused) R.string.route_resume else R.string.route_pause
+                            ),
+                        icon = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                        onClick = if (paused) onResumeRoute else onPauseRoute,
+                        position = ConnectedPosition.First,
+                        colors =
+                            if (paused) ButtonDefaults.buttonColors()
+                            else ButtonDefaults.filledTonalButtonColors(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    EndRouteButton(
+                        onHoldPosition = onHoldPosition,
+                        onReplanRoute = onReplanRoute,
+                        onStopRoute = onStopRoute,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            if (panelStage != null) {
+                if (count == 0) {
+                    MapPanelListToggle(
+                        state = state,
+                        icon = Icons.Rounded.Bookmarks,
+                        contentDescription = stringResource(R.string.route_library),
+                    )
+                } else {
+                    MapPanelListToggle(
+                        state = state,
+                        icon = Icons.Rounded.FormatListNumbered,
+                        contentDescription = stringResource(R.string.waypoints),
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun SelectingHeader(
+private fun RowScope.SelectingActions(
     pointCount: Int,
-    hasSavedRoutes: Boolean,
     onAddPoint: () -> Unit,
     onUndoPoint: () -> Unit,
     onFinishSelecting: () -> Unit,
 ) {
     val empty = pointCount == 0
-    MapSheetHeader(
-        status =
-            stringResource(
-                when {
-                    !empty -> R.string.pick_next_point_hint
-                    hasSavedRoutes -> R.string.pick_start_or_favorite_hint
-                    else -> R.string.pick_start_hint
-                }
-            ),
-        title =
-            if (empty) stringResource(R.string.no_waypoints)
-            else pluralStringResource(R.plurals.selected_waypoints_count, pointCount, pointCount),
-    ) {
-        MapSheetButton(
-            text =
-                if (empty) stringResource(R.string.add_start_point)
-                else stringResource(R.string.add_nth_point, pointCount + 1),
-            icon = Icons.Rounded.AddLocation,
-            onClick = onAddPoint,
-            position = if (empty) MapSheetActionPosition.Only else MapSheetActionPosition.First,
-            modifier = Modifier.weight(1f),
+    ConnectedButton(
+        text =
+            if (empty) stringResource(R.string.add_start_point)
+            else stringResource(R.string.add_nth_point, pointCount + 1),
+        icon = Icons.Rounded.AddLocation,
+        onClick = onAddPoint,
+        position = ConnectedPosition.First,
+        modifier = Modifier.weight(1f),
+    )
+    if (!empty) {
+        ConnectedIconButton(
+            icon = Icons.AutoMirrored.Rounded.Undo,
+            contentDescription = stringResource(R.string.undo),
+            onClick = onUndoPoint,
+            position = ConnectedPosition.Middle,
         )
-        if (!empty) {
-            MapSheetIconButton(
-                icon = Icons.AutoMirrored.Rounded.Undo,
-                contentDescription = stringResource(R.string.undo),
-                onClick = onUndoPoint,
-                position = MapSheetActionPosition.Middle,
-            )
-            MapSheetIconButton(
-                icon = Icons.Rounded.Check,
-                contentDescription = stringResource(R.string.finish_selecting),
-                onClick = onFinishSelecting,
-                position = MapSheetActionPosition.Last,
-                enabled = pointCount >= 2,
-            )
-        }
-    }
-}
-
-@Composable
-private fun RunningHeader(
-    uiState: AppState,
-    pointCount: Int?,
-    onPauseRoute: () -> Unit,
-    onResumeRoute: () -> Unit,
-    onHoldPosition: () -> Unit,
-    onReplanRoute: () -> Unit,
-    onStopRoute: () -> Unit,
-) {
-    val paused = uiState.isRoutePaused
-    val isManual = uiState.routeRunMode == RouteRunMode.MANUAL
-    val speedMs =
-        if (uiState.routeSimMode == SimMode.CUSTOM) uiState.customSpeedMs
-        else uiState.routeSimMode.speedMs
-    val details =
-        listOfNotNull(
-            if (isManual) null
-            else
-                stringResource(
-                    R.string.route_speed_format,
-                    String.format(Locale.US, "%.1f", speedMs),
-                ),
-            pointCount?.let { stringResource(R.string.route_nodes_count, it) },
-        )
-    MapSheetHeader(
-        status = details.joinToString(" · ").ifEmpty { null },
-        title =
-            stringResource(
-                when {
-                    isManual -> R.string.joystick_controlling_active
-                    paused -> R.string.route_paused
-                    else -> R.string.route_cruising
-                }
-            ),
-        active = !paused,
-    ) {
-        MapSheetButton(
-            text = stringResource(if (paused) R.string.route_resume else R.string.route_pause),
-            icon = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            onClick = if (paused) onResumeRoute else onPauseRoute,
-            position = MapSheetActionPosition.First,
-            colors = ButtonDefaults.filledTonalButtonColors(),
-            modifier = Modifier.weight(1f),
-        )
-        EndRouteButton(
-            onHoldPosition = onHoldPosition,
-            onReplanRoute = onReplanRoute,
-            onStopRoute = onStopRoute,
-            modifier = Modifier.weight(1f),
+        ConnectedIconButton(
+            icon = Icons.Rounded.Check,
+            contentDescription = stringResource(R.string.finish_selecting),
+            onClick = onFinishSelecting,
+            position = ConnectedPosition.Middle,
+            enabled = pointCount >= 2,
         )
     }
 }
@@ -238,15 +251,15 @@ private fun EndRouteButton(
 ) {
     var showEndMenu by remember { mutableStateOf(false) }
     Box(modifier) {
-        MapSheetButton(
+        ConnectedButton(
             text = stringResource(R.string.route_end),
             icon = Icons.Rounded.Stop,
             onClick = { showEndMenu = true },
-            position = MapSheetActionPosition.Last,
+            position = ConnectedPosition.Middle,
             colors =
                 ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary,
                 ),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -300,7 +313,7 @@ fun SavedRoutesList(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        MapSheetSectionTitle(stringResource(R.string.route_library))
+        MapPanelSectionTitle(stringResource(R.string.route_library))
         if (savedRoutes.isEmpty()) {
             EmptyState(
                 icon = Icons.Rounded.Route,
@@ -309,9 +322,9 @@ fun SavedRoutesList(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         } else {
-            MapSheetItems {
+            MapPanelItems {
                 itemsIndexed(savedRoutes, key = { _, it -> it.id }) { index, route ->
-                    MapSheetSavedItem(
+                    MapPanelSavedItem(
                         icon = Icons.Rounded.Route,
                         name = route.name,
                         supportingText =
@@ -349,19 +362,19 @@ fun WaypointList(
             }
         }
     Column(modifier) {
-        MapSheetSectionTitle(stringResource(R.string.waypoints)) {
+        MapPanelSectionTitle(stringResource(R.string.waypoints)) {
             if (onRestartSelecting != null) {
                 TextButton(onClick = onRestartSelecting) {
                     Text(stringResource(R.string.reselect))
                 }
             }
         }
-        MapSheetItems {
+        MapPanelItems {
             itemsIndexed(entries) { index, (point, style) ->
                 SegmentedListItem(
                     shapes = ListItemDefaults.segmentedShapes(index, entries.size),
                     leadingContent = { WaypointBadge(style) },
-                    colors = mapSheetItemColors(),
+                    colors = mapPanelItemColors(),
                 ) {
                     Text(String.format(Locale.US, "%.5f, %.5f", point.lng, point.lat))
                 }
@@ -377,8 +390,8 @@ private fun WaypointBadge(style: MapMarkerStyle) {
         color = Color(style.color),
         contentColor = Color(style.onColor),
     ) {
-        Box(Modifier.sizeIn(minWidth = 24.dp, minHeight = 24.dp), Alignment.Center) {
-            Text(style.label, style = MaterialTheme.typography.labelMedium)
+        Box(Modifier.sizeIn(minWidth = 32.dp, minHeight = 32.dp), Alignment.Center) {
+            Text(style.label, style = MaterialTheme.typography.labelLargeEmphasized)
         }
     }
 }

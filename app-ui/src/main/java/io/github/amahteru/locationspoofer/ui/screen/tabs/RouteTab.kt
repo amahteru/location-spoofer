@@ -2,8 +2,6 @@ package io.github.amahteru.locationspoofer.ui.screen.tabs
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -45,17 +43,17 @@ fun RouteTab(
     var showSaveRouteDialog by remember { mutableStateOf(false) }
     var renamingRoute by remember { mutableStateOf<SavedRoute?>(null) }
     var tabSize by remember { mutableStateOf(IntSize.Zero) }
-    val sheetState = rememberMapSheetState()
+    val panelState = rememberMapPanelState()
 
     val stage = uiState.routePlanStage
     val routePoints = uiState.routePoints
     val waypointsKnown = !(uiState.useRealRoute && stage == RoutePlanStage.RUNNING)
 
     val density = LocalDensity.current
-    val cameraInsets = mapSheetCameraInsets(sheetState, bottomBarHeight)
+    val cameraInsets = mapPanelCameraInsets(panelState, bottomBarHeight)
 
-    LaunchedEffect(stage) {
-        if (stage == RoutePlanStage.RUNNING) sheetState.collapse()
+    LaunchedEffect(stage, uiState.isFetchingRoute) {
+        if (stage == RoutePlanStage.RUNNING || uiState.isFetchingRoute) panelState.collapse()
     }
 
     LaunchedEffect(mapController, uiState.mapType, isActive) {
@@ -172,13 +170,14 @@ fun RouteTab(
                 mapController?.animateCamera(it.lat, it.lng, STREET_ZOOM)
             }
         }
-        sheetState.collapse()
+        panelState.collapse()
     }
 
     Box(Modifier.fillMaxSize().onSizeChanged { tabSize = it }) {
-        MapSheetScaffold(
-            state = sheetState,
+        MapPanelScaffold(
+            state = panelState,
             bottomBarHeight = bottomBarHeight,
+            expandable = !uiState.isFetchingRoute,
             searchBar = { barModifier ->
                 PlaceSearchBar(
                     mapEngine = uiState.mapEngine,
@@ -186,6 +185,7 @@ fun RouteTab(
                         followArmed = false
                         mapController?.animateCamera(poi.lat, poi.lng, STREET_ZOOM)
                     },
+                    onLayersClick = { showMapTypeDialog = true },
                     modifier = barModifier,
                 )
             },
@@ -195,21 +195,23 @@ fun RouteTab(
                         viewModel.fetchCurrentLocation(context) { lat, lng ->
                             mapController?.focusOn(lat, lng)
                         }
-                    },
-                ) {
-                    MapControlGroupItem(
-                        icon = Icons.Rounded.Layers,
-                        contentDescription = stringResource(R.string.map_layers),
-                        onClick = { showMapTypeDialog = true },
-                    )
-                }
+                    }
+                )
             },
             header = {
-                RouteSheetHeader(
+                RoutePanelHeader(
                     uiState = uiState,
                     stage = stage,
                     pointCount = routePoints.size,
                     waypointsKnown = waypointsKnown,
+                )
+            },
+            actions = {
+                RoutePanelActions(
+                    state = panelState,
+                    uiState = uiState,
+                    stage = stage,
+                    pointCount = routePoints.size,
                     onAddPoint = confirmPoint,
                     onUndoPoint = { viewModel.undoLastRoutePoint() },
                     onFinishSelecting = { viewModel.finishSelectingPoints() },
@@ -247,7 +249,7 @@ fun RouteTab(
                             if (stage == RoutePlanStage.SELECTING) {
                                 {
                                     viewModel.restartSelectingPoints()
-                                    sheetState.collapse()
+                                    panelState.collapse()
                                 }
                             } else null,
                         modifier = listModifier,

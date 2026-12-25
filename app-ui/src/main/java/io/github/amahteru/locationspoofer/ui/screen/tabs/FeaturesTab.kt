@@ -2,12 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen.tabs
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -17,12 +12,11 @@ import io.github.amahteru.locationspoofer.data.model.ImportExportCounts
 import io.github.amahteru.locationspoofer.data.model.ImportExportSelection
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.ui.components.AppTopBar
 import io.github.amahteru.locationspoofer.ui.components.ImportExportSelectionDialog
-import io.github.amahteru.locationspoofer.ui.components.SectionTitle
+import io.github.amahteru.locationspoofer.ui.components.MainTabPage
+import io.github.amahteru.locationspoofer.ui.components.TabSectionTitle
 import io.github.amahteru.locationspoofer.ui.screen.ImportExportDataCard
-import io.github.amahteru.locationspoofer.ui.screen.LocalDataGroupCard
-import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.screen.LocalDataGroup
 import io.github.amahteru.locationspoofer.viewmodel.*
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -71,37 +65,26 @@ fun FeaturesTab(
         )
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            AppTopBar(title = stringResource(R.string.features_tab_title))
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(horizontal = AppSpacing.lg),
-                contentPadding = PaddingValues(bottom = bottomBarHeight + AppSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-            ) {
-                item {
-                    SectionTitle(stringResource(R.string.features_group_local_data))
-                }
-                item {
-                    LocalDataGroupCard(
-                        uiState = uiState,
-                        onScannerClick = onNavigateToScanner,
-                        onManageDataClick = onNavigateToManageData,
-                    )
-                }
-                item {
-                    SectionTitle(stringResource(R.string.features_group_backup))
-                }
-                item {
-                    ImportExportDataCard(
-                        onImportClick = importData,
-                        onExportClick = {
-                            viewModel.collectExportCounts { counts -> exportCounts = counts }
-                        },
-                    )
-                }
-            }
+    MainTabPage(
+        title = stringResource(R.string.features_tab_title),
+        bottomBarHeight = bottomBarHeight,
+    ) {
+        item { TabSectionTitle(stringResource(R.string.features_group_local_data)) }
+        item {
+            LocalDataGroup(
+                uiState = uiState,
+                onScannerClick = onNavigateToScanner,
+                onManageDataClick = onNavigateToManageData,
+            )
+        }
+        item { TabSectionTitle(stringResource(R.string.features_group_backup)) }
+        item {
+            ImportExportDataCard(
+                onImportClick = importData,
+                onExportClick = {
+                    viewModel.collectExportCounts { counts -> exportCounts = counts }
+                },
+            )
         }
     }
 }

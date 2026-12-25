@@ -6,7 +6,6 @@ import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.R
@@ -17,13 +16,11 @@ fun MapControlGroupItem(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
-    tint: Color = LocalContentColor.current,
 ) {
     IconButton(onClick = onClick) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = tint,
         )
     }
 }
@@ -31,11 +28,10 @@ fun MapControlGroupItem(
 @Composable
 fun MapControlToolbar(
     onLocateClick: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit = {},
 ) {
     VerticalFloatingToolbar(
         expanded = true,
-        colors = AppDefaults.mapToolbarColors(),
         contentPadding = AppDefaults.MapToolbarPadding,
         modifier =
             Modifier.padding(
@@ -49,7 +45,6 @@ fun MapControlToolbar(
             icon = Icons.Rounded.MyLocation,
             contentDescription = stringResource(R.string.current_location),
             onClick = onLocateClick,
-            tint = MaterialTheme.colorScheme.primary,
         )
     }
 }

@@ -2,7 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import android.content.Context
 import android.util.Log
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.clearText
@@ -10,7 +10,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.List
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
@@ -56,6 +56,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 fun PlaceSearchBar(
     mapEngine: MapEngine,
     onResultClick: (AppPoiItem) -> Unit,
+    onLayersClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -98,9 +99,9 @@ fun PlaceSearchBar(
                         Icon(Icons.Rounded.Search, contentDescription = null)
                     }
                 },
-                trailingIcon =
-                    if (textFieldState.text.isNotEmpty()) {
-                        {
+                trailingIcon = {
+                    Row {
+                        if (textFieldState.text.isNotEmpty()) {
                             IconButton(onClick = { textFieldState.clearText() }) {
                                 Icon(
                                     Icons.Rounded.Close,
@@ -108,7 +109,16 @@ fun PlaceSearchBar(
                                 )
                             }
                         }
-                    } else null,
+                        if (searchBarState.targetValue == SearchBarValue.Collapsed) {
+                            IconButton(onClick = onLayersClick) {
+                                Icon(
+                                    Icons.Rounded.Layers,
+                                    contentDescription = stringResource(R.string.map_layers),
+                                )
+                            }
+                        }
+                    }
+                },
             )
         }
 
