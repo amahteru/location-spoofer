@@ -2,7 +2,6 @@ package io.github.amahteru.locationspoofer.ui.screen.tabs
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -58,9 +57,7 @@ fun LocationTab(
         },
         toolbar = {
             MapControlToolbar(
-                fabIcon = Icons.Rounded.MyLocation,
-                fabContentDescription = stringResource(R.string.current_location),
-                onFabClick = {
+                onLocateClick = {
                     viewModel.fetchCurrentLocation(context) { lat, lng ->
                         mapController?.focusOn(lat, lng)
                     }

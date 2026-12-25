@@ -4,7 +4,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,6 +31,7 @@ data class MapCameraInsets(val left: Dp, val top: Dp, val right: Dp, val bottom:
 private val MinListHeight = 160.dp
 private val CompactWindowHeight = 480.dp
 private val ToolbarColumnWidth = 88.dp
+private val DragHandleHeight = 20.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Stable
@@ -34,7 +39,7 @@ class MapSheetState internal constructor(
     internal val sheet: SheetState,
     private val scope: CoroutineScope,
 ) {
-    var peekHeight by mutableStateOf(180.dp)
+    var peekHeight by mutableStateOf(172.dp)
         internal set
 
     val isExpanded: Boolean
@@ -119,7 +124,10 @@ fun MapSheetScaffold(
             modifier = if (sideWidth == null) Modifier else Modifier.width(sideWidth),
             scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = state.sheet),
             sheetPeekHeight = state.peekHeight,
-            sheetContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+            sheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+            sheetContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            sheetShadowElevation = 6.dp,
+            sheetDragHandle = { SheetDragHandle() },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
             sheetContent = {
@@ -146,60 +154,73 @@ private fun Modifier.reserveAbove(height: Dp) = layout { measurable, constraints
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SheetDragHandle() {
+    BottomSheetDefaults.DragHandle(
+        Modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            val height = DragHandleHeight.roundToPx()
+            layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
+        }
+    )
+}
+
 @Composable
 fun MapSheetHeader(
+    status: String?,
     title: String,
-    supportingText: String?,
-    supportingColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    actions: @Composable RowScope.() -> Unit = {},
+    statusColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    active: Boolean = false,
+    trailing: @Composable () -> Unit = {},
     extra: @Composable ColumnScope.() -> Unit = {},
     buttons: @Composable RowScope.() -> Unit,
 ) {
+    val activeColor = MaterialTheme.colorScheme.tertiary
     Column(Modifier.fillMaxWidth().padding(bottom = AppSpacing.lg)) {
         Row(
-            modifier =
-                Modifier.fillMaxWidth()
-                    .padding(start = AppSpacing.lg, end = AppSpacing.xs)
-                    .heightIn(min = 48.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.xl),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
+                if (status != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (active) Box(Modifier.size(8.dp).background(activeColor, CircleShape))
+                        Text(
+                            status,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (active) activeColor else statusColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                val titleStyle = MaterialTheme.typography.headlineSmallEmphasized
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = titleStyle,
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = MaterialTheme.typography.titleMedium.fontSize,
+                            maxFontSize = titleStyle.fontSize,
+                        ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (supportingText != null) {
-                    Text(
-                        supportingText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = supportingColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
             }
-            actions()
+            trailing()
         }
         extra()
         Row(
             modifier =
                 Modifier.fillMaxWidth()
-                    .padding(start = AppSpacing.lg, end = AppSpacing.lg, top = AppSpacing.md),
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                    .padding(start = AppSpacing.lg, end = AppSpacing.lg, top = AppSpacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
             content = buttons,
         )
     }
-}
-
-@Composable
-fun MapSheetSectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = AppSpacing.lg).padding(bottom = AppSpacing.sm),
-    )
 }

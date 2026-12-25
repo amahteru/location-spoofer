@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -192,9 +191,7 @@ fun RouteTab(
             },
             toolbar = {
                 MapControlToolbar(
-                    fabIcon = Icons.Rounded.MyLocation,
-                    fabContentDescription = stringResource(R.string.current_location),
-                    onFabClick = {
+                    onLocateClick = {
                         viewModel.fetchCurrentLocation(context) { lat, lng ->
                             mapController?.focusOn(lat, lng)
                         }
@@ -246,6 +243,13 @@ fun RouteTab(
                         points = routePoints,
                         palette = palette,
                         showWaypoints = waypointsKnown,
+                        onRestartSelecting =
+                            if (stage == RoutePlanStage.SELECTING) {
+                                {
+                                    viewModel.restartSelectingPoints()
+                                    sheetState.collapse()
+                                }
+                            } else null,
                         modifier = listModifier,
                     )
                 }
