@@ -12,18 +12,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.MapSheetActionPosition
+import io.github.amahteru.locationspoofer.ui.components.MapSheetButton
 
 @Composable
 fun ActionButtons(
     uiState: AppState,
     onStartFixedSpoofing: () -> Unit,
     onStopSpoofing: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val spoofing = uiState.isSpoofingActive
-    val size = ButtonDefaults.MediumContainerHeight
     val containerColor by
         animateColorAsState(
             if (spoofing) MaterialTheme.colorScheme.errorContainer
@@ -36,46 +37,23 @@ fun ActionButtons(
             else MaterialTheme.colorScheme.onPrimary,
             MaterialTheme.motionScheme.defaultEffectsSpec(),
         )
-    Button(
+    MapSheetButton(
+        text =
+            stringResource(
+                if (spoofing) R.string.stop_simulation else R.string.fixed_simulation
+            ),
+        icon = if (spoofing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
         onClick = { if (spoofing) onStopSpoofing() else onStartFixedSpoofing() },
+        position = MapSheetActionPosition.First,
         enabled = spoofing || !uiState.isSavingConfig,
-        contentPadding = ButtonDefaults.contentPaddingFor(size, hasStartIcon = true),
+        loading = !spoofing && uiState.isSavingConfig,
         colors =
             ButtonDefaults.buttonColors(
                 containerColor = containerColor,
                 contentColor = contentColor,
             ),
-        modifier = Modifier.fillMaxWidth().heightIn(size),
-    ) {
-        when {
-            spoofing ->
-                Icon(
-                    Icons.Rounded.Stop,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
-                )
-            uiState.isSavingConfig ->
-                CircularProgressIndicator(
-                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
-                    color = LocalContentColor.current,
-                    strokeWidth = 2.dp,
-                )
-            else ->
-                Icon(
-                    Icons.Rounded.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.iconSizeFor(size)),
-                )
-        }
-        Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
-        Text(
-            text =
-                stringResource(
-                    if (spoofing) R.string.stop_simulation else R.string.fixed_simulation
-                ),
-            style = ButtonDefaults.textStyleFor(size),
-        )
-    }
+        modifier = modifier,
+    )
 }
 
 @Composable

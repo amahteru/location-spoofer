@@ -145,10 +145,10 @@ fun MainScaffoldScreen(
                 AppSnackbar.Host(Modifier.padding(bottom = AppSnackbar.bottomInset))
             },
             bottomBar = {
-                NavigationBar {
+                ShortNavigationBar {
                     BottomTab.entries.forEachIndexed { index, tab ->
                         val label = tab.getLabel()
-                        NavigationBarItem(
+                        ShortNavigationBarItem(
                             selected = selectedTab == index,
                             onClick = { selectPage(index) },
                             icon = { Icon(imageVector = tab.icon, contentDescription = null) },
