@@ -3,9 +3,9 @@
 -keep class io.github.amahteru.locationspoofer.xposed.** { *; }
 -dontwarn io.github.libxposed.api.**
 
--keep class com.amap.api.** { *; }
+-keep class com.amap.** { *; }
 -keep class com.autonavi.** { *; }
--dontwarn com.amap.api.**
+-dontwarn com.amap.**
 -dontwarn com.autonavi.**
 
 -keep class com.baidu.** { *; }

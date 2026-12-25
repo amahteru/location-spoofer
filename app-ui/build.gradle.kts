@@ -32,8 +32,7 @@ dependencies {
     implementation(project(":core-geo"))
 
     implementation(libs.koin.androidx.compose)
-    implementation(libs.amap.map)
-    implementation(libs.amap.search)
+    implementation(libs.amap)
     implementation(libs.baidu.map)
     implementation(libs.baidu.search)
     implementation(libs.google.maps)

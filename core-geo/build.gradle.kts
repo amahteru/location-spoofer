@@ -19,5 +19,5 @@ kotlin {
 
 dependencies {
     api(libs.kotlinx.serialization.json)
-    compileOnly(libs.amap.map)
+    compileOnly(libs.amap)
 }

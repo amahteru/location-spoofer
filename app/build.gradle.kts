@@ -20,7 +20,6 @@ android {
 
     lint {
         disable += "ChromeOsAbiSupport"
-        lintConfig = file("lint.xml")
     }
 
     fun getLocalConfig(key: String): String? {
@@ -123,8 +122,7 @@ dependencies {
 
     implementation(libs.xposed.service)
     implementation(libs.koin.androidx.compose)
-    implementation(libs.amap.map)
-    implementation(libs.amap.search)
+    implementation(libs.amap)
     implementation(libs.baidu.map)
     implementation(libs.google.places)
     implementation(libs.androidx.core.ktx)
