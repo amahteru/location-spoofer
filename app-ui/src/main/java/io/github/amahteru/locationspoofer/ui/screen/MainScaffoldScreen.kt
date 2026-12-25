@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 import androidx.activity.compose.BackHandler
 import androidx.annotation.RawRes
 import androidx.compose.animation.*
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -218,12 +219,7 @@ fun MainScaffoldScreen(
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
-                        val towards =
-                            if (targetState > initialState)
-                                AnimatedContentTransitionScope.SlideDirection.Start
-                            else AnimatedContentTransitionScope.SlideDirection.End
-                        slideIntoContainer(towards, motionScheme.slowEffectsSpec()) togetherWith
-                            slideOutOfContainer(towards, motionScheme.slowEffectsSpec())
+                        mainTabTransition(initialState, targetState, motionScheme)
                     },
                     label = "main_tabs_transition",
                 ) { targetTab ->
@@ -448,4 +444,22 @@ fun MainScaffoldScreen(
             )
         }
     }
+}
+
+private const val CoveredTabHoldMillis = 300
+
+// 功能页和设置页自带底色，只淡化上层页面，下层保持不透明，避免透出底下的地图。
+internal fun mainTabTransition(from: Int, to: Int, motionScheme: MotionScheme): ContentTransform {
+    val transition =
+        when {
+            maxOf(from, to) <= BottomTab.Route.ordinal ->
+                fadeIn(motionScheme.fastEffectsSpec()) togetherWith
+                    fadeOut(motionScheme.slowEffectsSpec())
+            to > from ->
+                fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                    fadeOut(snap(CoveredTabHoldMillis))
+            else ->
+                EnterTransition.None togetherWith fadeOut(motionScheme.defaultEffectsSpec())
+        }
+    return transition.apply { targetContentZIndex = to.toFloat() }
 }
