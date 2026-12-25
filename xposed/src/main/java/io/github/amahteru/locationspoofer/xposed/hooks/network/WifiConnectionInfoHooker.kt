@@ -107,8 +107,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
             classLoader,
             "getSupplicantState",
         ) { chain, method ->
-            val config =
-                wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+            val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
             val state = if (config.connectedWifi() != null) "COMPLETED" else "DISCONNECTED"
             try {
                 val enumClass =
@@ -128,8 +127,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
             classLoader,
             "getConnectionInfo",
         ) { chain, method ->
-            val config =
-                wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+            val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
             val info =
                 chain.proceed(chain.args.toTypedArray()) as? WifiInfo ?: WifiInfo.Builder().build()
             (config.connectedWifi() ?: disconnectedWifi).applyTo(info)

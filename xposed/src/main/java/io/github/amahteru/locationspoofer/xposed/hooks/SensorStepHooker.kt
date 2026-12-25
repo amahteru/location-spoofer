@@ -266,19 +266,19 @@ object SensorStepHooker {
     private fun mockSensor(type: Int): Sensor? {
         val name = simulatedSensors[type]?.takeIf { stepSimulationActive() } ?: return null
         return runCatching {
-                mockSensors.getOrPut(type) {
-                    val constructor = Sensor::class.java.getDeclaredConstructor()
-                    constructor.isAccessible = true
-                    constructor.newInstance().also {
-                        setSensorField(it, "mType", type)
-                        setSensorField(it, "mName", name)
-                        setSensorField(it, "mVendor", "Android")
-                        setSensorField(it, "mVersion", 1)
-                        setSensorField(it, "mResolution", 1.0f)
-                        setSensorField(it, "mPower", 0.05f)
-                    }
+            mockSensors.getOrPut(type) {
+                val constructor = Sensor::class.java.getDeclaredConstructor()
+                constructor.isAccessible = true
+                constructor.newInstance().also {
+                    setSensorField(it, "mType", type)
+                    setSensorField(it, "mName", name)
+                    setSensorField(it, "mVendor", "Android")
+                    setSensorField(it, "mVersion", 1)
+                    setSensorField(it, "mResolution", 1.0f)
+                    setSensorField(it, "mPower", 0.05f)
                 }
             }
+        }
             .getOrNull()
     }
 

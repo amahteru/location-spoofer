@@ -22,8 +22,7 @@ fun SingleLineText(
         modifier = Modifier.fixedHeight(style.lineHeight),
         style = style,
         color = color,
-        autoSize =
-            TextAutoSize.StepBased(minFontSize = minFontSize, maxFontSize = style.fontSize),
+        autoSize = TextAutoSize.StepBased(minFontSize = minFontSize, maxFontSize = style.fontSize),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )

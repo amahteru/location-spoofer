@@ -91,16 +91,15 @@ fun EditLocationDataDialog(
     val wifiList =
         remember(item, selectedWifiBssid) {
             val connected = item.connectedWifi
-            val connectedItem =
-                connected?.run {
-                    val device = WifiDevice(bssid, ssid, frequency, capabilities, vendor)
-                    EditableWifiItem(
-                        device,
-                        level,
-                        connected,
-                        bssid.equals(selectedWifiBssid, ignoreCase = true),
-                    )
-                }
+            val connectedItem = connected?.run {
+                val device = WifiDevice(bssid, ssid, frequency, capabilities, vendor)
+                EditableWifiItem(
+                    device,
+                    level,
+                    connected,
+                    bssid.equals(selectedWifiBssid, ignoreCase = true),
+                )
+            }
             val scanned =
                 item.wifis.map {
                     EditableWifiItem(
@@ -222,7 +221,8 @@ fun EditLocationDataDialog(
                                     } else {
                                         null
                                     },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions =
+                                    KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f),
                             )
                             OutlinedTextField(
@@ -237,7 +237,8 @@ fun EditLocationDataDialog(
                                     } else {
                                         null
                                     },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions =
+                                    KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.weight(1f),
                             )
                         }

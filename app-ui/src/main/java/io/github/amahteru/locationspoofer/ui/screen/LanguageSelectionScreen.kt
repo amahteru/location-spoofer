@@ -48,7 +48,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
                     top = AppSpacing.xl,
                     end = AppSpacing.lg,
                     bottom = AppSpacing.md,
-                ),
+                )
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f),

@@ -11,10 +11,9 @@ internal const val TENCENT_COORDINATE_WGS84 = 0
 internal const val TENCENT_COORDINATE_GCJ02 = 1
 
 internal fun tencentCoordinateSystem(source: Any?): String {
-    val type =
-        source?.let {
-            runCatching { XposedHelpers.callMethod(it, "getCoordinateType") }.getOrNull()
-        }
+    val type = source?.let {
+        runCatching { XposedHelpers.callMethod(it, "getCoordinateType") }.getOrNull()
+    }
     return if (type == TENCENT_COORDINATE_WGS84) "WGS-84" else "GCJ-02"
 }
 

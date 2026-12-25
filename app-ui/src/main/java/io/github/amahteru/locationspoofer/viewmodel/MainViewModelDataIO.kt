@@ -97,21 +97,21 @@ internal suspend fun MainViewModel.saveEnvironmentData(
             )
         val device =
             CellDevice(
-                cellKey = "",
-                type = type,
-                mcc = firstPositive(cell.mcc),
-                mnc = firstPositive(cell.mnc),
-                tac = tac,
-                ci = ci,
-                pci = pci,
-                lac = lac,
-                cid = cid,
-                psc = firstPositive(cell.psc),
-                nci = nci,
-                networkId = firstPositive(cell.networkId),
-                systemId = firstPositive(cell.systemId),
-                basestationId = basestationId,
-            )
+                    cellKey = "",
+                    type = type,
+                    mcc = firstPositive(cell.mcc),
+                    mnc = firstPositive(cell.mnc),
+                    tac = tac,
+                    ci = ci,
+                    pci = pci,
+                    lac = lac,
+                    cid = cid,
+                    psc = firstPositive(cell.psc),
+                    nci = nci,
+                    networkId = firstPositive(cell.networkId),
+                    systemId = firstPositive(cell.systemId),
+                    basestationId = basestationId,
+                )
                 .withIdentityKey()
         environmentDao.insertCellDevice(device)
         val dbm = cell.dbm.takeIf { it in -140..-40 } ?: (-70 - i * 3).coerceAtLeast(-110)

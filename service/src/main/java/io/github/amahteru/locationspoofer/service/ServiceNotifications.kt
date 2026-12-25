@@ -25,8 +25,9 @@ internal fun Service.launchPendingIntent(): PendingIntent =
     PendingIntent.getActivity(
         this,
         0,
-        (packageManager.getLaunchIntentForPackage(packageName) ?: Intent())
-            .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        (packageManager.getLaunchIntentForPackage(packageName) ?: Intent()).setFlags(
+            Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        ),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 

@@ -171,9 +171,7 @@ object XposedHelpers {
             .hook(executable)
             .intercept(
                 object : XposedInterface.Hooker {
-                    override fun intercept(
-                        chain: XposedInterface.Chain
-                    ): Any? {
+                    override fun intercept(chain: XposedInterface.Chain): Any? {
                         return interceptor(chain, executable)
                     }
                 }

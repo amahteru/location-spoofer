@@ -168,18 +168,17 @@ class MotionController(
         writer?.cancel()
         val sessionWrites = Channel<suspend () -> Unit>(Channel.CONFLATED)
         writes = sessionWrites
-        writer =
-            scope.launch {
-                for (write in sessionWrites) {
-                    try {
-                        write()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.w("LocationSpoofer", "Motion config write failed", e)
-                    }
+        writer = scope.launch {
+            for (write in sessionWrites) {
+                try {
+                    write()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("LocationSpoofer", "Motion config write failed", e)
                 }
             }
+        }
     }
 
     @Synchronized
@@ -231,20 +230,19 @@ class MotionController(
     @Synchronized
     fun setSpeedPreset(preset: SpeedPreset) {
         val now = clock()
-        val next =
-            _state.updateAndGet { s ->
-                val route = s.route
-                s.copy(
-                    preset = preset,
-                    route =
-                        if (s.mode == Mode.ROUTE && route != null)
-                            route.copy(
-                                offset = traveled(route, s.preset, now),
-                                startTimestamp = now,
-                            )
-                        else route,
-                )
-            }
+        val next = _state.updateAndGet { s ->
+            val route = s.route
+            s.copy(
+                preset = preset,
+                route =
+                    if (s.mode == Mode.ROUTE && route != null)
+                        route.copy(
+                            offset = traveled(route, s.preset, now),
+                            startTimestamp = now,
+                        )
+                    else route,
+            )
+        }
         if (next.hasRoute) requestWrite(next, lastWrittenSpeed, now)
     }
 
@@ -299,13 +297,12 @@ class MotionController(
     private fun ensureTicking() {
         if (!autoTick || tickJob?.isActive == true) return
         lastTickTs = clock()
-        tickJob =
-            scope.launch {
-                while (isActive) {
-                    tick(clock())
-                    delay(TICK_MS)
-                }
+        tickJob = scope.launch {
+            while (isActive) {
+                tick(clock())
+                delay(TICK_MS)
             }
+        }
     }
 
     private fun stopTicking() {

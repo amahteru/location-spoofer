@@ -52,7 +52,11 @@ fun SignatureAuthScreen(uiState: AppState, onClose: () -> Unit) {
     SubPage(title = stringResource(R.string.env_and_signature), onBack = onClose) {
         ListSection {
             copyableItem(R.string.app_package_name, packageName, packageName)
-            copyableItem(R.string.app_sha1, uiState.appSha1, uiState.appSha1.ifBlank { readingText })
+            copyableItem(
+                R.string.app_sha1,
+                uiState.appSha1,
+                uiState.appSha1.ifBlank { readingText },
+            )
         }
     }
 }

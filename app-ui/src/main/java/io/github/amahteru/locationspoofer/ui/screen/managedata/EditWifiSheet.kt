@@ -64,9 +64,7 @@ fun EditWifiSheet(
                         level = level,
                         capabilities = device.capabilities,
                     )
-            onSave(
-                EditableWifiItem(device, level, connected.takeIf { isConnected }, isDesignated)
-            )
+            onSave(EditableWifiItem(device, level, connected.takeIf { isConnected }, isDesignated))
         },
         onDismiss = onDismiss,
     ) {

@@ -61,7 +61,11 @@ fun routePanelInfo(uiState: AppState, waypointsKnown: Boolean): MapPanelInfo {
             MapPanelInfo(
                 icon = Icons.Rounded.Route,
                 title =
-                    pluralStringResource(R.plurals.selected_waypoints_count, pointCount, pointCount),
+                    pluralStringResource(
+                        R.plurals.selected_waypoints_count,
+                        pointCount,
+                        pointCount,
+                    ),
                 status = stringResource(R.string.pick_next_point_hint),
             )
     }

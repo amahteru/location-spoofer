@@ -42,12 +42,11 @@ internal fun MainViewModel.startSpoofing() {
     viewModelScope.launch {
         mutableUiState.update { it.copy(isSavingConfig = true) }
         try {
-            val started =
-                locationRepository.runSessionCommand {
-                    val fetched = fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
-                    evaluateMockCapabilitiesSuspend(lat, lng, fetched)
-                    startStaticSession(lat, lng)
-                }
+            val started = locationRepository.runSessionCommand {
+                val fetched = fetchMissingEnvironment(lat, lng, state.mockWifi, state.mockCell)
+                evaluateMockCapabilitiesSuspend(lat, lng, fetched)
+                startStaticSession(lat, lng)
+            }
             if (!started) {
                 showStartRefused()
                 return@launch

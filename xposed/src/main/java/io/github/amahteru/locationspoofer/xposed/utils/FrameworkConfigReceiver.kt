@@ -12,22 +12,20 @@ internal class FrameworkConfigReceiver(
     private val onError: (Exception) -> Unit,
     private val readHead: () -> String? = { null },
 ) : AutoCloseable {
-    private val executor =
-        Executors.newSingleThreadScheduledExecutor {
-            Thread(it, "LocationSpoofer-ConfigReceiver").apply { isDaemon = true }
-        }
+    private val executor = Executors.newSingleThreadScheduledExecutor {
+        Thread(it, "LocationSpoofer-ConfigReceiver").apply { isDaemon = true }
+    }
     @Volatile private var closed = false
     private var preferences: SharedPreferences? = null
     private var lastSnapshot: String? = null
     private var lastHead: String? = null
     private var applied: FrameworkConfigSnapshot? = null
     private var lastErrorAt = 0L
-    private val listener =
-        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == null || key == FrameworkConfigChannel.SNAPSHOT_KEY) {
-                if (!closed) runCatching { executor.execute { refresh() } }
-            }
+    private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key == FrameworkConfigChannel.SNAPSHOT_KEY) {
+            if (!closed) runCatching { executor.execute { refresh() } }
         }
+    }
 
     fun start() {
         refresh()

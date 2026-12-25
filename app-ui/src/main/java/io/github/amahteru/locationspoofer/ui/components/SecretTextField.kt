@@ -46,7 +46,9 @@ fun SecretTextField(
                 AppIconButton(
                     icon = if (revealed) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                     contentDescription =
-                        stringResource(if (revealed) R.string.hide_secret else R.string.show_secret),
+                        stringResource(
+                            if (revealed) R.string.hide_secret else R.string.show_secret
+                        ),
                     onClick = { revealed = !revealed },
                 )
             }

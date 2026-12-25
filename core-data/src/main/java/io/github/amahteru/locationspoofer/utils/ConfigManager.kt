@@ -53,34 +53,33 @@ class ConfigManager(private val context: Context, private val settingsManager: S
             }
         }
 
-    suspend fun addressAt(lat: Double, lng: Double): SpoofAddress =
-        geocodeMutex.withLock {
-            geocoded
-                ?.takeIf { (position, _) ->
-                    GeoMath.distance(position, CoordinateUtils.LatLng(lat, lng)) <= 500.0
-                }
-                ?.let {
-                    return it.second
-                }
-            val now = SystemClock.elapsedRealtime()
-            if (lastGeocodeFailureMs != 0L && now - lastGeocodeFailureMs < GEOCODE_RETRY_MS)
-                return SpoofAddress()
-            val address =
-                try {
-                    val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
-                    geocode(wgs.lat, wgs.lng)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    null
-                }
-            if (address == null) {
-                lastGeocodeFailureMs = now
-                return SpoofAddress()
+    suspend fun addressAt(lat: Double, lng: Double): SpoofAddress = geocodeMutex.withLock {
+        geocoded
+            ?.takeIf { (position, _) ->
+                GeoMath.distance(position, CoordinateUtils.LatLng(lat, lng)) <= 500.0
             }
-            lastGeocodeFailureMs = 0L
-            address.toSpoofAddress().also { geocoded = CoordinateUtils.LatLng(lat, lng) to it }
+            ?.let {
+                return it.second
+            }
+        val now = SystemClock.elapsedRealtime()
+        if (lastGeocodeFailureMs != 0L && now - lastGeocodeFailureMs < GEOCODE_RETRY_MS)
+            return SpoofAddress()
+        val address =
+            try {
+                val wgs = CoordinateUtils.gcj02ToWgs84(lat, lng)
+                geocode(wgs.lat, wgs.lng)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+        if (address == null) {
+            lastGeocodeFailureMs = now
+            return SpoofAddress()
         }
+        lastGeocodeFailureMs = 0L
+        address.toSpoofAddress().also { geocoded = CoordinateUtils.LatLng(lat, lng) to it }
+    }
 
     private fun Address.toSpoofAddress() =
         SpoofAddress(

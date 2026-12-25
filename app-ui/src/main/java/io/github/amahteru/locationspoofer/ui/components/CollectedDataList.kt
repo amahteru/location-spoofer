@@ -33,7 +33,8 @@ fun LazyListScope.collectedDataItems(
     locationTrailing: @Composable (CompleteLocation) -> Unit,
 ) {
     val count = routes.size + locations.size
-    itemsIndexed(routes, key = { _, route -> "collection-route-${route.route.id}" }) { index, route ->
+    itemsIndexed(routes, key = { _, route -> "collection-route-${route.route.id}" }) { index, route
+        ->
         val summary =
             pluralStringResource(
                 R.plurals.collection_route_summary,
@@ -43,8 +44,7 @@ fun LazyListScope.collectedDataItems(
             )
         CollectedDataItem(
             icon = Icons.Rounded.Route,
-            title =
-                route.route.name.ifBlank { stringResource(R.string.collection_route_unnamed) },
+            title = route.route.name.ifBlank { stringResource(R.string.collection_route_unnamed) },
             subtitle = route.route.remark.takeIf { it.isNotBlank() },
             detail = "$summary\n${formatTime(route.route.timestamp)}",
             records = route.samples,
@@ -91,8 +91,7 @@ private fun CollectedDataItem(
         leadingContent = { ShapeBadge(icon) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                if (subtitle != null)
-                    Text(subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) Text(subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(detail)
                 Row(
                     modifier = Modifier.padding(top = AppSpacing.xs),

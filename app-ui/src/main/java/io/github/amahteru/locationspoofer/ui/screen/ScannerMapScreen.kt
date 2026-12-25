@@ -158,9 +158,7 @@ fun ScannerMapScreen(
                         )
                     }
                 }
-                AnimatedVisibility(
-                    visible = uiState.isContinuousScanning,
-                ) {
+                AnimatedVisibility(visible = uiState.isContinuousScanning) {
                     ElevatedCard(
                         shape = MaterialTheme.shapes.largeIncreased,
                         colors = AppDefaults.mapOverlayColors(),

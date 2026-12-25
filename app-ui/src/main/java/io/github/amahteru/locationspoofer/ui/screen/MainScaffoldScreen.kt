@@ -92,8 +92,7 @@ fun MainScaffoldScreen(
     }
 
     BackHandler(
-        enabled =
-            currentSubScreen == MainSubScreen.None && selectedTab != BottomTab.Location
+        enabled = currentSubScreen == MainSubScreen.None && selectedTab != BottomTab.Location
     ) {
         selectedTab = BottomTab.Location
     }
@@ -212,80 +211,81 @@ fun MainScaffoldScreen(
             label = "sub_screen_transition",
         ) { screen ->
             if (screen == MainSubScreen.None) Spacer(Modifier.fillMaxSize())
-            else FadeThroughPage {
-                when (screen) {
-                    MainSubScreen.ScannerMap ->
-                        ScannerMapScreen(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            onClose = closeSubScreen,
-                        )
+            else
+                FadeThroughPage {
+                    when (screen) {
+                        MainSubScreen.ScannerMap ->
+                            ScannerMapScreen(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                onClose = closeSubScreen,
+                            )
 
-                    MainSubScreen.ManageData ->
-                        ManageDataScreen(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            onClose = closeSubScreen,
-                        )
+                        MainSubScreen.ManageData ->
+                            ManageDataScreen(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                onClose = closeSubScreen,
+                            )
 
-                    MainSubScreen.Update ->
-                        UpdateScreen(
-                            updateViewModel = updateViewModel,
-                            onClose = closeSubScreen,
-                        )
+                        MainSubScreen.Update ->
+                            UpdateScreen(
+                                updateViewModel = updateViewModel,
+                                onClose = closeSubScreen,
+                            )
 
-                    MainSubScreen.LanguageSettings ->
-                        LanguageSettingsScreen(viewModel, onClose = closeSubScreen)
+                        MainSubScreen.LanguageSettings ->
+                            LanguageSettingsScreen(viewModel, onClose = closeSubScreen)
 
-                    MainSubScreen.MapEngineSettings ->
-                        MapEngineSettingsScreen(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            onClose = closeSubScreen,
-                        )
+                        MainSubScreen.MapEngineSettings ->
+                            MapEngineSettingsScreen(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                onClose = closeSubScreen,
+                            )
 
-                    MainSubScreen.SignatureAuth ->
-                        SignatureAuthScreen(uiState, onClose = closeSubScreen)
+                        MainSubScreen.SignatureAuth ->
+                            SignatureAuthScreen(uiState, onClose = closeSubScreen)
 
-                    MainSubScreen.RootDiagnostics ->
-                        RootDiagnosticsScreen(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            onClose = closeSubScreen,
-                        )
+                        MainSubScreen.RootDiagnostics ->
+                            RootDiagnosticsScreen(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                onClose = closeSubScreen,
+                            )
 
-                    MainSubScreen.MotionRealism ->
-                        MotionRealismScreen(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            onClose = closeSubScreen,
-                        )
+                        MainSubScreen.MotionRealism ->
+                            MotionRealismScreen(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                onClose = closeSubScreen,
+                            )
 
-                    MainSubScreen.BackgroundKeepAlive ->
-                        BackgroundKeepAliveScreen(onClose = closeSubScreen)
+                        MainSubScreen.BackgroundKeepAlive ->
+                            BackgroundKeepAliveScreen(onClose = closeSubScreen)
 
-                    MainSubScreen.EnvTokens ->
-                        EnvTokensScreen(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                            onClose = closeSubScreen,
-                        )
+                        MainSubScreen.EnvTokens ->
+                            EnvTokensScreen(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                onClose = closeSubScreen,
+                            )
 
-                    MainSubScreen.About ->
-                        AboutScreen(
-                            onOpenLicenses = { currentSubScreen = MainSubScreen.Licenses },
-                            onClose = closeSubScreen,
-                        )
+                        MainSubScreen.About ->
+                            AboutScreen(
+                                onOpenLicenses = { currentSubScreen = MainSubScreen.Licenses },
+                                onClose = closeSubScreen,
+                            )
 
-                    MainSubScreen.Licenses ->
-                        LicensesScreen(
-                            librariesRes = librariesRes,
-                            onClose = { currentSubScreen = MainSubScreen.About },
-                        )
+                        MainSubScreen.Licenses ->
+                            LicensesScreen(
+                                librariesRes = librariesRes,
+                                onClose = { currentSubScreen = MainSubScreen.About },
+                            )
 
-                    MainSubScreen.None -> Unit
+                        MainSubScreen.None -> Unit
+                    }
                 }
-            }
         }
 
         if (showStartupUpdateDialog && latestBuild != null) {

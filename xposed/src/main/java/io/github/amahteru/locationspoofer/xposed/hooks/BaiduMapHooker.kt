@@ -264,23 +264,21 @@ internal fun LocationHooker.buildBdLocation(client: Any, loader: ClassLoader?): 
             spoofBdLocation(it, baiduCoorTypeOf(option.getOrNull()))
         }
 
-internal fun isBaiduOnceClient(client: Any): Boolean =
-    runCatching {
-            val option = XposedHelpers.callMethod(client, "getLocOption")!!
-            XposedHelpers.callMethod(option, "isOnceLocation") == true
-        }
-        .getOrDefault(false)
+internal fun isBaiduOnceClient(client: Any): Boolean = runCatching {
+    val option = XposedHelpers.callMethod(client, "getLocOption")!!
+    XposedHelpers.callMethod(option, "isOnceLocation") == true
+}
+    .getOrDefault(false)
 
 private fun baiduMaxUpdates(client: Any): Int {
     if (isBaiduOnceClient(client)) return 1
-    val isSingle =
-        runCatching {
-                val option = XposedHelpers.callMethod(client, "getLocOption")!!
-                (XposedHelpers.callMethod(option, "getScanSpan") as Int) < 1000 &&
-                    XposedHelpers.callMethod(option, "isLocationNotify") == false &&
-                    XposedHelpers.callMethod(option, "getAutoNotifyMinTimeInterval") == 0
-            }
-            .getOrDefault(false)
+    val isSingle = runCatching {
+        val option = XposedHelpers.callMethod(client, "getLocOption")!!
+        (XposedHelpers.callMethod(option, "getScanSpan") as Int) < 1000 &&
+            XposedHelpers.callMethod(option, "isLocationNotify") == false &&
+            XposedHelpers.callMethod(option, "getAutoNotifyMinTimeInterval") == 0
+    }
+        .getOrDefault(false)
     return if (isSingle) 1 else LocationRequests.UNLIMITED
 }
 

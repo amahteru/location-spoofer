@@ -54,7 +54,9 @@ fun MapTab(
         mapController?.animateCamera(lat, lng, STREET_ZOOM)
         Unit
     }
-    val fitRoute = { points: List<RoutePoint> -> mapController?.fitRoute(points, density, cameraInsets) }
+    val fitRoute = { points: List<RoutePoint> ->
+        mapController?.fitRoute(points, density, cameraInsets)
+    }
 
     if (isRoute) {
         RouteMapLayer(

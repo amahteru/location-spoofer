@@ -362,8 +362,9 @@ class LocationHooker : XposedModule() {
 
     internal fun cellConfig(): SpoofConfig? = lastConfig?.takeIf { it.active && it.mockCell }
 
-    internal fun bluetoothConfig(): SpoofConfig? =
-        lastConfig?.takeIf { it.active && it.mockBluetooth }
+    internal fun bluetoothConfig(): SpoofConfig? = lastConfig?.takeIf {
+        it.active && it.mockBluetooth
+    }
 
     internal fun wifiConfig(): SpoofConfig? = lastConfig?.takeIf { it.active && it.mockWifi }
 

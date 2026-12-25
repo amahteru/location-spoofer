@@ -19,8 +19,7 @@ object AppMotion {
 
     // 进入时新页面在上层盖住旧页面；返回时旧页面在上层消失，露出一直在下面的内容。
     fun page(back: Boolean): ContentTransform =
-        if (back)
-            ContentTransform(EnterTransition.None, fadeOut(tween(90, delayMillis = 30)), 0f)
+        if (back) ContentTransform(EnterTransition.None, fadeOut(tween(90, delayMillis = 30)), 0f)
         else ContentTransform(fadeIn(tween(90)), CoveredFadeOut, 1f)
 }
 

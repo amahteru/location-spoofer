@@ -188,12 +188,13 @@ object EnvironmentResolver {
         signals: (CompleteLocation) -> List<T>,
         key: (T) -> String,
         level: (T) -> Int,
-    ): List<Pair<T, Int>> =
-        flatMapIndexed { i, record -> signals(record).map { it to weights[i] } }
-            .groupBy { key(it.first) }
-            .values
-            .map { seen ->
-                val total = seen.sumOf { (signal, weight) -> level(signal) * weight }
-                seen.first().first to (total / seen.sumOf { it.second }).toInt()
-            }
+    ): List<Pair<T, Int>> = flatMapIndexed { i, record ->
+        signals(record).map { it to weights[i] }
+    }
+        .groupBy { key(it.first) }
+        .values
+        .map { seen ->
+            val total = seen.sumOf { (signal, weight) -> level(signal) * weight }
+            seen.first().first to (total / seen.sumOf { it.second }).toInt()
+        }
 }

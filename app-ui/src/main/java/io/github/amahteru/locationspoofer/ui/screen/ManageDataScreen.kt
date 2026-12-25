@@ -141,113 +141,121 @@ fun ManageDataScreen(
                     }
 
                 ManageDataContent.Records ->
-    Column(
-                    modifier = Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding())
-                ) {
-                    Card(
-                                            modifier =
-                            Modifier.fillMaxWidth()
-                                .weight(0.36f)
-                                .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
-                        shape = MaterialTheme.shapes.extraLarge,
+                    Column(
+                        modifier =
+                            Modifier.fillMaxSize().padding(top = innerPadding.calculateTopPadding())
                     ) {
-                        Box(modifier = Modifier.fillMaxSize()) {
-                            AppMapView(
-                                mapEngine = uiState.mapEngine,
-                                modifier = Modifier.fillMaxSize(),
-                                onMapReady = { controller ->
-                                    mapController = controller
-                                    controller.disableUiControls()
-                                },
-                            )
-
-                            ElevatedCard(
-                                shape = CircleShape,
-                                colors = AppDefaults.mapOverlayColors(),
-                                modifier = Modifier.align(Alignment.TopEnd).padding(AppSpacing.md),
-                            ) {
-                                Text(
-                                    text =
-                                        stringResource(
-                                            R.string.local_collection_records_count,
-                                            pluralStringResource(
-                                                R.plurals.local_collection_points_count,
-                                                dataList.size,
-                                                dataList.size,
-                                            ),
-                                            pluralStringResource(
-                                                R.plurals.local_collection_routes_count,
-                                                collectionRoutes.size,
-                                                collectionRoutes.size,
-                                            ),
-                                        ),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    modifier =
-                                        Modifier.padding(
-                                            horizontal = AppSpacing.md,
-                                            vertical = AppSpacing.sm,
-                                        ),
+                        Card(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .weight(0.36f)
+                                    .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
+                            shape = MaterialTheme.shapes.extraLarge,
+                        ) {
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                AppMapView(
+                                    mapEngine = uiState.mapEngine,
+                                    modifier = Modifier.fillMaxSize(),
+                                    onMapReady = { controller ->
+                                        mapController = controller
+                                        controller.disableUiControls()
+                                    },
                                 )
+
+                                ElevatedCard(
+                                    shape = CircleShape,
+                                    colors = AppDefaults.mapOverlayColors(),
+                                    modifier =
+                                        Modifier.align(Alignment.TopEnd).padding(AppSpacing.md),
+                                ) {
+                                    Text(
+                                        text =
+                                            stringResource(
+                                                R.string.local_collection_records_count,
+                                                pluralStringResource(
+                                                    R.plurals.local_collection_points_count,
+                                                    dataList.size,
+                                                    dataList.size,
+                                                ),
+                                                pluralStringResource(
+                                                    R.plurals.local_collection_routes_count,
+                                                    collectionRoutes.size,
+                                                    collectionRoutes.size,
+                                                ),
+                                            ),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        modifier =
+                                            Modifier.padding(
+                                                horizontal = AppSpacing.md,
+                                                vertical = AppSpacing.sm,
+                                            ),
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    LazyColumn(
-                        modifier = Modifier.fillMaxWidth().weight(0.64f),
-                        contentPadding =
-                            PaddingValues(
-                                start = AppSpacing.lg,
-                                end = AppSpacing.lg,
-                                top = AppSpacing.sm,
-                                bottom = innerPadding.calculateBottomPadding() + AppSpacing.xl,
-                            ),
-                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-                    ) {
-                        collectedDataItems(
-                            routes = collectionRoutes,
-                            locations = dataList,
-                            onRouteClick = { route ->
-                                viewModel.selectCollectedRoute(route.route.id)
-                                mapController?.let {
-                                    CollectionRouteMapHelper.show(it, route.route, palette, 120)
-                                }
-                            },
-                            onLocationClick = { item ->
-                                viewModel.selectCollectedLocation(item.location.id, announce = true)
-                                mapController?.animateCamera(
-                                    item.location.lat,
-                                    item.location.lng,
-                                    STREET_ZOOM,
-                                )
-                            },
-                            routeTrailing = { route ->
-                                CollectedDataMenu(
-                                    favorited = route.route.routePoints() in favoritedRoutes,
-                                    onFavorite = {
-                                        viewModel.toggleCollectedRouteFavorite(route.route)
-                                    },
-                                    onEdit = { editingRoute = route.route },
-                                    onDelete = { deletingRoute = route.route },
-                                )
-                            },
-                            locationTrailing = { item ->
-                                CollectedDataMenu(
-                                    favorited =
-                                        uiState.savedLocations.any {
-                                            it.isAt(item.location.lat, item.location.lng)
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth().weight(0.64f),
+                            contentPadding =
+                                PaddingValues(
+                                    start = AppSpacing.lg,
+                                    end = AppSpacing.lg,
+                                    top = AppSpacing.sm,
+                                    bottom = innerPadding.calculateBottomPadding() + AppSpacing.xl,
+                                ),
+                            verticalArrangement =
+                                Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                        ) {
+                            collectedDataItems(
+                                routes = collectionRoutes,
+                                locations = dataList,
+                                onRouteClick = { route ->
+                                    viewModel.selectCollectedRoute(route.route.id)
+                                    mapController?.let {
+                                        CollectionRouteMapHelper.show(it, route.route, palette, 120)
+                                    }
+                                },
+                                onLocationClick = { item ->
+                                    viewModel.selectCollectedLocation(
+                                        item.location.id,
+                                        announce = true,
+                                    )
+                                    mapController?.animateCamera(
+                                        item.location.lat,
+                                        item.location.lng,
+                                        STREET_ZOOM,
+                                    )
+                                },
+                                routeTrailing = { route ->
+                                    CollectedDataMenu(
+                                        favorited = route.route.routePoints() in favoritedRoutes,
+                                        onFavorite = {
+                                            viewModel.toggleCollectedRouteFavorite(route.route)
                                         },
-                                    onFavorite = {
-                                        viewModel.toggleCollectedLocationFavorite(item.location.id)
-                                    },
-                                    onEdit = { editingItem = item },
-                                    onDelete = { itemToDelete = item },
-                                )
-                            },
-                        )
+                                        onEdit = { editingRoute = route.route },
+                                        onDelete = { deletingRoute = route.route },
+                                    )
+                                },
+                                locationTrailing = { item ->
+                                    CollectedDataMenu(
+                                        favorited =
+                                            uiState.savedLocations.any {
+                                                it.isAt(item.location.lat, item.location.lng)
+                                            },
+                                        onFavorite = {
+                                            viewModel.toggleCollectedLocationFavorite(
+                                                item.location.id
+                                            )
+                                        },
+                                        onEdit = { editingItem = item },
+                                        onDelete = { itemToDelete = item },
+                                    )
+                                },
+                            )
+                        }
                     }
-                }
             }
         }
     }

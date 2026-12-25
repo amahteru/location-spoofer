@@ -108,7 +108,11 @@ fun PlaceSearchBar(
                 },
                 leadingIcon = {
                     if (searchBarState.targetValue == SearchBarValue.Expanded) {
-                        AppIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), collapse)
+                        AppIconButton(
+                            Icons.AutoMirrored.Rounded.ArrowBack,
+                            stringResource(R.string.back),
+                            collapse,
+                        )
                     } else {
                         Icon(Icons.Rounded.Search, contentDescription = null)
                     }
@@ -119,7 +123,11 @@ fun PlaceSearchBar(
                             ClearTextButton { textFieldState.clearText() }
                         }
                         if (searchBarState.targetValue == SearchBarValue.Collapsed) {
-                            AppIconButton(Icons.Rounded.Layers, stringResource(R.string.map_layers), onLayersClick)
+                            AppIconButton(
+                                Icons.Rounded.Layers,
+                                stringResource(R.string.map_layers),
+                                onLayersClick,
+                            )
                         }
                     }
                 },
@@ -172,9 +180,7 @@ fun PlaceSearchBar(
                                 shapes = ListItemDefaults.segmentedShapes(index, places.size),
                                 leadingContent = { ShapeBadge(Icons.Rounded.Place) },
                                 supportingContent =
-                                    poi.snippet
-                                        .takeIf { it.isNotBlank() }
-                                        ?.let { { Text(it) } },
+                                    poi.snippet.takeIf { it.isNotBlank() }?.let { { Text(it) } },
                                 colors = mapPanelItemColors(),
                             ) {
                                 Text(poi.title)
@@ -284,8 +290,7 @@ private suspend fun searchBaidu(keyword: String): List<AppPoiItem> =
                 override fun onGetPoiIndoorResult(result: PoiIndoorResult?) {}
             }
         )
-        val option =
-            PoiCitySearchOption().city("全国").keyword(keyword).pageNum(0).pageCapacity(20)
+        val option = PoiCitySearchOption().city("全国").keyword(keyword).pageNum(0).pageCapacity(20)
         if (!search.searchInCity(option) && continuation.isActive) {
             continuation.resumeWithException(IOException("Baidu search rejected"))
             search.destroy()
@@ -326,8 +331,9 @@ private suspend fun searchGoogle(context: Context, keyword: String): List<AppPoi
         )
     val predictions =
         client.findAutocompletePredictions(request).await().autocompletePredictions.take(5)
-    val fetches =
-        predictions.map { client.fetchPlace(FetchPlaceRequest.newInstance(it.placeId, fields)) }
+    val fetches = predictions.map {
+        client.fetchPlace(FetchPlaceRequest.newInstance(it.placeId, fields))
+    }
     Tasks.whenAllComplete(fetches).await()
     if (fetches.isNotEmpty() && fetches.none { it.isSuccessful }) throw fetches.first().exception!!
     return predictions.zip(fetches).mapNotNull { (prediction, fetch) ->

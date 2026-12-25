@@ -45,7 +45,7 @@ fun StartupUpdateDialog(
                 onClick = {
                     onDismiss()
                     onNavigateToUpdate()
-                }
+                },
             )
         },
         dismissButton = {
@@ -54,7 +54,7 @@ fun StartupUpdateDialog(
                 onClick = {
                     onIgnore(latestBuild.sha)
                     onDismiss()
-                }
+                },
             )
         },
     )

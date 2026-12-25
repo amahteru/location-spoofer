@@ -126,7 +126,7 @@ fun RootSetupTestResultDialog(
                         AppSnackbar.show(copiedMessage)
                         onDismiss()
                     }
-                }
+                },
             )
         },
         dismissButton = {

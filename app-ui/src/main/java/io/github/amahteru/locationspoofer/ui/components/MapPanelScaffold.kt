@@ -29,7 +29,8 @@ private val MinListHeight = 160.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Stable
-class MapPanelState internal constructor(
+class MapPanelState
+internal constructor(
     internal val sheet: SheetState,
     private val scope: CoroutineScope,
 ) {

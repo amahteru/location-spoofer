@@ -31,8 +31,9 @@ internal class BleScan(val callback: Any, val filters: List<ScanFilter>, val rep
     }
 
     fun deliver(results: List<ScanResult>) {
-        val matched =
-            results.filter { result -> filters.isEmpty() || filters.any { it.matches(result) } }
+        val matched = results.filter { result ->
+            filters.isEmpty() || filters.any { it.matches(result) }
+        }
         when {
             matched.isEmpty() -> return
             callback is BluetoothAdapter.LeScanCallback ->
@@ -536,19 +537,18 @@ private fun LocationHooker.buildScanResult(
     beacon: BluetoothBeacon,
     config: SpoofConfig,
     classLoader: ClassLoader,
-): ScanResult? =
-    runCatching {
-            if (beacon.address.isEmpty()) return null
-            val device = createBluetoothDevice(classLoader, beacon.address) ?: return null
-            val record =
-                XposedHelpers.callStaticMethod(
-                    ScanRecord::class.java,
-                    "parseFromBytes",
-                    buildScanRecordBytes(beacon.name, beacon.scanRecordHex),
-                )
-            val rssi = beacon.rssi + if (config.enableJitter) Random.nextInt(-2, 3) else 0
-            createScanResult(classLoader, device, record, rssi, SystemClock.elapsedRealtimeNanos())
-                as? ScanResult
-        }
-        .onFailure { XposedBridge.log("[LocationSpoofer] 构造虚拟BLE失败: $it") }
-        .getOrNull()
+): ScanResult? = runCatching {
+    if (beacon.address.isEmpty()) return null
+    val device = createBluetoothDevice(classLoader, beacon.address) ?: return null
+    val record =
+        XposedHelpers.callStaticMethod(
+            ScanRecord::class.java,
+            "parseFromBytes",
+            buildScanRecordBytes(beacon.name, beacon.scanRecordHex),
+        )
+    val rssi = beacon.rssi + if (config.enableJitter) Random.nextInt(-2, 3) else 0
+    createScanResult(classLoader, device, record, rssi, SystemClock.elapsedRealtimeNanos())
+        as? ScanResult
+}
+    .onFailure { XposedBridge.log("[LocationSpoofer] 构造虚拟BLE失败: $it") }
+    .getOrNull()

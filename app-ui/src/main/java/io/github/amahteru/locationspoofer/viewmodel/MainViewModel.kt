@@ -54,9 +54,9 @@ class MainViewModel(
     internal val mutableUiState =
         MutableStateFlow(
             AppState(
-                isLanguageSet = settingsRepository.isLanguageSet(),
-                isPermissionSetupDone = settingsRepository.isPermissionSetupDone(),
-            )
+                    isLanguageSet = settingsRepository.isLanguageSet(),
+                    isPermissionSetupDone = settingsRepository.isPermissionSetupDone(),
+                )
                 .withSettings(settingsRepository)
         )
     val uiState: StateFlow<AppState> = mutableUiState.asStateFlow()

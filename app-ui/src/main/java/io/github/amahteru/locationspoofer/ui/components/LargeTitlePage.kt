@@ -37,8 +37,7 @@ fun LargeTitlePage(
             modifier =
                 Modifier.fillMaxSize()
                     .then(
-                        if (scrollable) Modifier.verticalScroll(rememberScrollState())
-                        else Modifier
+                        if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier
                     )
                     .padding(
                         start = AppSpacing.lg,
@@ -63,8 +62,7 @@ fun SubPage(
     Box(Modifier.fillMaxSize()) {
         LargeTitlePage(
             title = title,
-            bottomPadding =
-                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+            bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
             onBack = onBack,
             scrollable = scrollable,
             content = content,
