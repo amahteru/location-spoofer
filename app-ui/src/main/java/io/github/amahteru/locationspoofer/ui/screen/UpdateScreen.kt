@@ -193,7 +193,7 @@ private fun BuildStatusHero(uiState: UpdateUiState) {
                             )
                         BuildStatus.Latest -> stringResource(R.string.already_latest_version)
                     },
-                style = MaterialTheme.typography.titleLargeEmphasized,
+                style = MaterialTheme.typography.headlineSmallEmphasized,
                 textAlign = TextAlign.Center,
             )
         }

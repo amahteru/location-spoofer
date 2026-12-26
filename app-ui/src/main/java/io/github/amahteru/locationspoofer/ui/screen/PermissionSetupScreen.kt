@@ -209,7 +209,7 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
                     .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.xl),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
         ) {
             PageHero(Icons.Rounded.Shield, stringResource(R.string.permission_setup_title))
 

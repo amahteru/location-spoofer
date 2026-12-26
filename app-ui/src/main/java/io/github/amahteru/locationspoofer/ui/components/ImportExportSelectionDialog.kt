@@ -10,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.ImportExportCounts
 import io.github.amahteru.locationspoofer.data.model.ImportExportSelection
 import io.github.amahteru.locationspoofer.ui.R
@@ -36,7 +35,7 @@ fun ImportExportSelectionDialog(
             )
         },
         text = {
-            Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 ListSection {
                     selectionItem(
                         label = R.string.category_collected_data,

@@ -86,7 +86,7 @@ fun RouteConfigSheet(
                 selected = { (mode) -> uiState.routeRunMode == mode },
                 onSelect = { (mode) -> onRunModeChange(mode) },
             ) { (_, icon, label) ->
-                Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(AppSpacing.sm))
                 ChoiceLabel(stringResource(label))
             }

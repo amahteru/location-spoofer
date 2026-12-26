@@ -140,7 +140,7 @@ fun SectionBlockHeader(icon: ImageVector, title: String, summary: String? = null
     ) {
         ShapeBadge(icon)
         Column {
-            Text(title, style = MaterialTheme.typography.bodyLargeEmphasized)
+            Text(title, style = MaterialTheme.typography.bodyLarge)
             if (summary != null) {
                 Text(
                     summary,
