@@ -19,7 +19,6 @@ import io.github.amahteru.locationspoofer.ui.screen.BottomTab
 import io.github.amahteru.locationspoofer.ui.screen.PlaceSearchBar
 import io.github.amahteru.locationspoofer.ui.screen.tabs.location.*
 import io.github.amahteru.locationspoofer.ui.screen.tabs.route.*
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion.cover
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
@@ -116,7 +115,8 @@ fun MapTab(
             AnimatedContent(
                 targetState = tab,
                 transitionSpec = {
-                    cover(fadeIn(motionScheme.defaultEffectsSpec()), ExitTransition.None)
+                    fadeIn(motionScheme.defaultEffectsSpec()) togetherWith
+                        ExitTransition.KeepUntilTransitionsFinished
                 },
                 contentAlignment = Alignment.BottomCenter,
             ) { target ->

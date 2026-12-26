@@ -28,6 +28,8 @@ fun AnimatedVisibilityScope.TransitionPage(content: @Composable () -> Unit) {
 private fun Modifier.ignoreTouches() =
     pointerInput(Unit) {
         awaitPointerEventScope {
-            while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+            while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach {
+                it.consume()
+            }
         }
     }

@@ -21,8 +21,8 @@ object AppMotion {
     fun AnimatedContentTransitionScope<*>.cover(
         enter: EnterTransition,
         exit: ExitTransition,
-        fromDepth: Int = 0,
-        toDepth: Int = 1,
+        fromDepth: Int,
+        toDepth: Int,
     ): ContentTransform =
         if (toDepth < fromDepth) ContentTransform(EnterTransition.None, exit, toDepth.toFloat())
         else ContentTransform(enter, ExitTransition.KeepUntilTransitionsFinished, toDepth.toFloat())
