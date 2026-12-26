@@ -20,6 +20,7 @@ import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.theme.itemMotion
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -51,7 +52,7 @@ fun LazyListScope.collectedDataItems(
             shapes = ListItemDefaults.segmentedShapes(index, count),
             onClick = { onRouteClick(route) },
             trailing = { routeTrailing(route) },
-            modifier = Modifier.animateItem(),
+            modifier = itemMotion(),
         )
     }
     itemsIndexed(locations, key = { _, item -> item.location.id }) { index, item ->
@@ -66,7 +67,7 @@ fun LazyListScope.collectedDataItems(
             shapes = ListItemDefaults.segmentedShapes(routes.size + index, count),
             onClick = { onLocationClick(item) },
             trailing = { locationTrailing(item) },
-            modifier = Modifier.animateItem(),
+            modifier = itemMotion(),
         )
     }
 }

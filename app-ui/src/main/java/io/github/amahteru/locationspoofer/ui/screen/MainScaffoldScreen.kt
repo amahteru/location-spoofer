@@ -24,8 +24,8 @@ import io.github.amahteru.locationspoofer.ui.screen.settings.*
 import io.github.amahteru.locationspoofer.ui.screen.tabs.FeaturesTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.MapTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
-import io.github.amahteru.locationspoofer.ui.theme.FadeThroughPage
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion.coverFade
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion.coverSlide
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.confirmMapPoint
@@ -47,8 +47,8 @@ enum class BottomTab(
         get() = this == Location || this == Route
 }
 
-enum class MainSubScreen {
-    None,
+enum class MainSubScreen(val depth: Int = 1) {
+    None(depth = 0),
     ScannerMap,
     ManageData,
     Update,
@@ -60,7 +60,7 @@ enum class MainSubScreen {
     BackgroundKeepAlive,
     EnvTokens,
     About,
-    Licenses,
+    Licenses(depth = 2),
 }
 
 @Composable
@@ -69,6 +69,7 @@ fun MainScaffoldScreen(
     uiState: AppState,
     @RawRes librariesRes: Int,
 ) {
+    val motionScheme = MaterialTheme.motionScheme
     var selectedTab by remember { mutableStateOf(BottomTab.Location) }
     var currentSubScreen by remember { mutableStateOf(MainSubScreen.None) }
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
@@ -175,7 +176,7 @@ fun MainScaffoldScreen(
 
                 AnimatedContent(
                     targetState = selectedTab,
-                    transitionSpec = { AppMotion.page(back = targetState.usesMap) },
+                    transitionSpec = { coverFade(motionScheme, back = targetState.usesMap) },
                     contentKey = { if (it.usesMap) BottomTab.Location else it },
                     label = "main_tabs_transition",
                 ) { tab ->
@@ -192,7 +193,7 @@ fun MainScaffoldScreen(
                             )
 
                         BottomTab.Features ->
-                            FadeThroughPage {
+                            TransitionPage {
                                 FeaturesTab(
                                     viewModel = viewModel,
                                     uiState = uiState,
@@ -202,7 +203,7 @@ fun MainScaffoldScreen(
                             }
 
                         BottomTab.Settings ->
-                            FadeThroughPage {
+                            TransitionPage {
                                 SettingsTab(
                                     viewModel = viewModel,
                                     uiState = uiState,
@@ -219,12 +220,14 @@ fun MainScaffoldScreen(
         val closeSubScreen = { currentSubScreen = MainSubScreen.None }
         AnimatedContent(
             targetState = currentSubScreen,
-            transitionSpec = { AppMotion.page(back = targetState == MainSubScreen.None) },
+            transitionSpec = {
+                coverSlide(motionScheme, initialState.depth, targetState.depth)
+            },
             label = "sub_screen_transition",
         ) { screen ->
             if (screen == MainSubScreen.None) Spacer(Modifier.fillMaxSize())
             else
-                FadeThroughPage {
+                TransitionPage {
                     when (screen) {
                         MainSubScreen.ScannerMap ->
                             ScannerMapScreen(

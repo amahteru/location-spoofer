@@ -20,7 +20,9 @@ import io.github.amahteru.locationspoofer.ui.components.ConnectedButton
 import io.github.amahteru.locationspoofer.ui.components.ConnectedIconButton
 import io.github.amahteru.locationspoofer.ui.components.ConnectedPosition
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.theme.ExpandVisibility
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,7 +45,7 @@ fun CollectionRouteControls(
                 .fillMaxWidth(),
     ) {
         Column(Modifier.padding(AppSpacing.lg)) {
-            AnimatedVisibility(visible = !busy) {
+            ExpandVisibility(visible = !busy) {
                 val modes =
                     listOf(
                         false to R.string.collection_point_mode,
@@ -61,7 +63,7 @@ fun CollectionRouteControls(
 
             var lastIssue by remember { mutableStateOf(state.collectionIssue) }
             if (state.collectionIssue != null) lastIssue = state.collectionIssue
-            AnimatedVisibility(visible = state.collectionIssue != null) {
+            ExpandVisibility(visible = state.collectionIssue != null) {
                 lastIssue?.let { issue ->
                     Text(
                         stringResource(
@@ -78,6 +80,7 @@ fun CollectionRouteControls(
 
             AnimatedContent(
                 targetState = state.isRouteCollection && state.isDrawingCollectionRoute,
+                transitionSpec = AppMotion.crossfade(),
                 label = "collection_controls_mode",
             ) { isDrawing ->
                 ConnectedActions {

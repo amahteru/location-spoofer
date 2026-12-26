@@ -146,7 +146,7 @@ fun PlaceSearchBar(
     ) {
         AnimatedContent(
             targetState = SearchPage(outcome, textFieldState.text.isNotBlank()),
-            transitionSpec = { AppMotion.fadeThrough() },
+            transitionSpec = AppMotion.crossfade(),
             contentKey = { it.content },
         ) { page ->
             val places = page.outcome?.places.orEmpty()

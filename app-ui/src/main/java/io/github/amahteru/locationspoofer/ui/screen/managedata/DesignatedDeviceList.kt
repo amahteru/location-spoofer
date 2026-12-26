@@ -23,6 +23,7 @@ import io.github.amahteru.locationspoofer.ui.components.RadioItem
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.theme.itemMotion
 
 data class DeviceBadge(@StringRes val text: Int, val tone: LabelTone)
 
@@ -43,7 +44,7 @@ fun <T> LazyListScope.deviceItems(
     onDelete: (String) -> Unit,
 ) {
     item(key = "$title-title") {
-        Row(Modifier.animateItem(), verticalAlignment = Alignment.CenterVertically) {
+        Row(itemMotion(), verticalAlignment = Alignment.CenterVertically) {
             SectionTitle(stringResource(title), Modifier.weight(1f))
             AppTextButton(stringResource(addLabel), onAdd, icon = Icons.Rounded.Add)
         }
@@ -53,7 +54,7 @@ fun <T> LazyListScope.deviceItems(
             shapes = ListItemDefaults.segmentedShapes(0, items.size + 1),
             selected = items.none(isSelected),
             onSelect = { onSelect(null) },
-            modifier = Modifier.animateItem(),
+            modifier = itemMotion(),
         ) {
             Text(stringResource(autoLabel))
         }
@@ -64,7 +65,7 @@ fun <T> LazyListScope.deviceItems(
                 text = stringResource(emptyText),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.animateItem().padding(AppSpacing.lg),
+                modifier = itemMotion().padding(AppSpacing.lg),
             )
         }
     }
@@ -73,7 +74,7 @@ fun <T> LazyListScope.deviceItems(
             shapes = ListItemDefaults.segmentedShapes(index + 1, items.size + 1),
             selected = isSelected(item),
             onSelect = { onSelect(id(item)) },
-            modifier = Modifier.animateItem(),
+            modifier = itemMotion(),
             supporting = {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                     details(item).forEach { line ->

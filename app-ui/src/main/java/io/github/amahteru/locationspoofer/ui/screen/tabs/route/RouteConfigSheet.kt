@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.route
 
-import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
@@ -30,6 +29,7 @@ import io.github.amahteru.locationspoofer.ui.screen.EnvSimulationSection
 import io.github.amahteru.locationspoofer.ui.screen.LocationParamsSection
 import io.github.amahteru.locationspoofer.ui.screen.ValueRow
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.theme.ExpandVisibility
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -156,7 +156,7 @@ private fun ColumnScope.SpeedSettings(
     ) { (_, icon, label) ->
         Icon(icon, contentDescription = stringResource(label), modifier = Modifier.size(20.dp))
     }
-    AnimatedVisibility(visible = custom) {
+    ExpandVisibility(visible = custom) {
         Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
             val paceSec = (1000.0 / sliderState.value).toInt()
             val pace =

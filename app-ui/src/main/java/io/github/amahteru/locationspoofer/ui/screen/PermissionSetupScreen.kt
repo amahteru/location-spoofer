@@ -338,6 +338,7 @@ private fun SetupItem(
     enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
     SegmentedListItem(
         shapes = shapes,
         leadingContent = {
@@ -352,7 +353,10 @@ private fun SetupItem(
             AnimatedContent(
                 targetState = done,
                 transitionSpec = {
-                    fadeIn() + scaleIn(initialScale = 0.6f) togetherWith fadeOut() + scaleOut()
+                    fadeIn(motionScheme.defaultEffectsSpec()) +
+                        scaleIn(motionScheme.defaultSpatialSpec(), initialScale = 0.6f) togetherWith
+                        fadeOut(motionScheme.fastEffectsSpec()) +
+                            scaleOut(motionScheme.fastSpatialSpec())
                 },
                 contentAlignment = Alignment.CenterEnd,
             ) {

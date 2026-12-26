@@ -186,7 +186,7 @@ fun MapPanelHeader(info: MapPanelInfo) {
         AnimatedContent(
             targetState = info,
             modifier = Modifier.weight(1f),
-            transitionSpec = { AppMotion.fadeThrough() },
+            transitionSpec = AppMotion.crossfade(),
             contentKey = { it.status },
         ) {
             Column {

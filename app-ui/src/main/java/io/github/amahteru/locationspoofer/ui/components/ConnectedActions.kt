@@ -68,7 +68,7 @@ fun ConnectedButton(
     ) {
         AnimatedContent(
             targetState = ActionLabel(text, icon.takeUnless { loading }),
-            transitionSpec = { AppMotion.fadeThrough() },
+            transitionSpec = AppMotion.crossfade(),
             contentKey = { it.icon },
             contentAlignment = Alignment.Center,
         ) { label ->

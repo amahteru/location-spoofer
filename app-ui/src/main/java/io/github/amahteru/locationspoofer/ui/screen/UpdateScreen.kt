@@ -148,7 +148,10 @@ private fun BuildStatusHero(uiState: UpdateUiState) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
     ) {
-        Crossfade(status == BuildStatus.Checking) { checking ->
+        Crossfade(
+            status == BuildStatus.Checking,
+            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        ) { checking ->
             if (checking) {
                 ContainedLoadingIndicator(Modifier.size(96.dp))
             } else {
@@ -176,7 +179,7 @@ private fun BuildStatusHero(uiState: UpdateUiState) {
         }
         AnimatedContent(
             targetState = status,
-            transitionSpec = { AppMotion.fadeThrough() },
+            transitionSpec = AppMotion.crossfade(),
             contentAlignment = Alignment.Center,
             label = "build_status",
         ) { shown ->
@@ -232,7 +235,7 @@ private fun BuildActions(
         }
     AnimatedContent(
         targetState = action,
-        transitionSpec = { AppMotion.fadeThrough() },
+        transitionSpec = AppMotion.crossfade(),
         label = "build_action",
     ) { shown ->
         when (shown) {

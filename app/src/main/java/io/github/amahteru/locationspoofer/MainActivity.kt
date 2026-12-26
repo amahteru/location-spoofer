@@ -88,13 +88,14 @@ fun MainScreen(
             else -> AppStage.Main
         }
 
+    val crossfade = AppMotion.crossfade()
     AnimatedContent(
         targetState = stage,
         transitionSpec = {
             if (initialState == AppStage.Initializing) {
                 EnterTransition.None togetherWith ExitTransition.None
             } else {
-                AppMotion.fadeThrough()
+                crossfade()
             }
         },
         label = "app_stage_transition",

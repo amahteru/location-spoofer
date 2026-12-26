@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -101,7 +102,10 @@ private fun RunnableItem(
         summary = summary,
         onClick = { if (!running) onRun() },
         trailing = {
-            Crossfade(running) {
+            Crossfade(
+                running,
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+            ) {
                 if (it) LoadingIndicator(Modifier.size(32.dp)) else Spacer(Modifier.size(32.dp))
             }
         },

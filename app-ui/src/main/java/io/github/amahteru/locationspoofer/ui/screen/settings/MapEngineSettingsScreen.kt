@@ -11,6 +11,7 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
@@ -44,7 +45,10 @@ fun MapEngineSettingsScreen(
             }
         }
 
-        AnimatedContent(targetState = uiState.mapEngine) { engine ->
+        AnimatedContent(
+            targetState = uiState.mapEngine,
+            transitionSpec = AppMotion.crossfade(),
+        ) { engine ->
             when (engine) {
                 MapEngine.AUTO -> Spacer(Modifier.fillMaxWidth())
                 MapEngine.AMAP ->

@@ -19,7 +19,7 @@ import io.github.amahteru.locationspoofer.ui.screen.BottomTab
 import io.github.amahteru.locationspoofer.ui.screen.PlaceSearchBar
 import io.github.amahteru.locationspoofer.ui.screen.tabs.location.*
 import io.github.amahteru.locationspoofer.ui.screen.tabs.route.*
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion.coverFade
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
@@ -33,6 +33,7 @@ fun MapTab(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val motionScheme = MaterialTheme.motionScheme
     val panelState = rememberMapPanelState()
     val cameraInsets = mapPanelCameraInsets(panelState, bottomBarHeight)
     var showMapTypeSheet by rememberSaveable { mutableStateOf(false) }
@@ -112,7 +113,7 @@ fun MapTab(
         actions = {
             AnimatedContent(
                 targetState = tab,
-                transitionSpec = { AppMotion.page(back = false) },
+                transitionSpec = { coverFade(motionScheme) },
                 contentAlignment = Alignment.BottomCenter,
             ) { target ->
                 Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {

@@ -1,8 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -27,6 +25,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.ui.theme.ExpandVisibility
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.fetchCurrentLocation
 import io.github.amahteru.locationspoofer.viewmodel.setMapEngine
@@ -38,7 +37,7 @@ fun ScannerMapScreen(
     uiState: AppState,
     onClose: () -> Unit,
 ) {
-    BackHandler(onBack = onClose)
+    PageBackHandler(onClose)
 
     val context = LocalContext.current
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
@@ -161,7 +160,7 @@ fun ScannerMapScreen(
                         )
                     }
                 }
-                AnimatedVisibility(visible = uiState.isContinuousScanning) {
+                ExpandVisibility(visible = uiState.isContinuousScanning) {
                     ElevatedCard(
                         shape = MaterialTheme.shapes.largeIncreased,
                         colors = AppDefaults.mapOverlayColors(),

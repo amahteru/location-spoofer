@@ -19,6 +19,7 @@ import io.github.amahteru.locationspoofer.data.model.SavedRoute
 import io.github.amahteru.locationspoofer.data.model.isAt
 import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 private enum class LocalDataContent {
@@ -110,6 +111,7 @@ fun LocalEnvironmentDataSheet(
         AnimatedContent(
             targetState = content,
             modifier = Modifier.weight(1f, fill = false),
+            transitionSpec = AppMotion.crossfade(),
             label = "local_data_list_state",
         ) { shown ->
             when (shown) {

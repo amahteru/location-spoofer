@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.location
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +16,8 @@ import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.data.model.isAt
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
+import io.github.amahteru.locationspoofer.ui.theme.ExpandVisibility
+import io.github.amahteru.locationspoofer.ui.theme.itemMotion
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 
 @Composable
@@ -52,7 +53,7 @@ fun locationPanelInfo(uiState: AppState): MapPanelInfo {
 fun PinnedLocation(name: String?, visible: Boolean, onClear: () -> Unit) {
     var shownName by remember { mutableStateOf("") }
     if (visible) shownName = name.orEmpty()
-    AnimatedVisibility(visible) { PinnedLocationChip(shownName, onClear) }
+    ExpandVisibility(visible) { PinnedLocationChip(shownName, onClear) }
 }
 
 @Composable
@@ -192,7 +193,7 @@ fun SavedLocationsList(
                         onClick = { onSelect(location) },
                         onRename = { onRename(location, it) },
                         onDelete = { onDelete(location) },
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                     )
                 }
             }

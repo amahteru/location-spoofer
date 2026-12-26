@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -88,7 +87,7 @@ fun ManageDataScreen(
         }
     }
 
-    BackHandler(onBack = onClose)
+    PageBackHandler(onClose)
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { AppSnackbar.Host() },
@@ -115,7 +114,7 @@ fun ManageDataScreen(
             }
         AnimatedContent(
             targetState = content,
-            transitionSpec = { AppMotion.fadeThrough() },
+            transitionSpec = AppMotion.crossfade(),
             contentAlignment = Alignment.Center,
         ) { shown ->
             when (shown) {

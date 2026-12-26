@@ -22,6 +22,7 @@ import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.theme.itemMotion
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import java.util.Locale
 
@@ -121,7 +122,7 @@ fun RoutePanelActions(
                 uiState.routePlanStage.takeUnless { uiState.isFetchingRoute },
                 uiState.routePoints.size,
             ),
-        transitionSpec = { AppMotion.fadeThrough() },
+        transitionSpec = AppMotion.crossfade(),
         contentKey = {
             when (it.stage) {
                 null -> "FETCHING"
@@ -327,7 +328,7 @@ fun SavedRoutesList(
                         onClick = { onSelect(route) },
                         onRename = { onRename(route, it) },
                         onDelete = { onDelete(route) },
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                     )
                 }
             }
@@ -364,7 +365,7 @@ fun WaypointList(
             itemsIndexed(entries, key = { index, _ -> index }) { index, (point, style) ->
                 SegmentedListItem(
                     shapes = ListItemDefaults.segmentedShapes(index, entries.size),
-                    modifier = Modifier.animateItem(),
+                    modifier = itemMotion(),
                     leadingContent = { WaypointBadge(style) },
                     colors = mapPanelItemColors(),
                 ) {

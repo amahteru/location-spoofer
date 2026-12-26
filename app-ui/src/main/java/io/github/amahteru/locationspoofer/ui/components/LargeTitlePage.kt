@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -57,7 +56,7 @@ fun SubPage(
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    BackHandler(onBack = onBack)
+    PageBackHandler(onBack)
     Box(Modifier.fillMaxSize()) {
         LargeTitlePage(
             title = title,
