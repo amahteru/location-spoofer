@@ -64,7 +64,7 @@ fun RouteMapLayer(
         routePoints,
         baseLayerVersion,
         stage,
-        uiState.useRealRoute,
+        waypointsKnown,
         uiState.isSpoofingActive,
         lat,
         lng,

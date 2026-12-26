@@ -64,6 +64,7 @@ data class AppState(
     val routeSimMode: SimMode = SimMode.WALKING,
     val customSpeedMs: Double = 3.0,
     val useRealRoute: Boolean = false,
+    val followsRealRoute: Boolean = false,
     val stopAtDestination: Boolean = false,
     val isFetchingRoute: Boolean = false,
     val amapApiKey: String = "",

@@ -305,6 +305,7 @@ private fun MainViewModel.startSimulationWithPoints(
             longitudeInput = CoordinateUtils.format(startPoint.lng),
             routePlanStage = RoutePlanStage.RUNNING,
             routePoints = pointsToRun,
+            followsRealRoute = realRoute,
         )
     }
 

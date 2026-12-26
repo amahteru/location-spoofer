@@ -78,6 +78,7 @@ internal fun MainViewModel.initialize() {
                 latitudeInput = restoredPosition?.first ?: it.latitudeInput,
                 longitudeInput = restoredPosition?.second ?: it.longitudeInput,
                 useRealRoute = activeConfig?.useRealRoute ?: it.useRealRoute,
+                followsRealRoute = activeConfig?.useRealRoute == true,
                 appSha1 = getAppSignatureSHA1(),
             )
         }

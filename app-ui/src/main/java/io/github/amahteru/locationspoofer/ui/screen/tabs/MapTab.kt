@@ -38,7 +38,7 @@ fun MapTab(
     val isRoute = tab == BottomTab.Route
 
     val stage = uiState.routePlanStage
-    val waypointsKnown = !(uiState.useRealRoute && stage == RoutePlanStage.RUNNING)
+    val waypointsKnown = !(uiState.followsRealRoute && stage == RoutePlanStage.RUNNING)
     val followArmed = remember(stage, tab) { mutableStateOf(false) }
     val running =
         if (isRoute) stage == RoutePlanStage.RUNNING || uiState.isFetchingRoute
