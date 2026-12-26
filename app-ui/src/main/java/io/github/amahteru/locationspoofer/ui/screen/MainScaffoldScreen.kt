@@ -5,6 +5,7 @@ import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -17,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
@@ -118,7 +120,9 @@ fun MainScaffoldScreen(
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             snackbarHost = {
-                AppSnackbar.Host(Modifier.padding(bottom = AppSnackbar.bottomInset))
+                val inset by
+                    animateDpAsState(AppSnackbar.bottomInset, motionScheme.defaultSpatialSpec())
+                AppSnackbar.Host(Modifier.padding(bottom = inset.coerceAtLeast(0.dp)))
             },
             bottomBar = {
                 ShortNavigationBar {
