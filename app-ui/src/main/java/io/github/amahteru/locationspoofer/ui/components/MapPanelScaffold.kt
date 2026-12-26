@@ -187,7 +187,7 @@ fun MapPanelHeader(info: MapPanelInfo) {
             targetState = info,
             modifier = Modifier.weight(1f),
             transitionSpec = AppMotion.crossfade(),
-            contentKey = { it.status },
+            contentKey = { it.copy(title = "") },
         ) {
             Column {
                 SingleLineText(
