@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
+import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.LocationRequests
 import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
@@ -31,185 +32,39 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
 
     if (amapLocClazz != null && hookedCallbackClasses.putIfAbsent(amapLocClazz, true) == null) {
         try {
-            try {
-                XposedHelpers.hookAllConstructors(amapLocClazz) { chain, _ ->
-                    val result = chain.proceed(chain.args.toTypedArray())
-                    val amapLoc = chain.thisObject
-                    if (amapLoc != null) {
-                        val config = readConfig()
-                        if (config != null && config.active) {
-                            val motion = getCurrentSpoofedMotion("GCJ-02")
-                            if (motion != null) {
-                                runCatching {
-                                    XposedHelpers.callMethod(amapLoc, "setLatitude", motion.lat)
-                                }
-                                runCatching {
-                                    XposedHelpers.callMethod(amapLoc, "setLongitude", motion.lng)
-                                }
-                                runCatching {
-                                    XposedHelpers.setDoubleField(amapLoc, "mLatitude", motion.lat)
-                                }
-                                runCatching {
-                                    XposedHelpers.setDoubleField(amapLoc, "mLongitude", motion.lng)
-                                }
-                                runCatching {
-                                    XposedHelpers.callMethod(amapLoc, "setLocationType", 1)
-                                }
-                                runCatching {
-                                    XposedHelpers.callMethod(amapLoc, "setGpsAccuracyStatus", 1)
-                                }
-                                try {
-                                    XposedHelpers.callMethod(
-                                        amapLoc,
-                                        "setSatellites",
-                                        config.satelliteCount,
-                                    )
-                                } catch (_: Throwable) {}
-                                val accuracy = getJitteredAccuracy()
-                                try {
-                                    XposedHelpers.callMethod(amapLoc, "setAccuracy", accuracy)
-                                } catch (_: Throwable) {}
-                            }
-                        }
-                    }
-                    return@hookAllConstructors result
-                }
-            } catch (_: Throwable) {}
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getLatitude") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                if (currentPackageName.substringBefore(":") == "io.github.amahteru.locationspoofer")
-                    return@hookAllMethods result
-                val motion = getCurrentSpoofedMotion("GCJ-02")
-                if (motion != null) {
-                    result = motion.lat
-                }
-                return@hookAllMethods result
+            XposedHelpers.hookAllConstructors(amapLocClazz) { chain, _ ->
+                val result = chain.proceed(chain.args.toTypedArray())
+                chain.thisObject?.let { spoofAMapLocation(it) }
+                return@hookAllConstructors result
             }
 
-            XposedHelpers.hookAllMethods(amapLocClazz, "getLongitude") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                if (currentPackageName.substringBefore(":") == "io.github.amahteru.locationspoofer")
-                    return@hookAllMethods result
-                val motion = getCurrentSpoofedMotion("GCJ-02")
-                if (motion != null) {
-                    result = motion.lng
-                }
-                return@hookAllMethods result
+            fun motion(config: SpoofConfig) = spoofedMotion(config, "GCJ-02")
+            if (currentPackageName.substringBefore(":") != "io.github.amahteru.locationspoofer") {
+                hookGetters(
+                    amapLocClazz,
+                    mapOf(
+                        "getLatitude" to { _, config -> motion(config).lat },
+                        "getLongitude" to { _, config -> motion(config).lng },
+                        "getSpeed" to { _, config -> motion(config).speed },
+                        "getBearing" to { _, config -> motion(config).bearing },
+                        "getAccuracy" to { _, _ -> getJitteredAccuracy() },
+                    ),
+                )
             }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getAccuracy") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                if (currentPackageName.substringBefore(":") == "io.github.amahteru.locationspoofer")
-                    return@hookAllMethods result
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = getJitteredAccuracy()
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getSpeed") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                if (currentPackageName.substringBefore(":") == "io.github.amahteru.locationspoofer")
-                    return@hookAllMethods result
-                val motion = getCurrentSpoofedMotion("GCJ-02")
-                if (motion != null) {
-                    result = motion.speed
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getBearing") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                if (currentPackageName.substringBefore(":") == "io.github.amahteru.locationspoofer")
-                    return@hookAllMethods result
-                val motion = getCurrentSpoofedMotion("GCJ-02")
-                if (motion != null) {
-                    result = motion.bearing
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getSatellites") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = config.satelliteCount
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getGpsAccuracyStatus") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = 1
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getLocationType") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = 1
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getAltitude") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = RouteEngine.realisticAltitude(config)
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getTime") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = System.currentTimeMillis()
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getErrorCode") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = 0
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "isMock") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = false
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "isFixLastLocation") { chain, _ ->
-                var result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    result = false
-                }
-                return@hookAllMethods result
-            }
-
-            XposedHelpers.hookAllMethods(amapLocClazz, "getMockData") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active) {
-                    return@hookAllMethods null
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
+            hookGetters(
+                amapLocClazz,
+                mapOf(
+                    "getSatellites" to { _, config -> config.satelliteCount },
+                    "getGpsAccuracyStatus" to { _, _ -> 1 },
+                    "getLocationType" to { _, _ -> 1 },
+                    "getAltitude" to { _, config -> RouteEngine.realisticAltitude(config) },
+                    "getTime" to { _, _ -> System.currentTimeMillis() },
+                    "getErrorCode" to { _, _ -> 0 },
+                    "isMock" to { _, _ -> false },
+                    "isFixLastLocation" to { _, _ -> false },
+                    "getMockData" to { _, _ -> null },
+                ),
+            )
 
             hookAddressFields(amapLocClazz)
             for (methodName in listOf("toJson", "toString")) {
@@ -287,55 +142,16 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
 
             XposedHelpers.hookAllMethods(clientClazz, "getLastKnownLocation") { chain, _ ->
                 val result = chain.proceed(chain.args.toTypedArray())
-                val config = readConfig()
-                if (config != null && config.active) {
-                    val motion = getCurrentSpoofedMotion("GCJ-02")
-                    if (motion != null) {
-                        val amapLoc =
-                            result
-                                ?: try {
-                                    val locCls =
-                                        XposedHelpers.findClass(
-                                            "com.amap.api.location.AMapLocation",
-                                            classLoader,
-                                        )
-                                    locCls.getConstructor(String::class.java).newInstance("gps")
-                                } catch (_: Throwable) {
-                                    null
-                                }
-                        if (amapLoc != null) {
-                            runCatching {
-                                XposedHelpers.callMethod(amapLoc, "setLatitude", motion.lat)
-                            }
-                            runCatching {
-                                XposedHelpers.callMethod(amapLoc, "setLongitude", motion.lng)
-                            }
-                            runCatching {
-                                XposedHelpers.setDoubleField(amapLoc, "mLatitude", motion.lat)
-                            }
-                            runCatching {
-                                XposedHelpers.setDoubleField(amapLoc, "mLongitude", motion.lng)
-                            }
-                            runCatching { XposedHelpers.callMethod(amapLoc, "setLocationType", 1) }
-                            runCatching {
-                                XposedHelpers.callMethod(amapLoc, "setGpsAccuracyStatus", 1)
-                            }
-                            try {
-                                XposedHelpers.callMethod(
-                                    amapLoc,
-                                    "setSatellites",
-                                    config.satelliteCount,
-                                )
-                            } catch (_: Throwable) {}
-                            val accuracy = getJitteredAccuracy()
-                            runCatching {
-                                XposedHelpers.callMethod(amapLoc, "setAccuracy", accuracy)
-                            }
-                            return@hookAllMethods amapLoc
+                if (readConfig()?.active != true) return@hookAllMethods result
+                val location =
+                    result
+                        ?: runCatching {
+                            XposedHelpers.findClass(amapLocClass, classLoader)
+                                .getConstructor(String::class.java)
+                                .newInstance("gps")
                         }
-                    }
-                }
-                return@hookAllMethods result
+                            .getOrNull()
+                return@hookAllMethods location?.also { spoofAMapLocation(it) }
             }
 
             XposedHelpers.hookAllMethods(clientClazz, "setMockEnable") { chain, _ ->
@@ -377,6 +193,25 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             }
         } catch (_: Throwable) {}
     }
+}
+
+private fun LocationHooker.spoofAMapLocation(location: Any) {
+    val config = readConfig()?.takeIf { it.active } ?: return
+    val motion = spoofedMotion(config, "GCJ-02")
+    val setters =
+        listOf(
+            "setLatitude" to motion.lat,
+            "setLongitude" to motion.lng,
+            "setLocationType" to 1,
+            "setGpsAccuracyStatus" to 1,
+            "setSatellites" to config.satelliteCount,
+            "setAccuracy" to getJitteredAccuracy(),
+        )
+    for ((setter, value) in setters) {
+        runCatching { XposedHelpers.callMethod(location, setter, value) }
+    }
+    runCatching { XposedHelpers.setDoubleField(location, "mLatitude", motion.lat) }
+    runCatching { XposedHelpers.setDoubleField(location, "mLongitude", motion.lng) }
 }
 
 internal fun LocationHooker.hookAMapListenerClass(listenerClass: Class<*>) {
