@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 import android.app.DownloadManager
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
@@ -283,8 +284,13 @@ private fun BuildActions(
                         )
                         AppTextButton(stringResource(R.string.cancel), onCancelDownload)
                     }
+                    val progress by
+                        animateFloatAsState(
+                            uiState.downloadProgress / 100f,
+                            WavyProgressIndicatorDefaults.ProgressAnimationSpec,
+                        )
                     LinearWavyProgressIndicator(
-                        progress = { uiState.downloadProgress / 100f },
+                        progress = { progress },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
