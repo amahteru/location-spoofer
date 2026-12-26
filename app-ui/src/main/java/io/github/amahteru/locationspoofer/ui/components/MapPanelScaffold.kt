@@ -129,7 +129,11 @@ fun MapPanelScaffold(
                     Spacer(Modifier.height(AppSpacing.lg))
                     actions()
                 }
-                list(Modifier.fillMaxWidth().reserveAbove(listTopReserve))
+                list(
+                    Modifier.fillMaxWidth()
+                        .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+                        .reserveAbove(listTopReserve)
+                )
             },
         ) {}
     }
