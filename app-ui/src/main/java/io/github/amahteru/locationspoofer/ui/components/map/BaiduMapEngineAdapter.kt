@@ -29,7 +29,7 @@ class BaiduMapControllerImpl(
 
     override fun setDarkMode(isDark: Boolean, context: Context) {
         this.isDark = isDark
-        currentMapType?.let(::setMapType)
+        applyTheme()
     }
 
     override fun clear() {
@@ -272,10 +272,23 @@ class BaiduMapControllerImpl(
         map.uiSettings.isRotateGesturesEnabled = false
     }
 
-    override fun setMapType(type: AppMapType) {
-        val animate = currentMapType != null && currentMapType != type
+    override fun setMapType(type: AppMapType, animated: Boolean) {
+        val animate = animated && currentMapType != null && currentMapType != type
         currentMapType = type
-        val satellite = type == AppMapType.SATELLITE
+        applyTheme()
+        val overlook = if (type == AppMapType.MAP_3D) -45f else 0f
+        val status = map.mapStatus ?: return
+        if (status.overlook != overlook) {
+            val update =
+                MapStatusUpdateFactory.newMapStatus(
+                    MapStatus.Builder(status).overlook(overlook).build()
+                )
+            if (animate) map.animateMapStatus(update) else map.setMapStatus(update)
+        }
+    }
+
+    private fun applyTheme() {
+        val satellite = currentMapType == AppMapType.SATELLITE
         val baiduType = if (satellite) BaiduMap.MAP_TYPE_SATELLITE else BaiduMap.MAP_TYPE_NORMAL
         val themeMode =
             when {
@@ -288,15 +301,6 @@ class BaiduMapControllerImpl(
         if (appliedThemeMode != themeMode) {
             map.setMapThemeMode(themeMode)
             appliedThemeMode = themeMode
-        }
-        val overlook = if (type == AppMapType.MAP_3D) -45f else 0f
-        val status = map.mapStatus ?: return
-        if (status.overlook != overlook) {
-            val update =
-                MapStatusUpdateFactory.newMapStatus(
-                    MapStatus.Builder(status).overlook(overlook).build()
-                )
-            if (animate) map.animateMapStatus(update) else map.setMapStatus(update)
         }
     }
 }

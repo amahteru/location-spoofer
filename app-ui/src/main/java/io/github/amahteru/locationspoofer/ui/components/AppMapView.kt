@@ -100,7 +100,7 @@ interface AppMapController {
 
     fun disableUiControls()
 
-    fun setMapType(type: AppMapType)
+    fun setMapType(type: AppMapType, animated: Boolean = true)
 
     fun setDarkMode(isDark: Boolean, context: Context)
 }

@@ -52,7 +52,7 @@ class GMapControllerImpl(
         } catch (e: Exception) {
             Log.w("LocationSpoofer", "Google map style update failed", e)
         }
-        currentMapType?.let(::setMapType)
+        currentMapType?.let { setMapType(it) }
     }
 
     private val markerAnimators = mutableSetOf<ValueAnimator>()
@@ -261,8 +261,8 @@ class GMapControllerImpl(
         map.uiSettings.isRotateGesturesEnabled = false
     }
 
-    override fun setMapType(type: AppMapType) {
-        val animate = currentMapType != null && currentMapType != type
+    override fun setMapType(type: AppMapType, animated: Boolean) {
+        val animate = animated && currentMapType != null && currentMapType != type
         currentMapType = type
         map.mapType =
             if (type == AppMapType.SATELLITE) GoogleMap.MAP_TYPE_HYBRID

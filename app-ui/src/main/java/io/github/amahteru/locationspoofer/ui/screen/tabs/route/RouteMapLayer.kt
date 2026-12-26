@@ -31,7 +31,9 @@ fun RouteMapLayer(
     val stage = uiState.routePlanStage
     val routePoints = uiState.routePoints
 
-    LaunchedEffect(map, uiState.mapType) { map?.setMapType(uiState.mapType) }
+    LaunchedEffect(map, uiState.mapType) {
+        map?.setMapType(uiState.mapType, animated = stage != RoutePlanStage.RUNNING)
+    }
 
     val manageDataList = manageDataViewModel.uiState.collectAsStateWithLifecycle().value.dataList
     val palette = rememberMapPalette()

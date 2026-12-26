@@ -38,7 +38,7 @@ class AMapControllerImpl(
 
     override fun setDarkMode(isDark: Boolean, context: Context) {
         isDarkMode = isDark
-        currentMapType?.let(::setMapType)
+        currentMapType?.let { setMapType(it) }
     }
 
     override fun clear() {
@@ -270,8 +270,8 @@ class AMapControllerImpl(
         map.uiSettings.isRotateGesturesEnabled = false
     }
 
-    override fun setMapType(type: AppMapType) {
-        val animate = currentMapType != null && currentMapType != type
+    override fun setMapType(type: AppMapType, animated: Boolean) {
+        val animate = animated && currentMapType != null && currentMapType != type
         currentMapType = type
         map.mapType =
             when {
