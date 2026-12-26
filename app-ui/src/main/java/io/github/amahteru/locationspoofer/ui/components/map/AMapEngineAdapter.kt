@@ -34,11 +34,11 @@ class AMapControllerImpl(
     private val context: Context,
 ) : AppMapController {
     private var isDarkMode: Boolean = false
-    private var currentMapType: AppMapType = AppMapType.NORMAL
+    private var currentMapType: AppMapType? = null
 
     override fun setDarkMode(isDark: Boolean, context: Context) {
         isDarkMode = isDark
-        setMapType(currentMapType)
+        currentMapType?.let(::setMapType)
     }
 
     override fun clear() {
@@ -271,23 +271,16 @@ class AMapControllerImpl(
     }
 
     override fun setMapType(type: AppMapType) {
+        val animate = currentMapType != null && currentMapType != type
         currentMapType = type
-        when (type) {
-            AppMapType.NORMAL -> {
-                map.mapType = if (isDarkMode) AMap.MAP_TYPE_NIGHT else AMap.MAP_TYPE_NORMAL
-                map.moveCamera(CameraUpdateFactory.changeTilt(0f))
+        map.mapType =
+            when {
+                type == AppMapType.SATELLITE -> AMap.MAP_TYPE_SATELLITE
+                isDarkMode -> AMap.MAP_TYPE_NIGHT
+                else -> AMap.MAP_TYPE_NORMAL
             }
-
-            AppMapType.SATELLITE -> {
-                map.mapType = AMap.MAP_TYPE_SATELLITE
-                map.moveCamera(CameraUpdateFactory.changeTilt(0f))
-            }
-
-            AppMapType.MAP_3D -> {
-                map.mapType = if (isDarkMode) AMap.MAP_TYPE_NIGHT else AMap.MAP_TYPE_NORMAL
-                map.moveCamera(CameraUpdateFactory.changeTilt(45f))
-            }
-        }
+        val update = CameraUpdateFactory.changeTilt(if (type == AppMapType.MAP_3D) 45f else 0f)
+        if (animate) map.animateCamera(update) else map.moveCamera(update)
     }
 }
 

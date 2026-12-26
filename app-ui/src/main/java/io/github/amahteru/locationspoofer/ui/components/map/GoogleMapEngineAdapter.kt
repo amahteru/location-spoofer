@@ -35,7 +35,7 @@ class GMapControllerImpl(
     private val mapView: View,
     private val context: Context,
 ) : AppMapController {
-    private var currentMapType: AppMapType = AppMapType.NORMAL
+    private var currentMapType: AppMapType? = null
 
     override fun setDarkMode(isDark: Boolean, context: Context) {
         try {
@@ -52,7 +52,7 @@ class GMapControllerImpl(
         } catch (e: Exception) {
             Log.w("LocationSpoofer", "Google map style update failed", e)
         }
-        setMapType(currentMapType)
+        currentMapType?.let(::setMapType)
     }
 
     private val markerAnimators = mutableSetOf<ValueAnimator>()
@@ -262,13 +262,15 @@ class GMapControllerImpl(
     }
 
     override fun setMapType(type: AppMapType) {
+        val animate = currentMapType != null && currentMapType != type
         currentMapType = type
         map.mapType =
             if (type == AppMapType.SATELLITE) GoogleMap.MAP_TYPE_HYBRID
             else GoogleMap.MAP_TYPE_NORMAL
         val tilt = if (type == AppMapType.MAP_3D) 45f else 0f
         val newCam = CameraPosition.builder(map.cameraPosition).tilt(tilt).build()
-        map.moveCamera(GCameraUpdateFactory.newCameraPosition(newCam))
+        val update = GCameraUpdateFactory.newCameraPosition(newCam)
+        if (animate) map.animateCamera(update) else map.moveCamera(update)
     }
 }
 

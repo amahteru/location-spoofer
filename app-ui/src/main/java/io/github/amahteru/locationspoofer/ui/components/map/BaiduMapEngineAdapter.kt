@@ -23,13 +23,13 @@ class BaiduMapControllerImpl(
     private val mapView: TextureMapView,
     private val context: Context,
 ) : AppMapController {
-    private var currentMapType: AppMapType = AppMapType.NORMAL
+    private var currentMapType: AppMapType? = null
     private var isDark = false
     private var appliedThemeMode: BMThemeMode? = null
 
     override fun setDarkMode(isDark: Boolean, context: Context) {
         this.isDark = isDark
-        setMapType(currentMapType)
+        currentMapType?.let(::setMapType)
     }
 
     override fun clear() {
@@ -273,6 +273,7 @@ class BaiduMapControllerImpl(
     }
 
     override fun setMapType(type: AppMapType) {
+        val animate = currentMapType != null && currentMapType != type
         currentMapType = type
         val satellite = type == AppMapType.SATELLITE
         val baiduType = if (satellite) BaiduMap.MAP_TYPE_SATELLITE else BaiduMap.MAP_TYPE_NORMAL
@@ -291,11 +292,11 @@ class BaiduMapControllerImpl(
         val overlook = if (type == AppMapType.MAP_3D) -45f else 0f
         val status = map.mapStatus ?: return
         if (status.overlook != overlook) {
-            map.setMapStatus(
+            val update =
                 MapStatusUpdateFactory.newMapStatus(
                     MapStatus.Builder(status).overlook(overlook).build()
                 )
-            )
+            if (animate) map.animateMapStatus(update) else map.setMapStatus(update)
         }
     }
 }
