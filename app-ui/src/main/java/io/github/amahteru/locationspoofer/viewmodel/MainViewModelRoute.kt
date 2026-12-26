@@ -562,7 +562,12 @@ internal fun MainViewModel.observeMotionController() {
             }
             lastPath = route?.path
             if (st.paused != mutableUiState.value.isRoutePaused) {
-                mutableUiState.update { it.copy(isRoutePaused = st.paused) }
+                mutableUiState.update {
+                    it.copy(
+                        isRoutePaused = st.paused,
+                        routeRunMode = if (st.paused) it.routeRunMode else RouteRunMode.LOOP,
+                    )
+                }
             }
             val staticPosition =
                 if (st.mode == MotionController.Mode.STATIC) st.lat to st.lng else null
