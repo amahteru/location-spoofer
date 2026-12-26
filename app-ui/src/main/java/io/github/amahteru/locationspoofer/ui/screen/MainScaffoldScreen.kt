@@ -6,6 +6,7 @@ import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.*
 import androidx.compose.animation.core.SeekableTransitionState
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -33,7 +34,10 @@ import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.confirmMapPoint
 import io.github.amahteru.locationspoofer.viewmodel.previewMapPoint
 import io.github.amahteru.locationspoofer.viewmodel.setMapType
+import kotlin.math.sqrt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
@@ -242,21 +246,40 @@ fun MainScaffoldScreen(
                     slideOutHorizontally(motionScheme.slowSpatialSpec()) { it },
                     initialState.depth,
                     targetState.depth,
-                )
+                ) using null
             },
         ) { screen ->
             if (screen == MainSubScreen.None) Spacer(Modifier.fillMaxSize())
             else
                 TransitionPage {
+                    var settling by remember { mutableStateOf<Job?>(null) }
                     PredictiveBackHandler(enabled = screen == currentSubScreen) { events ->
+                        settling?.cancel()
                         try {
-                            // 弹簧开头走得快，只用前一成进度，页面跟着手指移动而不会滑出屏幕。
                             events.collect {
-                                subScreenState.seekTo(it.progress * 0.1f, screen.parent)
+                                scope.launch {
+                                    // 页面还没滑到位就开始返回时，先收尾再跟手，否则会卡住。
+                                    if (subScreenState.currentState != screen)
+                                        subScreenState.snapTo(screen)
+                                    // 弹簧起步慢后面快，开平方再取前一成，页面匀速跟手又不会滑出屏幕。
+                                    subScreenState.seekTo(sqrt(it.progress) * 0.1f, screen.parent)
+                                }
                             }
                             closeSubScreen()
                         } catch (e: CancellationException) {
-                            scope.launch { subScreenState.animateTo(screen) }
+                            // 放弃返回时原路退回，直接 animateTo 会让页面先往外冲一段。
+                            settling = scope.launch {
+                                coroutineScope {
+                                    animate(
+                                        subScreenState.fraction,
+                                        0f,
+                                        animationSpec = motionScheme.defaultEffectsSpec(),
+                                    ) { fraction, _ ->
+                                        launch { subScreenState.seekTo(fraction) }
+                                    }
+                                }
+                                subScreenState.snapTo(screen)
+                            }
                             throw e
                         }
                     }
