@@ -7,10 +7,10 @@ import android.content.Intent
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.utils.SettingsManager
 import io.github.amahteru.locationspoofer.utils.UpdateManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -83,15 +83,13 @@ private data class WorkflowArtifact(
 
 class UpdateViewModel(
     application: Application,
-    private val settingsRepository: SettingsRepository,
+    private val settingsManager: SettingsManager,
 ) : AndroidViewModel(application) {
     private val context: Context
         get() = getApplication()
 
     private val mutableUiState =
-        MutableStateFlow(
-            UpdateUiState(hasGithubToken = settingsRepository.githubToken.isNotBlank())
-        )
+        MutableStateFlow(UpdateUiState(hasGithubToken = settingsManager.githubToken.isNotBlank()))
     val uiState: StateFlow<UpdateUiState> = mutableUiState.asStateFlow()
 
     private val updateManager = UpdateManager(context)
@@ -101,7 +99,7 @@ class UpdateViewModel(
     private var downloadJob: Job? = null
 
     val githubToken: String
-        get() = settingsRepository.githubToken
+        get() = settingsManager.githubToken
 
     fun fetchLatestBuild() {
         mutableUiState.update { it.copy(isLoading = true, error = null) }
@@ -166,21 +164,21 @@ class UpdateViewModel(
 
     fun saveGithubToken(token: String) {
         val trimmed = token.trim()
-        settingsRepository.githubToken = trimmed
+        settingsManager.githubToken = trimmed
         mutableUiState.update { it.copy(hasGithubToken = trimmed.isNotEmpty()) }
     }
 
-    fun getIgnoredSha(): String = settingsRepository.getIgnoredVersion()
+    fun getIgnoredSha(): String = settingsManager.ignoredVersion
 
     fun ignoreBuild(sha: String) {
-        settingsRepository.setIgnoredVersion(sha)
+        settingsManager.ignoredVersion = sha
     }
 
     fun startUpdate() {
         val state = mutableUiState.value
         val build = state.latestBuild ?: return
         if (state.isResolvingDownload) return
-        val token = settingsRepository.githubToken
+        val token = settingsManager.githubToken
 
         mutableUiState.update { it.copy(isResolvingDownload = true) }
         viewModelScope.launch(Dispatchers.IO) {

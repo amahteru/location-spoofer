@@ -118,35 +118,35 @@ internal fun MainViewModel.ensureOverlayPermission(): Boolean {
 
 internal fun MainViewModel.toggleMockWifi() {
     val newVal = !mutableUiState.value.mockWifi
-    settingsRepository.mockWifi = newVal
+    settingsManager.mockWifi = newVal
     mutableUiState.update { it.copy(mockWifi = newVal) }
     syncMockSettings()
 }
 
 internal fun MainViewModel.toggleMockCell() {
     val newVal = !mutableUiState.value.mockCell
-    settingsRepository.mockCell = newVal
+    settingsManager.mockCell = newVal
     mutableUiState.update { it.copy(mockCell = newVal) }
     syncMockSettings()
 }
 
 internal fun MainViewModel.toggleMockBluetooth() {
     val newVal = !mutableUiState.value.mockBluetooth
-    settingsRepository.mockBluetooth = newVal
+    settingsManager.mockBluetooth = newVal
     mutableUiState.update { it.copy(mockBluetooth = newVal) }
     syncMockSettings()
 }
 
 internal fun MainViewModel.toggleEnableJitter() {
     val newVal = !mutableUiState.value.enableJitter
-    settingsRepository.enableJitter = newVal
+    settingsManager.enableJitter = newVal
     mutableUiState.update { it.copy(enableJitter = newVal) }
     syncMockSettings()
 }
 
 internal fun MainViewModel.toggleRestartAppsOnSpoof() {
     val newVal = !mutableUiState.value.restartAppsOnSpoof
-    settingsRepository.restartAppsOnSpoof = newVal
+    settingsManager.restartAppsOnSpoof = newVal
     mutableUiState.update { it.copy(restartAppsOnSpoof = newVal) }
 }
 

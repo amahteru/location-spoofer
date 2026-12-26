@@ -7,14 +7,14 @@ import io.github.amahteru.locationspoofer.data.db.EnvironmentDao
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
-import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import io.github.amahteru.locationspoofer.model.SpoofConfig
+import io.github.amahteru.locationspoofer.utils.SettingsManager
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
     private val locationRepository: LocationRepository by inject()
-    private val settingsRepository: SettingsRepository by inject()
+    private val settingsManager: SettingsManager by inject()
     private val motionController: MotionController by inject()
     private val environmentDao: EnvironmentDao by inject()
 
@@ -37,7 +37,7 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
     private suspend fun handleStart(context: Context, intent: Intent) {
         if (CollectionService.isRunning) return
         val index = intent.getIntExtra(EXTRA_FAVORITE, -1)
-        val loc = settingsRepository.getSavedLocations().getOrNull(index) ?: return
+        val loc = settingsManager.getSavedLocations().getOrNull(index) ?: return
 
         val records =
             EnvironmentResolver.recordsAt(
@@ -55,12 +55,11 @@ class SpoofingControlReceiver : BroadcastReceiver(), KoinComponent {
                     lng = loc.lng,
                     startTimestamp = System.currentTimeMillis(),
                     environment = EnvironmentResolver.resolve(records, loc.lat, loc.lng),
-                    mockWifi = settingsRepository.mockWifi && EnvironmentResolver.hasWifi(records),
-                    mockCell = settingsRepository.mockCell && EnvironmentResolver.hasCell(records),
+                    mockWifi = settingsManager.mockWifi && EnvironmentResolver.hasWifi(records),
+                    mockCell = settingsManager.mockCell && EnvironmentResolver.hasCell(records),
                     mockBluetooth =
-                        settingsRepository.mockBluetooth &&
-                            EnvironmentResolver.hasBluetooth(records),
-                    enableJitter = settingsRepository.enableJitter,
+                        settingsManager.mockBluetooth && EnvironmentResolver.hasBluetooth(records),
+                    enableJitter = settingsManager.enableJitter,
                 ),
             )
         if (!started) motionController.onStopped()

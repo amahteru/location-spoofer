@@ -445,8 +445,8 @@ private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepSta
 internal fun MainViewModel.saveCurrentLocation(name: String) {
     val lng = mutableUiState.value.longitudeInput.toDoubleOrNull() ?: return
     val lat = mutableUiState.value.latitudeInput.toDoubleOrNull() ?: return
-    settingsRepository.addSavedLocation(SavedLocation(name, lat, lng))
-    mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+    settingsManager.addSavedLocation(SavedLocation(name, lat, lng))
+    mutableUiState.update { it.copy(savedLocations = settingsManager.getSavedLocations()) }
     AppSnackbar.show(context.getString(R.string.favorite_added, name))
 }
 
@@ -464,14 +464,14 @@ internal fun MainViewModel.toggleCollectedLocationFavorite(locationId: Long) {
 
             val lat = record.location.lat
             val lng = record.location.lng
-            val existing = settingsRepository.getSavedLocations().firstOrNull { it.isAt(lat, lng) }
+            val existing = settingsManager.getSavedLocations().firstOrNull { it.isAt(lat, lng) }
             if (existing != null) {
                 removeSavedLocation(existing)
             } else {
                 val name = record.location.displayName()
-                settingsRepository.addSavedLocation(SavedLocation(name, lat, lng))
+                settingsManager.addSavedLocation(SavedLocation(name, lat, lng))
                 mutableUiState.update {
-                    it.copy(savedLocations = settingsRepository.getSavedLocations())
+                    it.copy(savedLocations = settingsManager.getSavedLocations())
                 }
                 AppSnackbar.show(context.getString(R.string.favorite_added, name))
             }
@@ -485,28 +485,28 @@ internal fun MainViewModel.syncFavoriteCoordinateIfExists(
     newLat: Double,
     newLng: Double,
 ) {
-    settingsRepository.setSavedLocations(
-        settingsRepository
+    settingsManager.setSavedLocations(
+        settingsManager
             .getSavedLocations()
             .map { if (it.isAt(oldLat, oldLng)) it.copy(lat = newLat, lng = newLng) else it }
             .distinctBy { it.lat to it.lng }
     )
-    mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+    mutableUiState.update { it.copy(savedLocations = settingsManager.getSavedLocations()) }
 }
 
 internal fun MainViewModel.removeSavedLocation(location: SavedLocation) {
     val index =
-        settingsRepository.getSavedLocations().indexOfFirst { it.isAt(location.lat, location.lng) }
-    settingsRepository.removeSavedLocation(location)
-    mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+        settingsManager.getSavedLocations().indexOfFirst { it.isAt(location.lat, location.lng) }
+    settingsManager.removeSavedLocation(location)
+    mutableUiState.update { it.copy(savedLocations = settingsManager.getSavedLocations()) }
     AppSnackbar.show(
         context.getString(R.string.favorite_removed, location.name),
         actionLabel = context.getString(R.string.undo),
         onAction = {
-            val saved = settingsRepository.getSavedLocations().toMutableList()
+            val saved = settingsManager.getSavedLocations().toMutableList()
             if (saved.none { it.isAt(location.lat, location.lng) }) {
                 saved.add(index.coerceIn(0, saved.size), location)
-                settingsRepository.setSavedLocations(saved)
+                settingsManager.setSavedLocations(saved)
                 mutableUiState.update { it.copy(savedLocations = saved) }
             }
         },
@@ -514,12 +514,12 @@ internal fun MainViewModel.removeSavedLocation(location: SavedLocation) {
 }
 
 internal fun MainViewModel.renameSavedLocation(location: SavedLocation, name: String) {
-    settingsRepository.setSavedLocations(
-        settingsRepository.getSavedLocations().map {
+    settingsManager.setSavedLocations(
+        settingsManager.getSavedLocations().map {
             if (it == location) it.copy(name = name) else it
         }
     )
-    mutableUiState.update { it.copy(savedLocations = settingsRepository.getSavedLocations()) }
+    mutableUiState.update { it.copy(savedLocations = settingsManager.getSavedLocations()) }
     AppSnackbar.show(context.getString(R.string.save_success))
 }
 

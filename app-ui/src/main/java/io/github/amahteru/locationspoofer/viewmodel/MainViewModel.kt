@@ -9,22 +9,22 @@ import io.github.amahteru.locationspoofer.data.db.EnvironmentDao
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
-import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
-import io.github.amahteru.locationspoofer.data.repository.WifiRepository
 import io.github.amahteru.locationspoofer.utils.EnvironmentScanner
 import io.github.amahteru.locationspoofer.utils.LSPosedManager
 import io.github.amahteru.locationspoofer.utils.OpenCellIdClient
+import io.github.amahteru.locationspoofer.utils.SettingsManager
+import io.github.amahteru.locationspoofer.utils.WigleClient
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
 
 class MainViewModel(
     internal val locationRepository: LocationRepository,
-    internal val settingsRepository: SettingsRepository,
+    internal val settingsManager: SettingsManager,
     internal val lsposedManager: LSPosedManager,
     internal val environmentScanner: EnvironmentScanner,
     internal val environmentDao: EnvironmentDao,
-    internal val wifiRepository: WifiRepository,
+    internal val wigleClient: WigleClient,
     internal val opencellidClient: OpenCellIdClient,
     internal val motionController: MotionController,
     application: Application,
@@ -54,10 +54,10 @@ class MainViewModel(
     internal val mutableUiState =
         MutableStateFlow(
             AppState(
-                    isLanguageSet = settingsRepository.isLanguageSet(),
-                    isPermissionSetupDone = settingsRepository.isPermissionSetupDone(),
+                    isLanguageSet = settingsManager.isLanguageSet,
+                    isPermissionSetupDone = settingsManager.isPermissionSetupDone,
                 )
-                .withSettings(settingsRepository)
+                .withSettings(settingsManager)
         )
     val uiState: StateFlow<AppState> = mutableUiState.asStateFlow()
 

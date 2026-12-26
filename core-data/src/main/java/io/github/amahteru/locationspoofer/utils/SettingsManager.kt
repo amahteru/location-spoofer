@@ -112,6 +112,17 @@ class SettingsManager(context: Context) {
         get() = prefs.getString("satellite_count", null) ?: DEFAULT_SATELLITE_COUNT
         set(value) = prefs.edit { putString("satellite_count", value) }
 
+    fun getLastMapPosition(): Pair<String, String>? {
+        val lat = lastMapLat
+        val lng = lastMapLng
+        return if (lat.isBlank() || lng.isBlank()) null else lat to lng
+    }
+
+    fun setLastMapPosition(lat: String, lng: String) {
+        lastMapLat = lat
+        lastMapLng = lng
+    }
+
     fun getSavedLocations(): List<SavedLocation> {
         val jsonString = prefs.getString("saved_locations", null) ?: return emptyList()
         return try {
@@ -126,16 +137,16 @@ class SettingsManager(context: Context) {
         val list = getSavedLocations().toMutableList()
         list.removeAll { it.isAt(location.lat, location.lng) }
         list.add(location)
-        saveLocationList(list)
+        setSavedLocations(list)
     }
 
     fun removeSavedLocation(location: SavedLocation) {
         val list = getSavedLocations().toMutableList()
         list.removeAll { it.isAt(location.lat, location.lng) }
-        saveLocationList(list)
+        setSavedLocations(list)
     }
 
-    fun saveLocationList(list: List<SavedLocation>) {
+    fun setSavedLocations(list: List<SavedLocation>) {
         prefs.edit { putString("saved_locations", Json.encodeToString(list)) }
     }
 

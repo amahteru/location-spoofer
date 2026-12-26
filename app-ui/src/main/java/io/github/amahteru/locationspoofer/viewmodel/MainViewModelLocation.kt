@@ -298,12 +298,12 @@ private fun MainViewModel.importRemark(lat: Double, lng: Double): String =
     "${context.getString(R.string.lat_lng_format_prefix)} (${CoordinateUtils.displayText(lat, lng)})"
 
 private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Double): Boolean {
-    val token = settingsRepository.getWigleApiToken()
+    val token = settingsManager.wigleApiToken
     if (token.isBlank()) return false
 
     val wgs84 = CoordinateUtils.gcj02ToWgs84(lat, lng)
     return try {
-        val networks = wifiRepository.fetchWifiData(wgs84.lat, wgs84.lng, token)
+        val networks = wigleClient.fetchWifiData(wgs84.lat, wgs84.lng, token)
         if (networks.isEmpty()) return false
 
         val nearby = networks.mapIndexed { i, ap ->
@@ -335,7 +335,7 @@ private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Doubl
 }
 
 private suspend fun MainViewModel.fetchCellFromOpenCellIdSync(lat: Double, lng: Double): Boolean {
-    val token = settingsRepository.getOpencellidApiToken()
+    val token = settingsManager.opencellidApiToken
     if (token.isBlank()) return false
 
     val wgs84 = CoordinateUtils.gcj02ToWgs84(lat, lng)

@@ -144,16 +144,16 @@ internal fun MainViewModel.collectExportCounts(onResult: (ImportExportCounts) ->
                         environmentDao.getAllCompleteLocations().count {
                             it.location.collectionRouteId == null
                         } + environmentDao.getCollectionRoutes().size,
-                    savedLocations = settingsRepository.getSavedLocations().size,
+                    savedLocations = settingsManager.getSavedLocations().size,
                     savedRoutes = locationRepository.getAllSavedRoutesList().size,
                     settings = 1,
                     apiKeys =
                         listOf(
-                                settingsRepository.getAmapApiKey(),
-                                settingsRepository.getBaiduApiKey(),
-                                settingsRepository.getGoogleApiKey(),
-                                settingsRepository.getWigleApiToken(),
-                                settingsRepository.getOpencellidApiToken(),
+                                settingsManager.amapApiKey,
+                                settingsManager.baiduApiKey,
+                                settingsManager.googleApiKey,
+                                settingsManager.wigleApiToken,
+                                settingsManager.opencellidApiToken,
                             )
                             .count { it.isNotBlank() },
                 )
@@ -181,38 +181,37 @@ internal fun MainViewModel.exportEnvironmentData(
             val collectionRoutes =
                 if (selection.locations) environmentDao.getCollectionRoutes() else emptyList()
             val savedLocations =
-                if (selection.savedLocations) settingsRepository.getSavedLocations()
-                else emptyList()
+                if (selection.savedLocations) settingsManager.getSavedLocations() else emptyList()
             val savedRoutes =
                 if (selection.savedRoutes) locationRepository.getAllSavedRoutesList()
                 else emptyList()
             val settings =
                 if (selection.settings) {
                     ExportedSettings(
-                        mockWifi = settingsRepository.mockWifi,
-                        mockCell = settingsRepository.mockCell,
-                        mockBluetooth = settingsRepository.mockBluetooth,
-                        enableJitter = settingsRepository.enableJitter,
-                        altitude = settingsRepository.altitude,
-                        altitudeVariationM = settingsRepository.altitudeVariationM,
-                        satelliteCount = settingsRepository.satelliteCount,
-                        mapType = settingsRepository.getMapType(),
-                        mapEngine = settingsRepository.getMapEngine(),
-                        restartAppsOnSpoof = settingsRepository.restartAppsOnSpoof,
-                        realismLevel = settingsRepository.realismLevel,
-                        speedFluctuationPct = settingsRepository.speedFluctuationPct,
-                        stepSimulationEnabled = settingsRepository.stepSimulationEnabled,
-                        keepLastMapPosition = settingsRepository.keepLastMapPosition,
+                        mockWifi = settingsManager.mockWifi,
+                        mockCell = settingsManager.mockCell,
+                        mockBluetooth = settingsManager.mockBluetooth,
+                        enableJitter = settingsManager.enableJitter,
+                        altitude = settingsManager.altitude,
+                        altitudeVariationM = settingsManager.altitudeVariationM,
+                        satelliteCount = settingsManager.satelliteCount,
+                        mapType = settingsManager.mapType,
+                        mapEngine = settingsManager.mapEngine,
+                        restartAppsOnSpoof = settingsManager.restartAppsOnSpoof,
+                        realismLevel = settingsManager.realismLevel,
+                        speedFluctuationPct = settingsManager.speedFluctuationPct,
+                        stepSimulationEnabled = settingsManager.stepSimulationEnabled,
+                        keepLastMapPosition = settingsManager.keepLastMapPosition,
                     )
                 } else null
             val apiKeys =
                 if (selection.apiKeys) {
                     ExportedApiKeys(
-                        amapApiKey = settingsRepository.getAmapApiKey(),
-                        baiduApiKey = settingsRepository.getBaiduApiKey(),
-                        googleApiKey = settingsRepository.getGoogleApiKey(),
-                        wigleApiToken = settingsRepository.getWigleApiToken(),
-                        opencellidApiToken = settingsRepository.getOpencellidApiToken(),
+                        amapApiKey = settingsManager.amapApiKey,
+                        baiduApiKey = settingsManager.baiduApiKey,
+                        googleApiKey = settingsManager.googleApiKey,
+                        wigleApiToken = settingsManager.wigleApiToken,
+                        opencellidApiToken = settingsManager.opencellidApiToken,
                     )
                 } else null
 
@@ -312,13 +311,13 @@ internal fun MainViewModel.applyImportPackage(
             }
 
             if (selection.savedLocations && pkg.savedLocations.isNotEmpty()) {
-                val currentSaved = settingsRepository.getSavedLocations().toMutableList()
+                val currentSaved = settingsManager.getSavedLocations().toMutableList()
                 pkg.savedLocations.forEach { loc ->
                     if (currentSaved.none { it.isAt(loc.lat, loc.lng) }) {
                         currentSaved.add(loc)
                     }
                 }
-                settingsRepository.setSavedLocations(currentSaved)
+                settingsManager.setSavedLocations(currentSaved)
             }
 
             if (selection.savedRoutes && pkg.savedRoutes.isNotEmpty()) {
@@ -335,38 +334,37 @@ internal fun MainViewModel.applyImportPackage(
 
             if (selection.settings) {
                 pkg.settings?.let { s ->
-                    settingsRepository.mockWifi = s.mockWifi
-                    settingsRepository.mockCell = s.mockCell
-                    settingsRepository.mockBluetooth = s.mockBluetooth
-                    settingsRepository.enableJitter = s.enableJitter
-                    if (s.altitude.isNotBlank()) settingsRepository.altitude = s.altitude
-                    s.altitudeVariationM?.let { settingsRepository.altitudeVariationM = it }
+                    settingsManager.mockWifi = s.mockWifi
+                    settingsManager.mockCell = s.mockCell
+                    settingsManager.mockBluetooth = s.mockBluetooth
+                    settingsManager.enableJitter = s.enableJitter
+                    if (s.altitude.isNotBlank()) settingsManager.altitude = s.altitude
+                    s.altitudeVariationM?.let { settingsManager.altitudeVariationM = it }
                     if (s.satelliteCount.isNotBlank())
-                        settingsRepository.satelliteCount = s.satelliteCount
-                    if (s.mapType.isNotBlank()) settingsRepository.setMapType(s.mapType)
-                    if (s.mapEngine.isNotBlank()) settingsRepository.setMapEngine(s.mapEngine)
-                    s.restartAppsOnSpoof?.let { settingsRepository.restartAppsOnSpoof = it }
-                    s.realismLevel?.let { settingsRepository.realismLevel = it }
-                    s.speedFluctuationPct?.let { settingsRepository.speedFluctuationPct = it }
-                    s.stepSimulationEnabled?.let { settingsRepository.stepSimulationEnabled = it }
-                    s.keepLastMapPosition?.let { settingsRepository.keepLastMapPosition = it }
+                        settingsManager.satelliteCount = s.satelliteCount
+                    if (s.mapType.isNotBlank()) settingsManager.mapType = s.mapType
+                    if (s.mapEngine.isNotBlank()) settingsManager.mapEngine = s.mapEngine
+                    s.restartAppsOnSpoof?.let { settingsManager.restartAppsOnSpoof = it }
+                    s.realismLevel?.let { settingsManager.realismLevel = it }
+                    s.speedFluctuationPct?.let { settingsManager.speedFluctuationPct = it }
+                    s.stepSimulationEnabled?.let { settingsManager.stepSimulationEnabled = it }
+                    s.keepLastMapPosition?.let { settingsManager.keepLastMapPosition = it }
                 }
             }
             if (selection.apiKeys) {
                 pkg.apiKeys?.let { k ->
-                    if (k.amapApiKey.isNotBlank()) settingsRepository.setAmapApiKey(k.amapApiKey)
-                    if (k.baiduApiKey.isNotBlank()) settingsRepository.setBaiduApiKey(k.baiduApiKey)
-                    if (k.googleApiKey.isNotBlank())
-                        settingsRepository.setGoogleApiKey(k.googleApiKey)
+                    if (k.amapApiKey.isNotBlank()) settingsManager.amapApiKey = k.amapApiKey
+                    if (k.baiduApiKey.isNotBlank()) settingsManager.baiduApiKey = k.baiduApiKey
+                    if (k.googleApiKey.isNotBlank()) settingsManager.googleApiKey = k.googleApiKey
                     if (k.wigleApiToken.isNotBlank())
-                        settingsRepository.setWigleApiToken(k.wigleApiToken)
+                        settingsManager.wigleApiToken = k.wigleApiToken
                     if (k.opencellidApiToken.isNotBlank()) {
-                        settingsRepository.setOpencellidApiToken(k.opencellidApiToken)
+                        settingsManager.opencellidApiToken = k.opencellidApiToken
                     }
                 }
             }
 
-            mutableUiState.update { it.withSettings(settingsRepository) }
+            mutableUiState.update { it.withSettings(settingsManager) }
 
             launch(Dispatchers.Main) {
                 onComplete(R.string.import_merge_success)

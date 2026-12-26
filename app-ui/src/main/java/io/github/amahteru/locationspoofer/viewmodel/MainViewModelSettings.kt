@@ -7,11 +7,11 @@ import android.util.Log
 import androidx.compose.foundation.layout.size
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.model.*
-import io.github.amahteru.locationspoofer.data.repository.SettingsRepository
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
+import io.github.amahteru.locationspoofer.utils.SettingsManager
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import java.security.MessageDigest
 import java.util.*
@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
-internal fun AppState.withSettings(settings: SettingsRepository): AppState =
+internal fun AppState.withSettings(settings: SettingsManager): AppState =
     copy(
         savedLocations = settings.getSavedLocations(),
         mockWifi = settings.mockWifi,
@@ -36,13 +36,13 @@ internal fun AppState.withSettings(settings: SettingsRepository): AppState =
         speedFluctuationPct = settings.speedFluctuationPct,
         stepSimulationEnabled = settings.stepSimulationEnabled,
         keepLastMapPosition = settings.keepLastMapPosition,
-        mapType = AppMapType.entries.find { it.name == settings.getMapType() } ?: mapType,
-        mapEngine = MapEngine.entries.find { it.name == settings.getMapEngine() } ?: mapEngine,
-        amapApiKey = settings.getAmapApiKey(),
-        baiduApiKey = settings.getBaiduApiKey(),
-        googleApiKey = settings.getGoogleApiKey(),
-        wigleToken = settings.getWigleApiToken(),
-        opencellidToken = settings.getOpencellidApiToken(),
+        mapType = AppMapType.entries.find { it.name == settings.mapType } ?: mapType,
+        mapEngine = MapEngine.entries.find { it.name == settings.mapEngine } ?: mapEngine,
+        amapApiKey = settings.amapApiKey,
+        baiduApiKey = settings.baiduApiKey,
+        googleApiKey = settings.googleApiKey,
+        wigleToken = settings.wigleApiToken,
+        opencellidToken = settings.opencellidApiToken,
     )
 
 internal fun MainViewModel.initialize() {
@@ -66,7 +66,7 @@ internal fun MainViewModel.initialize() {
                 activeConfig != null ->
                     CoordinateUtils.format(activeConfig.lat) to
                         CoordinateUtils.format(activeConfig.lng)
-                settingsRepository.keepLastMapPosition -> settingsRepository.getLastMapPosition()
+                settingsManager.keepLastMapPosition -> settingsManager.getLastMapPosition()
                 else -> null
             }
         mutableUiState.update {
@@ -102,7 +102,7 @@ internal fun MainViewModel.initialize() {
             .sample(2_000)
             .collect { (lat, lng) ->
                 if (lat.toDoubleOrNull() != null && lng.toDoubleOrNull() != null) {
-                    settingsRepository.setLastMapPosition(lat, lng)
+                    settingsManager.setLastMapPosition(lat, lng)
                 }
             }
     }
@@ -133,12 +133,12 @@ internal fun MainViewModel.initialize() {
 }
 
 internal fun MainViewModel.setMapType(type: AppMapType) {
-    settingsRepository.setMapType(type.name)
+    settingsManager.mapType = type.name
     mutableUiState.update { it.copy(mapType = type) }
 }
 
 internal fun MainViewModel.setMapEngine(engine: MapEngine) {
-    settingsRepository.setMapEngine(engine.name)
+    settingsManager.mapEngine = engine.name
     mutableUiState.update { it.copy(mapEngine = engine) }
 }
 
@@ -176,7 +176,7 @@ internal fun MainViewModel.confirmRestartHookedApps(onDone: (Int) -> Unit) {
 internal fun MainViewModel.selectLanguage(languageCode: String) {
     context.getSystemService(LocaleManager::class.java).applicationLocales =
         LocaleList.forLanguageTags(languageCode)
-    settingsRepository.setLanguageSet(true)
+    settingsManager.isLanguageSet = true
     mutableUiState.update { it.copy(isLanguageSet = true) }
 }
 
@@ -189,7 +189,7 @@ internal fun MainViewModel.recheckRootAccess(onResult: (Boolean) -> Unit) {
 }
 
 internal fun MainViewModel.completePermissionSetup() {
-    settingsRepository.setPermissionSetupDone(true)
+    settingsManager.isPermissionSetupDone = true
     mutableUiState.update { it.copy(isPermissionSetupDone = true) }
 }
 
@@ -202,43 +202,43 @@ fun MainViewModel.getSavedLanguage(): String =
         .orEmpty()
 
 internal fun MainViewModel.setAltitude(altitude: String) {
-    settingsRepository.altitude = altitude
+    settingsManager.altitude = altitude
     mutableUiState.update { it.copy(altitudeInput = altitude) }
 }
 
 internal fun MainViewModel.setAltitudeVariation(meters: Int) {
     val value = meters.coerceIn(0, AltitudeModel.MAX_VARIATION_M)
-    settingsRepository.altitudeVariationM = value
+    settingsManager.altitudeVariationM = value
     mutableUiState.update { it.copy(altitudeVariationM = value) }
 }
 
 internal fun MainViewModel.setSatelliteCount(count: String) {
-    settingsRepository.satelliteCount = count
+    settingsManager.satelliteCount = count
     mutableUiState.update { it.copy(satelliteCountInput = count) }
 }
 
 internal fun MainViewModel.setAmapApiKey(key: String) {
-    settingsRepository.setAmapApiKey(key)
+    settingsManager.amapApiKey = key
     mutableUiState.update { it.copy(amapApiKey = key) }
 }
 
 internal fun MainViewModel.setBaiduApiKey(key: String) {
-    settingsRepository.setBaiduApiKey(key)
+    settingsManager.baiduApiKey = key
     mutableUiState.update { it.copy(baiduApiKey = key) }
 }
 
 internal fun MainViewModel.setGoogleApiKey(key: String) {
-    settingsRepository.setGoogleApiKey(key)
+    settingsManager.googleApiKey = key
     mutableUiState.update { it.copy(googleApiKey = key) }
 }
 
 internal fun MainViewModel.setWigleApiToken(token: String) {
-    settingsRepository.setWigleApiToken(token)
+    settingsManager.wigleApiToken = token
     mutableUiState.update { it.copy(wigleToken = token) }
 }
 
 internal fun MainViewModel.setOpencellidApiToken(token: String) {
-    settingsRepository.setOpencellidApiToken(token)
+    settingsManager.opencellidApiToken = token
     mutableUiState.update { it.copy(opencellidToken = token) }
 }
 
