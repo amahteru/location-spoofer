@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.components
 
 import android.content.Context
 import android.graphics.Point
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.LifecycleOwner
 import io.github.amahteru.locationspoofer.data.model.AppMapType
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.components.map.AMapViewContainer
@@ -104,7 +105,8 @@ fun AppMapView(
     initialCamera: MapCamera? = null,
 ) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    // 导航页要等动画停稳才算显示，地图跟随 Activity 才不会晚出来。
+    val lifecycleOwner = LocalActivity.current as LifecycleOwner
     val isDark = isSystemInDarkTheme()
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
 

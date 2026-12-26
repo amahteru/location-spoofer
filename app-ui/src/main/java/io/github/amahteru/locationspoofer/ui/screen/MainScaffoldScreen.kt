@@ -1,13 +1,11 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.*
-import androidx.compose.animation.core.SeekableTransitionState
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Extension
@@ -20,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import androidx.navigation3.ui.NavDisplay
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
 import io.github.amahteru.locationspoofer.ui.R
@@ -34,11 +35,6 @@ import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.confirmMapPoint
 import io.github.amahteru.locationspoofer.viewmodel.previewMapPoint
 import io.github.amahteru.locationspoofer.viewmodel.setMapType
-import kotlin.math.sqrt
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 enum class BottomTab(
@@ -55,8 +51,8 @@ enum class BottomTab(
         get() = this == Location || this == Route
 }
 
-enum class MainSubScreen(val depth: Int = 1) {
-    None(depth = 0),
+enum class MainSubScreen {
+    None,
     ScannerMap,
     ManageData,
     Update,
@@ -68,10 +64,7 @@ enum class MainSubScreen(val depth: Int = 1) {
     BackgroundKeepAlive,
     EnvTokens,
     About,
-    Licenses(depth = 2);
-
-    val parent
-        get() = if (this == Licenses) About else None
+    Licenses,
 }
 
 @Composable
@@ -82,7 +75,12 @@ fun MainScaffoldScreen(
 ) {
     val motionScheme = MaterialTheme.motionScheme
     var selectedTab by remember { mutableStateOf(BottomTab.Location) }
-    var currentSubScreen by remember { mutableStateOf(MainSubScreen.None) }
+    val subScreens = remember { mutableStateListOf(MainSubScreen.None) }
+    val currentSubScreen = subScreens.last()
+    val openSubScreen = { screen: MainSubScreen ->
+        if (screen !in subScreens) subScreens += screen
+    }
+    val closeSubScreen = { if (subScreens.size > 1) subScreens.removeAt(subScreens.lastIndex) }
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
     val currentSelectedTab by rememberUpdatedState(selectedTab)
     val updateViewModel: UpdateViewModel = koinViewModel()
@@ -216,7 +214,7 @@ fun MainScaffoldScreen(
                                     viewModel = viewModel,
                                     uiState = uiState,
                                     bottomBarHeight = paddingValues.calculateBottomPadding(),
-                                    onNavigate = { currentSubScreen = it },
+                                    onNavigate = openSubScreen,
                                 )
                             }
 
@@ -227,7 +225,7 @@ fun MainScaffoldScreen(
                                     uiState = uiState,
                                     updateUiState = updateUiState,
                                     bottomBarHeight = paddingValues.calculateBottomPadding(),
-                                    onNavigate = { currentSubScreen = it },
+                                    onNavigate = openSubScreen,
                                 )
                             }
                     }
@@ -235,127 +233,101 @@ fun MainScaffoldScreen(
             }
         }
 
-        val closeSubScreen = { currentSubScreen = currentSubScreen.parent }
-        val scope = rememberCoroutineScope()
-        val subScreenState = remember { SeekableTransitionState(MainSubScreen.None) }
-        LaunchedEffect(currentSubScreen) { subScreenState.animateTo(currentSubScreen) }
-        rememberTransition(subScreenState, label = "sub_screen_transition").AnimatedContent(
+        NavDisplay(
+            backStack = subScreens,
+            onBack = closeSubScreen,
             transitionSpec = {
-                cover(
-                    slideInHorizontally(motionScheme.slowSpatialSpec()) { it },
-                    slideOutHorizontally(motionScheme.slowSpatialSpec()) { it },
-                    initialState.depth,
-                    targetState.depth,
-                ) using null
+                slideInHorizontally(motionScheme.slowSpatialSpec()) { it } togetherWith
+                    ExitTransition.KeepUntilTransitionsFinished
+            },
+            popTransitionSpec = {
+                EnterTransition.None togetherWith
+                    slideOutHorizontally(motionScheme.slowSpatialSpec()) { it }
+            },
+            // 跟手阶段进度直接对应位移，所以用匀速。
+            predictivePopTransitionSpec = {
+                EnterTransition.None togetherWith
+                    slideOutHorizontally(tween(easing = LinearEasing)) { it }
             },
         ) { screen ->
-            if (screen == MainSubScreen.None) Spacer(Modifier.fillMaxSize())
-            else
-                TransitionPage {
-                    var settling by remember { mutableStateOf<Job?>(null) }
-                    PredictiveBackHandler(enabled = screen == currentSubScreen) { events ->
-                        settling?.cancel()
-                        try {
-                            events.collect {
-                                scope.launch {
-                                    // 页面还没滑到位就开始返回时，先收尾再跟手，否则会卡住。
-                                    if (subScreenState.currentState != screen)
-                                        subScreenState.snapTo(screen)
-                                    // 弹簧起步慢后面快，开平方再取前一成，页面匀速跟手又不会滑出屏幕。
-                                    subScreenState.seekTo(sqrt(it.progress) * 0.1f, screen.parent)
-                                }
-                            }
-                            closeSubScreen()
-                        } catch (e: CancellationException) {
-                            // 放弃返回时原路退回，直接 animateTo 会让页面先往外冲一段。
-                            settling = scope.launch {
-                                coroutineScope {
-                                    animate(
-                                        subScreenState.fraction,
-                                        0f,
-                                        animationSpec = motionScheme.defaultEffectsSpec(),
-                                    ) { fraction, _ ->
-                                        launch { subScreenState.seekTo(fraction) }
-                                    }
-                                }
-                                subScreenState.snapTo(screen)
-                            }
-                            throw e
+            NavEntry(screen) {
+                if (screen == MainSubScreen.None) Spacer(Modifier.fillMaxSize())
+                else
+                    LocalNavAnimatedContentScope.current.TransitionPage {
+                        when (screen) {
+                            MainSubScreen.ScannerMap ->
+                                ScannerMapScreen(
+                                    viewModel = viewModel,
+                                    uiState = uiState,
+                                    onClose = closeSubScreen,
+                                )
+
+                            MainSubScreen.ManageData ->
+                                ManageDataScreen(
+                                    viewModel = viewModel,
+                                    uiState = uiState,
+                                    onClose = closeSubScreen,
+                                )
+
+                            MainSubScreen.Update ->
+                                UpdateScreen(
+                                    updateViewModel = updateViewModel,
+                                    onClose = closeSubScreen,
+                                )
+
+                            MainSubScreen.LanguageSettings ->
+                                LanguageSettingsScreen(viewModel, onClose = closeSubScreen)
+
+                            MainSubScreen.MapEngineSettings ->
+                                MapEngineSettingsScreen(
+                                    viewModel = viewModel,
+                                    uiState = uiState,
+                                    onClose = closeSubScreen,
+                                )
+
+                            MainSubScreen.SignatureAuth ->
+                                SignatureAuthScreen(uiState, onClose = closeSubScreen)
+
+                            MainSubScreen.RootDiagnostics ->
+                                RootDiagnosticsScreen(
+                                    viewModel = viewModel,
+                                    uiState = uiState,
+                                    onClose = closeSubScreen,
+                                )
+
+                            MainSubScreen.MotionRealism ->
+                                MotionRealismScreen(
+                                    viewModel = viewModel,
+                                    uiState = uiState,
+                                    onClose = closeSubScreen,
+                                )
+
+                            MainSubScreen.BackgroundKeepAlive ->
+                                BackgroundKeepAliveScreen(onClose = closeSubScreen)
+
+                            MainSubScreen.EnvTokens ->
+                                EnvTokensScreen(
+                                    viewModel = viewModel,
+                                    uiState = uiState,
+                                    onClose = closeSubScreen,
+                                )
+
+                            MainSubScreen.About ->
+                                AboutScreen(
+                                    onOpenLicenses = { openSubScreen(MainSubScreen.Licenses) },
+                                    onClose = closeSubScreen,
+                                )
+
+                            MainSubScreen.Licenses ->
+                                LicensesScreen(
+                                    librariesRes = librariesRes,
+                                    onClose = closeSubScreen,
+                                )
+
+                            MainSubScreen.None -> Unit
                         }
                     }
-                    when (screen) {
-                        MainSubScreen.ScannerMap ->
-                            ScannerMapScreen(
-                                viewModel = viewModel,
-                                uiState = uiState,
-                                onClose = closeSubScreen,
-                            )
-
-                        MainSubScreen.ManageData ->
-                            ManageDataScreen(
-                                viewModel = viewModel,
-                                uiState = uiState,
-                                onClose = closeSubScreen,
-                            )
-
-                        MainSubScreen.Update ->
-                            UpdateScreen(
-                                updateViewModel = updateViewModel,
-                                onClose = closeSubScreen,
-                            )
-
-                        MainSubScreen.LanguageSettings ->
-                            LanguageSettingsScreen(viewModel, onClose = closeSubScreen)
-
-                        MainSubScreen.MapEngineSettings ->
-                            MapEngineSettingsScreen(
-                                viewModel = viewModel,
-                                uiState = uiState,
-                                onClose = closeSubScreen,
-                            )
-
-                        MainSubScreen.SignatureAuth ->
-                            SignatureAuthScreen(uiState, onClose = closeSubScreen)
-
-                        MainSubScreen.RootDiagnostics ->
-                            RootDiagnosticsScreen(
-                                viewModel = viewModel,
-                                uiState = uiState,
-                                onClose = closeSubScreen,
-                            )
-
-                        MainSubScreen.MotionRealism ->
-                            MotionRealismScreen(
-                                viewModel = viewModel,
-                                uiState = uiState,
-                                onClose = closeSubScreen,
-                            )
-
-                        MainSubScreen.BackgroundKeepAlive ->
-                            BackgroundKeepAliveScreen(onClose = closeSubScreen)
-
-                        MainSubScreen.EnvTokens ->
-                            EnvTokensScreen(
-                                viewModel = viewModel,
-                                uiState = uiState,
-                                onClose = closeSubScreen,
-                            )
-
-                        MainSubScreen.About ->
-                            AboutScreen(
-                                onOpenLicenses = { currentSubScreen = MainSubScreen.Licenses },
-                                onClose = closeSubScreen,
-                            )
-
-                        MainSubScreen.Licenses ->
-                            LicensesScreen(
-                                librariesRes = librariesRes,
-                                onClose = closeSubScreen,
-                            )
-
-                        MainSubScreen.None -> Unit
-                    }
-                }
+            }
         }
 
         if (showStartupUpdateDialog && latestBuild != null) {
@@ -364,7 +336,7 @@ fun MainScaffoldScreen(
                 onDismiss = { showStartupUpdateDialog = false },
                 onNavigateToUpdate = {
                     showStartupUpdateDialog = false
-                    currentSubScreen = MainSubScreen.Update
+                    openSubScreen(MainSubScreen.Update)
                 },
                 onIgnore = { sha ->
                     updateViewModel.ignoreBuild(sha)
