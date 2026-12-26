@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.util.Log
 import io.github.amahteru.locationspoofer.model.SpoofAddress
 import io.github.amahteru.locationspoofer.model.SpoofConfig
+import io.github.libxposed.service.XposedService
 import kotlin.coroutines.resume
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.BufferOverflow
@@ -188,7 +189,7 @@ class ConfigManager(private val context: Context, private val settingsManager: S
 
     private fun publishLocked(
         config: SpoofConfig,
-        service: io.github.libxposed.service.XposedService,
+        service: XposedService,
         notifyFailure: Boolean = true,
     ): Boolean {
         return try {

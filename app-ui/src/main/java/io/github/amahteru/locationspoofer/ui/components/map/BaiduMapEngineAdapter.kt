@@ -48,15 +48,13 @@ class BaiduMapControllerImpl(
                 com.baidu.mapapi.map
                     .PolylineOptions()
                     .width(widthDp * density / TEXTURED_LINE_SCALE)
-                    .lineCapType(com.baidu.mapapi.map.PolylineOptions.LineCapType.LineCapRound)
-                    .lineJoinType(com.baidu.mapapi.map.PolylineOptions.LineJoinType.LineJoinRound)
+                    .lineCapType(PolylineOptions.LineCapType.LineCapRound)
+                    .lineJoinType(PolylineOptions.LineJoinType.LineJoinRound)
                     .customTexture(
-                        com.baidu.mapapi.map.BitmapDescriptorFactory.fromBitmap(
-                            MapMarkerIcons.line(colorInt)
-                        )
+                        BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.line(colorInt))
                     )
                     .points(points.map { LatLng(it.first, it.second) })
-            ) as? com.baidu.mapapi.map.Polyline
+            ) as? Polyline
         return object : AppMapPolyline {
             override fun setPoints(points: List<Pair<Double, Double>>) {
                 polyline?.points = points.map { LatLng(it.first, it.second) }
@@ -122,9 +120,7 @@ class BaiduMapControllerImpl(
     }
 
     private fun icon(style: MapMarkerStyle) =
-        com.baidu.mapapi.map.BitmapDescriptorFactory.fromBitmap(
-            MapMarkerIcons.marker(context, style)
-        )
+        BitmapDescriptorFactory.fromBitmap(MapMarkerIcons.marker(context, style))
 
     private fun Marker.play(transition: MarkerTransition, onEnd: () -> Unit = {}) {
         setAnimation(
@@ -157,11 +153,11 @@ class BaiduMapControllerImpl(
     override fun animateCamera(lat: Double, lng: Double, zoom: Float?) {
         val update =
             if (zoom != null)
-                com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLngZoom(
+                MapStatusUpdateFactory.newLatLngZoom(
                     LatLng(lat, lng),
                     zoom,
                 )
-            else com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLng(LatLng(lat, lng))
+            else MapStatusUpdateFactory.newLatLng(LatLng(lat, lng))
         map.animateMapStatus(update)
     }
 
@@ -201,7 +197,7 @@ class BaiduMapControllerImpl(
                 )
             )
         map.animateMapStatus(
-            com.baidu.mapapi.map.MapStatusUpdateFactory.newMapStatus(
+            MapStatusUpdateFactory.newMapStatus(
                 MapStatus.Builder().target(target).zoom(zoom).build()
             )
         )
@@ -213,11 +209,11 @@ class BaiduMapControllerImpl(
     override fun moveCamera(lat: Double, lng: Double, zoom: Float?) {
         val update =
             if (zoom != null)
-                com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLngZoom(
+                MapStatusUpdateFactory.newLatLngZoom(
                     LatLng(lat, lng),
                     zoom,
                 )
-            else com.baidu.mapapi.map.MapStatusUpdateFactory.newLatLng(LatLng(lat, lng))
+            else MapStatusUpdateFactory.newLatLng(LatLng(lat, lng))
         map.setMapStatus(update)
     }
 
@@ -238,13 +234,13 @@ class BaiduMapControllerImpl(
             object : BaiduMap.OnMapStatusChangeListener {
                 private var lastReason: Int = 0
 
-                override fun onMapStatusChangeStart(p0: com.baidu.mapapi.map.MapStatus?) {}
+                override fun onMapStatusChangeStart(p0: MapStatus?) {}
 
-                override fun onMapStatusChangeStart(p0: com.baidu.mapapi.map.MapStatus?, p1: Int) {
+                override fun onMapStatusChangeStart(p0: MapStatus?, p1: Int) {
                     lastReason = p1
                 }
 
-                override fun onMapStatusChange(p0: com.baidu.mapapi.map.MapStatus?) {
+                override fun onMapStatusChange(p0: MapStatus?) {
                     if (lastReason == BaiduMap.OnMapStatusChangeListener.REASON_GESTURE) {
                         p0?.target?.let {
                             cameraMoveListener?.invoke(it.latitude, it.longitude)
@@ -252,7 +248,7 @@ class BaiduMapControllerImpl(
                     }
                 }
 
-                override fun onMapStatusChangeFinish(p0: com.baidu.mapapi.map.MapStatus?) {
+                override fun onMapStatusChangeFinish(p0: MapStatus?) {
                     p0?.target?.let {
                         cameraFinishListener?.invoke(it.latitude, it.longitude)
                     }
@@ -296,8 +292,8 @@ class BaiduMapControllerImpl(
         val status = map.mapStatus ?: return
         if (status.overlook != overlook) {
             map.setMapStatus(
-                com.baidu.mapapi.map.MapStatusUpdateFactory.newMapStatus(
-                    com.baidu.mapapi.map.MapStatus.Builder(status).overlook(overlook).build()
+                MapStatusUpdateFactory.newMapStatus(
+                    MapStatus.Builder(status).overlook(overlook).build()
                 )
             )
         }

@@ -3,6 +3,10 @@ package io.github.amahteru.locationspoofer.viewmodel
 import android.util.Log
 import androidx.compose.foundation.layout.size
 import androidx.lifecycle.viewModelScope
+import com.amap.api.services.core.AMapException
+import com.amap.api.services.core.LatLonPoint
+import com.amap.api.services.core.ServiceSettings
+import com.amap.api.services.route.RouteSearch
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.displayName
 import io.github.amahteru.locationspoofer.data.model.*
@@ -218,24 +222,23 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
     routeFetchJob =
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                com.amap.api.services.core.ServiceSettings.updatePrivacyShow(context, true, true)
-                com.amap.api.services.core.ServiceSettings.updatePrivacyAgree(context, true)
+                ServiceSettings.updatePrivacyShow(context, true, true)
+                ServiceSettings.updatePrivacyAgree(context, true)
 
-                val routeSearch = com.amap.api.services.route.RouteSearch(context)
+                val routeSearch = RouteSearch(context)
                 val allRealPoints = mutableListOf<RoutePoint>()
                 var hasError = false
 
                 for (i in 0 until points.size - 1) {
                     ensureActive()
-                    val start = com.amap.api.services.core.LatLonPoint(points[i].lat, points[i].lng)
-                    val end =
-                        com.amap.api.services.core.LatLonPoint(points[i + 1].lat, points[i + 1].lng)
-                    val fromAndTo = com.amap.api.services.route.RouteSearch.FromAndTo(start, end)
+                    val start = LatLonPoint(points[i].lat, points[i].lng)
+                    val end = LatLonPoint(points[i + 1].lat, points[i + 1].lng)
+                    val fromAndTo = RouteSearch.FromAndTo(start, end)
 
                     val query =
-                        com.amap.api.services.route.RouteSearch.DriveRouteQuery(
+                        RouteSearch.DriveRouteQuery(
                             fromAndTo,
-                            com.amap.api.services.route.RouteSearch.DrivingDefault,
+                            RouteSearch.DrivingDefault,
                             null,
                             null,
                             "",
@@ -282,14 +285,10 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
                     mutableUiState.update { it.copy(isFetchingRoute = false) }
                     val msg =
                         when {
-                            e !is com.amap.api.services.core.AMapException ->
+                            e !is AMapException ->
                                 context.getString(R.string.route_request_exception, e.message ?: "")
-                            e.errorCode ==
-                                com.amap.api.services.core.AMapException
-                                    .CODE_AMAP_DAILY_QUERY_OVER_LIMIT ||
-                                e.errorCode ==
-                                    com.amap.api.services.core.AMapException
-                                        .CODE_AMAP_IP_QUERY_OVER_LIMIT ->
+                            e.errorCode == AMapException.CODE_AMAP_DAILY_QUERY_OVER_LIMIT ||
+                                e.errorCode == AMapException.CODE_AMAP_IP_QUERY_OVER_LIMIT ->
                                 context.getString(R.string.amap_quota_exhausted_fallback_format)
                             else ->
                                 context.getString(

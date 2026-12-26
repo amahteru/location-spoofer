@@ -17,6 +17,7 @@ import com.amap.api.maps.TextureMapView
 import com.amap.api.maps.model.BitmapDescriptorFactory
 import com.amap.api.maps.model.CameraPosition
 import com.amap.api.maps.model.LatLng as AMapLatLng
+import com.amap.api.maps.model.LatLngBounds
 import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.MarkerOptions as AMapMarkerOptions
 import com.amap.api.maps.model.PolylineOptions as AMapPolylineOptions
@@ -176,7 +177,7 @@ class AMapControllerImpl(
         paddingBottom: Int,
     ) {
         if (points.isEmpty()) return
-        val builder = com.amap.api.maps.model.LatLngBounds.Builder()
+        val builder = LatLngBounds.Builder()
         points.forEach { builder.include(AMapLatLng(it.first, it.second)) }
         try {
             val bounds = builder.build()

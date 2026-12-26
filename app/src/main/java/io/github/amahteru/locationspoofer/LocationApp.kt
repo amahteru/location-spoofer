@@ -5,6 +5,8 @@ import android.util.Log
 import com.amap.api.location.AMapLocationClient
 import com.amap.api.maps.MapsInitializer
 import com.amap.api.services.core.ServiceSettings
+import com.baidu.mapapi.CoordType
+import com.baidu.mapapi.SDKInitializer
 import com.google.android.libraries.places.api.Places
 import io.github.amahteru.locationspoofer.di.appModules
 import io.github.amahteru.locationspoofer.utils.ConfigManager
@@ -38,13 +40,13 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
 
         val baiduApiKey = prefs.getString("baidu_api_key", "")
         if (!baiduApiKey.isNullOrEmpty()) {
-            com.baidu.mapapi.SDKInitializer.setApiKey(baiduApiKey)
+            SDKInitializer.setApiKey(baiduApiKey)
         }
 
         try {
-            com.baidu.mapapi.SDKInitializer.setAgreePrivacy(this, true)
-            com.baidu.mapapi.SDKInitializer.setCoordType(com.baidu.mapapi.CoordType.GCJ02)
-            com.baidu.mapapi.SDKInitializer.initialize(this)
+            SDKInitializer.setAgreePrivacy(this, true)
+            SDKInitializer.setCoordType(CoordType.GCJ02)
+            SDKInitializer.initialize(this)
         } catch (e: Exception) {
             Log.w("LocationSpoofer", "Baidu SDK init failed", e)
         }
