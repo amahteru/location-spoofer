@@ -23,6 +23,7 @@ import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CollectionRouteControls(
     viewModel: MainViewModel,
@@ -35,7 +36,11 @@ fun CollectionRouteControls(
     ElevatedCard(
         colors = AppDefaults.mapOverlayColors(),
         shape = MaterialTheme.shapes.extraLarge,
-        modifier = modifier.fillMaxWidth().padding(horizontal = AppSpacing.lg),
+        modifier =
+            modifier
+                .padding(horizontal = AppSpacing.lg)
+                .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
+                .fillMaxWidth(),
     ) {
         Column(Modifier.padding(AppSpacing.lg)) {
             AnimatedVisibility(visible = !busy) {

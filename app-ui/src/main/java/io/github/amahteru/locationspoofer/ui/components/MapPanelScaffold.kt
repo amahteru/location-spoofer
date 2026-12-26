@@ -13,7 +13,6 @@ import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
@@ -23,7 +22,6 @@ import kotlinx.coroutines.launch
 
 data class MapCameraInsets(val left: Dp, val top: Dp, val right: Dp, val bottom: Dp)
 
-private val CompactWindowHeight = 480.dp
 private val ToolbarColumnWidth = 88.dp
 private val MinListHeight = 160.dp
 
@@ -68,20 +66,13 @@ private fun mapSearchBarBottom(): Dp =
         SearchBarDefaults.InputFieldHeight
 
 @Composable
-private fun sidePanelWidth(): Dp? {
-    val window = LocalWindowInfo.current.containerDpSize
-    return if (window.height < CompactWindowHeight) window.width / 2 - AppSpacing.xl else null
-}
-
-@Composable
 fun mapPanelCameraInsets(state: MapPanelState, bottomBarHeight: Dp): MapCameraInsets {
-    val sideWidth = sidePanelWidth()
     val margin = AppSpacing.xl
     return MapCameraInsets(
-        left = (sideWidth ?: 0.dp) + margin,
+        left = margin,
         top = mapSearchBarBottom() + margin,
         right = ToolbarColumnWidth,
-        bottom = bottomBarHeight + margin + if (sideWidth == null) state.collapsedHeight else 0.dp,
+        bottom = bottomBarHeight + margin + state.collapsedHeight,
     )
 }
 
@@ -98,8 +89,6 @@ fun MapPanelScaffold(
     expandable: Boolean = true,
 ) {
     val density = LocalDensity.current
-    val sideWidth = sidePanelWidth()
-    val compact = sideWidth != null
     val listTopReserve = mapSearchBarBottom() + AppSpacing.sm
 
     BackHandler(enabled = state.isExpanded) { state.collapse() }
@@ -109,26 +98,19 @@ fun MapPanelScaffold(
         searchBar(
             Modifier.align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(
-                    start = (sideWidth ?: 0.dp) + AppSpacing.lg,
-                    end = AppSpacing.lg,
-                    top = AppSpacing.sm,
-                )
+                .padding(start = AppSpacing.lg, end = AppSpacing.lg, top = AppSpacing.sm)
+                .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
                 .fillMaxWidth()
         )
         AnimatedVisibility(
-            visible = !state.isExpanded || compact,
-            modifier =
-                Modifier.align(Alignment.BottomEnd)
-                    .padding(bottom = if (compact) 0.dp else state.collapsedHeight),
+            visible = !state.isExpanded,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = state.collapsedHeight),
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
             exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
         ) {
             toolbar()
         }
         BottomSheetScaffold(
-            modifier =
-                if (sideWidth == null) Modifier else Modifier.width(sideWidth).statusBarsPadding(),
             scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = state.sheet),
             sheetPeekHeight = state.collapsedHeight,
             sheetContainerColor = MaterialTheme.colorScheme.surfaceContainer,
