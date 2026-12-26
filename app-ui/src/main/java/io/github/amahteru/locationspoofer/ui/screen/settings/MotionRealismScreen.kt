@@ -7,13 +7,10 @@ import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.ChoiceLabel
@@ -23,6 +20,7 @@ import io.github.amahteru.locationspoofer.ui.components.SectionBlock
 import io.github.amahteru.locationspoofer.ui.components.SectionBlockHeader
 import io.github.amahteru.locationspoofer.ui.components.SubPage
 import io.github.amahteru.locationspoofer.ui.components.SwitchItem
+import io.github.amahteru.locationspoofer.ui.screen.ValueRow
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
@@ -101,20 +99,15 @@ private fun SpeedFluctuationSlider(percent: Int, onChange: (Int) -> Unit) {
                 trackRange = 0f..MotionRealism.MAX_SPEED_FLUCTUATION_PCT.toFloat(),
             )
         }
-    val label = stringResource(R.string.speed_fluctuation_title)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            state = sliderState,
-            onValueChange = { sliderState.value = it },
-            onValueChangeFinished = { onChange(sliderState.value.roundToInt()) },
-            modifier = Modifier.weight(1f).semantics { contentDescription = label },
-        )
-        Text(
-            stringResource(R.string.speed_fluctuation_value, sliderState.value.roundToInt()),
-            style = MaterialTheme.typography.titleSmallEmphasized,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.End,
-            modifier = Modifier.widthIn(min = 56.dp),
-        )
-    }
+    val label = stringResource(R.string.speed_fluctuation_range)
+    ValueRow(
+        label = label,
+        value = stringResource(R.string.speed_fluctuation_value, sliderState.value.roundToInt()),
+    )
+    Slider(
+        state = sliderState,
+        onValueChange = { sliderState.value = it },
+        onValueChangeFinished = { onChange(sliderState.value.roundToInt()) },
+        modifier = Modifier.semantics { contentDescription = label },
+    )
 }

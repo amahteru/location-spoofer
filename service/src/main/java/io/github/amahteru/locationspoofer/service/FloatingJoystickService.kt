@@ -56,8 +56,7 @@ import kotlin.math.sqrt
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
-class FloatingJoystickService :
-    LifecycleService(), ViewModelStoreOwner, SavedStateRegistryOwner {
+class FloatingJoystickService : LifecycleService(), ViewModelStoreOwner, SavedStateRegistryOwner {
 
     private val motionController: MotionController by inject()
 
@@ -455,6 +454,7 @@ private fun SpeedSegments(
                     imageVector = icons[preset.name] ?: Icons.Rounded.Tune,
                     contentDescription =
                         labels[preset.name] ?: stringResource(R.string.fj_preset_custom),
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }

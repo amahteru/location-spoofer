@@ -45,6 +45,7 @@
     <string name="realism_level_medium">Mid</string>
     <string name="realism_level_high">High</string>
     <string name="speed_fluctuation_title">Speed fluctuation</string>
+    <string name="speed_fluctuation_range">Range</string>
     <string name="speed_fluctuation_value">±%1$d%%</string>
     <string name="speed_fluctuation_desc">Speed varies within this range</string>
     <string name="realism_next_session_hint">Takes effect on the next start</string>

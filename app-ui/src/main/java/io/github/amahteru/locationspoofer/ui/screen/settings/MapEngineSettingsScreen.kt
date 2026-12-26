@@ -2,6 +2,8 @@ package io.github.amahteru.locationspoofer.ui.screen.settings
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PinDrop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -88,6 +90,7 @@ fun MapEngineSettingsScreen(
                     shapes = shapes,
                     title = stringResource(R.string.keep_last_map_position_title),
                     summary = stringResource(R.string.keep_last_map_position_desc),
+                    icon = Icons.Rounded.PinDrop,
                     checked = uiState.keepLastMapPosition,
                     onCheckedChange = { viewModel.setKeepLastMapPosition(it) },
                 )

@@ -49,6 +49,7 @@
     <string name="realism_level_medium">中</string>
     <string name="realism_level_high">高</string>
     <string name="speed_fluctuation_title">速度浮动范围</string>
+    <string name="speed_fluctuation_range">浮动幅度</string>
     <string name="speed_fluctuation_value">±%1$d%%</string>
     <string name="speed_fluctuation_desc">路线模拟时速度在此范围内缓慢起伏</string>
     <string name="realism_next_session_hint">修改将在下次开始模拟时生效</string>
