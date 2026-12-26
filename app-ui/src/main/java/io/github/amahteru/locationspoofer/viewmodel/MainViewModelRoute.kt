@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
 import android.util.Log
-import androidx.compose.foundation.layout.size
 import androidx.lifecycle.viewModelScope
 import com.amap.api.services.core.AMapException
 import com.amap.api.services.core.LatLonPoint

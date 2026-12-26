@@ -16,6 +16,7 @@ import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import java.security.MessageDigest
 import java.util.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -45,6 +46,7 @@ internal fun AppState.withSettings(settings: SettingsManager): AppState =
         opencellidToken = settings.opencellidApiToken,
     )
 
+@OptIn(FlowPreview::class)
 internal fun MainViewModel.initialize() {
     viewModelScope.launch {
         var lastShown = 0L
