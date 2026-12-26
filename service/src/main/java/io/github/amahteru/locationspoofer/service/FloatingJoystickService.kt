@@ -496,45 +496,25 @@ private fun ActionTabs(
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
     ) {
         if (state.hasRoute) {
-            if (state.paused) {
-                TabButton(
-                    Icons.Rounded.PlayArrow,
-                    stringResource(R.string.fj_resume),
-                    container = colors.success,
-                    content = colors.onSuccess,
-                    enabled = state.active && !state.returning,
-                    onClick = onResume,
-                )
-            } else {
-                TabButton(
-                    Icons.Rounded.Pause,
-                    stringResource(R.string.fj_pause),
-                    container = colors.warningContainer,
-                    content = colors.onWarningContainer,
-                    enabled = state.active && !state.returning,
-                    onClick = onPause,
-                )
-            }
-        }
-        if (state.recording) {
+            val paused = state.paused
             TabButton(
-                Icons.Rounded.Stop,
-                stringResource(R.string.fj_stop_record),
-                container = colors.error,
-                content = colors.onError,
-                enabled = true,
-                onClick = onStopRecording,
-            )
-        } else {
-            TabButton(
-                Icons.Rounded.FiberManualRecord,
-                stringResource(R.string.fj_record),
-                container = colors.errorContainer,
-                content = colors.onErrorContainer,
-                enabled = state.active,
-                onClick = onStartRecording,
+                if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                stringResource(if (paused) R.string.fj_resume else R.string.fj_pause),
+                container = if (paused) colors.success else colors.warningContainer,
+                content = if (paused) colors.onSuccess else colors.onWarningContainer,
+                enabled = state.active && !state.returning,
+                onClick = if (paused) onResume else onPause,
             )
         }
+        val recording = state.recording
+        TabButton(
+            if (recording) Icons.Rounded.Stop else Icons.Rounded.FiberManualRecord,
+            stringResource(if (recording) R.string.fj_stop_record else R.string.fj_record),
+            container = if (recording) colors.error else colors.errorContainer,
+            content = if (recording) colors.onError else colors.onErrorContainer,
+            enabled = recording || state.active,
+            onClick = if (recording) onStopRecording else onStartRecording,
+        )
         TabButton(
             Icons.Rounded.CloseFullscreen,
             stringResource(R.string.fj_collapse),
@@ -555,18 +535,23 @@ private fun RowScope.TabButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val motionScheme = MaterialTheme.motionScheme
+    val containerColor by animateColorAsState(container, motionScheme.defaultEffectsSpec())
+    val contentColor by animateColorAsState(content, motionScheme.defaultEffectsSpec())
     FilledIconButton(
         onClick = onClick,
         enabled = enabled,
         shapes = IconButtonDefaults.shapes(),
         colors =
             IconButtonDefaults.filledIconButtonColors(
-                containerColor = container,
-                contentColor = content,
+                containerColor = containerColor,
+                contentColor = contentColor,
             ),
         modifier = Modifier.weight(1f),
     ) {
-        Icon(icon, description)
+        Crossfade(icon, animationSpec = motionScheme.defaultEffectsSpec()) {
+            Icon(it, description)
+        }
     }
 }
 
