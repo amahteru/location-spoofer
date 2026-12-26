@@ -34,7 +34,6 @@ import io.github.amahteru.locationspoofer.ui.components.SectionBlock
 import io.github.amahteru.locationspoofer.ui.components.SectionBlockHeader
 import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
 import io.github.amahteru.locationspoofer.ui.screen.MainSubScreen
-import io.github.amahteru.locationspoofer.ui.theme.success
 import io.github.amahteru.locationspoofer.viewmodel.*
 import java.text.SimpleDateFormat
 import java.util.Date

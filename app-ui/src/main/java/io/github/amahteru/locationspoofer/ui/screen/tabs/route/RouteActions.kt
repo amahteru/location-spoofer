@@ -8,7 +8,6 @@ import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
-import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog

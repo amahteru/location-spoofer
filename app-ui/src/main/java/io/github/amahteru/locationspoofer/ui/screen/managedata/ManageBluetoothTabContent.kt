@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.R
 
