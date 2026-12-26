@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.Dp
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LargeTitlePage(
     title: String,

@@ -28,7 +28,6 @@ fun SingleLineText(
     )
 }
 
-// 中文字体的行比数字高，固定高度才能让不同文字的面板一样高。
 private fun Modifier.fixedHeight(height: TextUnit) = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     val heightPx = height.roundToPx()

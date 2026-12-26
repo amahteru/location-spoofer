@@ -16,8 +16,6 @@ import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.SystemClock
 import android.telephony.*
-import android.telephony.CellIdentityNr
-import android.telephony.CellSignalStrengthNr
 import android.telephony.cdma.CdmaCellLocation
 import android.telephony.gsm.GsmCellLocation
 import android.util.Log
@@ -29,7 +27,6 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlinx.coroutines.*
-import kotlinx.coroutines.CoroutineScope
 
 @SuppressLint("MissingPermission")
 class EnvironmentScanner(private val context: Context) {

@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import kotlinx.coroutines.launch
 
-// close 先播完收起动画再执行传入的操作，内容里的按钮都通过它关闭弹窗。
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppBottomSheet(

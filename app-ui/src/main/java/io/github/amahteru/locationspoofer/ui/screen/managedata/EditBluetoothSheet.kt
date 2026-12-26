@@ -27,7 +27,7 @@ fun EditBluetoothSheet(
 
     FormBottomSheet(
         title = stringResource(if (isEdit) R.string.edit_bt_title else R.string.add_bt_btn),
-        confirmText = stringResource(R.string.save_bt),
+        confirmText = stringResource(R.string.save),
         onConfirm = {
             val device =
                 BluetoothDevice(
@@ -50,14 +50,14 @@ fun EditBluetoothSheet(
         OutlinedTextField(
             value = address,
             onValueChange = { address = it.uppercase() },
-            label = { Text(stringResource(R.string.bt_address_label)) },
-            placeholder = { Text(stringResource(R.string.bt_address_hint)) },
+            label = { Text(stringResource(R.string.wifi_bssid_label)) },
+            placeholder = { Text(stringResource(R.string.wifi_bssid_hint)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
 
         LabeledChoice(
-            label = stringResource(R.string.bt_rssi_label, rssi),
+            label = stringResource(R.string.wifi_level_label, rssi),
             options = listOf(-45 to "-45", -60 to "-60", -75 to "-75", -90 to "-90"),
             selected = rssi,
             onSelect = { rssi = it },
@@ -77,7 +77,7 @@ fun EditBluetoothSheet(
             item { shapes ->
                 SwitchItem(
                     shapes = shapes,
-                    title = stringResource(R.string.designated_bt_badge),
+                    title = stringResource(R.string.designated_simulation_badge),
                     checked = isDesignated,
                     onCheckedChange = { isDesignated = it },
                 )

@@ -1,4 +1,3 @@
-# Compatible with Windows PowerShell 5.1; all arguments belong to Gradle.
 $gradleArguments = @($args)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -63,7 +62,6 @@ try {
     }
 
     if ($env:JAVA_TOOL_OPTIONS -notmatch '(?:^|[\s"''])-Djdk\.net\.unixdomain\.tmpdir(?:=|$|[\s"''])') {
-        # A project-local socket directory avoids Windows AF_UNIX loopback failures.
         $socketTemp = Join-Path $projectRoot '.gradle-home\tmp'
         [IO.Directory]::CreateDirectory($socketTemp) | Out-Null
         $socketOption = '"-Djdk.net.unixdomain.tmpdir=' + $socketTemp + '"'

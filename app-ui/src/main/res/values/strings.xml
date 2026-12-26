@@ -77,7 +77,6 @@
     <string name="cycling">Cycling</string>
     <string name="driving">Driving</string>
     <string name="custom">Custom</string>
-    <string name="custom_coordinate_btn">Edit</string>
     <string name="app_sha1">App SHA-1 signature</string>
     <string name="map_config">Map settings</string>
     <string name="custom_amap_key">Custom AMap API key</string>
@@ -114,7 +113,6 @@
     <string name="mock_cell_data">Cell data</string>
     <string name="mock_bluetooth_data">Bluetooth data</string>
     <string name="enable_slight_jitter">Slight jitter</string>
-    <string name="restart_apps_on_spoof">Restart target apps</string>
     <string name="app_package_name">App package name</string>
     <string name="no_data_collected">No data collected</string>
     <string name="edit_location_data">Edit location data</string>
@@ -140,7 +138,6 @@
     <string name="tab_info">Settings</string>
     <string name="settings_group_general">General</string>
     <string name="settings_group_app">App</string>
-    <string name="features_tab_title">Features</string>
     <string name="features_group_local_data">Local data</string>
     <string name="features_group_backup">Backup</string>
     <string name="about_title">About</string>
@@ -288,7 +285,6 @@
     <string name="hidden_wifi">Hidden network</string>
     <string name="no_wifi_data_in_record">No Wi-Fi data. Tap “Add Wi-Fi” above.</string>
     <string name="delete_wifi_confirm">Delete Wi-Fi “%1$s”?</string>
-    <string name="save_wifi">Save</string>
 
     <string name="pinned_collected_location_badge">Locked point: %1$s</string>
     <string name="pinned_collected_location_toast">Locked environment data of “%1$s” (valid within 50 m)</string>
@@ -307,45 +303,30 @@
     <string name="cell_tac_label">TAC / LAC</string>
     <string name="cell_ci_label">CI / CID</string>
     <string name="cell_pci_label">PCI / PSC</string>
-    <string name="cell_dbm_label">Signal (%1$d dBm)</string>
     <string name="cell_is_registered_label">Set as serving cell</string>
-    <string name="designated_cell_badge">Preferred</string>
     <string name="registered_cell_badge">Serving cell</string>
-    <string name="no_designated_cell">Auto (collected)</string>
     <string name="no_cell_data_in_record">No cell data. Tap “Add cell” above.</string>
     <string name="delete_cell_confirm">Delete cell “%1$s”?</string>
-    <string name="save_cell">Save</string>
 
     <string name="manage_bt_list_title">Simulated Bluetooth</string>
     <string name="add_bt_btn">Add Bluetooth</string>
     <string name="edit_bt_title">Edit Bluetooth device</string>
     <string name="bt_name_label">Device name</string>
     <string name="bt_name_hint">e.g. Mi Band 8</string>
-    <string name="bt_address_label">MAC address</string>
-    <string name="bt_address_hint">e.g. AA:BB:CC:11:22:33</string>
-    <string name="bt_rssi_label">Signal (%1$d dBm)</string>
     <string name="bt_scan_record_label">Scan record</string>
     <string name="bt_scan_record_hint">Hex, e.g. 02010403033CFE…</string>
-    <string name="designated_bt_badge">Preferred</string>
-    <string name="no_designated_bt">Auto (collected)</string>
     <string name="unknown_device">Unknown device</string>
     <string name="no_bt_data_in_record">No Bluetooth data. Tap “Add Bluetooth” above.</string>
     <string name="delete_bt_confirm">Delete Bluetooth device “%1$s”?</string>
-    <string name="save_bt">Save</string>
     <string name="export_select_title">Select what to export</string>
     <string name="import_select_title">Select what to import</string>
-    <string name="export_action">Export</string>
-    <string name="import_action">Import</string>
     <string name="category_collected_data">Collected data</string>
-    <string name="category_saved_locations">Favorite locations</string>
-    <string name="category_saved_routes">Favorite routes</string>
     <string name="category_app_settings">App settings</string>
     <string name="category_api_keys">API keys</string>
     <string name="category_with_count">%1$s (%2$d)</string>
     <string name="category_empty">Nothing to include</string>
     <string name="import_parse_failed">Couldn’t read this file. Pick a valid backup</string>
     <string name="import_version_unsupported">This backup was made by a newer version. Update the app first</string>
-    <string name="add_to_favorites">Favorite</string>
     <string name="favorite_failed">Operation failed. The record may have been deleted</string>
     <string name="favorited">Saved</string>
     <string name="favorite_added">Added “%1$s” to favorites</string>
@@ -389,7 +370,6 @@
         <item quantity="other">%1$d samples · ±%2$d m</item>
     </plurals>
     <string name="collection_route_details">Route information</string>
-    <string name="collection_route_name">Route name</string>
     <string name="collection_route_delete_title">Delete collected route</string>
     <string name="collection_route_delete_message">Delete “%1$s” and all its collected samples?</string>
     <string name="local_collection_records_count">%1$s · %2$s</string>

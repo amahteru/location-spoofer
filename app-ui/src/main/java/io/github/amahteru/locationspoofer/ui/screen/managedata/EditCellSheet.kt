@@ -34,7 +34,7 @@ fun EditCellSheet(
 
     FormBottomSheet(
         title = stringResource(if (isEdit) R.string.edit_cell_title else R.string.add_cell_btn),
-        confirmText = stringResource(R.string.save_cell),
+        confirmText = stringResource(R.string.save),
         confirmEnabled = device != null,
         onConfirm = {
             device?.let { onSave(EditableCellItem(it, dbm, isRegistered, isDesignated)) }
@@ -71,7 +71,7 @@ fun EditCellSheet(
         }
 
         LabeledChoice(
-            label = stringResource(R.string.cell_dbm_label, dbm),
+            label = stringResource(R.string.wifi_level_label, dbm),
             options = listOf(-65 to "-65", -80 to "-80", -95 to "-95", -110 to "-110"),
             selected = dbm,
             onSelect = { dbm = it },
@@ -89,7 +89,7 @@ fun EditCellSheet(
             item { shapes ->
                 SwitchItem(
                     shapes = shapes,
-                    title = stringResource(R.string.designated_cell_badge),
+                    title = stringResource(R.string.designated_simulation_badge),
                     checked = isDesignated,
                     onCheckedChange = { isDesignated = it },
                 )

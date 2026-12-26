@@ -19,7 +19,6 @@ import io.github.amahteru.locationspoofer.utils.PolylineCoverage
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlinx.coroutines.*
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json

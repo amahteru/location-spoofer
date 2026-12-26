@@ -11,7 +11,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import io.github.amahteru.locationspoofer.ui.R
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppButton(
     text: String,
@@ -66,7 +65,6 @@ fun PrimaryButton(
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppTextButton(
     text: String,
@@ -95,7 +93,6 @@ fun AppTextButton(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppIconButton(
     icon: ImageVector,

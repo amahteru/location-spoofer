@@ -69,7 +69,7 @@ fun CollectionRouteInfoDialog(
         key = "route-${route.id}",
         icon = Icons.Rounded.Route,
         title = stringResource(R.string.collection_route_details),
-        nameLabel = stringResource(R.string.collection_route_name),
+        nameLabel = stringResource(R.string.route_name),
         namePlaceholder = null,
         initialName = route.name,
         initialRemark = route.remark,

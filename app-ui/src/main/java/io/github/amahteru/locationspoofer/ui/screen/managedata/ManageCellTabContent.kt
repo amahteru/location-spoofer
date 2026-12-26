@@ -15,7 +15,7 @@ fun LazyListScope.cellItems(
     deviceItems(
         title = R.string.manage_cell_list_title,
         addLabel = R.string.add_cell_btn,
-        autoLabel = R.string.no_designated_cell,
+        autoLabel = R.string.no_designated_wifi,
         emptyText = R.string.no_cell_data_in_record,
         items = items,
         id = { it.device.cellKey },

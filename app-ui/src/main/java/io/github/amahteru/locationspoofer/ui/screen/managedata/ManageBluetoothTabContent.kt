@@ -15,7 +15,7 @@ fun LazyListScope.bluetoothItems(
     deviceItems(
         title = R.string.manage_bt_list_title,
         addLabel = R.string.add_bt_btn,
-        autoLabel = R.string.no_designated_bt,
+        autoLabel = R.string.no_designated_wifi,
         emptyText = R.string.no_bt_data_in_record,
         items = items,
         id = { it.device.address },

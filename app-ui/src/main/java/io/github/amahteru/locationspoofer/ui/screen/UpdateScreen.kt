@@ -212,7 +212,6 @@ private enum class BuildAction {
     Install,
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun BuildActions(
     uiState: UpdateUiState,

@@ -79,7 +79,6 @@
     <string name="cycling">骑行</string>
     <string name="driving">驾驶</string>
     <string name="custom">自定义</string>
-    <string name="custom_coordinate_btn">编辑</string>
     <string name="app_sha1">应用 SHA1 签名</string>
     <string name="map_config">地图配置</string>
     <string name="custom_amap_key">自定义高德 API 密钥</string>
@@ -116,7 +115,6 @@
     <string name="mock_cell_data">基站数据</string>
     <string name="mock_bluetooth_data">蓝牙数据</string>
     <string name="enable_slight_jitter">轻微抖动</string>
-    <string name="restart_apps_on_spoof">重启目标应用</string>
     <string name="app_package_name">应用包名</string>
     <string name="no_data_collected">暂无采集数据</string>
     <string name="edit_location_data">编辑位置数据</string>
@@ -137,7 +135,6 @@
     <string name="tab_info">设置</string>
     <string name="settings_group_general">通用</string>
     <string name="settings_group_app">应用</string>
-    <string name="features_tab_title">功能</string>
     <string name="features_group_local_data">本地数据</string>
     <string name="features_group_backup">备份</string>
     <string name="about_title">关于</string>
@@ -285,7 +282,6 @@
     <string name="hidden_wifi">隐藏网络</string>
     <string name="no_wifi_data_in_record">暂无 Wi-Fi 数据，点击「添加 Wi-Fi」新增</string>
     <string name="delete_wifi_confirm">确定删除 Wi-Fi「%1$s」吗？</string>
-    <string name="save_wifi">保存</string>
 
     <string name="pinned_collected_location_badge">已锁定采集点：%1$s</string>
     <string name="pinned_collected_location_toast">已锁定「%1$s」采集环境数据（50 米范围内有效）</string>
@@ -304,45 +300,30 @@
     <string name="cell_tac_label">TAC / LAC</string>
     <string name="cell_ci_label">CI / CID</string>
     <string name="cell_pci_label">PCI / PSC</string>
-    <string name="cell_dbm_label">信号强度（%1$d dBm）</string>
     <string name="cell_is_registered_label">设为服务小区</string>
-    <string name="designated_cell_badge">模拟首选</string>
     <string name="registered_cell_badge">服务小区</string>
-    <string name="no_designated_cell">自动（跟随采集）</string>
     <string name="no_cell_data_in_record">暂无基站数据，点击「添加基站」新增</string>
     <string name="delete_cell_confirm">确定删除基站「%1$s」吗？</string>
-    <string name="save_cell">保存</string>
 
     <string name="manage_bt_list_title">模拟蓝牙</string>
     <string name="add_bt_btn">添加蓝牙</string>
     <string name="edit_bt_title">编辑蓝牙数据</string>
     <string name="bt_name_label">设备名称</string>
     <string name="bt_name_hint">如：Mi Band 8</string>
-    <string name="bt_address_label">MAC 地址</string>
-    <string name="bt_address_hint">如：AA:BB:CC:11:22:33</string>
-    <string name="bt_rssi_label">信号强度（%1$d dBm）</string>
     <string name="bt_scan_record_label">广播数据</string>
     <string name="bt_scan_record_hint">十六进制，如 02010403033CFE…</string>
-    <string name="designated_bt_badge">模拟首选</string>
-    <string name="no_designated_bt">自动（跟随采集）</string>
     <string name="unknown_device">未知设备</string>
     <string name="no_bt_data_in_record">暂无蓝牙数据，点击「添加蓝牙」新增</string>
     <string name="delete_bt_confirm">确定删除蓝牙设备「%1$s」吗？</string>
-    <string name="save_bt">保存</string>
     <string name="export_select_title">选择要导出的内容</string>
     <string name="import_select_title">选择要导入的内容</string>
-    <string name="export_action">导出</string>
-    <string name="import_action">导入</string>
     <string name="category_collected_data">采集数据</string>
-    <string name="category_saved_locations">收藏的地点</string>
-    <string name="category_saved_routes">收藏的路线</string>
     <string name="category_app_settings">软件设置（模拟、地图）</string>
     <string name="category_api_keys">API 密钥</string>
     <string name="category_with_count">%1$s（%2$d 条）</string>
     <string name="category_empty">暂无内容</string>
     <string name="import_parse_failed">无法解析该文件，请选择有效的备份文件</string>
     <string name="import_version_unsupported">该备份来自更新版本的应用，请先升级</string>
-    <string name="add_to_favorites">收藏</string>
     <string name="favorite_failed">操作失败，该记录可能已被删除</string>
     <string name="favorited">已收藏</string>
     <string name="favorite_added">已收藏「%1$s」</string>
@@ -385,7 +366,6 @@
         <item quantity="other">%1$d 点 · 宽 ±%2$d 米</item>
     </plurals>
     <string name="collection_route_details">路线基本信息</string>
-    <string name="collection_route_name">路线名称</string>
     <string name="collection_route_delete_title">删除采集路线</string>
     <string name="collection_route_delete_message">确定删除「%1$s」及其全部采样数据吗？</string>
     <string name="local_collection_records_count">%1$s · %2$s</string>

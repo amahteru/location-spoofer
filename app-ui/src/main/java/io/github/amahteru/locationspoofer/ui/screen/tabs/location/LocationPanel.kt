@@ -81,7 +81,7 @@ fun LocationPanelActions(
         )
         ConnectedIconButton(
             icon = Icons.Rounded.Edit,
-            contentDescription = stringResource(R.string.custom_coordinate_btn),
+            contentDescription = stringResource(R.string.edit),
             onClick = onCustomClick,
             position = ConnectedPosition.Middle,
         )

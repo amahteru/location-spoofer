@@ -20,7 +20,6 @@ class MenuAction(
     val onClick: () -> Unit,
 )
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ActionMenu(expanded: Boolean, onDismiss: () -> Unit, groups: List<List<MenuAction>>) {
     DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismiss) {

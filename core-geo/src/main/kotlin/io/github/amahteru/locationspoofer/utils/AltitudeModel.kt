@@ -2,8 +2,6 @@ package io.github.amahteru.locationspoofer.utils
 
 import java.util.*
 import kotlin.math.*
-import kotlin.math.max
-import kotlin.math.min
 
 object AltitudeModel {
 

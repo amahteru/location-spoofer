@@ -44,13 +44,13 @@ fun ImportExportSelectionDialog(
                         onCheckedChange = { selection = selection.copy(locations = it) },
                     )
                     selectionItem(
-                        label = R.string.category_saved_locations,
+                        label = R.string.saved_locations,
                         count = counts.savedLocations,
                         checked = selection.savedLocations,
                         onCheckedChange = { selection = selection.copy(savedLocations = it) },
                     )
                     selectionItem(
-                        label = R.string.category_saved_routes,
+                        label = R.string.route_library,
                         count = counts.savedRoutes,
                         checked = selection.savedRoutes,
                         onCheckedChange = { selection = selection.copy(savedRoutes = it) },
@@ -73,7 +73,7 @@ fun ImportExportSelectionDialog(
         },
         confirmButton = {
             AppTextButton(
-                stringResource(if (isExport) R.string.export_action else R.string.import_action),
+                stringResource(if (isExport) R.string.export_data else R.string.import_data),
                 onClick = { onConfirm(selection) },
                 enabled = selection.hasAny,
             )

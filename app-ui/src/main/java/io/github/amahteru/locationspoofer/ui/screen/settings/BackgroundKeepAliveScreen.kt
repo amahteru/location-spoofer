@@ -26,7 +26,6 @@ fun BackgroundKeepAliveScreen(onClose: () -> Unit) {
     val resources = LocalResources.current
     val packageUri = "package:${context.packageName}".toUri()
 
-    // 有的系统缺少其中某个设置页，依次尝试，全都打不开才提示。
     fun open(@StringRes failedMessage: Int, vararg intents: Intent) {
         val opened = intents.any { runCatching { context.startActivity(it) }.isSuccess }
         if (!opened) AppSnackbar.show(resources.getString(failedMessage), long = true)

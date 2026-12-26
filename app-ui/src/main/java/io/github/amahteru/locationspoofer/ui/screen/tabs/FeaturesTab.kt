@@ -83,7 +83,7 @@ fun FeaturesTab(
         )
     }
 
-    LargeTitlePage(title = stringResource(R.string.features_tab_title), bottomBarHeight) {
+    LargeTitlePage(title = stringResource(R.string.tab_features), bottomBarHeight) {
         LocalDataSection(uiState, onNavigate)
         BackupSection(
             onImportClick = importData,

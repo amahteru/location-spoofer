@@ -10,7 +10,6 @@ object AppDefaults {
     val MapControlSize = 56.dp
     val MapToolbarPadding = PaddingValues(AppSpacing.xs)
 
-    // 开关、勾选框自己已经表示了状态，整行不再换成选中的颜色。
     @Composable
     fun listItemColors(
         containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh

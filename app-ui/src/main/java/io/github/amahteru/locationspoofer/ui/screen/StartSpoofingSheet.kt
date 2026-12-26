@@ -43,7 +43,7 @@ fun StartSpoofingSheet(
             item { shapes ->
                 SwitchItem(
                     shapes = shapes,
-                    title = stringResource(R.string.restart_apps_on_spoof),
+                    title = stringResource(R.string.restart_hooked_apps_title),
                     icon = Icons.Rounded.RestartAlt,
                     checked = uiState.restartAppsOnSpoof,
                     onCheckedChange = { onToggleRestartApps() },

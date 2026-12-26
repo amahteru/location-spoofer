@@ -23,7 +23,6 @@ import io.github.amahteru.locationspoofer.ui.screen.tabs.route.*
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.viewmodel.*
 
-// 定位和路线共用同一套搜索栏、按钮和面板，切换时只换面板里的内容。
 @Composable
 fun MapTab(
     tab: BottomTab,
