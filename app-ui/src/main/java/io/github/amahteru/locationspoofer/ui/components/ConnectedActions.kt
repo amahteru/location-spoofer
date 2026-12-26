@@ -56,13 +56,21 @@ fun ConnectedButton(
     colors: ButtonColors = ButtonDefaults.buttonColors(),
 ) {
     val colorSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
-    val containerColor by animateColorAsState(colors.containerColor, colorSpec)
-    val contentColor by animateColorAsState(colors.contentColor, colorSpec)
+    val containerColor by
+        animateColorAsState(
+            if (enabled) colors.containerColor else colors.disabledContainerColor,
+            colorSpec,
+        )
+    val contentColor by
+        animateColorAsState(
+            if (enabled) colors.contentColor else colors.disabledContentColor,
+            colorSpec,
+        )
     Button(
         onClick = onClick,
         shapes = ButtonShapes(shape = position.shape, pressedShape = PressedShape),
         enabled = enabled,
-        colors = colors.copy(containerColor = containerColor, contentColor = contentColor),
+        colors = ButtonColors(containerColor, contentColor, containerColor, contentColor),
         contentPadding = PaddingValues(horizontal = 12.dp),
         modifier = modifier.heightIn(ActionHeight),
     ) {
