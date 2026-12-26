@@ -21,80 +21,69 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
         }
     }
 
-    try {
-        XposedHelpers.hookMethod(
-            "android.net.wifi.WifiManager",
-            classLoader,
-            "getDhcpInfo",
-        ) { chain, method ->
-            if (wifiConfig() == null) {
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
-            try {
-                val dhcpClass = XposedHelpers.findClass("android.net.DhcpInfo", classLoader)
-                val dhcp = XposedHelpers.newInstance(dhcpClass)
-                XposedHelpers.setIntField(dhcp, "ipAddress", 0x6401A8C0.toInt())
-                XposedHelpers.setIntField(
-                    dhcp,
-                    "gateway",
-                    0x0101A8C0,
-                )
-                XposedHelpers.setIntField(
-                    dhcp,
-                    "netmask",
-                    0x00FFFFFF,
-                )
-                XposedHelpers.setIntField(
-                    dhcp,
-                    "dns1",
-                    0x0101A8C0,
-                )
-                XposedHelpers.setIntField(dhcp, "dns2", 0x08080808)
-                XposedHelpers.setIntField(dhcp, "serverAddress", 0x0101A8C0)
-                return@hookMethod dhcp
-            } catch (_: Throwable) {}
+    XposedHelpers.hookMethod(
+        "android.net.wifi.WifiManager",
+        classLoader,
+        "getDhcpInfo",
+    ) { chain, method ->
+        if (wifiConfig() == null) {
             return@hookMethod chain.proceed(chain.args.toTypedArray())
         }
-    } catch (e: Throwable) {
-        XposedBridge.log(e)
+        try {
+            val dhcpClass = XposedHelpers.findClass("android.net.DhcpInfo", classLoader)
+            val dhcp = XposedHelpers.newInstance(dhcpClass)
+            XposedHelpers.setIntField(dhcp, "ipAddress", 0x6401A8C0.toInt())
+            XposedHelpers.setIntField(
+                dhcp,
+                "gateway",
+                0x0101A8C0,
+            )
+            XposedHelpers.setIntField(
+                dhcp,
+                "netmask",
+                0x00FFFFFF,
+            )
+            XposedHelpers.setIntField(
+                dhcp,
+                "dns1",
+                0x0101A8C0,
+            )
+            XposedHelpers.setIntField(dhcp, "dns2", 0x08080808)
+            XposedHelpers.setIntField(dhcp, "serverAddress", 0x0101A8C0)
+            return@hookMethod dhcp
+        } catch (_: Throwable) {}
+        return@hookMethod chain.proceed(chain.args.toTypedArray())
     }
 
-    try {
-        XposedHelpers.hookMethod(
-            "android.net.NetworkInfo",
-            classLoader,
-            "getExtraInfo",
-        ) { chain, method ->
-            val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            val connectedWifi = config.connectedWifi()
-            if (connectedWifi != null) {
-                val ssidVal = connectedWifi.ssid
-                return@hookMethod if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>")
-                    "<unknown ssid>"
-                else "\"$ssidVal\""
-            } else {
-                return@hookMethod null
+    XposedHelpers.hookMethod(
+        "android.net.NetworkInfo",
+        classLoader,
+        "getExtraInfo",
+    ) { chain, method ->
+        val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+        val connectedWifi = config.connectedWifi()
+        if (connectedWifi != null) {
+            val ssidVal = connectedWifi.ssid
+            return@hookMethod if (ssidVal.isEmpty() || ssidVal == "<unknown ssid>") "<unknown ssid>"
+            else "\"$ssidVal\""
+        } else {
+            return@hookMethod null
+        }
+    }
+
+    XposedHelpers.hookMethod(
+        "android.net.wifi.ScanResult",
+        classLoader,
+        "getInformationElements",
+    ) { chain, _ ->
+        val result =
+            try {
+                chain.proceed(chain.args.toTypedArray())
+            } catch (e: Throwable) {
+                null
             }
-        }
-    } catch (e: Throwable) {
-        XposedBridge.log(e)
+        return@hookMethod result ?: Collections.emptyList<Any>()
     }
-
-    try {
-        XposedHelpers.hookMethod(
-            "android.net.wifi.ScanResult",
-            classLoader,
-            "getInformationElements",
-        ) { chain, _ ->
-            val result =
-                try {
-                    chain.proceed(chain.args.toTypedArray())
-                } catch (e: Throwable) {
-                    null
-                }
-            return@hookMethod result ?: Collections.emptyList<Any>()
-        }
-    } catch (_: Throwable) {}
 
     try {
         val wifiScannerClass =

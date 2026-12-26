@@ -62,28 +62,26 @@ internal fun LocationHooker.hookConnectivityLayer(classLoader: ClassLoader) {
         return@hookAllMethods capabilities
     }
 
-    try {
-        XposedHelpers.hookMethod(
-            "java.net.NetworkInterface",
-            classLoader,
-            "getNetworkInterfaces",
-        ) { chain, method ->
-            val result = chain.proceed(chain.args.toTypedArray())
-            if (wifiConfig() == null) return@hookMethod result
-            val enumResult = result as? Enumeration<*> ?: return@hookMethod result
-            val filtered =
-                Collections.list(enumResult).filter { iface ->
-                    val name =
-                        try {
-                            (iface as NetworkInterface).name
-                        } catch (e: Throwable) {
-                            ""
-                        }
-                    !name.startsWith("wlan") && !name.startsWith("p2p") && !name.startsWith("swlan")
-                }
-            return@hookMethod Collections.enumeration(filtered)
-        }
-    } catch (_: Throwable) {}
+    XposedHelpers.hookMethod(
+        "java.net.NetworkInterface",
+        classLoader,
+        "getNetworkInterfaces",
+    ) { chain, method ->
+        val result = chain.proceed(chain.args.toTypedArray())
+        if (wifiConfig() == null) return@hookMethod result
+        val enumResult = result as? Enumeration<*> ?: return@hookMethod result
+        val filtered =
+            Collections.list(enumResult).filter { iface ->
+                val name =
+                    try {
+                        (iface as NetworkInterface).name
+                    } catch (e: Throwable) {
+                        ""
+                    }
+                !name.startsWith("wlan") && !name.startsWith("p2p") && !name.startsWith("swlan")
+            }
+        return@hookMethod Collections.enumeration(filtered)
+    }
 
     XposedBridge.log("[LocationSpoofer] Connectivity layer hooks installed")
 }

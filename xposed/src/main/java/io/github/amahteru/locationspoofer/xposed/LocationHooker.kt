@@ -202,44 +202,40 @@ class LocationHooker : XposedModule() {
         hookLocationAPIs(classLoader, pkg)
         hookGnssStatus(classLoader)
 
-        try {
-            XposedHelpers.hookMethod(
-                "android.app.Application",
-                classLoader,
-                "attachBaseContext",
-                Context::class.java,
-            ) { chain, method ->
-                val result = chain.proceed(chain.args.toTypedArray())
-                val app = chain.thisObject as? Application
-                val appCl = app?.classLoader
-                XposedBridge.log(
-                    "[LocationSpoofer] attachBaseContext fired, appClassLoader=$appCl sameAsInitial=${appCl === classLoader}"
-                )
-                if (appCl != null) {
-                    hookAllMapSdks(appCl)
-                }
-                return@hookMethod result
+        XposedHelpers.hookMethod(
+            "android.app.Application",
+            classLoader,
+            "attachBaseContext",
+            Context::class.java,
+        ) { chain, method ->
+            val result = chain.proceed(chain.args.toTypedArray())
+            val app = chain.thisObject as? Application
+            val appCl = app?.classLoader
+            XposedBridge.log(
+                "[LocationSpoofer] attachBaseContext fired, appClassLoader=$appCl sameAsInitial=${appCl === classLoader}"
+            )
+            if (appCl != null) {
+                hookAllMapSdks(appCl)
             }
-        } catch (_: Throwable) {}
+            return@hookMethod result
+        }
 
-        try {
-            XposedHelpers.hookMethod(
-                "android.app.Application",
-                classLoader,
-                "onCreate",
-            ) { chain, method ->
-                val result = chain.proceed(chain.args.toTypedArray())
-                val app = chain.thisObject as? Application
-                val appCl = app?.classLoader
-                XposedBridge.log(
-                    "[LocationSpoofer] Application.onCreate fired, appClassLoader=$appCl sameAsInitial=${appCl === classLoader}"
-                )
-                if (appCl != null) {
-                    hookAllMapSdks(appCl)
-                }
-                return@hookMethod result
+        XposedHelpers.hookMethod(
+            "android.app.Application",
+            classLoader,
+            "onCreate",
+        ) { chain, method ->
+            val result = chain.proceed(chain.args.toTypedArray())
+            val app = chain.thisObject as? Application
+            val appCl = app?.classLoader
+            XposedBridge.log(
+                "[LocationSpoofer] Application.onCreate fired, appClassLoader=$appCl sameAsInitial=${appCl === classLoader}"
+            )
+            if (appCl != null) {
+                hookAllMapSdks(appCl)
             }
-        } catch (_: Throwable) {}
+            return@hookMethod result
+        }
 
         hookWifiEnvironment(classLoader)
         hookCellEnvironment(classLoader)

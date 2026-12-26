@@ -4,7 +4,6 @@ import android.os.SystemClock
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.model.WifiAccessPoint
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
-import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
 import java.lang.reflect.Array as ReflectArray
 import java.util.*
@@ -16,24 +15,20 @@ internal fun LocationHooker.hookWifiEnvironment(classLoader: ClassLoader) {
 }
 
 internal fun LocationHooker.hookWifiScanResults(classLoader: ClassLoader) {
-    try {
-        XposedHelpers.hookMethod(
-            "android.net.wifi.WifiManager",
-            classLoader,
-            "getScanResults",
-        ) { chain, method ->
-            val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            if (!config.active || !config.mockWifi) {
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
-            return@hookMethod try {
-                ArrayList(buildFakeScanResults(classLoader, config))
-            } catch (e: Throwable) {
-                ArrayList<Any>()
-            }
+    XposedHelpers.hookMethod(
+        "android.net.wifi.WifiManager",
+        classLoader,
+        "getScanResults",
+    ) { chain, method ->
+        val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+        if (!config.active || !config.mockWifi) {
+            return@hookMethod chain.proceed(chain.args.toTypedArray())
         }
-    } catch (e: Throwable) {
-        XposedBridge.log(e)
+        return@hookMethod try {
+            ArrayList(buildFakeScanResults(classLoader, config))
+        } catch (e: Throwable) {
+            ArrayList<Any>()
+        }
     }
 }
 

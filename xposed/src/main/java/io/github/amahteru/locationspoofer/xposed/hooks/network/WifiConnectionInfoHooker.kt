@@ -64,76 +64,67 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
                 "getIpAddress",
             )
         for (method in wifiInfoMethods) {
-            try {
-                XposedHelpers.hookMethod(
-                    "android.net.wifi.WifiInfo",
-                    classLoader,
-                    method,
-                ) { chain, method ->
-                    val config =
-                        wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-                    val connectedWifi = config.connectedWifi() ?: disconnectedWifi
+            XposedHelpers.hookMethod(
+                "android.net.wifi.WifiInfo",
+                classLoader,
+                method,
+            ) { chain, method ->
+                val config =
+                    wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+                val connectedWifi = config.connectedWifi() ?: disconnectedWifi
 
-                    when (method.name) {
-                        "getBSSID" -> return@hookMethod connectedWifi.bssid.ifEmpty { null }
+                when (method.name) {
+                    "getBSSID" -> return@hookMethod connectedWifi.bssid.ifEmpty { null }
 
-                        "getMacAddress" -> return@hookMethod connectedWifi.macAddress
+                    "getMacAddress" -> return@hookMethod connectedWifi.macAddress
 
-                        "getSSID" -> return@hookMethod connectedWifi.quotedSsid()
+                    "getSSID" -> return@hookMethod connectedWifi.quotedSsid()
 
-                        "getNetworkId" -> return@hookMethod connectedWifi.networkId
+                    "getNetworkId" -> return@hookMethod connectedWifi.networkId
 
-                        "getRssi" -> return@hookMethod connectedWifi.level
+                    "getRssi" -> return@hookMethod connectedWifi.level
 
-                        "getLinkSpeed" -> return@hookMethod connectedWifi.linkSpeed
+                    "getLinkSpeed" -> return@hookMethod connectedWifi.linkSpeed
 
-                        "getFrequency" -> return@hookMethod connectedWifi.frequency
+                    "getFrequency" -> return@hookMethod connectedWifi.frequency
 
-                        "getIpAddress" ->
-                            return@hookMethod if (connectedWifi === disconnectedWifi) 0
-                            else 0x6401A8C0
-                    }
-                    return@hookMethod chain.proceed(chain.args.toTypedArray())
+                    "getIpAddress" ->
+                        return@hookMethod if (connectedWifi === disconnectedWifi) 0 else 0x6401A8C0
                 }
-            } catch (_: Throwable) {}
+                return@hookMethod chain.proceed(chain.args.toTypedArray())
+            }
         }
     } catch (e: Throwable) {
         XposedBridge.log(e)
     }
 
-    try {
-        XposedHelpers.hookMethod(
-            "android.net.wifi.WifiInfo",
-            classLoader,
-            "getSupplicantState",
-        ) { chain, method ->
-            val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            val state = if (config.connectedWifi() != null) "COMPLETED" else "DISCONNECTED"
-            try {
-                val enumClass =
-                    XposedHelpers.findClass(
-                        "android.net.wifi.SupplicantState",
-                        classLoader,
-                    )
-                return@hookMethod enumClass.getField(state).get(null)
-            } catch (_: Throwable) {}
-            return@hookMethod chain.proceed(chain.args.toTypedArray())
-        }
-    } catch (_: Throwable) {}
+    XposedHelpers.hookMethod(
+        "android.net.wifi.WifiInfo",
+        classLoader,
+        "getSupplicantState",
+    ) { chain, method ->
+        val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+        val state = if (config.connectedWifi() != null) "COMPLETED" else "DISCONNECTED"
+        try {
+            val enumClass =
+                XposedHelpers.findClass(
+                    "android.net.wifi.SupplicantState",
+                    classLoader,
+                )
+            return@hookMethod enumClass.getField(state).get(null)
+        } catch (_: Throwable) {}
+        return@hookMethod chain.proceed(chain.args.toTypedArray())
+    }
 
-    try {
-        XposedHelpers.hookMethod(
-            "android.net.wifi.WifiManager",
-            classLoader,
-            "getConnectionInfo",
-        ) { chain, method ->
-            val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
-            val info =
-                chain.proceed(chain.args.toTypedArray()) as? WifiInfo ?: WifiInfo.Builder().build()
-            (config.connectedWifi() ?: disconnectedWifi).applyTo(info)
-            return@hookMethod info
-        }
-    } catch (e: Throwable) {
-        XposedBridge.log(e)
+    XposedHelpers.hookMethod(
+        "android.net.wifi.WifiManager",
+        classLoader,
+        "getConnectionInfo",
+    ) { chain, method ->
+        val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
+        val info =
+            chain.proceed(chain.args.toTypedArray()) as? WifiInfo ?: WifiInfo.Builder().build()
+        (config.connectedWifi() ?: disconnectedWifi).applyTo(info)
+        return@hookMethod info
     }
 }
