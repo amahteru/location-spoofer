@@ -104,7 +104,6 @@ fun ScannerMapScreen(
         ) {
             HorizontalFloatingToolbar(
                 expanded = true,
-                colors = AppDefaults.mapToolbarColors(),
                 contentPadding = AppDefaults.MapToolbarPadding,
                 modifier = Modifier.height(AppDefaults.MapControlSize),
             ) {
@@ -123,7 +122,6 @@ fun ScannerMapScreen(
             ) {
                 HorizontalFloatingToolbar(
                     expanded = true,
-                    colors = AppDefaults.mapToolbarColors(),
                     contentPadding = AppDefaults.MapToolbarPadding,
                     modifier = Modifier.fillMaxWidth().height(AppDefaults.MapControlSize),
                 ) {

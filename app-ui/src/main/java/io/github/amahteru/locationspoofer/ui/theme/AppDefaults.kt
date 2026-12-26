@@ -34,10 +34,4 @@ object AppDefaults {
         CardDefaults.elevatedCardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         )
-
-    @Composable
-    fun mapToolbarColors(): FloatingToolbarColors =
-        FloatingToolbarDefaults.standardFloatingToolbarColors(
-            toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        )
 }
