@@ -157,32 +157,12 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
             }
         } catch (_: Throwable) {}
 
-        try {
-            XposedHelpers.hookAllMethods(bluetoothAdapterClass, "getBondedDevices") { chain, _ ->
-                val config =
-                    readConfig() ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                if (!config.active || !config.mockBluetooth) {
-                    return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                }
-                val bluetoothArray = config.environment.bluetooth
-                if (bluetoothArray.isEmpty()) {
-                    return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-                }
-                val bondedSet = HashSet<Any>()
-                try {
-                    for (i in 0 until bluetoothArray.size) {
-                        val obj = bluetoothArray.getOrNull(i) ?: continue
-                        if (obj.isConnected) {
-                            val address = obj.address
-                            if (address.isEmpty()) continue
-                            val dev = createBluetoothDevice(classLoader, address)
-                            if (dev != null) bondedSet.add(dev)
-                        }
-                    }
-                } catch (_: Throwable) {}
-                return@hookAllMethods bondedSet
-            }
-        } catch (_: Throwable) {}
+        XposedHelpers.hookAllMethods(bluetoothAdapterClass, "getBondedDevices") { chain, _ ->
+            val config = bluetoothConfig()
+            return@hookAllMethods if (config == null || config.environment.bluetooth.isEmpty())
+                chain.proceed(chain.args.toTypedArray())
+            else config.connectedDevices(classLoader).toHashSet()
+        }
 
         XposedHelpers.hookAllMethods(bluetoothAdapterClass, "startDiscovery") { chain, _ ->
             return@hookAllMethods if (bluetoothConfig() != null) false
@@ -210,145 +190,31 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
             }
         } catch (_: Throwable) {}
 
-        try {
-            XposedHelpers.hookAllMethods(bluetoothDeviceClass, "getName") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val thisDevice = chain.thisObject
-                    val address =
-                        (XposedHelpers.callMethod(thisDevice, "getAddress") as? String)?.uppercase()
-                    val bluetoothArray = config.environment.bluetooth
-                    if (address != null) {
-                        for (i in 0 until bluetoothArray.size) {
-                            val obj = bluetoothArray[i]
-                            if (obj.address.uppercase() == address) {
-                                val mockName = obj.name
-                                if (mockName.isNotEmpty()) return@hookAllMethods mockName
-                            }
-                        }
-                    }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+        for (name in listOf("getName", "getAlias")) {
+            XposedHelpers.hookAllMethods(bluetoothDeviceClass, name) { chain, _ ->
+                return@hookAllMethods bluetoothConfig()
+                    ?.beaconOf(chain.thisObject!!)
+                    ?.name
+                    ?.ifEmpty { null } ?: chain.proceed(chain.args.toTypedArray())
             }
-        } catch (_: Throwable) {}
+        }
 
-        try {
-            XposedHelpers.hookAllMethods(bluetoothDeviceClass, "getAlias") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val thisDevice = chain.thisObject
-                    val address =
-                        (XposedHelpers.callMethod(thisDevice, "getAddress") as? String)?.uppercase()
-                    val bluetoothArray = config.environment.bluetooth
-                    if (address != null) {
-                        for (i in 0 until bluetoothArray.size) {
-                            val obj = bluetoothArray[i]
-                            if (obj.address.uppercase() == address) {
-                                val mockName = obj.name
-                                if (mockName.isNotEmpty()) return@hookAllMethods mockName
-                            }
-                        }
-                    }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
+        XposedHelpers.hookAllMethods(bluetoothDeviceClass, "getType") { chain, _ ->
+            return@hookAllMethods if (bluetoothConfig()?.beaconOf(chain.thisObject!!) != null) 2
+            else chain.proceed(chain.args.toTypedArray())
+        }
 
-        try {
-            XposedHelpers.hookAllMethods(bluetoothDeviceClass, "getType") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val bluetoothArray = config.environment.bluetooth
-                    if (bluetoothArray.isNotEmpty()) {
-                        val address =
-                            (XposedHelpers.callMethod(chain.thisObject, "getAddress") as? String)
-                                ?.uppercase()
-                        if (address != null) {
-                            for (i in 0 until bluetoothArray.size) {
-                                val obj = bluetoothArray.getOrNull(i) ?: continue
-                                if (obj.address.uppercase() == address) {
-                                    return@hookAllMethods 2
-                                }
-                            }
-                        }
-                    }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
+        XposedHelpers.hookAllMethods(bluetoothDeviceClass, "getBondState") { chain, _ ->
+            val beacon = bluetoothConfig()?.beaconOf(chain.thisObject!!)
+            return@hookAllMethods if (beacon == null) chain.proceed(chain.args.toTypedArray())
+            else if (beacon.isConnected) 12 else 10
+        }
 
-        try {
-            XposedHelpers.hookAllMethods(bluetoothDeviceClass, "getBondState") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val bluetoothArray = config.environment.bluetooth
-                    if (bluetoothArray.isNotEmpty()) {
-                        val thisDevice = chain.thisObject
-                        val address =
-                            (XposedHelpers.callMethod(thisDevice, "getAddress") as? String)
-                                ?.uppercase()
-                        if (address != null) {
-                            for (i in 0 until bluetoothArray.size) {
-                                val obj = bluetoothArray.getOrNull(i) ?: continue
-                                if (obj.address.uppercase() == address) {
-                                    return@hookAllMethods if (obj.isConnected) 12 else 10
-                                }
-                            }
-                        }
-                    }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookAllMethods(bluetoothDeviceClass, "getUuids") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val bluetoothArray = config.environment.bluetooth
-                    if (bluetoothArray.isNotEmpty()) {
-                        val thisDevice = chain.thisObject
-                        val address =
-                            (XposedHelpers.callMethod(thisDevice, "getAddress") as? String)
-                                ?.uppercase()
-                        var isMockDevice = false
-                        if (address != null) {
-                            for (i in 0 until bluetoothArray.size) {
-                                val obj = bluetoothArray.getOrNull(i) ?: continue
-                                if (obj.address.uppercase() == address) {
-                                    isMockDevice = true
-                                    break
-                                }
-                            }
-                        }
-                        if (isMockDevice) {
-                            val parcelUuidClass =
-                                XposedHelpers.findClassIfExists(
-                                    "android.os.ParcelUuid",
-                                    classLoader,
-                                )
-                            if (parcelUuidClass != null) {
-                                try {
-                                    val uuidObj =
-                                        XposedHelpers.callStaticMethod(
-                                            parcelUuidClass,
-                                            "fromString",
-                                            "0000fe3c-0000-1000-8000-00805f9b34fb",
-                                        )
-                                    if (uuidObj != null) {
-                                        val array =
-                                            java.lang.reflect.Array.newInstance(parcelUuidClass, 1)
-                                        java.lang.reflect.Array.set(array, 0, uuidObj)
-                                        return@hookAllMethods array
-                                    }
-                                } catch (_: Throwable) {}
-                            }
-                        }
-                    }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
+        XposedHelpers.hookAllMethods(bluetoothDeviceClass, "getUuids") { chain, _ ->
+            return@hookAllMethods if (bluetoothConfig()?.beaconOf(chain.thisObject!!) != null)
+                arrayOf(ParcelUuid.fromString("0000fe3c-0000-1000-8000-00805f9b34fb"))
+            else chain.proceed(chain.args.toTypedArray())
+        }
     }
 
     val bluetoothManagerClass =
@@ -376,58 +242,27 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
             }
         } catch (_: Throwable) {}
 
-        try {
-            XposedHelpers.hookAllMethods(bluetoothManagerClass, "getConnectedDevices") { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val bluetoothArray = config.environment.bluetooth
-                    if (bluetoothArray.isNotEmpty()) {
-                        val list = ArrayList<Any>()
-                        for (i in 0 until bluetoothArray.size) {
-                            val obj = bluetoothArray[i]
-                            if (obj.isConnected) {
-                                val address = obj.address
-                                if (address.isEmpty()) continue
-                                val dev = createBluetoothDevice(classLoader, address)
-                                if (dev != null) list.add(dev)
-                            }
-                        }
-                        if (list.isNotEmpty()) return@hookAllMethods list
-                    }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
+        for (name in listOf("getConnectedDevices", "getDevicesMatchingConnectionStates")) {
+            XposedHelpers.hookAllMethods(bluetoothManagerClass, name) { chain, _ ->
+                return@hookAllMethods bluetoothConfig()?.connectedDevices(classLoader)?.ifEmpty {
+                    null
+                } ?: chain.proceed(chain.args.toTypedArray())
             }
-        } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookAllMethods(
-                bluetoothManagerClass,
-                "getDevicesMatchingConnectionStates",
-            ) { chain, _ ->
-                val config = readConfig()
-                if (config != null && config.active && config.mockBluetooth) {
-                    val bluetoothArray = config.environment.bluetooth
-                    if (bluetoothArray.isNotEmpty()) {
-                        val list = ArrayList<Any>()
-                        for (i in 0 until bluetoothArray.size) {
-                            val obj = bluetoothArray[i]
-                            if (obj.isConnected) {
-                                val address = obj.address
-                                if (address.isEmpty()) continue
-                                val dev = createBluetoothDevice(classLoader, address)
-                                if (dev != null) list.add(dev)
-                            }
-                        }
-                        if (list.isNotEmpty()) return@hookAllMethods list
-                    }
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
+        }
     }
 
     XposedBridge.log("[LocationSpoofer] Bluetooth LE hooks installed")
 }
+
+private fun SpoofConfig.beaconOf(device: Any): BluetoothBeacon? {
+    val address = XposedHelpers.callMethod(device, "getAddress") as? String
+    return environment.bluetooth.firstOrNull { it.address.equals(address, ignoreCase = true) }
+}
+
+private fun SpoofConfig.connectedDevices(classLoader: ClassLoader): List<Any> =
+    environment.bluetooth
+        .filter { it.isConnected && it.address.isNotEmpty() }
+        .mapNotNull { createBluetoothDevice(classLoader, it.address) }
 
 private fun LocationHooker.proceedWithRealScan(
     chain: XposedInterface.Chain,
