@@ -316,6 +316,8 @@ private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Doubl
             )
         }
         true
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         Log.w("LocationSpoofer", "WiGLE fetch failed", e)
         AppSnackbar.show(context.getString(R.string.wigle_fetch_failed), long = true)
@@ -342,6 +344,8 @@ private suspend fun MainViewModel.fetchCellFromOpenCellIdSync(lat: Double, lng: 
             )
         }
         true
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         Log.w("LocationSpoofer", "OpenCellID fetch failed", e)
         AppSnackbar.show(context.getString(R.string.opencellid_fetch_failed), long = true)
