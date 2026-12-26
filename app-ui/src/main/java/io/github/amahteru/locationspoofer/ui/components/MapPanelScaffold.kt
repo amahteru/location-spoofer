@@ -86,12 +86,13 @@ fun MapPanelScaffold(
     header: @Composable ColumnScope.() -> Unit,
     list: @Composable (Modifier) -> Unit,
     actions: @Composable () -> Unit,
-    expandable: Boolean = true,
+    expandable: Boolean,
+    backEnabled: Boolean,
 ) {
     val density = LocalDensity.current
     val listTopReserve = mapSearchBarBottom() + AppSpacing.sm
 
-    BackHandler(enabled = state.isExpanded) { state.collapse() }
+    BackHandler(enabled = backEnabled && state.isExpanded) { state.collapse() }
     AppSnackbar.BottomInset(if (state.isExpanded) 0.dp else state.collapsedHeight)
 
     Box(Modifier.fillMaxSize().padding(bottom = bottomBarHeight)) {

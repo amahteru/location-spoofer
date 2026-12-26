@@ -208,6 +208,7 @@ fun MainScaffoldScreen(
                                 uiState = uiState,
                                 mapController = mapController,
                                 bottomBarHeight = paddingValues.calculateBottomPadding(),
+                                backEnabled = currentSubScreen == MainSubScreen.None,
                                 onTabChange = { selectedTab = it },
                             )
 

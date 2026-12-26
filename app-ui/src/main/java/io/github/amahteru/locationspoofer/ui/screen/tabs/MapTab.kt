@@ -29,6 +29,7 @@ fun MapTab(
     uiState: AppState,
     mapController: AppMapController?,
     bottomBarHeight: Dp,
+    backEnabled: Boolean,
     onTabChange: (BottomTab) -> Unit,
 ) {
     val context = LocalContext.current
@@ -75,6 +76,7 @@ fun MapTab(
         state = panelState,
         bottomBarHeight = bottomBarHeight,
         expandable = !(isRoute && uiState.isFetchingRoute),
+        backEnabled = backEnabled,
         searchBar = { barModifier ->
             PlaceSearchBar(
                 mapEngine = uiState.mapEngine,
