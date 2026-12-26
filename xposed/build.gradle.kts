@@ -19,9 +19,6 @@ android {
     buildFeatures {
         buildConfig = true
     }
-    lint {
-        disable += setOf("PrivateApi", "DiscouragedPrivateApi", "BlockedPrivateApi", "SoonBlockedPrivateApi")
-    }
 }
 
 dependencies {

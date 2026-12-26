@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.utils
 
-import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
@@ -28,7 +27,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlinx.coroutines.*
 
-@SuppressLint("MissingPermission")
 class EnvironmentScanner(private val context: Context) {
 
     private suspend fun connectedWifiInfo(connectivityManager: ConnectivityManager): WifiInfo? {
@@ -64,7 +62,6 @@ class EnvironmentScanner(private val context: Context) {
         }
     }
 
-    @Suppress("DEPRECATION")
     private suspend fun freshScanResults(
         wifiManager: WifiManager
     ): List<android.net.wifi.ScanResult> {
@@ -180,7 +177,6 @@ class EnvironmentScanner(private val context: Context) {
             }
         }
 
-    @Suppress("DEPRECATION")
     suspend fun scanCell(): List<CellTower> =
         withContext(Dispatchers.IO) {
             val telephonyManager =

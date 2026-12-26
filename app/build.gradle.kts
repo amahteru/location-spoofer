@@ -18,10 +18,6 @@ android {
         }
     }
 
-    lint {
-        disable += "ChromeOsAbiSupport"
-    }
-
     fun getLocalConfig(key: String): String? {
         val localYml = file("../local.yml")
         if (localYml.exists()) {

@@ -211,7 +211,6 @@ internal fun MainViewModel.cancelRoutePlanning() {
     }
 }
 
-@Suppress("DEPRECATION")
 private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
     routeFetchJob?.cancel()
     routeFetchJob =

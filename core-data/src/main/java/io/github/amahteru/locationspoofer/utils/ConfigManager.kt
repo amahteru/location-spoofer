@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.utils
 
-import android.annotation.SuppressLint
 import android.app.LocaleManager
 import android.content.Context
 import android.location.Address
@@ -168,7 +167,6 @@ class ConfigManager(private val context: Context, private val settingsManager: S
         }
     }
 
-    @SuppressLint("UseKtx")
     private fun writeLocked(config: SpoofConfig): Boolean {
         if (
             !transportPrefs.edit().putString("desired_config", Json.encodeToString(config)).commit()
@@ -197,7 +195,6 @@ class ConfigManager(private val context: Context, private val settingsManager: S
             publisher.publish(
                 Json.encodeToString(config),
                 object : FrameworkConfigStore {
-                    @SuppressLint("UseKtx")
                     override fun commit(snapshot: String): Boolean =
                         prefs
                             .edit()

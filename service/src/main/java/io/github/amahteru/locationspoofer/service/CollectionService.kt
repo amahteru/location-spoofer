@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.service
 
-import android.annotation.SuppressLint
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -10,7 +9,6 @@ import android.os.PowerManager
 class CollectionService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
 
-    @SuppressLint("WakelockTimeout")
     override fun onCreate() {
         super.onCreate()
         isRunning = true

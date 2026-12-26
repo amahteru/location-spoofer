@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.Settings
 import androidx.annotation.StringRes
@@ -19,7 +18,6 @@ import io.github.amahteru.locationspoofer.ui.components.NavigationItem
 import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
 import io.github.amahteru.locationspoofer.ui.components.SubPage
 
-@SuppressLint("BatteryLife")
 @Composable
 fun BackgroundKeepAliveScreen(onClose: () -> Unit) {
     val context = LocalContext.current

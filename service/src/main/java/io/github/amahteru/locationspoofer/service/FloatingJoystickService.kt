@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.service
 
-import android.annotation.SuppressLint
 import android.app.Service
 import android.content.Intent
 import android.graphics.PixelFormat
@@ -95,7 +94,6 @@ class FloatingJoystickService :
         }
     }
 
-    @SuppressLint("ClickableViewAccessibility")
     private fun showFloatingWindow() {
         val density = resources.displayMetrics.density
         params =

@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.service
 
-import android.annotation.SuppressLint
 import android.app.*
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -112,7 +111,6 @@ class SpoofingService : Service(), KoinComponent {
             .build()
     }
 
-    @SuppressLint("WakelockTimeout")
     private fun acquireWakeLock() {
         if (wakeLock?.isHeld == true) return
         try {

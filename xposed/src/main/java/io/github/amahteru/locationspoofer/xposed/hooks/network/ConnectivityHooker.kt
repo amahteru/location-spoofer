@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
-import android.annotation.SuppressLint
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.NetworkInfo
@@ -17,7 +16,6 @@ private fun connectedWifiNetworkInfo(): NetworkInfo =
         XposedHelpers.callMethod(it, "setIsAvailable", true)
     }
 
-@SuppressLint("MissingPermission")
 private fun isDefaultPhysicalNetwork(
     manager: ConnectivityManager,
     network: Any?,

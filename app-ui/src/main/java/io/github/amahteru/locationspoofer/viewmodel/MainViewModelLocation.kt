@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.LocationManager
@@ -98,7 +97,6 @@ internal suspend fun MainViewModel.fetchRealLocation(ctx: Context): Pair<Double,
     return amapResult ?: fetchNativeLocation(ctx)
 }
 
-@SuppressLint("MissingPermission")
 private suspend fun fetchNativeLocation(ctx: Context): Pair<Double, Double>? =
     suspendCancellableCoroutine { cont ->
         val locationManager = ctx.getSystemService(LocationManager::class.java)

@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -158,7 +157,6 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
             permission.name in requested &&
             permission.runtime.none { activity?.shouldShowRequestPermissionRationale(it) == true }
 
-    @SuppressLint("BatteryLife")
     fun request(permission: AppPermission) {
         when {
             permission == AppPermission.OVERLAY ->
