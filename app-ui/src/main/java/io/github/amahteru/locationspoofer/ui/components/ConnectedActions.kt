@@ -20,23 +20,16 @@ private val ActionHeight = 56.dp
 private val IconActionWidth = 48.dp
 private val OuterCorner = ActionHeight / 2
 private val InnerCorner = 8.dp
-private val PressedInnerCorner = 4.dp
+private val PressedShape = RoundedCornerShape(InnerCorner)
 
-enum class ConnectedPosition(private val isFirst: Boolean, private val isLast: Boolean) {
-    Only(true, true),
-    First(true, false),
-    Middle(false, false),
-    Last(false, true);
+enum class ConnectedPosition(start: Dp, end: Dp) {
+    Only(OuterCorner, OuterCorner),
+    First(OuterCorner, InnerCorner),
+    Middle(InnerCorner, InnerCorner),
+    Last(InnerCorner, OuterCorner);
 
-    internal val shape = shape(InnerCorner)
-
-    internal val pressedShape = shape(PressedInnerCorner)
-
-    private fun shape(inner: Dp): RoundedCornerShape {
-        val start = if (isFirst) OuterCorner else inner
-        val end = if (isLast) OuterCorner else inner
-        return RoundedCornerShape(start, end, end, start)
-    }
+    internal val shape =
+        RoundedCornerShape(topStart = start, topEnd = end, bottomEnd = end, bottomStart = start)
 }
 
 private data class ActionLabel(val text: String, val icon: ImageVector?)
@@ -67,9 +60,7 @@ fun ConnectedButton(
     val contentColor by animateColorAsState(colors.contentColor, colorSpec)
     Button(
         onClick = onClick,
-        shapes =
-            if (position == ConnectedPosition.Only) ButtonDefaults.shapesFor(ActionHeight)
-            else ButtonShapes(position.shape, position.pressedShape),
+        shapes = ButtonShapes(shape = position.shape, pressedShape = PressedShape),
         enabled = enabled,
         colors = colors.copy(containerColor = containerColor, contentColor = contentColor),
         contentPadding = PaddingValues(horizontal = 12.dp),
@@ -108,7 +99,7 @@ fun ConnectedIconButton(
 ) {
     FilledTonalIconButton(
         onClick = onClick,
-        shapes = IconButtonShapes(position.shape, position.pressedShape),
+        shapes = IconButtonShapes(shape = position.shape, pressedShape = PressedShape),
         enabled = enabled,
         modifier = Modifier.size(IconActionWidth, ActionHeight),
     ) {
@@ -132,7 +123,7 @@ fun ConnectedIconToggleButton(
         shapes =
             IconToggleButtonShapes(
                 shape = position.shape,
-                pressedShape = position.pressedShape,
+                pressedShape = PressedShape,
                 checkedShape = position.shape,
             ),
         checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -149,7 +140,7 @@ fun MapPanelListToggle(state: MapPanelState, icon: ImageVector, contentDescripti
         shapes =
             IconToggleButtonShapes(
                 shape = ConnectedPosition.Last.shape,
-                pressedShape = ConnectedPosition.Last.pressedShape,
+                pressedShape = PressedShape,
                 checkedShape = CircleShape,
             ),
         checkedContainerColor = MaterialTheme.colorScheme.primary,
