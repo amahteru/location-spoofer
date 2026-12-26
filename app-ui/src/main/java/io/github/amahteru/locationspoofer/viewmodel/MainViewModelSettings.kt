@@ -4,7 +4,6 @@ import android.app.LocaleManager
 import android.content.pm.PackageManager
 import android.os.LocaleList
 import android.util.Log
-import androidx.compose.foundation.layout.size
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
