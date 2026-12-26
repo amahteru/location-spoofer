@@ -562,10 +562,12 @@ internal fun MainViewModel.observeMotionController() {
                 resetRouteState()
             }
             lastPath = route?.path
-            if (st.paused != mutableUiState.value.isRoutePaused) {
+            val shown = mutableUiState.value
+            if (st.paused != shown.isRoutePaused || st.arrived != shown.isRouteArrived) {
                 mutableUiState.update {
                     it.copy(
                         isRoutePaused = st.paused,
+                        isRouteArrived = st.arrived,
                         routeRunMode = if (st.paused) it.routeRunMode else RouteRunMode.LOOP,
                     )
                 }

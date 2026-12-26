@@ -76,6 +76,7 @@ fun routePanelInfo(uiState: AppState, waypointsKnown: Boolean): MapPanelInfo {
 @Composable
 private fun runningPanelInfo(uiState: AppState, nodesCount: String?): MapPanelInfo {
     val paused = uiState.isRoutePaused
+    val arrived = uiState.isRouteArrived && !paused
     val isManual = uiState.routeRunMode == RouteRunMode.MANUAL
     val speed =
         stringResource(
@@ -83,19 +84,27 @@ private fun runningPanelInfo(uiState: AppState, nodesCount: String?): MapPanelIn
             String.format(Locale.US, "%.1f", uiState.routeSpeedMs),
         )
     return MapPanelInfo(
-        icon = if (paused) Icons.Rounded.Pause else Icons.Rounded.Navigation,
+        icon =
+            when {
+                paused -> Icons.Rounded.Pause
+                arrived -> Icons.Rounded.Flag
+                else -> Icons.Rounded.Navigation
+            },
         title =
             stringResource(
                 when {
                     isManual -> R.string.joystick_controlling_active
                     paused -> R.string.route_paused
+                    arrived -> R.string.route_arrived
                     else -> R.string.route_cruising
                 }
             ),
         status =
-            listOfNotNull(speed.takeIf { !isManual }, nodesCount).joinToString(" · ").ifEmpty {
-                null
-            },
+            listOfNotNull(speed.takeIf { !isManual && !arrived }, nodesCount)
+                .joinToString(" · ")
+                .ifEmpty {
+                    null
+                },
         active = !paused,
     )
 }

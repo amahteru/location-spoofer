@@ -43,6 +43,7 @@ class MotionController(
         val startTimestamp: Long,
         val offset: Double = 0.0,
         val pausedAt: LatLng? = null,
+        val arrived: Boolean = false,
     )
 
     data class State(
@@ -66,6 +67,9 @@ class MotionController(
 
         val paused: Boolean
             get() = route?.pausedAt != null
+
+        val arrived: Boolean
+            get() = route?.arrived == true
 
         val awaitingDeparture: Boolean
             get() = paused && route?.offset == 0.0
@@ -344,7 +348,12 @@ class MotionController(
             mode == Mode.ROUTE && route != null -> {
                 val position =
                     route.path.positionAt(traveled(route, preset, now), route.stopAtDestination)
-                copy(lat = position.lat, lng = position.lng, bearing = position.bearing)
+                copy(
+                    lat = position.lat,
+                    lng = position.lng,
+                    bearing = position.bearing,
+                    route = route.copy(arrived = position.arrived),
+                )
             }
 
             returning && target != null ->
