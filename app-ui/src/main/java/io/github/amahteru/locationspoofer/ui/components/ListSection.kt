@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -63,6 +64,7 @@ fun NavigationItem(
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
+        modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
         leadingContent = badge,
         supportingContent = summary?.let { { Text(it, color = summaryColor) } },
         trailingContent = trailing,

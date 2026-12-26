@@ -21,6 +21,7 @@ import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
 import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
 import io.github.amahteru.locationspoofer.ui.screen.MainSubScreen
 import io.github.amahteru.locationspoofer.ui.screen.UpdateCheckCard
+import io.github.amahteru.locationspoofer.ui.theme.ExpandVisibility
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateUiState
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
@@ -59,11 +60,12 @@ fun SettingsTab(
         )
 
     LargeTitlePage(title = stringResource(R.string.tab_info), bottomPadding = bottomBarHeight) {
-        updateUiState.latestBuild
-            ?.takeIf { it.hasUpdate }
-            ?.let { build ->
+        val newBuild = updateUiState.latestBuild?.takeIf { it.hasUpdate }
+        ExpandVisibility(visible = newBuild != null) {
+            newBuild?.let { build ->
                 UpdateCheckCard(build.shortSha) { onNavigate(MainSubScreen.Update) }
             }
+        }
         SettingsSection(
             title = stringResource(R.string.settings_group_general),
             badgeShape = MaterialShapes.Cookie7Sided,
