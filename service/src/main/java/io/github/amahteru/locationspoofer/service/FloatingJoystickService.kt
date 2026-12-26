@@ -307,8 +307,8 @@ private fun CollapsedBubble(
             Badge(
                 modifier =
                     Modifier.align(Alignment.TopEnd)
-                        .size(12.dp)
-                        .border(2.dp, colors.surfaceContainer, CircleShape),
+                        .border(2.dp, colors.surfaceContainer, CircleShape)
+                        .padding(2.dp),
                 containerColor = colors.error,
             )
         }

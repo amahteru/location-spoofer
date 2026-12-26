@@ -115,77 +115,64 @@ fun ScannerMapScreen(
                 )
             }
 
-            Column(
+            ElevatedCard(
+                shape = MaterialTheme.shapes.largeIncreased,
+                colors = AppDefaults.mapOverlayColors(),
                 modifier = Modifier.width(IntrinsicSize.Max),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
             ) {
-                HorizontalFloatingToolbar(
-                    expanded = true,
-                    contentPadding = AppDefaults.MapToolbarPadding,
-                    modifier = Modifier.fillMaxWidth().height(AppDefaults.MapControlSize),
+                Row(
+                    modifier =
+                        Modifier.heightIn(min = AppDefaults.MapControlSize)
+                            .padding(horizontal = AppSpacing.lg),
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier.padding(start = AppSpacing.md, end = AppSpacing.md),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            if (uiState.isContinuousScanning) Icons.Rounded.Radar
-                            else Icons.Rounded.PauseCircle,
-                            contentDescription = null,
-                            tint =
-                                if (uiState.isContinuousScanning) MaterialTheme.colorScheme.tertiary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(modifier = Modifier.width(AppSpacing.sm))
-                        Text(
-                            text =
-                                if (uiState.isStoppingCollection) {
-                                    stringResource(R.string.collection_stopping)
-                                } else if (uiState.isContinuousScanning) {
-                                    stringResource(
-                                        R.string.scanning_status_active,
-                                        uiState.scannedPointCount,
-                                    )
-                                } else {
-                                    stringResource(R.string.scanning_status_inactive)
-                                },
-                            style = MaterialTheme.typography.titleSmallEmphasized,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+                    Icon(
+                        if (uiState.isContinuousScanning) Icons.Rounded.Radar
+                        else Icons.Rounded.PauseCircle,
+                        contentDescription = null,
+                        tint =
+                            if (uiState.isContinuousScanning) MaterialTheme.colorScheme.tertiary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text =
+                            if (uiState.isStoppingCollection) {
+                                stringResource(R.string.collection_stopping)
+                            } else if (uiState.isContinuousScanning) {
+                                stringResource(
+                                    R.string.scanning_status_active,
+                                    uiState.scannedPointCount,
+                                )
+                            } else {
+                                stringResource(R.string.scanning_status_inactive)
+                            },
+                        style = MaterialTheme.typography.titleSmallEmphasized,
+                    )
                 }
                 ExpandVisibility(visible = uiState.isContinuousScanning) {
-                    ElevatedCard(
-                        shape = MaterialTheme.shapes.largeIncreased,
-                        colors = AppDefaults.mapOverlayColors(),
-                        modifier = Modifier.fillMaxWidth(),
+                    Column(
+                        modifier =
+                            Modifier.padding(horizontal = AppSpacing.lg)
+                                .padding(bottom = AppSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
                     ) {
-                        Column(
-                            modifier =
-                                Modifier.padding(
-                                    horizontal = AppSpacing.lg,
-                                    vertical = AppSpacing.md,
-                                ),
-                            verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                        ) {
-                            ScannedCount(
-                                Icons.Rounded.Wifi,
-                                R.string.scanned_wifi_count,
-                                uiState.scannedWifiCount,
-                            )
-                            ScannedCount(
-                                Icons.Rounded.CellTower,
-                                R.string.scanned_cell_count,
-                                uiState.scannedCellCount,
-                            )
-                            ScannedCount(
-                                Icons.Rounded.Bluetooth,
-                                R.string.scanned_bt_count,
-                                uiState.scannedBluetoothCount,
-                            )
-                        }
+                        ScannedCount(
+                            Icons.Rounded.Wifi,
+                            R.string.scanned_wifi_count,
+                            uiState.scannedWifiCount,
+                        )
+                        ScannedCount(
+                            Icons.Rounded.CellTower,
+                            R.string.scanned_cell_count,
+                            uiState.scannedCellCount,
+                        )
+                        ScannedCount(
+                            Icons.Rounded.Bluetooth,
+                            R.string.scanned_bt_count,
+                            uiState.scannedBluetoothCount,
+                        )
                     }
                 }
             }
