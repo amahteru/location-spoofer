@@ -37,6 +37,7 @@ import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.confirmMapPoint
 import io.github.amahteru.locationspoofer.viewmodel.previewMapPoint
 import io.github.amahteru.locationspoofer.viewmodel.setMapType
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.koin.androidx.compose.koinViewModel
 
 enum class BottomTab(
@@ -77,6 +78,7 @@ fun MainScaffoldScreen(
 ) {
     val motionScheme = MaterialTheme.motionScheme
     var selectedTab by remember { mutableStateOf(BottomTab.Location) }
+    val scrollToTop = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     val subScreens = remember { mutableStateListOf(MainSubScreen.None) }
     val currentSubScreen = subScreens.last()
     val openSubScreen = { screen: MainSubScreen ->
@@ -129,7 +131,10 @@ fun MainScaffoldScreen(
                     BottomTab.entries.forEach { tab ->
                         ShortNavigationBarItem(
                             selected = selectedTab == tab,
-                            onClick = { selectedTab = tab },
+                            onClick = {
+                                if (selectedTab == tab) scrollToTop.tryEmit(Unit)
+                                else selectedTab = tab
+                            },
                             icon = {
                                 Icon(
                                     if (selectedTab == tab) tab.selectedIcon else tab.icon,
@@ -218,6 +223,7 @@ fun MainScaffoldScreen(
                                     viewModel = viewModel,
                                     uiState = uiState,
                                     bottomBarHeight = paddingValues.calculateBottomPadding(),
+                                    scrollToTop = scrollToTop,
                                     onNavigate = openSubScreen,
                                 )
                             }
@@ -229,6 +235,7 @@ fun MainScaffoldScreen(
                                     uiState = uiState,
                                     updateUiState = updateUiState,
                                     bottomBarHeight = paddingValues.calculateBottomPadding(),
+                                    scrollToTop = scrollToTop,
                                     onNavigate = openSubScreen,
                                 )
                             }

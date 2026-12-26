@@ -38,12 +38,14 @@ import io.github.amahteru.locationspoofer.viewmodel.*
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun FeaturesTab(
     viewModel: MainViewModel,
     uiState: AppState,
     bottomBarHeight: Dp,
+    scrollToTop: Flow<Unit>,
     onNavigate: (MainSubScreen) -> Unit,
 ) {
     val resources = LocalResources.current
@@ -81,7 +83,11 @@ fun FeaturesTab(
         )
     }
 
-    LargeTitlePage(title = stringResource(R.string.tab_features), bottomBarHeight) {
+    LargeTitlePage(
+        title = stringResource(R.string.tab_features),
+        bottomPadding = bottomBarHeight,
+        scrollToTop = scrollToTop,
+    ) {
         LocalDataSection(uiState, onNavigate)
         BackupSection(
             onImportClick = importData,
