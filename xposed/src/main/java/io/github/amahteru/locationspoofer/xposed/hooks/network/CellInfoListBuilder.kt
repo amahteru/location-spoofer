@@ -56,37 +56,15 @@ internal fun LocationHooker.buildFakeCellInfoList(
                     )
                 }
 
-                val cellInfoClass =
+                val kind =
                     when (type) {
-                        "GSM" ->
-                            XposedHelpers.findClass(
-                                "android.telephony.CellInfoGsm",
-                                classLoader,
-                            )
-
+                        "GSM" -> "Gsm"
                         "WCDMA",
-                        "UMTS" ->
-                            XposedHelpers.findClass(
-                                "android.telephony.CellInfoWcdma",
-                                classLoader,
-                            )
-
-                        "NR" ->
-                            try {
-                                XposedHelpers.findClass("android.telephony.CellInfoNr", classLoader)
-                            } catch (e: Throwable) {
-                                XposedHelpers.findClass(
-                                    "android.telephony.CellInfoLte",
-                                    classLoader,
-                                )
-                            }
-
-                        else ->
-                            XposedHelpers.findClass(
-                                "android.telephony.CellInfoLte",
-                                classLoader,
-                            )
+                        "UMTS" -> "Wcdma"
+                        "NR" -> "Nr"
+                        else -> "Lte"
                     }
+                val cellInfoClass = cellClass("CellInfo", kind, classLoader)
                 val cellInfo = XposedHelpers.newInstance(cellInfoClass)
 
                 val connectionStatus = if (isRegistered) 1 else 0
@@ -110,40 +88,7 @@ internal fun LocationHooker.buildFakeCellInfoList(
                     )
                 } catch (_: Throwable) {}
 
-                val cellIdentityClass =
-                    when (type) {
-                        "GSM" ->
-                            XposedHelpers.findClass(
-                                "android.telephony.CellIdentityGsm",
-                                classLoader,
-                            )
-
-                        "WCDMA",
-                        "UMTS" ->
-                            XposedHelpers.findClass(
-                                "android.telephony.CellIdentityWcdma",
-                                classLoader,
-                            )
-
-                        "NR" ->
-                            try {
-                                XposedHelpers.findClass(
-                                    "android.telephony.CellIdentityNr",
-                                    classLoader,
-                                )
-                            } catch (e: Throwable) {
-                                XposedHelpers.findClass(
-                                    "android.telephony.CellIdentityLte",
-                                    classLoader,
-                                )
-                            }
-
-                        else ->
-                            XposedHelpers.findClass(
-                                "android.telephony.CellIdentityLte",
-                                classLoader,
-                            )
-                    }
+                val cellIdentityClass = cellClass("CellIdentity", kind, classLoader)
                 val cellIdentity =
                     constructCellIdentityByType(
                         type,
@@ -180,53 +125,14 @@ internal fun LocationHooker.buildFakeCellInfoList(
                     }
                 } catch (_: Throwable) {}
 
-                val identityField =
-                    when (type) {
-                        "GSM" -> "mCellIdentityGsm"
-                        "WCDMA",
-                        "UMTS" -> "mCellIdentityWcdma"
-                        "NR" -> "mCellIdentityNr"
-                        else -> "mCellIdentityLte"
-                    }
-                runCatching { XposedHelpers.setObjectField(cellInfo, identityField, cellIdentity) }
+                runCatching {
+                    XposedHelpers.setObjectField(cellInfo, "mCellIdentity$kind", cellIdentity)
+                }
                 runCatching {
                     XposedHelpers.setObjectField(cellInfo, "mCellIdentity", cellIdentity)
                 }
 
-                val cssClass =
-                    when (type) {
-                        "GSM" ->
-                            XposedHelpers.findClass(
-                                "android.telephony.CellSignalStrengthGsm",
-                                classLoader,
-                            )
-
-                        "WCDMA",
-                        "UMTS" ->
-                            XposedHelpers.findClass(
-                                "android.telephony.CellSignalStrengthWcdma",
-                                classLoader,
-                            )
-
-                        "NR" ->
-                            try {
-                                XposedHelpers.findClass(
-                                    "android.telephony.CellSignalStrengthNr",
-                                    classLoader,
-                                )
-                            } catch (e: Throwable) {
-                                XposedHelpers.findClass(
-                                    "android.telephony.CellSignalStrengthLte",
-                                    classLoader,
-                                )
-                            }
-
-                        else ->
-                            XposedHelpers.findClass(
-                                "android.telephony.CellSignalStrengthLte",
-                                classLoader,
-                            )
-                    }
+                val cssClass = cellClass("CellSignalStrength", kind, classLoader)
                 val css = XposedHelpers.newInstance(cssClass)
 
                 when (type) {
@@ -241,7 +147,6 @@ internal fun LocationHooker.buildFakeCellInfoList(
 
                     "WCDMA",
                     "UMTS" -> {
-                        val asu = (dbm + 116).coerceIn(0, 95)
                         runCatching { XposedHelpers.setIntField(css, "mRscp", dbm) }
                         try {
                             XposedHelpers.setIntField(css, "mSignalStrength", dbm)
@@ -269,15 +174,9 @@ internal fun LocationHooker.buildFakeCellInfoList(
                     }
                 }
 
-                val cssField =
-                    when (type) {
-                        "GSM" -> "mCellSignalStrengthGsm"
-                        "WCDMA",
-                        "UMTS" -> "mCellSignalStrengthWcdma"
-                        "NR" -> "mCellSignalStrengthNr"
-                        else -> "mCellSignalStrengthLte"
-                    }
-                runCatching { XposedHelpers.setObjectField(cellInfo, cssField, css) }
+                runCatching {
+                    XposedHelpers.setObjectField(cellInfo, "mCellSignalStrength$kind", css)
+                }
                 runCatching { XposedHelpers.setObjectField(cellInfo, "mCellSignalStrength", css) }
 
                 result.add(cellInfo)
@@ -297,6 +196,10 @@ internal fun LocationHooker.buildFakeCellInfoList(
 
     return result
 }
+
+private fun cellClass(prefix: String, kind: String, classLoader: ClassLoader): Class<*> =
+    XposedHelpers.findClassIfExists("android.telephony.$prefix$kind", classLoader)
+        ?: XposedHelpers.findClass("android.telephony.${prefix}Lte", classLoader)
 
 internal fun LocationHooker.normalizeCellType(rawType: String): String =
     CellTower.normalizeType(rawType).takeUnless { it == "CDMA" } ?: "LTE"
