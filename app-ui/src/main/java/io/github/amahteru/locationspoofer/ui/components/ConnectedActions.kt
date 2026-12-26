@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -177,6 +178,8 @@ private fun ActionToggleButton(
             ),
         modifier = Modifier.size(IconActionWidth, ActionHeight),
     ) {
-        Icon(icon, contentDescription = contentDescription)
+        Crossfade(icon, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) {
+            Icon(it, contentDescription = contentDescription)
+        }
     }
 }
