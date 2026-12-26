@@ -7,6 +7,8 @@ import android.os.Environment
 import androidx.core.net.toUri
 
 class UpdateManager(private val context: Context) {
+    private val dm = context.getSystemService(DownloadManager::class.java)
+
     fun downloadApk(url: String, fileName: String): Long {
         val request =
             DownloadManager.Request(url.toUri())
@@ -22,12 +24,10 @@ class UpdateManager(private val context: Context) {
                 )
                 .setAllowedOverMetered(true)
                 .setAllowedOverRoaming(true)
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         return dm.enqueue(request)
     }
 
     fun getDownloadProgress(downloadId: Long): Int {
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val query = DownloadManager.Query().setFilterById(downloadId)
         dm.query(query)?.use { cursor ->
             if (cursor.moveToFirst()) {
@@ -48,7 +48,6 @@ class UpdateManager(private val context: Context) {
     }
 
     fun getDownloadStatus(downloadId: Long): Int {
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val query = DownloadManager.Query().setFilterById(downloadId)
         dm.query(query)?.use { cursor ->
             if (cursor.moveToFirst()) {
@@ -59,7 +58,6 @@ class UpdateManager(private val context: Context) {
     }
 
     fun installApk(downloadId: Long) {
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val uri = dm.getUriForDownloadedFile(downloadId) ?: return
         val intent =
             Intent(Intent.ACTION_VIEW).apply {
@@ -70,7 +68,6 @@ class UpdateManager(private val context: Context) {
     }
 
     fun cancelDownload(downloadId: Long) {
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         dm.remove(downloadId)
     }
 }
