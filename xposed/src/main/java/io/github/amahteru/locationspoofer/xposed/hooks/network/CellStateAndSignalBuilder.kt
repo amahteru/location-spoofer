@@ -210,12 +210,7 @@ internal fun LocationHooker.constructCellIdentityByType(
     }
 
     try {
-        val unsafeClass = Class.forName("sun.misc.Unsafe")
-        val unsafeField = unsafeClass.getDeclaredField("theUnsafe")
-        unsafeField.isAccessible = true
-        val unsafe = unsafeField.get(null)
-        val allocate = unsafeClass.getMethod("allocateInstance", Class::class.java)
-        val obj = allocate.invoke(unsafe, clazz) as Any
+        val obj = XposedHelpers.allocateInstance(clazz)
 
         val typeInt =
             when (type) {

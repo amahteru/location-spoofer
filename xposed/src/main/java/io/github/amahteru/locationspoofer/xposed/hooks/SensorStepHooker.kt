@@ -11,7 +11,6 @@ import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
-import java.lang.reflect.Field
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -283,90 +282,27 @@ object SensorStepHooker {
     }
 
     private fun setSensorField(sensor: Sensor, fieldName: String, value: Any) {
-        try {
-            val field: Field = Sensor::class.java.getDeclaredField(fieldName)
-            field.isAccessible = true
-            field.set(sensor, value)
-        } catch (_: Throwable) {}
+        runCatching { XposedHelpers.setObjectField(sensor, fieldName, value) }
     }
 
-    private fun createSensorEvent(sensor: Sensor, values: FloatArray): SensorEvent? {
-        try {
-            val eventConstructor =
-                SensorEvent::class.java.getDeclaredConstructor(Int::class.javaPrimitiveType)
-            eventConstructor.isAccessible = true
-            val event = eventConstructor.newInstance(values.size) as SensorEvent
-            System.arraycopy(values, 0, event.values, 0, values.size)
-
-            val sensorField = SensorEvent::class.java.getDeclaredField("sensor")
-            sensorField.isAccessible = true
-            sensorField.set(event, sensor)
-
-            val timestampField = SensorEvent::class.java.getDeclaredField("timestamp")
-            timestampField.isAccessible = true
-            timestampField.setLong(event, SystemClock.elapsedRealtimeNanos())
-
-            val accuracyField = SensorEvent::class.java.getDeclaredField("accuracy")
-            accuracyField.isAccessible = true
-            accuracyField.setInt(event, 3)
-
-            return event
-        } catch (_: Throwable) {
-            try {
-                val constructors = SensorEvent::class.java.declaredConstructors
-                for (ctor in constructors) {
-                    ctor.isAccessible = true
-                    val paramTypes = ctor.parameterTypes
-                    val args = arrayOfNulls<Any>(paramTypes.size)
-                    for (i in args.indices) {
-                        if (paramTypes[i] == Int::class.javaPrimitiveType) args[i] = values.size
-                    }
-                    val event = ctor.newInstance(*args) as SensorEvent
-                    System.arraycopy(values, 0, event.values, 0, values.size)
-                    try {
-                        val sf = SensorEvent::class.java.getDeclaredField("sensor")
-                        sf.isAccessible = true
-                        sf.set(event, sensor)
-                        val tf = SensorEvent::class.java.getDeclaredField("timestamp")
-                        tf.isAccessible = true
-                        tf.setLong(event, SystemClock.elapsedRealtimeNanos())
-                        val af = SensorEvent::class.java.getDeclaredField("accuracy")
-                        af.isAccessible = true
-                        af.setInt(event, 3)
-                    } catch (_: Throwable) {}
-                    return event
-                }
-            } catch (_: Throwable) {}
-
-            try {
-                val unsafeClass = Class.forName("sun.misc.Unsafe")
-                val theUnsafeField = unsafeClass.getDeclaredField("theUnsafe")
-                theUnsafeField.isAccessible = true
-                val unsafe = theUnsafeField.get(null)
-                val allocateMethod = unsafeClass.getMethod("allocateInstance", Class::class.java)
-                val event = allocateMethod.invoke(unsafe, SensorEvent::class.java) as SensorEvent
-
-                val valuesField = SensorEvent::class.java.getDeclaredField("values")
-                valuesField.isAccessible = true
-                val arr = FloatArray(values.size)
-                System.arraycopy(values, 0, arr, 0, values.size)
-                valuesField.set(event, arr)
-
-                val sf = SensorEvent::class.java.getDeclaredField("sensor")
-                sf.isAccessible = true
-                sf.set(event, sensor)
-
-                val tf = SensorEvent::class.java.getDeclaredField("timestamp")
-                tf.isAccessible = true
-                tf.setLong(event, SystemClock.elapsedRealtimeNanos())
-
-                val af = SensorEvent::class.java.getDeclaredField("accuracy")
-                af.isAccessible = true
-                af.setInt(event, 3)
-                return event
-            } catch (_: Throwable) {}
-
-            return null
-        }
+    private fun createSensorEvent(sensor: Sensor, values: FloatArray): SensorEvent? = runCatching {
+        val event = newSensorEvent(values.size)
+        XposedHelpers.setObjectField(event, "values", values.copyOf())
+        XposedHelpers.setObjectField(event, "sensor", sensor)
+        XposedHelpers.setLongField(event, "timestamp", SystemClock.elapsedRealtimeNanos())
+        XposedHelpers.setIntField(event, "accuracy", 3)
+        event
     }
+        .getOrNull()
+
+    private fun newSensorEvent(size: Int): SensorEvent =
+        runCatching { XposedHelpers.newInstance(SensorEvent::class.java, size) }
+            .recoverCatching {
+                val constructor = SensorEvent::class.java.declaredConstructors.first()
+                constructor.isAccessible = true
+                val args =
+                    constructor.parameterTypes.map { size.takeIf { _ -> it == Int::class.java } }
+                constructor.newInstance(*args.toTypedArray())
+            }
+            .getOrElse { XposedHelpers.allocateInstance(SensorEvent::class.java) } as SensorEvent
 }

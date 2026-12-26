@@ -138,6 +138,14 @@ object XposedHelpers {
         throw NoSuchMethodException("Constructor for " + clazz.name + " not found")
     }
 
+    fun allocateInstance(clazz: Class<*>): Any {
+        val unsafeClass = Class.forName("sun.misc.Unsafe")
+        val unsafeField = unsafeClass.getDeclaredField("theUnsafe")
+        unsafeField.isAccessible = true
+        val unsafe = unsafeField.get(null)
+        return unsafeClass.getMethod("allocateInstance", Class::class.java).invoke(unsafe, clazz)
+    }
+
     inline fun hookMethod(
         className: String,
         classLoader: ClassLoader?,
