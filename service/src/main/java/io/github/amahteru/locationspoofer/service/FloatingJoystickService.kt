@@ -410,7 +410,7 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
                 }
             Surface(
                 modifier =
-                    Modifier.offset { shownThumb.round() }
+                    Modifier.offset { (if (dragging) thumb else shownThumb).round() }
                         .size(thumbSize),
                 shape = CircleShape,
                 color = colors.primary,
