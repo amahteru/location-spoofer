@@ -63,7 +63,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
                 "getCurrentLocation",
-            ) { chain, method ->
+            ) { chain, _ ->
                 val config = readConfig()
                 if (
                     config != null &&
@@ -125,7 +125,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
             XposedHelpers.hookAllMethods(
                 locationManagerClazz2,
                 "getLastKnownLocation",
-            ) { chain, method ->
+            ) { chain, _ ->
                 var result = chain.proceed(chain.args.toTypedArray())
 
                 val hostPkg = currentPkg.substringBefore(":")

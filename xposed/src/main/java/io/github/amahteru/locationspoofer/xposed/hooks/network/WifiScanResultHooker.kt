@@ -19,7 +19,7 @@ internal fun LocationHooker.hookWifiScanResults(classLoader: ClassLoader) {
         "android.net.wifi.WifiManager",
         classLoader,
         "getScanResults",
-    ) { chain, method ->
+    ) { chain, _ ->
         val config = readConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
         if (!config.active || !config.mockWifi) {
             return@hookMethod chain.proceed(chain.args.toTypedArray())

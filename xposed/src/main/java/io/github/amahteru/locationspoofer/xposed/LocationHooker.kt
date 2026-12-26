@@ -207,7 +207,7 @@ class LocationHooker : XposedModule() {
             classLoader,
             "attachBaseContext",
             Context::class.java,
-        ) { chain, method ->
+        ) { chain, _ ->
             val result = chain.proceed(chain.args.toTypedArray())
             val app = chain.thisObject as? Application
             val appCl = app?.classLoader
@@ -224,7 +224,7 @@ class LocationHooker : XposedModule() {
             "android.app.Application",
             classLoader,
             "onCreate",
-        ) { chain, method ->
+        ) { chain, _ ->
             val result = chain.proceed(chain.args.toTypedArray())
             val app = chain.thisObject as? Application
             val appCl = app?.classLoader

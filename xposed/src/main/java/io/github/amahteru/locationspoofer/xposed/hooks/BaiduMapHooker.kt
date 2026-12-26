@@ -122,7 +122,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(
                 locationClientClass,
                 "getLastKnownLocation",
-            ) { chain, method ->
+            ) { chain, _ ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 if (readConfig()?.active == true) {
                     return@hookAllMethods result?.also { spoofBdLocation(it) }

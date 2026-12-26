@@ -14,7 +14,7 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
             XposedHelpers.hookAllMethods(
                 locationManagerClazz,
                 "registerGnssStatusCallback",
-            ) { chain, method ->
+            ) { chain, _ ->
                 var callbackObj: Any? = null
                 for (arg in chain.args) {
                     if (

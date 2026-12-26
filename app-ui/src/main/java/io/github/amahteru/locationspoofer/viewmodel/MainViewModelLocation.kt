@@ -57,12 +57,7 @@ internal fun MainViewModel.fetchCurrentLocation(
                 }
         mutableUiState.update {
             if (it.longitudeInput.isNotEmpty() && it.latitudeInput.isNotEmpty()) it
-            else
-                it.copy(
-                    latitudeInput = CoordinateUtils.format(lat),
-                    longitudeInput = CoordinateUtils.format(lng),
-                    showCoordinateError = false,
-                )
+            else it.withCoordinates(lat, lng)
         }
         onLocated?.invoke(lat, lng)
     }
@@ -200,31 +195,18 @@ internal suspend fun MainViewModel.evaluateMockCapabilitiesSuspend(
             withContext(Dispatchers.IO) {
                 environmentDao.getCompleteLocationById(currentPinnedId)
             }
-        if (pinned != null) {
-            val distToPinned =
-                GeoMath.distance(LatLng(lat, lng), LatLng(pinned.location.lat, pinned.location.lng))
-            if (distToPinned <= EnvironmentResolver.COVERAGE_RADIUS_M) {
-                pinnedRecord = pinned
-            } else {
-                pinnedLocationRecordId = null
-                withContext(Dispatchers.Main) {
-                    mutableUiState.update {
-                        it.copy(
-                            pinnedCollectedLocationId = null,
-                            pinnedLocationName = null,
-                        )
-                    }
-                }
-            }
+        val isNearPinned =
+            pinned != null &&
+                GeoMath.distance(
+                    LatLng(lat, lng),
+                    LatLng(pinned.location.lat, pinned.location.lng),
+                ) <= EnvironmentResolver.COVERAGE_RADIUS_M
+        if (isNearPinned) {
+            pinnedRecord = pinned
         } else {
             pinnedLocationRecordId = null
-            withContext(Dispatchers.Main) {
-                mutableUiState.update {
-                    it.copy(
-                        pinnedCollectedLocationId = null,
-                        pinnedLocationName = null,
-                    )
-                }
+            mutableUiState.update {
+                it.copy(pinnedCollectedLocationId = null, pinnedLocationName = null)
             }
         }
     }

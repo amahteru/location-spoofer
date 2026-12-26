@@ -66,7 +66,7 @@ internal fun LocationHooker.hookConnectivityLayer(classLoader: ClassLoader) {
         "java.net.NetworkInterface",
         classLoader,
         "getNetworkInterfaces",
-    ) { chain, method ->
+    ) { chain, _ ->
         val result = chain.proceed(chain.args.toTypedArray())
         if (wifiConfig() == null) return@hookMethod result
         val enumResult = result as? Enumeration<*> ?: return@hookMethod result

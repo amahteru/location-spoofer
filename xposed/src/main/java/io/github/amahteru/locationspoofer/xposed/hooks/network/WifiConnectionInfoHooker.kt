@@ -102,7 +102,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
         "android.net.wifi.WifiInfo",
         classLoader,
         "getSupplicantState",
-    ) { chain, method ->
+    ) { chain, _ ->
         val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
         val state = if (config.connectedWifi() != null) "COMPLETED" else "DISCONNECTED"
         try {
@@ -120,7 +120,7 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
         "android.net.wifi.WifiManager",
         classLoader,
         "getConnectionInfo",
-    ) { chain, method ->
+    ) { chain, _ ->
         val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
         val info =
             chain.proceed(chain.args.toTypedArray()) as? WifiInfo ?: WifiInfo.Builder().build()

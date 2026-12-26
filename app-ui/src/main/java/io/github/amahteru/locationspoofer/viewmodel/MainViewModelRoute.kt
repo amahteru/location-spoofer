@@ -119,11 +119,7 @@ internal fun MainViewModel.selectPoint(lat: Double, lng: Double, isDragging: Boo
     if (!isDragging) mapMoveJob?.cancel()
     mapDragPending = isDragging
     mutableUiState.update {
-        it.copy(
-            latitudeInput = CoordinateUtils.format(lat),
-            longitudeInput = CoordinateUtils.format(lng),
-            showCoordinateError = false,
-        )
+        it.withCoordinates(lat, lng)
     }
     evaluateMockCapabilities()
     val state = mutableUiState.value
@@ -613,22 +609,14 @@ private fun MainViewModel.syncStaticPosition(lat: Double, lng: Double) {
         return
     if (state.isFetchingRoute) cancelRoutePlanning()
     mutableUiState.update {
-        it.copy(
-            latitudeInput = CoordinateUtils.format(lat),
-            longitudeInput = CoordinateUtils.format(lng),
-            showCoordinateError = false,
-        )
+        it.withCoordinates(lat, lng)
     }
     evaluateMockCapabilities()
 }
 
 private fun MainViewModel.updatePosition(lat: Double, lng: Double) {
     mutableUiState.update {
-        it.copy(
-            latitudeInput = CoordinateUtils.format(lat),
-            longitudeInput = CoordinateUtils.format(lng),
-            showCoordinateError = false,
-        )
+        it.withCoordinates(lat, lng)
     }
 
     val distance =
@@ -663,3 +651,10 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double) {
         }
     }
 }
+
+internal fun AppState.withCoordinates(lat: Double, lng: Double): AppState =
+    copy(
+        latitudeInput = CoordinateUtils.format(lat),
+        longitudeInput = CoordinateUtils.format(lng),
+        showCoordinateError = false,
+    )

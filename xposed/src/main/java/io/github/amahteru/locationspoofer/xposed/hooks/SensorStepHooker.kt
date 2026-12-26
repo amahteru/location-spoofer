@@ -196,7 +196,7 @@ object SensorStepHooker {
         return when (type) {
             Sensor.TYPE_ACCELEROMETER -> session.accelerometer(steps, speed, noiseRng)
             Sensor.TYPE_GYROSCOPE -> session.gyroscope(steps, speed, noiseRng)
-            Sensor.TYPE_ROTATION_VECTOR -> session.rotationVector(steps, speed, noiseRng)
+            Sensor.TYPE_ROTATION_VECTOR -> session.rotationVector(steps, speed)
             else -> null
         }
     }

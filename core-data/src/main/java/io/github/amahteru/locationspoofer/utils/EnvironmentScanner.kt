@@ -31,7 +31,6 @@ import kotlinx.coroutines.*
 @SuppressLint("MissingPermission")
 class EnvironmentScanner(private val context: Context) {
 
-    @SuppressLint("MissingPermission")
     private suspend fun connectedWifiInfo(connectivityManager: ConnectivityManager): WifiInfo? {
         var callback: ConnectivityManager.NetworkCallback? = null
         return try {
@@ -65,7 +64,6 @@ class EnvironmentScanner(private val context: Context) {
         }
     }
 
-    @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
     private suspend fun freshScanResults(
         wifiManager: WifiManager
@@ -101,7 +99,6 @@ class EnvironmentScanner(private val context: Context) {
         return wifiManager.scanResults.filter { it.timestamp / 1000 >= oldestAllowed }
     }
 
-    @SuppressLint("MissingPermission")
     suspend fun scanWifi(): WifiEnvironment =
         withContext(Dispatchers.IO) {
             val wifiManager =
@@ -183,7 +180,6 @@ class EnvironmentScanner(private val context: Context) {
             }
         }
 
-    @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
     suspend fun scanCell(): List<CellTower> =
         withContext(Dispatchers.IO) {
@@ -336,7 +332,6 @@ class EnvironmentScanner(private val context: Context) {
             cells
         }
 
-    @SuppressLint("MissingPermission")
     suspend fun scanBluetooth(): List<BluetoothBeacon> =
         withContext(Dispatchers.IO) {
             val bluetoothManager =

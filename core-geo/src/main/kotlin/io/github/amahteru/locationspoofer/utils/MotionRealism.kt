@@ -111,8 +111,8 @@ object MotionRealism {
             }
 
         fun gyroscope(stepsFloat: Double, speed: Double, noise: Random): FloatArray =
-            withStepContext(stepsFloat) { stepPhase, stepIndex, strength ->
-                val out = proceduralGyroscope(stepPhase, stepsFloat, stepIndex, speed, strength)
+            withStepContext(stepsFloat) { stepPhase, _, strength ->
+                val out = proceduralGyroscope(stepPhase, stepsFloat, speed, strength)
                 if (level.sensorNoise > 0) {
                     val noiseLevel = (level.sensorNoise * 0.1).toFloat()
                     for (i in 0..2) out[i] += (noise.nextGaussian() * noiseLevel).toFloat()
@@ -120,7 +120,7 @@ object MotionRealism {
                 out
             }
 
-        fun rotationVector(stepsFloat: Double, speed: Double, noise: Random): FloatArray =
+        fun rotationVector(stepsFloat: Double, speed: Double): FloatArray =
             withStepContext(stepsFloat) { stepPhase, _, strength ->
                 proceduralRotationVector(stepPhase, stepsFloat, speed, strength)
             }
@@ -206,7 +206,6 @@ object MotionRealism {
     private fun proceduralGyroscope(
         stepPhase: Double,
         stepsFloat: Double,
-        stepIndex: Long,
         speed: Double,
         strength: Double,
     ): FloatArray {

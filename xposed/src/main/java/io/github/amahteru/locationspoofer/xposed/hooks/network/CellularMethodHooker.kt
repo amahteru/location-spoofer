@@ -200,7 +200,7 @@ internal fun LocationHooker.hookCellEnvironment(classLoader: ClassLoader) {
         XposedHelpers.hookAllMethods(
             XposedHelpers.findClass("android.telephony.TelephonyManager", classLoader),
             "requestCellInfoUpdate",
-        ) { chain, method ->
+        ) { chain, _ ->
             val config =
                 cellConfig() ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
 

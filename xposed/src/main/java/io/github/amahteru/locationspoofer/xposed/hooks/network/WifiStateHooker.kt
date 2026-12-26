@@ -25,7 +25,7 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
         "android.net.wifi.WifiManager",
         classLoader,
         "getDhcpInfo",
-    ) { chain, method ->
+    ) { chain, _ ->
         if (wifiConfig() == null) {
             return@hookMethod chain.proceed(chain.args.toTypedArray())
         }
@@ -59,7 +59,7 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
         "android.net.NetworkInfo",
         classLoader,
         "getExtraInfo",
-    ) { chain, method ->
+    ) { chain, _ ->
         val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
         val connectedWifi = config.connectedWifi()
         if (connectedWifi != null) {
@@ -89,7 +89,7 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
         val wifiScannerClass =
             XposedHelpers.findClassIfExists("android.net.wifi.WifiScanner", classLoader)
         if (wifiScannerClass != null) {
-            XposedHelpers.hookAllMethods(wifiScannerClass, "startScan") { chain, method ->
+            XposedHelpers.hookAllMethods(wifiScannerClass, "startScan") { chain, _ ->
                 val config =
                     wifiConfig() ?: return@hookAllMethods chain.proceed(chain.args.toTypedArray())
 
