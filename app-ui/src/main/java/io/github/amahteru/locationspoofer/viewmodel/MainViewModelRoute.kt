@@ -347,7 +347,7 @@ private fun MainViewModel.startSimulationWithPoints(
                             lng = startPoint.lng,
                             simMode =
                                 if (isLoop) state.routeSimMode.name else SpoofConfig.SIM_MODE_STILL,
-                            speedMs = speed,
+                            speedMs = if (isLoop) speed else 0.0,
                             startTimestamp = now,
                             isRouteMode = isLoop,
                             routePoints =

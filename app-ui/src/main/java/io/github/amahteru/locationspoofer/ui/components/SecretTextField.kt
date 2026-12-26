@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -27,9 +26,6 @@ fun SecretTextField(
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     var revealed by remember(label) { mutableStateOf(false) }
 
-    LaunchedEffect(value) {
-        if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
-    }
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }.collect { currentOnValueChange(it) }
     }
