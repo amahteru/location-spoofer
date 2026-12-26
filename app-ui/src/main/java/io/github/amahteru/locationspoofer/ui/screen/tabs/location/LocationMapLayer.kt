@@ -20,7 +20,7 @@ fun LocationMapLayer(viewModel: MainViewModel, uiState: AppState, map: AppMapCon
         map?.setMapType(uiState.mapType)
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(uiState.isSpoofingActive, uiState.isSavingConfig) {
         if (uiState.isSpoofingActive) {
             if (lat != null && lng != null) map?.animateCamera(lat, lng)
         } else if (uiState.pinnedCollectedLocationId != null) {

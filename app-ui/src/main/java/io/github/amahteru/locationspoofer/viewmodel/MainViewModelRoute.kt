@@ -109,7 +109,7 @@ internal fun MainViewModel.joystickMaxSpeedMs(): Float =
         ?: SimMode.WALKING.speedMs.toFloat()
 
 internal fun MainViewModel.selectPoint(lat: Double, lng: Double, isDragging: Boolean = false) {
-    if (motionController.state.value.hasRoute) return
+    if (motionController.state.value.hasRoute || mutableUiState.value.isSavingConfig) return
     if (!isDragging) mapMoveJob?.cancel()
     mapDragPending = isDragging
     mutableUiState.update {
