@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.xposed.hooks
 
-import android.content.ContentResolver
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
@@ -62,69 +61,13 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
         XposedBridge.log(e)
     }
 
-    try {
-        try {
-            XposedHelpers.hookMethod(
-                "android.provider.Settings\$Secure",
-                classLoader,
-                "getInt",
-                ContentResolver::class.java,
-                String::class.java,
-            ) { chain, method ->
-                val config = readConfig()
-                if (config == null || !config.active) {
-                    return@hookMethod chain.proceed(chain.args.toTypedArray())
-                }
-                val name = chain.args.getOrNull(1) as? String
-                if (name == "mock_location") {
-                    return@hookMethod 0
-                }
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookMethod(
-                "android.provider.Settings\$Secure",
-                classLoader,
-                "getInt",
-                ContentResolver::class.java,
-                String::class.java,
-                Int::class.javaPrimitiveType!!,
-            ) { chain, method ->
-                val config = readConfig()
-                if (config == null || !config.active) {
-                    return@hookMethod chain.proceed(chain.args.toTypedArray())
-                }
-                val name = chain.args.getOrNull(1) as? String
-                if (name == "mock_location") {
-                    return@hookMethod 0
-                }
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
-
-        try {
-            XposedHelpers.hookMethod(
-                "android.provider.Settings\$Secure",
-                classLoader,
-                "getString",
-                ContentResolver::class.java,
-                String::class.java,
-            ) { chain, method ->
-                val config = readConfig()
-                if (config == null || !config.active) {
-                    return@hookMethod chain.proceed(chain.args.toTypedArray())
-                }
-                val name = chain.args.getOrNull(1) as? String
-                if (name == "mock_location") {
-                    return@hookMethod "0"
-                }
-                return@hookMethod chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (_: Throwable) {}
-    } catch (e: Throwable) {
-        XposedBridge.log(e)
+    val secureSettings = XposedHelpers.findClass("android.provider.Settings\$Secure", classLoader)
+    for ((name, off) in listOf("getInt" to 0, "getString" to "0")) {
+        XposedHelpers.hookAllMethods(secureSettings, name) { chain, _ ->
+            val isMockSetting = chain.args.getOrNull(1) == "mock_location"
+            return@hookAllMethods if (isMockSetting && readConfig()?.active == true) off
+            else chain.proceed(chain.args.toTypedArray())
+        }
     }
 
     try {

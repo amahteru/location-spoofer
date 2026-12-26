@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
+import android.net.wifi.WifiManager
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
@@ -7,43 +8,17 @@ import java.lang.reflect.Array as ReflectArray
 import java.util.*
 
 internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
-    try {
-        XposedHelpers.hookMethod(
-            "android.net.wifi.WifiManager",
-            classLoader,
-            "getWifiState",
-        ) { chain, method ->
-            return@hookMethod if (wifiConfig() != null) 3
+    val fakes =
+        mapOf<String, () -> Any>(
+            "getWifiState" to { WifiManager.WIFI_STATE_ENABLED },
+            "isWifiEnabled" to { true },
+            "getConfiguredNetworks" to { ArrayList<Any>() },
+        )
+    for ((name, fake) in fakes) {
+        XposedHelpers.hookMethod("android.net.wifi.WifiManager", classLoader, name) { chain, _ ->
+            return@hookMethod if (wifiConfig() != null) fake()
             else chain.proceed(chain.args.toTypedArray())
         }
-    } catch (e: Throwable) {
-        XposedBridge.log(e)
-    }
-
-    try {
-        XposedHelpers.hookMethod(
-            "android.net.wifi.WifiManager",
-            classLoader,
-            "isWifiEnabled",
-        ) { chain, method ->
-            return@hookMethod if (wifiConfig() != null) true
-            else chain.proceed(chain.args.toTypedArray())
-        }
-    } catch (e: Throwable) {
-        XposedBridge.log(e)
-    }
-
-    try {
-        XposedHelpers.hookMethod(
-            "android.net.wifi.WifiManager",
-            classLoader,
-            "getConfiguredNetworks",
-        ) { chain, method ->
-            return@hookMethod if (wifiConfig() != null) ArrayList<Any>()
-            else chain.proceed(chain.args.toTypedArray())
-        }
-    } catch (e: Throwable) {
-        XposedBridge.log(e)
     }
 
     try {

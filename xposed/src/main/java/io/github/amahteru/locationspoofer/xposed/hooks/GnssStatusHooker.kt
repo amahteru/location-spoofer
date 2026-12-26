@@ -48,65 +48,37 @@ internal fun LocationHooker.hookGnssStatus(classLoader: ClassLoader) {
             XposedBridge.log(e)
         }
 
-        fun suppressRealCallbackWhenActive(callback: Any, vararg methodNames: String) {
-            for (methodName in methodNames) {
-                hookCallback(callback.javaClass, methodName) { innerChain, _ ->
-                    return@hookCallback if (readConfig()?.active == true) null
-                    else innerChain.proceed(innerChain.args.toTypedArray())
-                }
-            }
-        }
-
-        try {
-            XposedHelpers.hookAllMethods(
-                locationManagerClazz,
-                "registerGnssMeasurementsCallback",
-            ) { chain, method ->
+        for ((register, type, received) in
+            listOf(
+                Triple(
+                    "registerGnssMeasurementsCallback",
+                    "GnssMeasurementsEvent",
+                    "onGnssMeasurementsReceived",
+                ),
+                Triple(
+                    "registerGnssNavigationMessageCallback",
+                    "GnssNavigationMessage",
+                    "onGnssNavigationMessageReceived",
+                ),
+            )) {
+            XposedHelpers.hookAllMethods(locationManagerClazz, register) { chain, _ ->
                 val callback =
-                    chain.args.firstOrNull { arg ->
-                        arg != null &&
-                            LocationHooker.hasTypeByName(
-                                arg.javaClass,
-                                "android.location.GnssMeasurementsEvent\$Callback",
-                            )
+                    chain.args.firstOrNull {
+                        LocationHooker.hasTypeByName(
+                            it?.javaClass,
+                            "android.location.$type\$Callback",
+                        )
                     }
                 if (callback != null) {
-                    suppressRealCallbackWhenActive(
-                        callback,
-                        "onGnssMeasurementsReceived",
-                        "onStatusChanged",
-                    )
+                    for (name in listOf(received, "onStatusChanged")) {
+                        hookCallback(callback.javaClass, name) { inner, _ ->
+                            return@hookCallback if (readConfig()?.active == true) null
+                            else inner.proceed(inner.args.toTypedArray())
+                        }
+                    }
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
-        } catch (e: Throwable) {
-            XposedBridge.log(e)
-        }
-
-        try {
-            XposedHelpers.hookAllMethods(
-                locationManagerClazz,
-                "registerGnssNavigationMessageCallback",
-            ) { chain, method ->
-                val callback =
-                    chain.args.firstOrNull { arg ->
-                        arg != null &&
-                            LocationHooker.hasTypeByName(
-                                arg.javaClass,
-                                "android.location.GnssNavigationMessage\$Callback",
-                            )
-                    }
-                if (callback != null) {
-                    suppressRealCallbackWhenActive(
-                        callback,
-                        "onGnssNavigationMessageReceived",
-                        "onStatusChanged",
-                    )
-                }
-                return@hookAllMethods chain.proceed(chain.args.toTypedArray())
-            }
-        } catch (e: Throwable) {
-            XposedBridge.log(e)
         }
 
         XposedHelpers.hookAllMethods(locationManagerClazz, "getGpsStatus") { chain, _ ->
