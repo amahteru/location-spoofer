@@ -35,6 +35,8 @@ import io.github.amahteru.locationspoofer.viewmodel.*
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 
+private const val MAX_DRAWN_ROUTES = 20
+
 private enum class ManageDataContent {
     Loading,
     Empty,
@@ -73,7 +75,7 @@ fun ManageDataScreen(
         val locations = dataList.map { it.location }
         val last = locations.lastOrNull()
         MapCoverageHelper.drawCoverage(controller, locations, palette, last?.lat, last?.lng)
-        collectionRoutes.take(20).forEach { route ->
+        collectionRoutes.take(MAX_DRAWN_ROUTES).forEach { route ->
             CollectionRouteMapHelper.draw(controller, route.route, palette)
         }
         if (collectionRoutes.isNotEmpty()) {
@@ -202,7 +204,9 @@ fun ManageDataScreen(
                                 onRouteClick = { route ->
                                     viewModel.selectCollectedRoute(route.route.id)
                                     mapController?.let {
-                                        CollectionRouteMapHelper.show(it, route.route, palette, 120)
+                                        if (route !in collectionRoutes.take(MAX_DRAWN_ROUTES))
+                                            CollectionRouteMapHelper.draw(it, route.route, palette)
+                                        CollectionRouteMapHelper.show(it, route.route, 120)
                                     }
                                 },
                                 onLocationClick = { item ->
