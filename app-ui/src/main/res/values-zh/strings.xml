@@ -322,7 +322,7 @@
     <string name="bt_address_label">MAC 地址</string>
     <string name="bt_address_hint">例如：AA:BB:CC:11:22:33</string>
     <string name="bt_rssi_label">信号强度（%1$d dBm）</string>
-    <string name="bt_scan_record_label">广播数据（可选）</string>
+    <string name="bt_scan_record_label">广播数据</string>
     <string name="bt_scan_record_hint">十六进制，如 02010403033CFE…</string>
     <string name="designated_bt_badge">模拟首选</string>
     <string name="no_designated_bt">自动（跟随采集）</string>

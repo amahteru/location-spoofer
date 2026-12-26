@@ -10,6 +10,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
@@ -99,12 +101,13 @@ private fun SpeedFluctuationSlider(percent: Int, onChange: (Int) -> Unit) {
                 trackRange = 0f..MotionRealism.MAX_SPEED_FLUCTUATION_PCT.toFloat(),
             )
         }
+    val label = stringResource(R.string.speed_fluctuation_title)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Slider(
             state = sliderState,
             onValueChange = { sliderState.value = it },
             onValueChangeFinished = { onChange(sliderState.value.roundToInt()) },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics { contentDescription = label },
         )
         Text(
             stringResource(R.string.speed_fluctuation_value, sliderState.value.roundToInt()),

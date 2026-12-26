@@ -10,6 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
@@ -148,8 +150,9 @@ private fun AltitudeBlock(
             onValueChange = onAltitudeChange,
             icon = Icons.Rounded.Terrain,
         )
+        val variationLabel = stringResource(R.string.altitude_variation)
         ValueRow(
-            label = stringResource(R.string.altitude_variation),
+            label = variationLabel,
             value =
                 if (range == 0) stringResource(R.string.altitude_variation_off)
                 else stringResource(R.string.altitude_variation_value, range),
@@ -158,6 +161,7 @@ private fun AltitudeBlock(
             state = sliderState,
             onValueChange = { sliderState.value = it },
             onValueChangeFinished = { onVariationChange(sliderState.value.roundToInt()) },
+            modifier = Modifier.semantics { contentDescription = variationLabel },
         )
     }
 }

@@ -6,6 +6,9 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Route
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,11 +33,15 @@ import io.github.amahteru.locationspoofer.viewmodel.previewMapPoint
 import io.github.amahteru.locationspoofer.viewmodel.setMapType
 import org.koin.androidx.compose.koinViewModel
 
-enum class BottomTab(val icon: ImageVector, @StringRes val label: Int) {
-    Location(Icons.Rounded.MyLocation, R.string.tab_location),
-    Route(Icons.Rounded.Route, R.string.tab_route),
-    Features(Icons.Rounded.Extension, R.string.tab_features),
-    Settings(Icons.Rounded.Settings, R.string.tab_info);
+enum class BottomTab(
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+    @StringRes val label: Int,
+) {
+    Location(Icons.Rounded.LocationSearching, Icons.Rounded.MyLocation, R.string.tab_location),
+    Route(Icons.Outlined.Route, Icons.Rounded.Route, R.string.tab_route),
+    Features(Icons.Outlined.Extension, Icons.Rounded.Extension, R.string.tab_features),
+    Settings(Icons.Outlined.Settings, Icons.Rounded.Settings, R.string.tab_info);
 
     val usesMap
         get() = this == Location || this == Route
@@ -109,7 +116,12 @@ fun MainScaffoldScreen(
                         ShortNavigationBarItem(
                             selected = selectedTab == tab,
                             onClick = { selectedTab = tab },
-                            icon = { Icon(imageVector = tab.icon, contentDescription = null) },
+                            icon = {
+                                Icon(
+                                    if (selectedTab == tab) tab.selectedIcon else tab.icon,
+                                    contentDescription = null,
+                                )
+                            },
                             label = { Text(stringResource(tab.label), maxLines = 1) },
                         )
                     }

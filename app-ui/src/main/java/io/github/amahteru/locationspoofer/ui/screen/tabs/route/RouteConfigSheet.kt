@@ -11,6 +11,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RouteRunMode
@@ -165,12 +167,14 @@ private fun ColumnScope.SpeedSettings(
                 label = stringResource(R.string.pace_format, pace),
                 value = "${String.format(Locale.US, "%.1f", sliderState.value * 3.6)} km/h",
             )
+            val sliderLabel = stringResource(R.string.cruise_speed)
             Slider(
                 state = sliderState,
                 onValueChange = { sliderState.value = it },
                 onValueChangeFinished = {
                     onCustomSpeedChange((sliderState.value * 10).roundToInt() / 10.0)
                 },
+                modifier = Modifier.semantics { contentDescription = sliderLabel },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
                 listOf(-1.0f, -0.2f, 0.2f, 1.0f).forEach { step ->

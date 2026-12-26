@@ -325,7 +325,7 @@
     <string name="bt_address_label">MAC address</string>
     <string name="bt_address_hint">e.g. AA:BB:CC:11:22:33</string>
     <string name="bt_rssi_label">Signal (%1$d dBm)</string>
-    <string name="bt_scan_record_label">Scan record (optional)</string>
+    <string name="bt_scan_record_label">Scan record</string>
     <string name="bt_scan_record_hint">Hex, e.g. 02010403033CFE…</string>
     <string name="designated_bt_badge">Preferred</string>
     <string name="no_designated_bt">Auto (collected)</string>

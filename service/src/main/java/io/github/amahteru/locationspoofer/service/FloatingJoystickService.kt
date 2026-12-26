@@ -259,7 +259,7 @@ private fun FloatingJoystickOverlay(
         }
 
         Surface(
-            modifier = Modifier.padding(AppSpacing.md).width(216.dp).then(dragModifier),
+            modifier = Modifier.padding(AppSpacing.md).width(224.dp).then(dragModifier),
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainer,
             shadowElevation = 6.dp,
