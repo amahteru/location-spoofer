@@ -198,7 +198,6 @@ fun MainScaffoldScreen(
                         )
                     },
                     contentKey = { if (it.usesMap) BottomTab.Location else it },
-                    label = "main_tabs_transition",
                 ) { tab ->
                     when (tab) {
                         BottomTab.Location,

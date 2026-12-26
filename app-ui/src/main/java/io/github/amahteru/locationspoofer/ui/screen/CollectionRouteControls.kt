@@ -82,7 +82,6 @@ fun CollectionRouteControls(
             AnimatedContent(
                 targetState = state.isRouteCollection && state.isDrawingCollectionRoute,
                 transitionSpec = AppMotion.crossfade(),
-                label = "collection_controls_mode",
             ) { isDrawing ->
                 ConnectedActions {
                     if (isDrawing) {

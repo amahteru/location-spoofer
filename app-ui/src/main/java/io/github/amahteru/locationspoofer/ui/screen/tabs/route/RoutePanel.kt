@@ -132,7 +132,6 @@ fun RoutePanelActions(
             }
         },
         contentAlignment = Alignment.BottomCenter,
-        label = "route_panel_stage",
     ) { (panelStage, count) ->
         ConnectedActions {
             when (panelStage) {

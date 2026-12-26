@@ -182,7 +182,6 @@ private fun BuildStatusHero(uiState: UpdateUiState) {
             targetState = status,
             transitionSpec = AppMotion.crossfade(),
             contentAlignment = Alignment.Center,
-            label = "build_status",
         ) { shown ->
             Text(
                 text =
@@ -234,11 +233,7 @@ private fun BuildActions(
             build != null -> BuildAction.Download
             else -> BuildAction.Check
         }
-    AnimatedContent(
-        targetState = action,
-        transitionSpec = AppMotion.crossfade(),
-        label = "build_action",
-    ) { shown ->
+    AnimatedContent(targetState = action, transitionSpec = AppMotion.crossfade()) { shown ->
         when (shown) {
             BuildAction.Check ->
                 PrimaryButton(

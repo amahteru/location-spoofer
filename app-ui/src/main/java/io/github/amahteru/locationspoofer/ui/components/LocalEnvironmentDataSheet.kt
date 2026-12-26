@@ -112,7 +112,6 @@ fun LocalEnvironmentDataSheet(
             targetState = content,
             modifier = Modifier.weight(1f, fill = false),
             transitionSpec = AppMotion.crossfade(),
-            label = "local_data_list_state",
         ) { shown ->
             when (shown) {
                 LocalDataContent.Loading ->

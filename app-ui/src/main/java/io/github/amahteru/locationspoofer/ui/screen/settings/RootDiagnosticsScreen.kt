@@ -102,10 +102,7 @@ private fun RunnableItem(
         summary = summary,
         onClick = { if (!running) onRun() },
         trailing = {
-            Crossfade(
-                running,
-                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-            ) {
+            Crossfade(running, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) {
                 if (it) LoadingIndicator(Modifier.size(32.dp)) else Spacer(Modifier.size(32.dp))
             }
         },

@@ -245,7 +245,6 @@ private fun FloatingJoystickOverlay(
                     )) using
                 null
         },
-        label = "joystick_collapse",
     ) { (isCollapsed, pendingRecording) ->
         if (isCollapsed) {
             CollapsedBubble(
@@ -348,7 +347,6 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
         animateOffsetAsState(
             targetValue = thumb,
             animationSpec = if (dragging) snap() else motionScheme.fastSpatialSpec(),
-            label = "joystick_thumb_position",
         )
     val thumbElevation by
         animateDpAsState(
@@ -359,7 +357,6 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
                     else -> 3.dp
                 },
             animationSpec = motionScheme.defaultEffectsSpec(),
-            label = "joystick_thumb_elevation",
         )
 
     Surface(

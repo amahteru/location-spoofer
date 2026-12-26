@@ -131,7 +131,6 @@ fun AppMapView(
                         targetValue =
                             if (engine == renderedEngine || engine != activeEngine) 1f else 0f,
                         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        label = "map_reveal",
                         finishedListener = {
                             if (it == 1f && engine == activeEngine) settledEngine = engine
                         },

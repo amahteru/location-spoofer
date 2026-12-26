@@ -98,7 +98,6 @@ fun MainScreen(
                 crossfade()
             }
         },
-        label = "app_stage_transition",
     ) { targetStage ->
         when (targetStage) {
             AppStage.Initializing ->

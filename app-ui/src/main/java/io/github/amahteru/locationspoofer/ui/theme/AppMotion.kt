@@ -11,11 +11,9 @@ object AppMotion {
     fun crossfade(): AnimatedContentTransitionScope<*>.() -> ContentTransform {
         val motion = MaterialTheme.motionScheme
         return {
-            ContentTransform(
-                targetContentEnter = fadeIn(motion.defaultEffectsSpec()),
-                initialContentExit = fadeOut(motion.fastEffectsSpec()),
-                sizeTransform = SizeTransform { _, _ -> motion.defaultSpatialSpec() },
-            )
+            fadeIn(motion.defaultEffectsSpec()) togetherWith
+                fadeOut(motion.fastEffectsSpec()) using
+                SizeTransform { _, _ -> motion.defaultSpatialSpec() }
         }
     }
 
@@ -35,8 +33,7 @@ fun ExpandVisibility(visible: Boolean, content: @Composable AnimatedVisibilitySc
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = visible,
-        enter =
-            fadeIn(motion.defaultEffectsSpec()) + expandVertically(motion.defaultSpatialSpec()),
+        enter = fadeIn(motion.defaultEffectsSpec()) + expandVertically(motion.defaultSpatialSpec()),
         exit = fadeOut(motion.fastEffectsSpec()) + shrinkVertically(motion.defaultSpatialSpec()),
         content = content,
     )
