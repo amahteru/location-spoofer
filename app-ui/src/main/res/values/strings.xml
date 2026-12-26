@@ -336,7 +336,6 @@
     <string name="remove_from_favorites">Remove from favorites</string>
     <string name="env_simulation_section">Environment simulation</string>
     <string name="location_params_section">Location parameters</string>
-    <string name="refresh_data">Refresh</string>
     <string name="collection_save_failed">Couldn’t save collected data. Collection stopped</string>
     <string name="root_test_item_framework">Framework connected</string>
     <string name="root_test_item_remote_config">Config accessible</string>

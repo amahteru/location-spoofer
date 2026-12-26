@@ -5,38 +5,19 @@ import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.ui.screen.managedata.*
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewModel() {
-    private val mutableUiState = MutableStateFlow(ManageDataUiState())
-    val uiState: StateFlow<ManageDataUiState> = mutableUiState.asStateFlow()
-    private var observationJob: Job? = null
-
-    init {
-        loadManageData()
-    }
-
-    fun loadManageData() {
-        observationJob?.cancel()
-        mutableUiState.update { it.copy(isLoading = true) }
-        observationJob = viewModelScope.launch {
-            combine(
-                    environmentDao.observeAllCompleteLocations(),
-                    environmentDao.observeCollectionRoutes(),
-                ) { list, routes ->
-                    list.filter { it.location.collectionRouteId == null } to routes
-                }
-                .distinctUntilChanged()
-                .collect { (list, routes) ->
-                    mutableUiState.update {
-                        it.copy(dataList = list, collectionRoutes = routes, isLoading = false)
-                    }
-                }
-        }
-    }
+    val uiState: StateFlow<ManageDataUiState> =
+        combine(
+                environmentDao.observeAllCompleteLocations(),
+                environmentDao.observeCollectionRoutes(),
+            ) { list, routes ->
+                ManageDataUiState(list.filter { it.location.collectionRouteId == null }, routes)
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, ManageDataUiState(isLoading = true))
 
     fun deleteManageDataSingle(id: Long) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -88,7 +69,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
     fun deleteLocationWifi(locationId: Long, bssid: String) {
         viewModelScope.launch(Dispatchers.IO) {
             environmentDao.deleteLocationWifi(locationId, bssid)
-            val target = mutableUiState.value.dataList.find { it.location.id == locationId }
+            val target = uiState.value.dataList.find { it.location.id == locationId }
             if (target?.connectedWifi?.bssid.equals(bssid, ignoreCase = true)) {
                 environmentDao.deleteConnectedWifi(locationId)
             }
@@ -111,7 +92,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
     fun deleteLocationCell(locationId: Long, cellKey: String) {
         viewModelScope.launch(Dispatchers.IO) {
             environmentDao.deleteLocationCell(locationId, cellKey)
-            val target = mutableUiState.value.dataList.find { it.location.id == locationId }
+            val target = uiState.value.dataList.find { it.location.id == locationId }
             if (target?.location?.selectedCellKey.equals(cellKey, ignoreCase = true)) {
                 environmentDao.updateSelectedCell(locationId, null)
             }
@@ -135,7 +116,7 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
     fun deleteLocationBluetooth(locationId: Long, address: String) {
         viewModelScope.launch(Dispatchers.IO) {
             environmentDao.deleteLocationBluetooth(locationId, address)
-            val target = mutableUiState.value.dataList.find { it.location.id == locationId }
+            val target = uiState.value.dataList.find { it.location.id == locationId }
             if (target?.location?.selectedBluetoothAddress.equals(address, ignoreCase = true)) {
                 environmentDao.updateSelectedBluetooth(locationId, null)
             }

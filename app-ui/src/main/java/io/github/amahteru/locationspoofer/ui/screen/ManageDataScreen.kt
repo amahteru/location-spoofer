@@ -7,7 +7,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material.icons.rounded.Storage
@@ -94,14 +93,6 @@ fun ManageDataScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.title_manage_data)) },
                 navigationIcon = { BackButton(onClose) },
-                actions = {
-                    AppIconButton(
-                        Icons.Rounded.Refresh,
-                        stringResource(R.string.refresh_data),
-                        onClick = { manageDataViewModel.loadManageData() },
-                        enabled = !manageDataUiState.isLoading,
-                    )
-                },
             )
         },
     ) { innerPadding ->
