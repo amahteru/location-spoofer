@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.CancellationSignal
@@ -38,19 +37,16 @@ internal fun MainViewModel.hasLocationPermission(): Boolean =
     context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
         PackageManager.PERMISSION_GRANTED
 
-internal fun MainViewModel.fetchCurrentLocation(
-    ctx: Context,
-    onLocated: ((Double, Double) -> Unit)? = null,
-) {
+internal fun MainViewModel.fetchCurrentLocation(onLocated: ((Double, Double) -> Unit)? = null) {
     viewModelScope.launch {
         val (lat, lng) =
-            fetchRealLocation(ctx)
+            fetchRealLocation()
                 ?: run {
                     if (onLocated != null) {
                         val reason =
                             if (hasLocationPermission()) R.string.location_unavailable
                             else R.string.location_permission_denied
-                        AppSnackbar.show(ctx.getString(reason), long = true)
+                        AppSnackbar.show(context.getString(reason), long = true)
                     }
                     return@launch
                 }
@@ -62,13 +58,13 @@ internal fun MainViewModel.fetchCurrentLocation(
     }
 }
 
-internal suspend fun MainViewModel.fetchRealLocation(ctx: Context): Pair<Double, Double>? {
+internal suspend fun MainViewModel.fetchRealLocation(): Pair<Double, Double>? {
     val amapResult =
         withTimeoutOrNull(15_000) {
             suspendCancellableCoroutine<Pair<Double, Double>?> { cont ->
                 val client =
                     try {
-                        AMapLocationClient(ctx.applicationContext)
+                        AMapLocationClient(context.applicationContext)
                     } catch (error: Exception) {
                         cont.resume(null)
                         return@suspendCancellableCoroutine
@@ -96,16 +92,16 @@ internal suspend fun MainViewModel.fetchRealLocation(ctx: Context): Pair<Double,
                 if (cont.isActive) client.startLocation() else closeClient()
             }
         }
-    return amapResult ?: fetchNativeLocation(ctx)
+    return amapResult ?: fetchNativeLocation()
 }
 
-private suspend fun fetchNativeLocation(ctx: Context): Pair<Double, Double>? =
+private suspend fun MainViewModel.fetchNativeLocation(): Pair<Double, Double>? =
     suspendCancellableCoroutine { cont ->
-        val locationManager = ctx.getSystemService(LocationManager::class.java)
+        val locationManager = context.getSystemService(LocationManager::class.java)
         val cancellation = CancellationSignal()
         cont.invokeOnCancellation { cancellation.cancel() }
         if (
-            ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) !=
+            context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) !=
                 PackageManager.PERMISSION_GRANTED
         ) {
             cont.resume(null)
@@ -116,8 +112,8 @@ private suspend fun fetchNativeLocation(ctx: Context): Pair<Double, Double>? =
                 LocationManager.NETWORK_PROVIDER
             else LocationManager.GPS_PROVIDER
         try {
-            locationManager.getCurrentLocation(provider, cancellation, ctx.mainExecutor) { location
-                ->
+            locationManager.getCurrentLocation(provider, cancellation, context.mainExecutor) {
+                location ->
                 if (cont.isActive)
                     cont.resume(
                         location?.let {

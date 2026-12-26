@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.LifecycleOwner
 import io.github.amahteru.locationspoofer.data.model.AppMapType
+import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.components.map.AMapViewContainer
 import io.github.amahteru.locationspoofer.ui.components.map.BaiduMapViewContainer
@@ -36,6 +37,13 @@ interface AppMapMarker : AppMapOverlay {
 data class MapMarkerStyle(val label: String, val color: Int, val onColor: Int, val zIndex: Int = 1)
 
 data class MapCamera(val lat: Double, val lng: Double, val zoom: Float)
+
+fun AppState.mapCamera(zoom: Float) =
+    MapCamera(
+        latitudeInput.toDoubleOrNull() ?: 39.9042,
+        longitudeInput.toDoubleOrNull() ?: 116.4074,
+        zoom,
+    )
 
 const val STREET_ZOOM = 17f
 

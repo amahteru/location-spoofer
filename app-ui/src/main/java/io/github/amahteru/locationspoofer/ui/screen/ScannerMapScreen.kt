@@ -16,7 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,9 +36,8 @@ fun ScannerMapScreen(
     uiState: AppState,
     onClose: () -> Unit,
 ) {
-    val context = LocalContext.current
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
-    var showMapTypeDialog by remember { mutableStateOf(false) }
+    var showMapTypeSheet by remember { mutableStateOf(false) }
     val environmentLocations by viewModel.environmentLocations.collectAsStateWithLifecycle()
     val collectionRoutes by viewModel.collectionRoutes.collectAsStateWithLifecycle()
     val locations =
@@ -47,8 +45,10 @@ fun ScannerMapScreen(
             environmentLocations.map { it.location }.filter { it.collectionRouteId == null }
         }
 
+    val initialCamera = uiState.mapCamera(16.5f)
+
     LaunchedEffect(Unit) {
-        viewModel.fetchCurrentLocation(context) { lat, lng ->
+        viewModel.fetchCurrentLocation { lat, lng ->
             mapController?.focusOn(lat, lng)
         }
     }
@@ -62,11 +62,15 @@ fun ScannerMapScreen(
     var baseLayerVersion by remember { mutableIntStateOf(0) }
     LaunchedEffect(mapController, locations, collectionRoutes, palette) {
         val controller = mapController ?: return@LaunchedEffect
-        val currentLat = uiState.latitudeInput.toDoubleOrNull() ?: 39.9042
-        val currentLng = uiState.longitudeInput.toDoubleOrNull() ?: 116.4074
         controller.clear()
         routeLayer.reset()
-        MapCoverageHelper.drawCoverage(controller, locations, palette, currentLat, currentLng)
+        MapCoverageHelper.drawCoverage(
+            controller,
+            locations,
+            palette,
+            initialCamera.lat,
+            initialCamera.lng,
+        )
         collectionRoutes.take(10).forEach {
             CollectionRouteMapHelper.draw(controller, it.route, palette)
         }
@@ -82,12 +86,7 @@ fun ScannerMapScreen(
         AppMapView(
             mapEngine = uiState.mapEngine,
             modifier = Modifier.fillMaxSize(),
-            initialCamera =
-                MapCamera(
-                    uiState.latitudeInput.toDoubleOrNull() ?: 39.9042,
-                    uiState.longitudeInput.toDoubleOrNull() ?: 116.4074,
-                    16.5f,
-                ),
+            initialCamera = initialCamera,
             onMapReady = { controller ->
                 mapController = controller
                 controller.disableUiControls()
@@ -111,7 +110,7 @@ fun ScannerMapScreen(
                 AppIconButton(
                     icon = Icons.Rounded.Layers,
                     contentDescription = stringResource(R.string.map_layers),
-                    onClick = { showMapTypeDialog = true },
+                    onClick = { showMapTypeSheet = true },
                 )
             }
 
@@ -195,13 +194,13 @@ fun ScannerMapScreen(
         }
     }
 
-    if (showMapTypeDialog) {
+    if (showMapTypeSheet) {
         MapTypeSheet(
             currentMapType = uiState.mapType,
             onMapTypeChange = { viewModel.setMapType(it) },
             currentMapEngine = uiState.mapEngine,
             onMapEngineChange = { viewModel.setMapEngine(it) },
-            onDismiss = { showMapTypeDialog = false },
+            onDismiss = { showMapTypeSheet = false },
         )
     }
 }

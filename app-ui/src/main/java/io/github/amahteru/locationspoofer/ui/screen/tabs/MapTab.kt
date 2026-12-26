@@ -8,7 +8,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import io.github.amahteru.locationspoofer.data.model.AppState
@@ -31,7 +30,6 @@ fun MapTab(
     backEnabled: Boolean,
     onTabChange: (BottomTab) -> Unit,
 ) {
-    val context = LocalContext.current
     val density = LocalDensity.current
     val motionScheme = MaterialTheme.motionScheme
     val panelState = rememberMapPanelState()
@@ -87,7 +85,7 @@ fun MapTab(
         toolbar = {
             MapControlToolbar(
                 onLocateClick = {
-                    viewModel.fetchCurrentLocation(context) { lat, lng ->
+                    viewModel.fetchCurrentLocation { lat, lng ->
                         mapController?.focusOn(lat, lng)
                     }
                 },

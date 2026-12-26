@@ -82,7 +82,7 @@ internal fun MainViewModel.initialize() {
             )
         }
         if (restoredPosition == null) {
-            fetchCurrentLocation(context)
+            fetchCurrentLocation()
         }
         withContext(Dispatchers.Main) { evaluateMockCapabilities() }
     }

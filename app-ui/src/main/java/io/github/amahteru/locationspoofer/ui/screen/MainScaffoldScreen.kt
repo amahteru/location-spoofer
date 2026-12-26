@@ -152,12 +152,7 @@ fun MainScaffoldScreen(
                     AppMapView(
                         modifier = Modifier.fillMaxSize(),
                         mapEngine = mapEngineOnScreen,
-                        initialCamera =
-                            MapCamera(
-                                uiState.latitudeInput.toDoubleOrNull() ?: 39.9042,
-                                uiState.longitudeInput.toDoubleOrNull() ?: 116.4074,
-                                15f,
-                            ),
+                        initialCamera = uiState.mapCamera(15f),
                         onMapReady = { controller ->
                             mapController = controller
                             controller.disableUiControls()

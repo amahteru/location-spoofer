@@ -104,14 +104,9 @@ internal fun MainViewModel.setCustomSpeedMs(speed: Double) {
     mutableUiState.update { it.copy(customSpeedMs = speed.coerceIn(0.1, 100.0)) }
 }
 
-private fun MainViewModel.getEffectiveSpeedMs(): Double {
-    val state = mutableUiState.value
-    return if (state.routeSimMode == SimMode.CUSTOM) state.customSpeedMs
-    else state.routeSimMode.speedMs
-}
-
 internal fun MainViewModel.joystickMaxSpeedMs(): Float =
-    getEffectiveSpeedMs().takeIf { it > 0.0 }?.toFloat() ?: SimMode.WALKING.speedMs.toFloat()
+    mutableUiState.value.routeSpeedMs.takeIf { it > 0.0 }?.toFloat()
+        ?: SimMode.WALKING.speedMs.toFloat()
 
 internal fun MainViewModel.selectPoint(lat: Double, lng: Double, isDragging: Boolean = false) {
     if (motionController.state.value.hasRoute) return
@@ -315,7 +310,7 @@ private fun MainViewModel.startSimulationWithPoints(
 
     val isLoop = mutableUiState.value.routeRunMode == RouteRunMode.LOOP
     val now = System.currentTimeMillis()
-    val speed = getEffectiveSpeedMs()
+    val speed = mutableUiState.value.routeSpeedMs
 
     viewModelScope.launch {
         locationRepository.runSessionCommand {

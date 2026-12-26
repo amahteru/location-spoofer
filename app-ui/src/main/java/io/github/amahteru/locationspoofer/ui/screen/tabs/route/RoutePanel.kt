@@ -77,11 +77,11 @@ fun routePanelInfo(uiState: AppState, waypointsKnown: Boolean): MapPanelInfo {
 private fun runningPanelInfo(uiState: AppState, nodesCount: String?): MapPanelInfo {
     val paused = uiState.isRoutePaused
     val isManual = uiState.routeRunMode == RouteRunMode.MANUAL
-    val speedMs =
-        if (uiState.routeSimMode == SimMode.CUSTOM) uiState.customSpeedMs
-        else uiState.routeSimMode.speedMs
     val speed =
-        stringResource(R.string.route_speed_format, String.format(Locale.US, "%.1f", speedMs))
+        stringResource(
+            R.string.route_speed_format,
+            String.format(Locale.US, "%.1f", uiState.routeSpeedMs),
+        )
     return MapPanelInfo(
         icon = if (paused) Icons.Rounded.Pause else Icons.Rounded.Navigation,
         title =

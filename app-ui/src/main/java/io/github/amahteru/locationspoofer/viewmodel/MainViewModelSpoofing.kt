@@ -217,7 +217,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
                         )
                     }
                     cycleStart = now
-                    val realLoc = fetchRealLocation(context)
+                    val realLoc = fetchRealLocation()
                     val insideRoute =
                         !state.isRouteCollection ||
                             (realLoc != null &&

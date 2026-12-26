@@ -175,6 +175,7 @@
     <string name="joystick_controlling_active">摇杆操控中</string>
     <string name="route_cruising">巡航中</string>
     <string name="route_speed_format">%s m/s</string>
+    <string name="speed_kmh_format">%s km/h</string>
     <string name="route_sim_settings">路线模拟设置</string>
     <string name="run_mode">运行模式</string>
     <string name="loop_auto_cruise">循环自动巡航</string>

@@ -165,7 +165,11 @@ private fun ColumnScope.SpeedSettings(
                 else "--"
             ValueRow(
                 label = stringResource(R.string.pace_format, pace),
-                value = "${String.format(Locale.US, "%.1f", sliderState.value * 3.6)} km/h",
+                value =
+                    stringResource(
+                        R.string.speed_kmh_format,
+                        String.format(Locale.US, "%.1f", sliderState.value * 3.6),
+                    ),
             )
             val sliderLabel = stringResource(R.string.cruise_speed)
             Slider(

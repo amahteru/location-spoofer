@@ -111,6 +111,9 @@ val AppState.simulatedCell: Boolean
 val AppState.simulatedBluetooth: Boolean
     get() = mockBluetooth && canMockBluetooth
 
+val AppState.routeSpeedMs: Double
+    get() = if (routeSimMode == SimMode.CUSTOM) customSpeedMs else routeSimMode.speedMs
+
 enum class CollectionIssue {
     NO_LOCATION,
     OFF_ROUTE,
