@@ -51,11 +51,11 @@ fun LocationActions(
                     viewModel.startSpoofing()
                     dismiss()
                 },
-                onToggleWifi = viewModel::toggleMockWifi,
-                onToggleCell = viewModel::toggleMockCell,
-                onToggleBluetooth = viewModel::toggleMockBluetooth,
-                onToggleJitter = viewModel::toggleEnableJitter,
-                onToggleRestartApps = viewModel::toggleRestartAppsOnSpoof,
+                onWifiChange = viewModel::setMockWifi,
+                onCellChange = viewModel::setMockCell,
+                onBluetoothChange = viewModel::setMockBluetooth,
+                onJitterChange = viewModel::setEnableJitter,
+                onRestartAppsChange = viewModel::setRestartAppsOnSpoof,
                 onAltitudeChange = viewModel::setAltitude,
                 onAltitudeVariationChange = viewModel::setAltitudeVariation,
                 onSatelliteCountChange = viewModel::setSatelliteCount,

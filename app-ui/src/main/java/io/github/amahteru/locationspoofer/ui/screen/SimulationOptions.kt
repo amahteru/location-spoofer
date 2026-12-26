@@ -23,9 +23,9 @@ import kotlin.math.roundToInt
 @Composable
 internal fun EnvSimulationSection(
     uiState: AppState,
-    onToggleWifi: () -> Unit,
-    onToggleCell: () -> Unit,
-    onToggleBluetooth: () -> Unit,
+    onWifiChange: (Boolean) -> Unit,
+    onCellChange: (Boolean) -> Unit,
+    onBluetoothChange: (Boolean) -> Unit,
 ) {
     val showWifi = uiState.canMockWifi || uiState.wigleToken.isNotBlank()
     val showCell = uiState.canMockCell || uiState.opencellidToken.isNotBlank()
@@ -40,7 +40,7 @@ internal fun EnvSimulationSection(
                     title = stringResource(R.string.mock_wifi_data),
                     icon = Icons.Rounded.Wifi,
                     checked = uiState.mockWifi,
-                    onCheckedChange = { onToggleWifi() },
+                    onCheckedChange = onWifiChange,
                 )
             }
         }
@@ -51,7 +51,7 @@ internal fun EnvSimulationSection(
                     title = stringResource(R.string.mock_cell_data),
                     icon = Icons.Rounded.CellTower,
                     checked = uiState.mockCell,
-                    onCheckedChange = { onToggleCell() },
+                    onCheckedChange = onCellChange,
                 )
             }
         }
@@ -62,7 +62,7 @@ internal fun EnvSimulationSection(
                     title = stringResource(R.string.mock_bluetooth_data),
                     icon = Icons.Rounded.Bluetooth,
                     checked = uiState.mockBluetooth,
-                    onCheckedChange = { onToggleBluetooth() },
+                    onCheckedChange = onBluetoothChange,
                 )
             }
         }
@@ -72,7 +72,7 @@ internal fun EnvSimulationSection(
 @Composable
 internal fun LocationParamsSection(
     uiState: AppState,
-    onToggleJitter: () -> Unit,
+    onJitterChange: (Boolean) -> Unit,
     onAltitudeChange: (String) -> Unit,
     onAltitudeVariationChange: (Int) -> Unit,
     onSatelliteCountChange: (String) -> Unit,
@@ -85,7 +85,7 @@ internal fun LocationParamsSection(
                 title = stringResource(R.string.enable_slight_jitter),
                 icon = Icons.Rounded.GraphicEq,
                 checked = uiState.enableJitter,
-                onCheckedChange = { onToggleJitter() },
+                onCheckedChange = onJitterChange,
             )
         }
         extraItems()

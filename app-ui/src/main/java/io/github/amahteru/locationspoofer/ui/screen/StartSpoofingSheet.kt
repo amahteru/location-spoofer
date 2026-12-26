@@ -16,11 +16,11 @@ fun StartSpoofingSheet(
     uiState: AppState,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
-    onToggleWifi: () -> Unit,
-    onToggleCell: () -> Unit,
-    onToggleBluetooth: () -> Unit,
-    onToggleJitter: () -> Unit,
-    onToggleRestartApps: () -> Unit,
+    onWifiChange: (Boolean) -> Unit,
+    onCellChange: (Boolean) -> Unit,
+    onBluetoothChange: (Boolean) -> Unit,
+    onJitterChange: (Boolean) -> Unit,
+    onRestartAppsChange: (Boolean) -> Unit,
     onAltitudeChange: (String) -> Unit,
     onAltitudeVariationChange: (Int) -> Unit,
     onSatelliteCountChange: (String) -> Unit,
@@ -32,10 +32,10 @@ fun StartSpoofingSheet(
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     ) {
-        EnvSimulationSection(uiState, onToggleWifi, onToggleCell, onToggleBluetooth)
+        EnvSimulationSection(uiState, onWifiChange, onCellChange, onBluetoothChange)
         LocationParamsSection(
             uiState = uiState,
-            onToggleJitter = onToggleJitter,
+            onJitterChange = onJitterChange,
             onAltitudeChange = onAltitudeChange,
             onAltitudeVariationChange = onAltitudeVariationChange,
             onSatelliteCountChange = onSatelliteCountChange,
@@ -46,7 +46,7 @@ fun StartSpoofingSheet(
                     title = stringResource(R.string.restart_hooked_apps_title),
                     icon = Icons.Rounded.RestartAlt,
                     checked = uiState.restartAppsOnSpoof,
-                    onCheckedChange = { onToggleRestartApps() },
+                    onCheckedChange = onRestartAppsChange,
                 )
             }
         }

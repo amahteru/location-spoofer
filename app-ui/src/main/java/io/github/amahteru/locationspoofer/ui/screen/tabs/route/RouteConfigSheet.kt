@@ -64,10 +64,10 @@ fun RouteConfigSheet(
     onCustomSpeedChange: (Double) -> Unit,
     onUseRealRouteChange: (Boolean) -> Unit,
     onStopAtDestinationChange: (Boolean) -> Unit,
-    onToggleWifi: () -> Unit,
-    onToggleCell: () -> Unit,
-    onToggleBluetooth: () -> Unit,
-    onToggleJitter: () -> Unit,
+    onWifiChange: (Boolean) -> Unit,
+    onCellChange: (Boolean) -> Unit,
+    onBluetoothChange: (Boolean) -> Unit,
+    onJitterChange: (Boolean) -> Unit,
     onAltitudeChange: (String) -> Unit,
     onAltitudeVariationChange: (Int) -> Unit,
     onSatelliteCountChange: (String) -> Unit,
@@ -121,10 +121,10 @@ fun RouteConfigSheet(
             }
         }
 
-        EnvSimulationSection(uiState, onToggleWifi, onToggleCell, onToggleBluetooth)
+        EnvSimulationSection(uiState, onWifiChange, onCellChange, onBluetoothChange)
         LocationParamsSection(
             uiState = uiState,
-            onToggleJitter = onToggleJitter,
+            onJitterChange = onJitterChange,
             onAltitudeChange = onAltitudeChange,
             onAltitudeVariationChange = onAltitudeVariationChange,
             onSatelliteCountChange = onSatelliteCountChange,

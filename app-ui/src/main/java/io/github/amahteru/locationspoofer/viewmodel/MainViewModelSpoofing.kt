@@ -115,38 +115,33 @@ internal fun MainViewModel.ensureOverlayPermission(): Boolean {
     return false
 }
 
-internal fun MainViewModel.toggleMockWifi() {
-    val newVal = !mutableUiState.value.mockWifi
-    settingsManager.mockWifi = newVal
-    mutableUiState.update { it.copy(mockWifi = newVal) }
+internal fun MainViewModel.setMockWifi(enabled: Boolean) {
+    settingsManager.mockWifi = enabled
+    mutableUiState.update { it.copy(mockWifi = enabled) }
     syncMockSettings()
 }
 
-internal fun MainViewModel.toggleMockCell() {
-    val newVal = !mutableUiState.value.mockCell
-    settingsManager.mockCell = newVal
-    mutableUiState.update { it.copy(mockCell = newVal) }
+internal fun MainViewModel.setMockCell(enabled: Boolean) {
+    settingsManager.mockCell = enabled
+    mutableUiState.update { it.copy(mockCell = enabled) }
     syncMockSettings()
 }
 
-internal fun MainViewModel.toggleMockBluetooth() {
-    val newVal = !mutableUiState.value.mockBluetooth
-    settingsManager.mockBluetooth = newVal
-    mutableUiState.update { it.copy(mockBluetooth = newVal) }
+internal fun MainViewModel.setMockBluetooth(enabled: Boolean) {
+    settingsManager.mockBluetooth = enabled
+    mutableUiState.update { it.copy(mockBluetooth = enabled) }
     syncMockSettings()
 }
 
-internal fun MainViewModel.toggleEnableJitter() {
-    val newVal = !mutableUiState.value.enableJitter
-    settingsManager.enableJitter = newVal
-    mutableUiState.update { it.copy(enableJitter = newVal) }
+internal fun MainViewModel.setEnableJitter(enabled: Boolean) {
+    settingsManager.enableJitter = enabled
+    mutableUiState.update { it.copy(enableJitter = enabled) }
     syncMockSettings()
 }
 
-internal fun MainViewModel.toggleRestartAppsOnSpoof() {
-    val newVal = !mutableUiState.value.restartAppsOnSpoof
-    settingsManager.restartAppsOnSpoof = newVal
-    mutableUiState.update { it.copy(restartAppsOnSpoof = newVal) }
+internal fun MainViewModel.setRestartAppsOnSpoof(enabled: Boolean) {
+    settingsManager.restartAppsOnSpoof = enabled
+    mutableUiState.update { it.copy(restartAppsOnSpoof = enabled) }
 }
 
 private fun MainViewModel.syncMockSettings() {
