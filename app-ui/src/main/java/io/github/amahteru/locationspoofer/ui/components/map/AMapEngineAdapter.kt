@@ -6,10 +6,11 @@ import android.os.Bundle
 import android.util.Log
 import android.view.MotionEvent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.amap.api.maps.AMap
 import com.amap.api.maps.AMapOptions
 import com.amap.api.maps.CameraUpdateFactory
@@ -315,12 +316,10 @@ fun AMapViewContainer(
         view
     }
 
-    MapLifecycle(lifecycleOwner, amapView::onDestroy) { event ->
-        when (event) {
-            Lifecycle.Event.ON_RESUME -> amapView.onResume()
-            Lifecycle.Event.ON_PAUSE -> amapView.onPause()
-            else -> {}
-        }
+    DisposableEffect(amapView) { onDispose(amapView::onDestroy) }
+    LifecycleResumeEffect(amapView, lifecycleOwner) {
+        amapView.onResume()
+        onPauseOrDispose { amapView.onPause() }
     }
 
     MapAndroidView(amapView, modifier) {

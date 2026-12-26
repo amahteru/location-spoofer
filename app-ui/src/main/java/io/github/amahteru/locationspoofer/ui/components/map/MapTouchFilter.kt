@@ -5,16 +5,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.LifecycleOwner
 import kotlin.math.abs
 
 private class MapTouchFilterLayout(context: Context) : FrameLayout(context) {
@@ -87,26 +83,6 @@ private class MapTouchFilterLayout(context: Context) : FrameLayout(context) {
             ev.source,
             ev.flags,
         )
-    }
-}
-
-@Composable
-internal fun MapLifecycle(
-    owner: LifecycleOwner,
-    onDestroy: () -> Unit,
-    onEvent: (Lifecycle.Event) -> Unit,
-) {
-    DisposableEffect(owner) {
-        val observer = LifecycleEventObserver { _, event -> onEvent(event) }
-        owner.lifecycle.addObserver(observer)
-        onDispose {
-            owner.lifecycle.removeObserver(observer)
-            if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
-                onEvent(Lifecycle.Event.ON_PAUSE)
-            if (owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
-                onEvent(Lifecycle.Event.ON_STOP)
-            onDestroy()
-        }
     }
 }
 

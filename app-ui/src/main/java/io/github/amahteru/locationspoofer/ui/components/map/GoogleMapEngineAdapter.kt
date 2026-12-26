@@ -13,8 +13,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.core.animation.doOnEnd
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.google.android.gms.maps.CameraUpdateFactory as GCameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMapOptions
@@ -294,14 +295,14 @@ fun GoogleMapViewContainer(
             }
     }
 
-    MapLifecycle(lifecycleOwner, gmapView::onDestroy) { event ->
-        when (event) {
-            Lifecycle.Event.ON_START -> gmapView.onStart()
-            Lifecycle.Event.ON_RESUME -> gmapView.onResume()
-            Lifecycle.Event.ON_PAUSE -> gmapView.onPause()
-            Lifecycle.Event.ON_STOP -> gmapView.onStop()
-            else -> {}
-        }
+    DisposableEffect(gmapView) { onDispose(gmapView::onDestroy) }
+    LifecycleStartEffect(gmapView, lifecycleOwner) {
+        gmapView.onStart()
+        onStopOrDispose { gmapView.onStop() }
+    }
+    LifecycleResumeEffect(gmapView, lifecycleOwner) {
+        gmapView.onResume()
+        onPauseOrDispose { gmapView.onPause() }
     }
     DisposableEffect(context, gmapView) {
         val callbacks =
