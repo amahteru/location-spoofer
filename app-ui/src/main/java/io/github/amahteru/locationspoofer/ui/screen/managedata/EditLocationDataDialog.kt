@@ -10,7 +10,6 @@ import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,7 +26,6 @@ import io.github.amahteru.locationspoofer.ui.components.ChoiceLabel
 import io.github.amahteru.locationspoofer.ui.components.ChoiceRow
 import io.github.amahteru.locationspoofer.ui.components.ClearTextButton
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
-import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
 import io.github.amahteru.locationspoofer.ui.screen.isValidLongitude
@@ -162,6 +160,7 @@ fun EditLocationDataDialog(
                             overflow = TextOverflow.Ellipsis,
                         )
                     },
+                    subtitle = { Text("#${item.location.id} · $timeStr") },
                     actions = {
                         AppTextButton(
                             text = stringResource(R.string.save),
@@ -190,18 +189,6 @@ fun EditLocationDataDialog(
             ) {
                 item(key = "fields") {
                     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            SectionTitle(stringResource(R.string.edit_coordinates_title))
-                            Text(
-                                text = "#${item.location.id} · $timeStr",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),

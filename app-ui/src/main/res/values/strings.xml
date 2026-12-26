@@ -332,7 +332,6 @@
     <string name="no_bt_data_in_record">No Bluetooth data. Tap “Add Bluetooth” above.</string>
     <string name="delete_bt_confirm">Delete Bluetooth device “%1$s”?</string>
     <string name="save_bt">Save</string>
-    <string name="edit_coordinates_title">Point coordinates</string>
     <string name="export_select_title">Select what to export</string>
     <string name="import_select_title">Select what to import</string>
     <string name="export_action">Export</string>

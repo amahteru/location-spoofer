@@ -329,7 +329,6 @@
     <string name="no_bt_data_in_record">暂无蓝牙数据，点击「添加蓝牙」新增</string>
     <string name="delete_bt_confirm">确定要删除蓝牙设备「%1$s」吗？</string>
     <string name="save_bt">保存</string>
-    <string name="edit_coordinates_title">采集点坐标</string>
     <string name="export_select_title">选择要导出的内容</string>
     <string name="import_select_title">选择要导入的内容</string>
     <string name="export_action">导出</string>
