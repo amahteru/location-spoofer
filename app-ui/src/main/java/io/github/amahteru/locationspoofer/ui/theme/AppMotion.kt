@@ -31,15 +31,10 @@ object AppMotion {
 }
 
 @Composable
-fun ExpandVisibility(
-    visible: Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable AnimatedVisibilityScope.() -> Unit,
-) {
+fun ExpandVisibility(visible: Boolean, content: @Composable AnimatedVisibilityScope.() -> Unit) {
     val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = visible,
-        modifier = modifier,
         enter =
             fadeIn(motion.defaultEffectsSpec()) + expandVertically(motion.defaultSpatialSpec()),
         exit = fadeOut(motion.fastEffectsSpec()) + shrinkVertically(motion.defaultSpatialSpec()),
