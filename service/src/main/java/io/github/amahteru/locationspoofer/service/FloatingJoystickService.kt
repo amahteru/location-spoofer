@@ -1,9 +1,6 @@
 package io.github.amahteru.locationspoofer.service
 
-import android.app.Service
-import android.content.Intent
 import android.graphics.PixelFormat
-import android.os.IBinder
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Toast
@@ -60,7 +57,7 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
 class FloatingJoystickService :
-    Service(), LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
+    LifecycleService(), ViewModelStoreOwner, SavedStateRegistryOwner {
 
     private val motionController: MotionController by inject()
 
@@ -68,12 +65,8 @@ class FloatingJoystickService :
     private lateinit var params: WindowManager.LayoutParams
     private var composeView: ComposeView? = null
 
-    private val lifecycleRegistry = LifecycleRegistry(this)
     private val store = ViewModelStore()
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
-
-    override val lifecycle: Lifecycle
-        get() = lifecycleRegistry
 
     override val viewModelStore: ViewModelStore
         get() = store
@@ -82,13 +75,10 @@ class FloatingJoystickService :
         get() = savedStateRegistryController.savedStateRegistry
 
     override fun onCreate() {
-        super.onCreate()
         savedStateRegistryController.performRestore(null)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        super.onCreate()
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         showFloatingWindow()
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         lifecycleScope.launch {
             motionController.state.collect {
                 if (!it.hasRoute && !it.hasPendingRecording) stopSelf()
@@ -181,12 +171,9 @@ class FloatingJoystickService :
         motionController.joystick(0.0, 0f)
         composeView?.let { windowManager.removeView(it) }
         composeView = null
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         store.clear()
         super.onDestroy()
     }
-
-    override fun onBind(intent: Intent?): IBinder? = null
 }
 
 private fun statusColor(state: MotionController.State, colors: ColorScheme): Color =
