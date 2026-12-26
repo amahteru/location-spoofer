@@ -48,6 +48,18 @@ fun ExpandVisibility(
 }
 
 @Composable
+fun ExpandWidth(visible: Boolean, content: @Composable AnimatedVisibilityScope.() -> Unit) {
+    val motion = MaterialTheme.motionScheme
+    AnimatedVisibility(
+        visible = visible,
+        enter =
+            fadeIn(motion.defaultEffectsSpec()) + expandHorizontally(motion.defaultSpatialSpec()),
+        exit = fadeOut(motion.fastEffectsSpec()) + shrinkHorizontally(motion.defaultSpatialSpec()),
+        content = content,
+    )
+}
+
+@Composable
 fun LazyItemScope.itemMotion(): Modifier {
     val motion = MaterialTheme.motionScheme
     return Modifier.animateItem(

@@ -22,6 +22,7 @@ import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.theme.ExpandWidth
 import io.github.amahteru.locationspoofer.ui.theme.itemMotion
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import java.util.Locale
@@ -230,20 +231,24 @@ private fun RowScope.SelectingActions(
         position = ConnectedPosition.First,
         modifier = Modifier.weight(1f),
     )
-    if (!empty) {
-        ConnectedIconButton(
-            icon = Icons.AutoMirrored.Rounded.Undo,
-            contentDescription = stringResource(R.string.undo),
-            onClick = onUndoPoint,
-            position = ConnectedPosition.Middle,
-        )
-        ConnectedIconButton(
-            icon = Icons.Rounded.Check,
-            contentDescription = stringResource(R.string.finish_selecting),
-            onClick = onFinishSelecting,
-            position = ConnectedPosition.Middle,
-            enabled = pointCount >= 2,
-        )
+    ExpandWidth(visible = !empty) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+        ) {
+            ConnectedIconButton(
+                icon = Icons.AutoMirrored.Rounded.Undo,
+                contentDescription = stringResource(R.string.undo),
+                onClick = onUndoPoint,
+                position = ConnectedPosition.Middle,
+            )
+            ConnectedIconButton(
+                icon = Icons.Rounded.Check,
+                contentDescription = stringResource(R.string.finish_selecting),
+                onClick = onFinishSelecting,
+                position = ConnectedPosition.Middle,
+                enabled = pointCount >= 2,
+            )
+        }
     }
 }
 
