@@ -9,6 +9,12 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+data class ManageDataUiState(
+    val dataList: List<CompleteLocation> = emptyList(),
+    val collectionRoutes: List<CompleteCollectionRoute> = emptyList(),
+    val isLoading: Boolean = false,
+)
+
 class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewModel() {
     val uiState: StateFlow<ManageDataUiState> =
         combine(

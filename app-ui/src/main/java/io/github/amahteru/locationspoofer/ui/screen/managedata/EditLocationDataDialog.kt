@@ -22,15 +22,13 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.ui.components.ChoiceLabel
 import io.github.amahteru.locationspoofer.ui.components.ChoiceRow
+import io.github.amahteru.locationspoofer.ui.components.formatTime
 import io.github.amahteru.locationspoofer.ui.screen.InfoField
 import io.github.amahteru.locationspoofer.ui.screen.RemarkField
 import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
 import io.github.amahteru.locationspoofer.ui.screen.isValidLongitude
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun EditLocationDataDialog(
@@ -74,14 +72,12 @@ fun EditLocationDataDialog(
             mutableStateOf(item.location.selectedCellKey)
         }
 
-    var selectedTab by remember { mutableStateOf(EditDataTab.WIFI) }
+    var selectedTab by remember { mutableStateOf(EditDataTab.Wifi) }
 
     var editor by remember { mutableStateOf<DeviceEditor?>(null) }
     var pendingDelete by remember { mutableStateOf<PendingDelete?>(null) }
 
-    val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
-    val timeStr =
-        remember(item.location.timestamp) { dateFormat.format(Date(item.location.timestamp)) }
+    val timeStr = formatTime(item.location.timestamp)
 
     val wifiList =
         remember(item, selectedWifiBssid) {
@@ -241,18 +237,18 @@ fun EditLocationDataDialog(
                     ) { tab ->
                         ChoiceLabel(
                             when (tab) {
-                                EditDataTab.WIFI ->
+                                EditDataTab.Wifi ->
                                     stringResource(R.string.manage_tab_wifi, wifiList.size)
-                                EditDataTab.CELL ->
+                                EditDataTab.Cell ->
                                     stringResource(R.string.manage_tab_cell, cellList.size)
-                                EditDataTab.BLUETOOTH ->
+                                EditDataTab.Bluetooth ->
                                     stringResource(R.string.manage_tab_bluetooth, btList.size)
                             }
                         )
                     }
                 }
                 when (selectedTab) {
-                    EditDataTab.WIFI ->
+                    EditDataTab.Wifi ->
                         wifiItems(
                             items = wifiList,
                             onSelect = { selectedWifiBssid = it },
@@ -267,7 +263,7 @@ fun EditLocationDataDialog(
                                     }
                             },
                         )
-                    EditDataTab.CELL ->
+                    EditDataTab.Cell ->
                         cellItems(
                             items = cellList,
                             onSelect = { selectedCellKey = it },
@@ -282,7 +278,7 @@ fun EditLocationDataDialog(
                                     }
                             },
                         )
-                    EditDataTab.BLUETOOTH ->
+                    EditDataTab.Bluetooth ->
                         bluetoothItems(
                             items = btList,
                             onSelect = { selectedBluetoothAddress = it },

@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,7 +24,6 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.ui.theme.itemMotion
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 fun LazyListScope.collectedDataItems(
     routes: List<CompleteCollectionRoute>,
@@ -124,7 +124,8 @@ private fun CollectedDataItem(
 }
 
 @Composable
-private fun formatTime(timestamp: Long): String {
-    val format = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
-    return remember(timestamp) { format.format(Date(timestamp)) }
+internal fun formatTime(timestamp: Long): String {
+    val locale = LocalLocale.current.platformLocale
+    val format = remember(locale) { SimpleDateFormat("yyyy-MM-dd HH:mm", locale) }
+    return remember(format, timestamp) { format.format(Date(timestamp)) }
 }

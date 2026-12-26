@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
+import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 private val ActionHeight = 56.dp
 private val IconActionWidth = 48.dp
@@ -72,7 +73,7 @@ fun ConnectedButton(
         shapes = ButtonShapes(shape = position.shape, pressedShape = PressedShape),
         enabled = enabled,
         colors = ButtonColors(containerColor, contentColor, containerColor, contentColor),
-        contentPadding = PaddingValues(horizontal = 12.dp),
+        contentPadding = PaddingValues(horizontal = AppSpacing.md),
         modifier = modifier.heightIn(ActionHeight),
     ) {
         AnimatedContent(
@@ -87,7 +88,7 @@ fun ConnectedButton(
                 } else {
                     Icon(label.icon, contentDescription = null, modifier = Modifier.size(24.dp))
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(AppSpacing.sm))
                 SingleLineText(
                     label.text,
                     style = MaterialTheme.typography.titleMediumEmphasized,

@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,11 +48,11 @@ import io.github.amahteru.locationspoofer.viewmodel.recheckRootAccess
 
 private enum class AppPermission(
     val icon: ImageVector,
-    val titleRes: Int,
-    val descRes: Int,
+    @StringRes val titleRes: Int,
+    @StringRes val descRes: Int,
     val runtime: List<String> = emptyList(),
 ) {
-    LOCATION(
+    Location(
         Icons.Rounded.LocationOn,
         R.string.perm_location_title,
         R.string.perm_location_desc,
@@ -60,36 +61,36 @@ private enum class AppPermission(
             Manifest.permission.ACCESS_COARSE_LOCATION,
         ),
     ),
-    NOTIFICATION(
+    Notification(
         Icons.Rounded.Notifications,
         R.string.perm_notification_title,
         R.string.perm_notification_desc,
         listOf(Manifest.permission.POST_NOTIFICATIONS),
     ),
-    NEARBY(
+    Nearby(
         Icons.Rounded.Bluetooth,
         R.string.perm_nearby_title,
         R.string.perm_nearby_desc,
         listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT),
     ),
-    PHONE(
+    Phone(
         Icons.Rounded.Phone,
         R.string.perm_phone_title,
         R.string.perm_phone_desc,
         listOf(Manifest.permission.READ_PHONE_STATE),
     ),
-    BACKGROUND_LOCATION(
+    BackgroundLocation(
         Icons.Rounded.MyLocation,
         R.string.perm_background_location_title,
         R.string.perm_background_location_desc,
         listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
     ),
-    OVERLAY(
+    Overlay(
         Icons.Rounded.Gamepad,
         R.string.perm_overlay_title,
         R.string.perm_overlay_desc,
     ),
-    BATTERY(
+    Battery(
         Icons.Rounded.BatteryChargingFull,
         R.string.ignore_battery_optimizations_title,
         R.string.perm_battery_desc,
@@ -97,8 +98,8 @@ private enum class AppPermission(
 
     fun isGranted(context: Context): Boolean =
         when (this) {
-            OVERLAY -> Settings.canDrawOverlays(context)
-            BATTERY ->
+            Overlay -> Settings.canDrawOverlays(context)
+            Battery ->
                 (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)
                     ?.isIgnoringBatteryOptimizations(context.packageName) == true
             else ->
@@ -106,14 +107,14 @@ private enum class AppPermission(
         }
 }
 
-private val CORE_PERMISSIONS = listOf(AppPermission.LOCATION, AppPermission.NOTIFICATION)
+private val CORE_PERMISSIONS = listOf(AppPermission.Location, AppPermission.Notification)
 private val OPTIONAL_PERMISSIONS =
     listOf(
-        AppPermission.NEARBY,
-        AppPermission.PHONE,
-        AppPermission.BACKGROUND_LOCATION,
-        AppPermission.OVERLAY,
-        AppPermission.BATTERY,
+        AppPermission.Nearby,
+        AppPermission.Phone,
+        AppPermission.BackgroundLocation,
+        AppPermission.Overlay,
+        AppPermission.Battery,
     )
 
 @Composable
@@ -159,14 +160,14 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
 
     fun request(permission: AppPermission) {
         when {
-            permission == AppPermission.OVERLAY ->
+            permission == AppPermission.Overlay ->
                 openSettings(
                     Intent(
                         Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         "package:${context.packageName}".toUri(),
                     )
                 )
-            permission == AppPermission.BATTERY ->
+            permission == AppPermission.Battery ->
                 openSettings(
                     Intent(
                         Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
@@ -300,8 +301,8 @@ private fun PermissionGroup(
         permissions.forEach { permission ->
             item { shapes ->
                 val enabled =
-                    permission != AppPermission.BACKGROUND_LOCATION ||
-                        AppPermission.LOCATION in granted
+                    permission != AppPermission.BackgroundLocation ||
+                        AppPermission.Location in granted
                 SetupItem(
                     shapes = shapes,
                     icon = permission.icon,

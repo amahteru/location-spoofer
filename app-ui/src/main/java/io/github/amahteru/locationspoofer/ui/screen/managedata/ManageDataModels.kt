@@ -27,9 +27,9 @@ data class EditableBluetoothItem(
 )
 
 enum class EditDataTab {
-    WIFI,
-    CELL,
-    BLUETOOTH,
+    Wifi,
+    Cell,
+    Bluetooth,
 }
 
 internal fun editedAddress(input: String, original: String?): String {

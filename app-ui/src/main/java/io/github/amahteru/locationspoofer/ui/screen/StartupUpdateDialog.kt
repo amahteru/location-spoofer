@@ -6,7 +6,7 @@ import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
@@ -24,7 +24,7 @@ fun StartupUpdateDialog(
     onNavigateToUpdate: () -> Unit,
     onIgnore: (String) -> Unit,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = LocalLocale.current.platformLocale
     val builtAt =
         remember(latestBuild.createdAt, locale) { formatBuildTime(latestBuild.createdAt, locale) }
     val lines =

@@ -33,8 +33,8 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.lifecycle.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
@@ -113,7 +114,7 @@ class FloatingJoystickService : LifecycleService(), ViewModelStoreOwner, SavedSt
                         colorScheme =
                             appColorScheme(this@FloatingJoystickService, isSystemInDarkTheme())
                     ) {
-                        val state by motionController.state.collectAsState()
+                        val state by motionController.state.collectAsStateWithLifecycle()
                         FloatingJoystickOverlay(
                             state = state,
                             onMoveWindow = { dx, dy -> moveWindow(dx, dy) },
@@ -538,11 +539,9 @@ private fun RowScope.TabButton(
 @Composable
 private fun SaveRecordingForm(onSave: (String) -> Unit, onDiscard: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val defaultName =
-        stringResource(
-            R.string.fj_default_route_name,
-            SimpleDateFormat("MM-dd HH:mm", LocalConfiguration.current.locales[0]).format(Date()),
-        )
+    val locale = LocalLocale.current.platformLocale
+    val savedAt = remember { SimpleDateFormat("MM-dd HH:mm", locale).format(Date()) }
+    val defaultName = stringResource(R.string.fj_default_route_name, savedAt)
     var name by remember { mutableStateOf(defaultName) }
     Column(modifier = Modifier.fillMaxWidth()) {
         OutlinedTextField(

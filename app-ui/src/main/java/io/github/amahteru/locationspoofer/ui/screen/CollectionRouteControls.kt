@@ -31,11 +31,11 @@ import io.github.amahteru.locationspoofer.viewmodel.*
 @Composable
 fun CollectionRouteControls(
     viewModel: MainViewModel,
-    state: AppState,
+    uiState: AppState,
     map: AppMapController?,
     modifier: Modifier = Modifier,
 ) {
-    val busy = state.isContinuousScanning || state.isStoppingCollection
+    val busy = uiState.isContinuousScanning || uiState.isStoppingCollection
     val colors = MaterialTheme.colorScheme
     ElevatedCard(
         colors = AppDefaults.mapOverlayColors(),
@@ -55,7 +55,7 @@ fun CollectionRouteControls(
                     )
                 ChoiceRow(
                     options = modes,
-                    selected = { (route, _) -> state.isRouteCollection == route },
+                    selected = { (route, _) -> uiState.isRouteCollection == route },
                     onSelect = { (route, _) -> viewModel.setRouteCollection(route) },
                     modifier = Modifier.padding(bottom = AppSpacing.md),
                 ) { (_, label) ->
@@ -63,9 +63,9 @@ fun CollectionRouteControls(
                 }
             }
 
-            var lastIssue by remember { mutableStateOf(state.collectionIssue) }
-            if (state.collectionIssue != null) lastIssue = state.collectionIssue
-            ExpandVisibility(visible = state.collectionIssue != null) {
+            var lastIssue by remember { mutableStateOf(uiState.collectionIssue) }
+            if (uiState.collectionIssue != null) lastIssue = uiState.collectionIssue
+            ExpandVisibility(visible = uiState.collectionIssue != null) {
                 lastIssue?.let { issue ->
                     Text(
                         stringResource(
@@ -81,7 +81,7 @@ fun CollectionRouteControls(
             }
 
             AnimatedContent(
-                targetState = state.isRouteCollection && state.isDrawingCollectionRoute,
+                targetState = uiState.isRouteCollection && uiState.isDrawingCollectionRoute,
                 transitionSpec = AppMotion.crossfade(),
             ) { isDrawing ->
                 ConnectedActions {
@@ -91,16 +91,16 @@ fun CollectionRouteControls(
                             contentDescription = stringResource(R.string.undo),
                             onClick = viewModel::undoCollectionRoutePoint,
                             position = ConnectedPosition.First,
-                            enabled = state.collectionRoutePoints.isNotEmpty(),
+                            enabled = uiState.collectionRoutePoints.isNotEmpty(),
                         )
                         ConnectedButton(
-                            text = addPointLabel(state.collectionRoutePoints.size),
+                            text = addPointLabel(uiState.collectionRoutePoints.size),
                             icon = Icons.Rounded.AddLocation,
                             onClick = {
                                 val lat =
-                                    map?.cameraTargetLat ?: state.latitudeInput.toDoubleOrNull()
+                                    map?.cameraTargetLat ?: uiState.latitudeInput.toDoubleOrNull()
                                 val lng =
-                                    map?.cameraTargetLng ?: state.longitudeInput.toDoubleOrNull()
+                                    map?.cameraTargetLng ?: uiState.longitudeInput.toDoubleOrNull()
                                 if (lat != null && lng != null)
                                     viewModel.addCollectionRoutePoint(lat, lng)
                             },
@@ -112,11 +112,11 @@ fun CollectionRouteControls(
                             contentDescription = stringResource(R.string.finish_selecting),
                             onClick = viewModel::finishCollectionRouteDrawing,
                             position = ConnectedPosition.Last,
-                            enabled = state.collectionRoutePoints.size >= 2,
+                            enabled = uiState.collectionRoutePoints.size >= 2,
                         )
                     } else {
-                        val scanning = state.isContinuousScanning
-                        val editable = state.isRouteCollection && !busy
+                        val scanning = uiState.isContinuousScanning
+                        val editable = uiState.isRouteCollection && !busy
                         ExpandWidth(visible = editable) {
                             ConnectedIconButton(
                                 icon = Icons.Rounded.Edit,
@@ -130,9 +130,9 @@ fun CollectionRouteControls(
                             text =
                                 stringResource(
                                     when {
-                                        state.isStoppingCollection -> R.string.collection_stopping
+                                        uiState.isStoppingCollection -> R.string.collection_stopping
                                         scanning -> R.string.stop_collection
-                                        state.isRouteCollection -> R.string.collection_route_start
+                                        uiState.isRouteCollection -> R.string.collection_route_start
                                         else -> R.string.start_collection
                                     }
                                 ),
@@ -140,8 +140,8 @@ fun CollectionRouteControls(
                             onClick = viewModel::toggleContinuousScanning,
                             position =
                                 if (editable) ConnectedPosition.Last else ConnectedPosition.Only,
-                            enabled = !state.isStoppingCollection,
-                            loading = state.isStoppingCollection,
+                            enabled = !uiState.isStoppingCollection,
+                            loading = uiState.isStoppingCollection,
                             colors =
                                 if (scanning)
                                     ButtonDefaults.buttonColors(
