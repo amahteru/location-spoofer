@@ -25,7 +25,6 @@ import io.github.amahteru.locationspoofer.ui.theme.ExpandVisibility
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateUiState
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
-import kotlinx.coroutines.flow.Flow
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -34,7 +33,6 @@ fun SettingsTab(
     uiState: AppState,
     updateUiState: UpdateUiState,
     bottomBarHeight: Dp,
-    scrollToTop: Flow<Unit>,
     onNavigate: (MainSubScreen) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -61,11 +59,7 @@ fun SettingsTab(
             }
         )
 
-    LargeTitlePage(
-        title = stringResource(R.string.tab_info),
-        bottomPadding = bottomBarHeight,
-        scrollToTop = scrollToTop,
-    ) {
+    LargeTitlePage(title = stringResource(R.string.tab_info), bottomPadding = bottomBarHeight) {
         val newBuild = updateUiState.latestBuild?.takeIf { it.hasUpdate }
         ExpandVisibility(visible = newBuild != null) {
             newBuild?.let { build ->
