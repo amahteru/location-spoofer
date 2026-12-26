@@ -87,7 +87,6 @@ fun ManageDataScreen(
         }
     }
 
-    PageBackHandler(onClose)
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { AppSnackbar.Host() },

@@ -1,9 +1,12 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.*
+import androidx.compose.animation.core.SeekableTransitionState
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Extension
@@ -30,6 +33,8 @@ import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.confirmMapPoint
 import io.github.amahteru.locationspoofer.viewmodel.previewMapPoint
 import io.github.amahteru.locationspoofer.viewmodel.setMapType
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
 enum class BottomTab(
@@ -59,7 +64,10 @@ enum class MainSubScreen(val depth: Int = 1) {
     BackgroundKeepAlive,
     EnvTokens,
     About,
-    Licenses(depth = 2),
+    Licenses(depth = 2);
+
+    val parent
+        get() = if (this == Licenses) About else None
 }
 
 @Composable
@@ -223,9 +231,11 @@ fun MainScaffoldScreen(
             }
         }
 
-        val closeSubScreen = { currentSubScreen = MainSubScreen.None }
-        AnimatedContent(
-            targetState = currentSubScreen,
+        val closeSubScreen = { currentSubScreen = currentSubScreen.parent }
+        val scope = rememberCoroutineScope()
+        val subScreenState = remember { SeekableTransitionState(MainSubScreen.None) }
+        LaunchedEffect(currentSubScreen) { subScreenState.animateTo(currentSubScreen) }
+        rememberTransition(subScreenState, label = "sub_screen_transition").AnimatedContent(
             transitionSpec = {
                 cover(
                     slideInHorizontally(motionScheme.slowSpatialSpec()) { it },
@@ -234,11 +244,22 @@ fun MainScaffoldScreen(
                     targetState.depth,
                 )
             },
-            label = "sub_screen_transition",
         ) { screen ->
             if (screen == MainSubScreen.None) Spacer(Modifier.fillMaxSize())
             else
                 TransitionPage {
+                    PredictiveBackHandler(enabled = screen == currentSubScreen) { events ->
+                        try {
+                            // 弹簧开头走得快，只用前一成进度，页面跟着手指移动而不会滑出屏幕。
+                            events.collect {
+                                subScreenState.seekTo(it.progress * 0.1f, screen.parent)
+                            }
+                            closeSubScreen()
+                        } catch (e: CancellationException) {
+                            scope.launch { subScreenState.animateTo(screen) }
+                            throw e
+                        }
+                    }
                     when (screen) {
                         MainSubScreen.ScannerMap ->
                             ScannerMapScreen(
@@ -306,7 +327,7 @@ fun MainScaffoldScreen(
                         MainSubScreen.Licenses ->
                             LicensesScreen(
                                 librariesRes = librariesRes,
-                                onClose = { currentSubScreen = MainSubScreen.About },
+                                onClose = closeSubScreen,
                             )
 
                         MainSubScreen.None -> Unit

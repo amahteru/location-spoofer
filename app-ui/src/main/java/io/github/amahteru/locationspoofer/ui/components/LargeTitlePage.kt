@@ -56,7 +56,6 @@ fun SubPage(
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    PageBackHandler(onBack)
     Box(Modifier.fillMaxSize()) {
         LargeTitlePage(
             title = title,

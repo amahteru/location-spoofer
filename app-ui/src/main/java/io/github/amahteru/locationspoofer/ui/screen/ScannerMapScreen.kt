@@ -37,8 +37,6 @@ fun ScannerMapScreen(
     uiState: AppState,
     onClose: () -> Unit,
 ) {
-    PageBackHandler(onClose)
-
     val context = LocalContext.current
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
     var showMapTypeDialog by remember { mutableStateOf(false) }
