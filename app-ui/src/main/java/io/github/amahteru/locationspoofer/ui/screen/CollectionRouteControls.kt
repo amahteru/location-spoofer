@@ -23,6 +23,7 @@ import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.ui.theme.ExpandVisibility
+import io.github.amahteru.locationspoofer.ui.theme.ExpandWidth
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -116,7 +117,7 @@ fun CollectionRouteControls(
                     } else {
                         val scanning = state.isContinuousScanning
                         val editable = state.isRouteCollection && !busy
-                        if (editable) {
+                        ExpandWidth(visible = editable) {
                             ConnectedIconButton(
                                 icon = Icons.Rounded.Edit,
                                 contentDescription =
