@@ -9,6 +9,8 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateOffsetAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -40,8 +42,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.lifecycle.*
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
@@ -227,7 +229,7 @@ private fun FloatingJoystickOverlay(
         }
 
     AnimatedContent(
-        targetState = collapsed,
+        targetState = collapsed to state.hasPendingRecording,
         transitionSpec = {
             (fadeIn(motionScheme.defaultEffectsSpec()) +
                 scaleIn(
@@ -244,7 +246,7 @@ private fun FloatingJoystickOverlay(
                 null
         },
         label = "joystick_collapse",
-    ) { isCollapsed ->
+    ) { (isCollapsed, pendingRecording) ->
         if (isCollapsed) {
             CollapsedBubble(
                 state = state,
@@ -268,7 +270,7 @@ private fun FloatingJoystickOverlay(
             ) {
                 BottomSheetDefaults.DragHandle()
 
-                if (state.hasPendingRecording) {
+                if (pendingRecording) {
                     SaveRecordingForm(onSaveRecording, onDiscardRecording)
                     return@Column
                 }
@@ -342,6 +344,12 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
             dragging = false
         }
     }
+    val shownThumb by
+        animateOffsetAsState(
+            targetValue = thumb,
+            animationSpec = if (dragging) snap() else motionScheme.fastSpatialSpec(),
+            label = "joystick_thumb_position",
+        )
     val thumbElevation by
         animateDpAsState(
             targetValue =
@@ -402,7 +410,7 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
                 }
             Surface(
                 modifier =
-                    Modifier.offset { IntOffset(thumb.x.roundToInt(), thumb.y.roundToInt()) }
+                    Modifier.offset { shownThumb.round() }
                         .size(thumbSize),
                 shape = CircleShape,
                 color = colors.primary,
