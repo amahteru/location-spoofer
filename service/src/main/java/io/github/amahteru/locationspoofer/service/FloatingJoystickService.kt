@@ -431,11 +431,7 @@ private fun SpeedSegments(
             "CYCLING" to stringResource(R.string.fj_preset_cycling),
             "DRIVING" to stringResource(R.string.fj_preset_driving),
         )
-    val presets =
-        MotionController.PRESETS +
-            listOfNotNull(
-                state.preset.takeIf { p -> MotionController.PRESETS.none { it.name == p.name } }
-            )
+    val presets = MotionController.PRESETS + listOfNotNull(state.customPreset)
 
     Row(
         modifier = Modifier.fillMaxWidth().selectableGroup(),

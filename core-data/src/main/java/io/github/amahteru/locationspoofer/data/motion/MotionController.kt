@@ -53,6 +53,7 @@ class MotionController(
         val route: Route? = null,
         val returning: Boolean = false,
         val preset: SpeedPreset = PRESETS.first(),
+        val customPreset: SpeedPreset? = null,
         val recording: Boolean = false,
         val recordedDistanceM: Double = 0.0,
         val hasPendingRecording: Boolean = false,
@@ -156,6 +157,7 @@ class MotionController(
                     route = route,
                     returning = false,
                     preset = preset,
+                    customPreset = preset.takeIf { p -> PRESETS.none { it.name == p.name } },
                 )
                 .advanced(clock(), 0.0)
         }
