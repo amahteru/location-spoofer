@@ -6,6 +6,7 @@ import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.LocationRequests
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
 
@@ -157,7 +158,7 @@ private fun LocationHooker.hookFusedClientClass(clientClazz: Class<*>) {
 }
 
 private fun onPermissionDenied(task: Any, action: () -> Unit) {
-    runCatching {
+    attempt {
         val loader = task.javaClass.classLoader
         val type = XposedHelpers.findClass("com.google.android.gms.tasks.OnFailureListener", loader)
         val listener =
@@ -184,7 +185,7 @@ internal fun LocationHooker.hookFusedCallbackClass(callbackClass: Class<*>) {
                 result != null &&
                 currentPackageName.substringBefore(":") != "io.github.amahteru.locationspoofer"
         ) {
-            runCatching {
+            attempt {
                 val locations = XposedHelpers.callMethod(result, "getLocations") as? List<*>
                 for (loc in locations.orEmpty().filterIsInstance<Location>()) {
                     val motion = getCurrentSpoofedMotion("WGS-84") ?: break

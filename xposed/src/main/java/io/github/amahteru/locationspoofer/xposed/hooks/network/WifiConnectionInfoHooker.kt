@@ -7,6 +7,7 @@ import io.github.amahteru.locationspoofer.model.WifiAccessPoint
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 
 private val disconnectedWifi =
     WifiAccessPoint(
@@ -46,7 +47,7 @@ internal fun WifiAccessPoint.applyTo(info: WifiInfo) {
             "setWifiStandard" to wifiStandard,
         )
     for ((setter, value) in values) {
-        runCatching { XposedHelpers.callMethod(info, setter, value) }
+        attempt { XposedHelpers.callMethod(info, setter, value) }
     }
 }
 
@@ -105,14 +106,14 @@ internal fun LocationHooker.hookWifiConnectionInfo(classLoader: ClassLoader) {
     ) { chain, _ ->
         val config = wifiConfig() ?: return@hookMethod chain.proceed(chain.args.toTypedArray())
         val state = if (config.connectedWifi() != null) "COMPLETED" else "DISCONNECTED"
-        try {
+        attempt {
             val enumClass =
                 XposedHelpers.findClass(
                     "android.net.wifi.SupplicantState",
                     classLoader,
                 )
             return@hookMethod enumClass.getField(state).get(null)
-        } catch (_: Throwable) {}
+        }
         return@hookMethod chain.proceed(chain.args.toTypedArray())
     }
 

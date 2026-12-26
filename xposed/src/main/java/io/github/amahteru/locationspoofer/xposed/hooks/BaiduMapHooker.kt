@@ -87,7 +87,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
         locationClientClass != null &&
             hookedCallbackClasses.putIfAbsent(locationClientClass, true) == null
     ) {
-        try {
+        attempt {
             XposedHelpers.hookAllMethods(
                 locationClientClass,
                 "registerLocationListener",
@@ -130,7 +130,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                 }
                 return@hookAllMethods result
             }
-        } catch (_: Throwable) {}
+        }
     }
 
     val myLocationDataClass =
@@ -142,7 +142,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
         myLocationDataClass != null &&
             hookedCallbackClasses.putIfAbsent(myLocationDataClass, true) == null
     ) {
-        try {
+        attempt {
             XposedHelpers.hookAllConstructors(myLocationDataClass) { chain, _ ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 val obj = chain.thisObject
@@ -155,18 +155,14 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                                 "baidu_myLocationData_ctor",
                                 "MyLocationData constructor inject lat=${motion.lat} lng=${motion.lng}",
                             )
-                            runCatching {
-                                XposedHelpers.setDoubleField(obj, "latitude", motion.lat)
-                            }
-                            try {
-                                XposedHelpers.setDoubleField(obj, "longitude", motion.lng)
-                            } catch (_: Throwable) {}
+                            attempt { XposedHelpers.setDoubleField(obj, "latitude", motion.lat) }
+                            attempt { XposedHelpers.setDoubleField(obj, "longitude", motion.lng) }
                         }
                     }
                 }
                 return@hookAllConstructors result
             }
-        } catch (_: Throwable) {}
+        }
     }
 
     val baiduMapClass =
@@ -175,7 +171,7 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
         "[LocationSpoofer] BaiduMap class found=${baiduMapClass != null} classLoader=$classLoader"
     )
     if (baiduMapClass != null && hookedCallbackClasses.putIfAbsent(baiduMapClass, true) == null) {
-        try {
+        attempt {
             XposedHelpers.hookAllMethods(baiduMapClass, "setMyLocationData") { chain, _ ->
                 val config = readConfig()
                 if (config != null && config.active && chain.args.isNotEmpty()) {
@@ -199,18 +195,14 @@ internal fun LocationHooker.hookBaiduSDK(classLoader: ClassLoader) {
                                 "baidu_setMyLocationData",
                                 "setMyLocationData before=($beforeLat,$beforeLng) inject=(${motion.lat},${motion.lng})",
                             )
-                            runCatching {
-                                XposedHelpers.setDoubleField(data, "latitude", motion.lat)
-                            }
-                            try {
-                                XposedHelpers.setDoubleField(data, "longitude", motion.lng)
-                            } catch (_: Throwable) {}
+                            attempt { XposedHelpers.setDoubleField(data, "latitude", motion.lat) }
+                            attempt { XposedHelpers.setDoubleField(data, "longitude", motion.lng) }
                         }
                     }
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
-        } catch (_: Throwable) {}
+        }
     }
 }
 
@@ -238,7 +230,7 @@ internal fun LocationHooker.spoofBdLocation(bdLoc: Any, coorType: String = baidu
             "setTime" to baiduTime(),
         )
     for ((setter, value) in setters) {
-        runCatching { XposedHelpers.callMethod(bdLoc, setter, value) }
+        attempt { XposedHelpers.callMethod(bdLoc, setter, value) }
     }
     val fields =
         listOf(
@@ -251,7 +243,7 @@ internal fun LocationHooker.spoofBdLocation(bdLoc: Any, coorType: String = baidu
             "mCoorType" to coorType,
         )
     for ((field, value) in fields) {
-        runCatching { XposedHelpers.setObjectField(bdLoc, field, value) }
+        attempt { XposedHelpers.setObjectField(bdLoc, field, value) }
     }
 }
 

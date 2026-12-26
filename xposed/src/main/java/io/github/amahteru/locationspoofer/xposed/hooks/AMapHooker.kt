@@ -6,6 +6,7 @@ import io.github.amahteru.locationspoofer.xposed.utils.LocationRequests
 import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 import io.github.amahteru.locationspoofer.xposed.utils.getJitteredAccuracy
 
 private val amapAddressFields =
@@ -74,10 +75,10 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                     if (config != null && config.active && loc != null) {
                         for (field in amapAddressFields) {
                             val value = config.address.fieldValue("get$field")
-                            runCatching { XposedHelpers.callMethod(loc, "set$field", value) }
+                            attempt { XposedHelpers.callMethod(loc, "set$field", value) }
                         }
                         val number = config.address.streetNum
-                        runCatching { XposedHelpers.callMethod(loc, "setNumber", number) }
+                        attempt { XposedHelpers.callMethod(loc, "setNumber", number) }
                     }
                     return@hookAllMethods chain.proceed(chain.args.toTypedArray())
                 }
@@ -96,7 +97,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             classLoader,
         )
     if (clientClazz != null && hookedCallbackClasses.putIfAbsent(clientClazz, true) == null) {
-        try {
+        attempt {
             XposedHelpers.hookAllMethods(clientClazz, "setLocationListener") { chain, _ ->
                 val listener = chain.args.getOrNull(0)
                 if (listener != null) amapRequests.attach(chain.thisObject!!, listener)
@@ -162,7 +163,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                 }
                 return@hookAllMethods chain.proceed(args)
             }
-        } catch (_: Throwable) {}
+        }
     }
 
     val reportClazz =
@@ -171,7 +172,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
             classLoader,
         )
     if (reportClazz != null && hookedCallbackClasses.putIfAbsent(reportClazz, true) == null) {
-        try {
+        attempt {
             XposedHelpers.hookAllMethods(reportClazz, "isWifiAble") { chain, _ ->
                 val config = readConfig()
                 if (config != null && config.active) true
@@ -191,7 +192,7 @@ internal fun LocationHooker.hookAMapSDK(classLoader: ClassLoader) {
                 val config = readConfig()
                 if (config != null && config.active) 0 else chain.proceed(chain.args.toTypedArray())
             }
-        } catch (_: Throwable) {}
+        }
     }
 }
 
@@ -208,10 +209,10 @@ private fun LocationHooker.spoofAMapLocation(location: Any) {
             "setAccuracy" to getJitteredAccuracy(),
         )
     for ((setter, value) in setters) {
-        runCatching { XposedHelpers.callMethod(location, setter, value) }
+        attempt { XposedHelpers.callMethod(location, setter, value) }
     }
-    runCatching { XposedHelpers.setDoubleField(location, "mLatitude", motion.lat) }
-    runCatching { XposedHelpers.setDoubleField(location, "mLongitude", motion.lng) }
+    attempt { XposedHelpers.setDoubleField(location, "mLatitude", motion.lat) }
+    attempt { XposedHelpers.setDoubleField(location, "mLongitude", motion.lng) }
 }
 
 internal fun LocationHooker.hookAMapListenerClass(listenerClass: Class<*>) {
@@ -235,10 +236,10 @@ internal fun LocationHooker.hookAMapListenerClass(listenerClass: Class<*>) {
                     "setLocationType" to 1,
                 )
             for ((setter, value) in values) {
-                runCatching { XposedHelpers.callMethod(amapLoc, setter, value) }
+                attempt { XposedHelpers.callMethod(amapLoc, setter, value) }
             }
-            runCatching { XposedHelpers.setDoubleField(amapLoc, "mLatitude", motion.lat) }
-            runCatching { XposedHelpers.setDoubleField(amapLoc, "mLongitude", motion.lng) }
+            attempt { XposedHelpers.setDoubleField(amapLoc, "mLatitude", motion.lat) }
+            attempt { XposedHelpers.setDoubleField(amapLoc, "mLongitude", motion.lng) }
         }
         return@hookCallback chain.proceed(chain.args.toTypedArray())
     }

@@ -8,6 +8,14 @@ import java.lang.reflect.*
 import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 
+inline fun attempt(block: () -> Unit) {
+    try {
+        block()
+    } catch (error: Throwable) {
+        XposedBridge.logOpenCellIdEvery("${error.cause ?: error}", "skipped")
+    }
+}
+
 object XposedHelpers {
     lateinit var module: XposedModule
 
@@ -143,7 +151,7 @@ object XposedHelpers {
         val unsafeField = unsafeClass.getDeclaredField("theUnsafe")
         unsafeField.isAccessible = true
         val unsafe = unsafeField.get(null)
-        return unsafeClass.getMethod("allocateInstance", Class::class.java).invoke(unsafe, clazz)
+        return unsafeClass.getMethod("allocateInstance", Class::class.java).invoke(unsafe, clazz)!!
     }
 
     inline fun hookMethod(

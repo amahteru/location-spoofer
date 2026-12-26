@@ -10,6 +10,7 @@ import android.os.SystemClock
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 import java.util.concurrent.Executor
 
 internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, currentPkg: String) {
@@ -98,9 +99,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                             val fakeLoc = buildSpoofedLocation(provider, motion, config)
 
                             val runDispatch = Runnable {
-                                try {
-                                    XposedHelpers.callMethod(consumerArg, "accept", fakeLoc)
-                                } catch (_: Throwable) {}
+                                attempt { XposedHelpers.callMethod(consumerArg, "accept", fakeLoc) }
                             }
                             if (executorArg != null) {
                                 executorArg.execute(runDispatch)
@@ -148,7 +147,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
             XposedBridge.log("[LocationSpoofer] Failed to hook getLastKnownLocation: $e")
         }
 
-        try {
+        attempt {
             val lmClazz = XposedHelpers.findClass("android.location.LocationManager", classLoader)
             XposedHelpers.hookAllMethods(lmClazz, "isLocationEnabled") { chain, _ ->
                 val config = readConfig()
@@ -194,7 +193,7 @@ internal fun LocationHooker.hookLocationProviders(classLoader: ClassLoader, curr
                     return@hookAllMethods cleaned
                 }
             }
-        } catch (_: Throwable) {}
+        }
     } catch (e: Throwable) {
         XposedBridge.log(e)
     }

@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.utils
 
+import android.Manifest
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
@@ -7,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -15,8 +17,6 @@ import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.SystemClock
 import android.telephony.*
-import android.telephony.cdma.CdmaCellLocation
-import android.telephony.gsm.GsmCellLocation
 import android.util.Log
 import io.github.amahteru.locationspoofer.model.BluetoothBeacon
 import io.github.amahteru.locationspoofer.model.CellTower
@@ -28,6 +28,8 @@ import kotlin.coroutines.resume
 import kotlinx.coroutines.*
 
 class EnvironmentScanner(private val context: Context) {
+    private fun checkPermission(permission: String): Boolean =
+        context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     private suspend fun connectedWifiInfo(connectivityManager: ConnectivityManager): WifiInfo? {
         var callback: ConnectivityManager.NetworkCallback? = null
@@ -47,24 +49,25 @@ class EnvironmentScanner(private val context: Context) {
                                 if (continuation.isActive) continuation.resume(info)
                             }
                         }
-                    callback = networkCallback
                     val request =
                         NetworkRequest.Builder()
                             .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
                             .build()
                     connectivityManager.registerNetworkCallback(request, networkCallback)
+                    callback = networkCallback
                 }
             }
         } catch (e: Exception) {
             null
         } finally {
-            callback?.let { runCatching { connectivityManager.unregisterNetworkCallback(it) } }
+            callback?.let(connectivityManager::unregisterNetworkCallback)
         }
     }
 
     private suspend fun freshScanResults(
         wifiManager: WifiManager
     ): List<android.net.wifi.ScanResult> {
+        if (!checkPermission(Manifest.permission.ACCESS_FINE_LOCATION)) return emptyList()
         val scanStart = SystemClock.elapsedRealtime()
         var receiver: BroadcastReceiver? = null
         try {
@@ -179,6 +182,8 @@ class EnvironmentScanner(private val context: Context) {
 
     suspend fun scanCell(): List<CellTower> =
         withContext(Dispatchers.IO) {
+            if (!checkPermission(Manifest.permission.ACCESS_FINE_LOCATION))
+                return@withContext emptyList()
             val telephonyManager =
                 context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
             val cells = mutableListOf<CellTower>()
@@ -189,7 +194,7 @@ class EnvironmentScanner(private val context: Context) {
                 val allCellInfo =
                     try {
                         withTimeoutOrNull(3000L) {
-                            suspendCancellableCoroutine { continuation ->
+                            suspendCancellableCoroutine<List<CellInfo>?> { continuation ->
                                 telephonyManager.requestCellInfoUpdate(
                                     context.mainExecutor,
                                     object : TelephonyManager.CellInfoCallback() {
@@ -198,10 +203,7 @@ class EnvironmentScanner(private val context: Context) {
                                         }
 
                                         override fun onError(errorCode: Int, detail: Throwable?) {
-                                            if (continuation.isActive)
-                                                continuation.resume(
-                                                    telephonyManager.allCellInfo ?: emptyList()
-                                                )
+                                            if (continuation.isActive) continuation.resume(null)
                                         }
                                     },
                                 )
@@ -210,40 +212,6 @@ class EnvironmentScanner(private val context: Context) {
                     } catch (e: Exception) {
                         telephonyManager.allCellInfo ?: emptyList()
                     }
-
-                if (allCellInfo.isEmpty()) {
-                    val cellLoc =
-                        try {
-                            telephonyManager.cellLocation
-                        } catch (e: Exception) {
-                            null
-                        }
-                    if (cellLoc is GsmCellLocation) {
-                        cells +=
-                            CellTower(
-                                isRegistered = true,
-                                type = "GSM",
-                                lac = cellLoc.lac,
-                                cid = cellLoc.cid,
-                                psc = cellLoc.psc,
-                                dbm = -85,
-                                mcc = operatorMcc,
-                                mnc = operatorMnc,
-                            )
-                    } else if (cellLoc is CdmaCellLocation) {
-                        cells +=
-                            CellTower(
-                                isRegistered = true,
-                                type = "CDMA",
-                                mcc = operatorMcc,
-                                mnc = operatorMnc,
-                                networkId = cellLoc.networkId,
-                                systemId = cellLoc.systemId,
-                                basestationId = cellLoc.baseStationId,
-                                dbm = -85,
-                            )
-                    }
-                }
 
                 allCellInfo.forEach { cellInfo ->
                     val registered = cellInfo.isRegistered
@@ -336,7 +304,12 @@ class EnvironmentScanner(private val context: Context) {
             val scanner = adapter?.bluetoothLeScanner
 
             val beacons = mutableListOf<BluetoothBeacon>()
-            if (scanner == null || !adapter.isEnabled) {
+            if (
+                scanner == null ||
+                    !adapter.isEnabled ||
+                    !checkPermission(Manifest.permission.BLUETOOTH_SCAN) ||
+                    !checkPermission(Manifest.permission.BLUETOOTH_CONNECT)
+            ) {
                 return@withContext beacons
             }
 

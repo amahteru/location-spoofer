@@ -13,6 +13,7 @@ import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 import io.github.libxposed.api.XposedInterface
 import java.lang.reflect.Executable
 import java.lang.reflect.Method
@@ -68,7 +69,7 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
     if (bluetoothAdapterClass != null) hookLegacyBleScans(bluetoothAdapterClass)
 
     if (bluetoothAdapterClass != null) {
-        try {
+        attempt {
             XposedHelpers.hookAllMethods(bluetoothAdapterClass, "getRemoteDevice") { chain, _ ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 if (result != null) return@hookAllMethods result
@@ -82,7 +83,7 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
                 }
                 return@hookAllMethods null
             }
-        } catch (_: Throwable) {}
+        }
 
         val booleanTrueMethods =
             arrayOf(
@@ -98,7 +99,7 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
                 "isLePeriodicAdvertisingSupported",
             )
         for (mName in booleanTrueMethods) {
-            try {
+            attempt {
                 XposedHelpers.hookAllMethods(bluetoothAdapterClass, mName) { chain, _ ->
                     val config = readConfig()
                     if (config != null && config.active && config.mockBluetooth) {
@@ -106,12 +107,12 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
                     }
                     return@hookAllMethods chain.proceed(chain.args.toTypedArray())
                 }
-            } catch (_: Throwable) {}
+            }
         }
 
         val stateMethods = arrayOf("getState", "getLeState")
         for (mName in stateMethods) {
-            try {
+            attempt {
                 XposedHelpers.hookAllMethods(bluetoothAdapterClass, mName) { chain, _ ->
                     val config = readConfig()
                     if (config != null && config.active && config.mockBluetooth) {
@@ -119,43 +120,43 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
                     }
                     return@hookAllMethods chain.proceed(chain.args.toTypedArray())
                 }
-            } catch (_: Throwable) {}
+            }
         }
 
-        try {
+        attempt {
             XposedHelpers.hookAllMethods(bluetoothAdapterClass, "getBluetoothLeScanner") { chain, _
                 ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 val config = readConfig()
                 if (result == null && config != null && config.active && config.mockBluetooth) {
                     val adapter = chain.thisObject
-                    try {
+                    attempt {
                         var scanner = XposedHelpers.getObjectField(adapter, "mBluetoothLeScanner")
                         if (scanner == null && leScannerClass != null) {
                             for (c in leScannerClass.declaredConstructors) {
-                                try {
+                                attempt {
                                     c.isAccessible = true
                                     val dummyArgs = arrayOfNulls<Any>(c.parameterCount)
                                     scanner = c.newInstance(*dummyArgs)
                                     if (scanner != null) break
-                                } catch (_: Throwable) {}
+                                }
                             }
                             if (scanner != null) {
-                                try {
+                                attempt {
                                     XposedHelpers.setObjectField(
                                         adapter,
                                         "mBluetoothLeScanner",
                                         scanner,
                                     )
-                                } catch (_: Throwable) {}
+                                }
                             }
                         }
                         if (scanner != null) return@hookAllMethods scanner
-                    } catch (_: Throwable) {}
+                    }
                 }
                 return@hookAllMethods result
             }
-        } catch (_: Throwable) {}
+        }
 
         XposedHelpers.hookAllMethods(bluetoothAdapterClass, "getBondedDevices") { chain, _ ->
             val config = bluetoothConfig()
@@ -173,7 +174,7 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
     val bluetoothDeviceClass =
         XposedHelpers.findClassIfExists("android.bluetooth.BluetoothDevice", classLoader)
     if (bluetoothDeviceClass != null) {
-        try {
+        attempt {
             XposedHelpers.hookAllMethods(bluetoothDeviceClass, "getAddress") { chain, _ ->
                 val result = chain.proceed(chain.args.toTypedArray()) as? String
                 if (!result.isNullOrEmpty() && result != "00:00:00:00:00:00")
@@ -188,7 +189,7 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
                 }
                 return@hookAllMethods result
             }
-        } catch (_: Throwable) {}
+        }
 
         for (name in listOf("getName", "getAlias")) {
             XposedHelpers.hookAllMethods(bluetoothDeviceClass, name) { chain, _ ->
@@ -220,7 +221,7 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
     val bluetoothManagerClass =
         XposedHelpers.findClassIfExists("android.bluetooth.BluetoothManager", classLoader)
     if (bluetoothManagerClass != null) {
-        try {
+        attempt {
             XposedHelpers.hookAllMethods(bluetoothManagerClass, "getAdapter") { chain, _ ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 if (result != null) return@hookAllMethods result
@@ -240,7 +241,7 @@ internal fun LocationHooker.hookBluetoothLE(classLoader: ClassLoader) {
                 }
                 return@hookAllMethods null
             }
-        } catch (_: Throwable) {}
+        }
 
         for (name in listOf("getConnectedDevices", "getDevicesMatchingConnectionStates")) {
             XposedHelpers.hookAllMethods(bluetoothManagerClass, name) { chain, _ ->

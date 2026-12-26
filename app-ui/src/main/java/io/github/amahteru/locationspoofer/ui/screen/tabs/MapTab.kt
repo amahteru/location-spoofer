@@ -54,6 +54,7 @@ fun MapTab(
     }
     val fitRoute = { points: List<RoutePoint> ->
         mapController?.fitRoute(points, density, cameraInsets)
+        Unit
     }
 
     if (isRoute) {

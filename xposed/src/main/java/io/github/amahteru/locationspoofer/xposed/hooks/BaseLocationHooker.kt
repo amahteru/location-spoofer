@@ -94,10 +94,8 @@ internal fun putSatelliteExtras(extras: Bundle, satCount: Int) {
 }
 
 internal fun clearMockFlag(loc: Any) {
-    runCatching { XposedHelpers.callMethod(loc, "setIsFromMockProvider", false) }
-    try {
-        XposedHelpers.callMethod(loc, "setMock", false)
-    } catch (_: Throwable) {}
+    attempt { XposedHelpers.callMethod(loc, "setIsFromMockProvider", false) }
+    attempt { XposedHelpers.callMethod(loc, "setMock", false) }
 }
 
 internal fun LocationHooker.applySpoofedFix(
@@ -119,13 +117,13 @@ internal fun LocationHooker.applySpoofedFix(
     loc.altitude = RouteEngine.realisticAltitude(config)
     loc.time = time
     loc.elapsedRealtimeNanos = elapsedRealtimeNanos
-    try {
+    attempt {
         val extras = loc.extras ?: Bundle()
         putSatelliteExtras(extras, config.satelliteCount)
         loc.extras = extras
-    } catch (_: Throwable) {}
-    runCatching { XposedHelpers.callMethod(loc, "removeMslAltitude") }
-    runCatching { XposedHelpers.callMethod(loc, "removeMslAltitudeAccuracy") }
+    }
+    attempt { XposedHelpers.callMethod(loc, "removeMslAltitude") }
+    attempt { XposedHelpers.callMethod(loc, "removeMslAltitudeAccuracy") }
     clearMockFlag(loc)
 }
 

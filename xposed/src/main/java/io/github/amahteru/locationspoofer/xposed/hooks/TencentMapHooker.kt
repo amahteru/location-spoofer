@@ -4,6 +4,7 @@ import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 import io.github.amahteru.locationspoofer.xposed.utils.getJitteredAccuracy
 import java.lang.reflect.Proxy
 
@@ -33,7 +34,7 @@ internal fun LocationHooker.hookTencentSDK(classLoader: ClassLoader) {
         tencentManagerClass != null &&
             hookedCallbackClasses.putIfAbsent(tencentManagerClass, true) == null
     ) {
-        try {
+        attempt {
             XposedHelpers.hookAllMethods(tencentManagerClass, "requestLocationUpdates") { chain, _
                 ->
                 val listener =
@@ -67,7 +68,7 @@ internal fun LocationHooker.hookTencentSDK(classLoader: ClassLoader) {
                 chain.args.forEach { if (it != null) tencentRequests.remove(it) }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
-        } catch (_: Throwable) {}
+        }
     }
 }
 

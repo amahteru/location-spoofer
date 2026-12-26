@@ -5,6 +5,7 @@ import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.model.WifiAccessPoint
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 import java.lang.reflect.Array as ReflectArray
 import java.util.*
 
@@ -61,7 +62,7 @@ private fun LocationHooker.buildFakeScanResult(
     XposedHelpers.setIntField(fakeScanResult, "level", wifi.level)
     XposedHelpers.setIntField(fakeScanResult, "frequency", wifi.frequency)
     XposedHelpers.setObjectField(fakeScanResult, "capabilities", wifi.capabilities)
-    try {
+    attempt {
         XposedHelpers.findClassIfExists(
                 "android.net.wifi.ScanResult\$InformationElement",
                 classLoader,
@@ -73,8 +74,8 @@ private fun LocationHooker.buildFakeScanResult(
                     ReflectArray.newInstance(it, 0),
                 )
             }
-    } catch (_: Throwable) {}
-    try {
+    }
+    attempt {
         XposedHelpers.findClassIfExists("android.net.wifi.ScanResult\$RadioChainInfo", classLoader)
             ?.let {
                 XposedHelpers.setObjectField(
@@ -83,15 +84,15 @@ private fun LocationHooker.buildFakeScanResult(
                     ReflectArray.newInstance(it, 0),
                 )
             }
-    } catch (_: Throwable) {}
-    try {
+    }
+    attempt {
         val offsetNanos = rng.nextInt(200_000) * 1000L
         XposedHelpers.setLongField(
             fakeScanResult,
             "timestamp",
             (baseTimestamp - offsetNanos) / 1000,
         )
-    } catch (_: Throwable) {}
+    }
     return fakeScanResult
 }
 

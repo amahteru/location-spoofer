@@ -11,6 +11,7 @@ import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.RouteEngine
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -98,7 +99,7 @@ object SensorStepHooker {
     }
 
     private fun hookSensorEventQueue(classLoader: ClassLoader) {
-        try {
+        attempt {
             val eventQueueClass =
                 XposedHelpers.findClassIfExists(
                     "android.hardware.SystemSensorManager\$SensorEventQueue",
@@ -127,7 +128,7 @@ object SensorStepHooker {
                 }
                 return@hookAllMethods chain.proceed(chain.args.toTypedArray())
             }
-        } catch (_: Throwable) {}
+        }
     }
 
     internal fun saveReloadState(): Array<Any?> =
@@ -216,9 +217,9 @@ object SensorStepHooker {
         val event = createSensorEvent(entry.sensor, values) ?: return
         val targetHandler = entry.handler ?: Handler(Looper.getMainLooper())
         targetHandler.post {
-            try {
+            attempt {
                 entry.listener.onSensorChanged(event)
-            } catch (_: Throwable) {}
+            }
         }
     }
 
@@ -252,9 +253,7 @@ object SensorStepHooker {
 
     private fun getSensorHandle(sensor: Sensor): Int? {
         return try {
-            val handleField = Sensor::class.java.getDeclaredField("mHandle")
-            handleField.isAccessible = true
-            handleField.getInt(sensor)
+            Sensor::class.java.getMethod("getHandle").invoke(sensor) as Int
         } catch (_: Throwable) {
             null
         }
@@ -282,7 +281,7 @@ object SensorStepHooker {
     }
 
     private fun setSensorField(sensor: Sensor, fieldName: String, value: Any) {
-        runCatching { XposedHelpers.setObjectField(sensor, fieldName, value) }
+        attempt { XposedHelpers.setObjectField(sensor, fieldName, value) }
     }
 
     private fun createSensorEvent(sensor: Sensor, values: FloatArray): SensorEvent? = runCatching {

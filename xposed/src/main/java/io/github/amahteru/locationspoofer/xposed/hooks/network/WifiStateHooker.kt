@@ -4,6 +4,7 @@ import android.net.wifi.WifiManager
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 import java.lang.reflect.Array as ReflectArray
 import java.util.*
 
@@ -29,7 +30,7 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
         if (wifiConfig() == null) {
             return@hookMethod chain.proceed(chain.args.toTypedArray())
         }
-        try {
+        attempt {
             val dhcpClass = XposedHelpers.findClass("android.net.DhcpInfo", classLoader)
             val dhcp = XposedHelpers.newInstance(dhcpClass)
             XposedHelpers.setIntField(dhcp, "ipAddress", 0x6401A8C0.toInt())
@@ -51,7 +52,7 @@ internal fun LocationHooker.hookWifiState(classLoader: ClassLoader) {
             XposedHelpers.setIntField(dhcp, "dns2", 0x08080808)
             XposedHelpers.setIntField(dhcp, "serverAddress", 0x0101A8C0)
             return@hookMethod dhcp
-        } catch (_: Throwable) {}
+        }
         return@hookMethod chain.proceed(chain.args.toTypedArray())
     }
 

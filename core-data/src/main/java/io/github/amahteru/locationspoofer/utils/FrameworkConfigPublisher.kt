@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.utils
 
+import android.util.Log
 import io.github.amahteru.locationspoofer.model.ConfigEnvelope
 import java.util.*
 import kotlinx.serialization.json.Json
@@ -43,23 +44,29 @@ internal class FrameworkConfigPublisher {
             commitAttempted = true
             check(store.commit(snapshot)) { "Framework rejected config publication" }
         } catch (error: Exception) {
-            if (file != null && !commitAttempted) runCatching { store.deleteFile(file) }
+            if (file != null && !commitAttempted)
+                runCatching { store.deleteFile(file) }.onFailure(::logCleanup)
             cleanupNeeded = true
             throw error
         }
-        runCatching { store.writeHead(snapshot) }
+        runCatching { store.writeHead(snapshot) }.onFailure(::logCleanup)
         if (cleanupNeeded || file != null)
             runCatching {
-                store
-                    .listFiles()
-                    .filter { FrameworkConfigChannel.isConfigFile(it) && it != file }
-                    .forEach { store.deleteFile(it) }
-                cleanupNeeded = file != null
-            }
+                    store
+                        .listFiles()
+                        .filter { FrameworkConfigChannel.isConfigFile(it) && it != file }
+                        .forEach { store.deleteFile(it) }
+                    cleanupNeeded = file != null
+                }
+                .onFailure(::logCleanup)
         return publishedAt
     }
 
     fun onReconnect() {
         cleanupNeeded = true
+    }
+
+    private fun logCleanup(error: Throwable) {
+        Log.w("LocationSpoofer", "Config publication step failed", error)
     }
 }

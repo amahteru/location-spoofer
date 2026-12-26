@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.xposed.hooks
 import io.github.amahteru.locationspoofer.xposed.LocationHooker
 import io.github.amahteru.locationspoofer.xposed.utils.XposedBridge
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 
 internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
     try {
@@ -30,7 +31,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                     "unsafeCheckOpRawNoThrow",
                 )
             for (mName in opMethods) {
-                try {
+                attempt {
                     XposedHelpers.hookAllMethods(appOpsClass, mName) { chain, _ ->
                         val config = readConfig()
                         if (config == null || !config.active) {
@@ -54,7 +55,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
 
                         return@hookAllMethods chain.proceed(chain.args.toTypedArray())
                     }
-                } catch (_: Throwable) {}
+                }
             }
         }
     } catch (e: Throwable) {
@@ -70,7 +71,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
         }
     }
 
-    try {
+    attempt {
         val bluetoothPermissions =
             setOf(
                 "android.permission.BLUETOOTH",
@@ -93,7 +94,7 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
             )
         for (ctxClazz in contextClasses) {
             for (mName in permMethods) {
-                try {
+                attempt {
                     XposedHelpers.hookAllMethods(ctxClazz, mName) { chain, _ ->
                         val config = readConfig()
                         if (config != null && config.active && config.mockBluetooth) {
@@ -104,18 +105,18 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                         }
                         return@hookAllMethods chain.proceed(chain.args.toTypedArray())
                     }
-                } catch (_: Throwable) {}
+                }
             }
         }
-    } catch (_: Throwable) {}
+    }
 
-    try {
+    attempt {
         val appPmClass =
             XposedHelpers.findClassIfExists("android.app.ApplicationPackageManager", classLoader)
         val pmClass =
             XposedHelpers.findClassIfExists("android.content.pm.PackageManager", classLoader)
         for (clazz in listOfNotNull(appPmClass, pmClass)) {
-            try {
+            attempt {
                 XposedHelpers.hookAllMethods(clazz, "hasSystemFeature") { chain, _ ->
                     val feat = chain.args.firstOrNull { it is String } as? String
                     val isBtFeature =
@@ -134,9 +135,9 @@ internal fun LocationHooker.hookAntiDetection(classLoader: ClassLoader) {
                     }
                     return@hookAllMethods chain.proceed(chain.args.toTypedArray())
                 }
-            } catch (_: Throwable) {}
+            }
         }
-    } catch (_: Throwable) {}
+    }
 
     XposedBridge.log("[LocationSpoofer] Anti-detection hooks installed")
 }

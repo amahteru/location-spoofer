@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.xposed.hooks.network
 
 import io.github.amahteru.locationspoofer.xposed.utils.XposedHelpers
+import io.github.amahteru.locationspoofer.xposed.utils.attempt
 
 private const val MAX_SCAN_RECORD_BYTES = 62
 
@@ -62,7 +63,7 @@ internal fun buildScanRecordBytes(name: String, hexRecord: String): ByteArray {
             .uppercase()
 
     if (cleanHex.isNotEmpty() && cleanHex.length >= 2) {
-        try {
+        attempt {
             val validHex =
                 if (cleanHex.length % 2 != 0) cleanHex.substring(0, cleanHex.length - 1)
                 else cleanHex
@@ -87,7 +88,7 @@ internal fun buildScanRecordBytes(name: String, hexRecord: String): ByteArray {
                     else -> manufacturerData(inputBytes)
                 }
             return byteArrayOf(0x02, 0x01, 0x06) + advertisement
-        } catch (_: Throwable) {}
+        }
     }
 
     val flags = byteArrayOf(0x02, 0x01, 0x06)
@@ -136,7 +137,7 @@ internal fun createBluetoothDevice(cl: ClassLoader, address: String): Any? {
     val devClass =
         XposedHelpers.findClassIfExists("android.bluetooth.BluetoothDevice", cl) ?: return null
 
-    try {
+    attempt {
         val adapterClass = XposedHelpers.findClassIfExists("android.bluetooth.BluetoothAdapter", cl)
         if (adapterClass != null) {
             val adapter = XposedHelpers.callStaticMethod(adapterClass, "getDefaultAdapter")
@@ -145,21 +146,21 @@ internal fun createBluetoothDevice(cl: ClassLoader, address: String): Any? {
                 if (dev != null) return dev
             }
         }
-    } catch (_: Throwable) {}
+    }
 
-    try {
+    attempt {
         val ctor = devClass.getDeclaredConstructor(String::class.java)
         ctor.isAccessible = true
         return ctor.newInstance(cleanAddress)
-    } catch (_: Throwable) {}
+    }
 
     for (c in devClass.declaredConstructors) {
-        try {
+        attempt {
             if (c.parameterTypes.size == 1 && c.parameterTypes[0] == String::class.java) {
                 c.isAccessible = true
                 return c.newInstance(cleanAddress)
             }
-        } catch (_: Throwable) {}
+        }
     }
     return null
 }
@@ -180,7 +181,7 @@ internal fun createScanResult(
     var result: Any? = null
 
     if (recordClass != null) {
-        try {
+        attempt {
             val ctor10 =
                 scanResultClass.getDeclaredConstructor(
                     devClass,
@@ -207,11 +208,11 @@ internal fun createScanResult(
                     scanRecord,
                     timestampNanos,
                 )
-        } catch (_: Throwable) {}
+        }
     }
 
     if (result == null && recordClass != null) {
-        try {
+        attempt {
             val ctor4 =
                 scanResultClass.getDeclaredConstructor(
                     devClass,
@@ -221,12 +222,12 @@ internal fun createScanResult(
                 )
             ctor4.isAccessible = true
             result = ctor4.newInstance(device, scanRecord, rssi, timestampNanos)
-        } catch (_: Throwable) {}
+        }
     }
 
     if (result == null) {
         for (c in scanResultClass.declaredConstructors) {
-            try {
+            attempt {
                 c.isAccessible = true
                 val args = arrayOfNulls<Any>(c.parameterCount)
                 for (idx in 0 until c.parameterCount) {
@@ -256,20 +257,18 @@ internal fun createScanResult(
                 }
                 result = c.newInstance(*args)
                 if (result != null) break
-            } catch (_: Throwable) {}
+            }
         }
     }
 
     if (result != null) {
-        runCatching { XposedHelpers.setObjectField(result, "mDevice", device) }
-        runCatching { XposedHelpers.setObjectField(result, "mScanRecord", scanRecord) }
-        runCatching { XposedHelpers.setIntField(result, "mRssi", rssi) }
-        runCatching { XposedHelpers.setLongField(result, "mTimestampNanos", timestampNanos) }
-        runCatching { XposedHelpers.setIntField(result, "mEventType", 0x001B) }
-        runCatching { XposedHelpers.setIntField(result, "mPrimaryPhy", 1) }
-        try {
-            XposedHelpers.setIntField(result, "mTxPower", 127)
-        } catch (_: Throwable) {}
+        attempt { XposedHelpers.setObjectField(result, "mDevice", device) }
+        attempt { XposedHelpers.setObjectField(result, "mScanRecord", scanRecord) }
+        attempt { XposedHelpers.setIntField(result, "mRssi", rssi) }
+        attempt { XposedHelpers.setLongField(result, "mTimestampNanos", timestampNanos) }
+        attempt { XposedHelpers.setIntField(result, "mEventType", 0x001B) }
+        attempt { XposedHelpers.setIntField(result, "mPrimaryPhy", 1) }
+        attempt { XposedHelpers.setIntField(result, "mTxPower", 127) }
     }
 
     return result

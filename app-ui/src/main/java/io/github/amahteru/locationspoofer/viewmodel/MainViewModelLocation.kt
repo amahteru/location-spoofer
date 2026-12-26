@@ -74,9 +74,11 @@ internal suspend fun MainViewModel.fetchRealLocation(ctx: Context): Pair<Double,
                         return@suspendCancellableCoroutine
                     }
                 fun closeClient() {
-                    runCatching {
+                    try {
                         client.stopLocation()
                         client.onDestroy()
+                    } catch (error: Exception) {
+                        Log.w("LocationSpoofer", "AMap client close failed", error)
                     }
                 }
                 cont.invokeOnCancellation { closeClient() }
@@ -102,6 +104,13 @@ private suspend fun fetchNativeLocation(ctx: Context): Pair<Double, Double>? =
         val locationManager = ctx.getSystemService(LocationManager::class.java)
         val cancellation = CancellationSignal()
         cont.invokeOnCancellation { cancellation.cancel() }
+        if (
+            ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) !=
+                PackageManager.PERMISSION_GRANTED
+        ) {
+            cont.resume(null)
+            return@suspendCancellableCoroutine
+        }
         val provider =
             if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER))
                 LocationManager.NETWORK_PROVIDER

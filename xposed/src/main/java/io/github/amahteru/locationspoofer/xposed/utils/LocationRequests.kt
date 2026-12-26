@@ -24,7 +24,7 @@ internal class LocationRequests(
     @Volatile private var pushThread: Thread? = null
 
     private fun prepare(listener: Any) {
-        runCatching { hookListener(listener.javaClass) }
+        attempt { hookListener(listener.javaClass) }
     }
 
     fun start(
@@ -119,10 +119,10 @@ internal class LocationRequests(
             }
             discardFinished()
         }
-        for ((owner, listener) in finished) runCatching { cancel(owner, listener) }
+        for ((owner, listener) in finished) attempt { cancel(owner, listener) }
         pushThread = Thread.currentThread()
         try {
-            for ((owner, listener) in due) runCatching { deliver(owner, listener) }
+            for ((owner, listener) in due) attempt { deliver(owner, listener) }
         } finally {
             pushThread = null
         }

@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -228,6 +229,7 @@ class UpdateViewModel(
     private fun openInBrowser(url: String) {
         val intent = Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(intent) }
+            .onFailure { Log.w("LocationSpoofer", "Open browser failed", it) }
     }
 
     private fun startDownload(url: String, fileName: String) {

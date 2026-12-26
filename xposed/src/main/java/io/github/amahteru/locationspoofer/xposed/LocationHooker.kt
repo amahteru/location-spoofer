@@ -247,12 +247,12 @@ class LocationHooker : XposedModule() {
     }
 
     internal fun hookAllMapSdks(cl: ClassLoader) {
-        runCatching { hookAMapSDK(cl) }
-        runCatching { hookTencentSDK(cl) }
-        runCatching { hookBaiduSDK(cl) }
-        try {
+        attempt { hookAMapSDK(cl) }
+        attempt { hookTencentSDK(cl) }
+        attempt { hookBaiduSDK(cl) }
+        attempt {
             hookGoogleFusedLocation(cl)
-        } catch (_: Throwable) {}
+        }
     }
 
     internal inline fun hookCallback(
@@ -514,21 +514,19 @@ class LocationHooker : XposedModule() {
                 XposedHelpers.callMethod(mockAMapLoc, "setBearing", pushBearing)
                 XposedHelpers.callMethod(mockAMapLoc, "setAltitude", pushAltitude)
                 XposedHelpers.callMethod(mockAMapLoc, "setTime", timeNow)
-                try {
+                attempt {
                     XposedHelpers.callMethod(mockAMapLoc, "setSatellites", newConfig.satelliteCount)
                     XposedHelpers.callMethod(mockAMapLoc, "setGpsAccuracyStatus", 1)
                     XposedHelpers.callMethod(mockAMapLoc, "setLocationType", 1)
-                } catch (_: Throwable) {}
-                try {
+                }
+                attempt {
                     val extras = Bundle().also { putSatelliteExtras(it, newConfig.satelliteCount) }
                     XposedHelpers.callMethod(mockAMapLoc, "setExtras", extras)
-                } catch (_: Throwable) {}
-                try {
+                }
+                attempt {
                     XposedHelpers.callMethod(mockAMapLoc, "setElapsedRealtimeNanos", elapsedNanos)
-                } catch (_: Throwable) {}
-                try {
-                    XposedHelpers.callMethod(mockAMapLoc, "setIsFromMockProvider", false)
-                } catch (_: Throwable) {}
+                }
+                attempt { XposedHelpers.callMethod(mockAMapLoc, "setIsFromMockProvider", false) }
                 XposedHelpers.callMethod(listener, "onLocationChanged", mockAMapLoc)
             }
 

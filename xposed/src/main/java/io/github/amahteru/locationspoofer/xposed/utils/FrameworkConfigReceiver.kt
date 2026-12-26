@@ -23,7 +23,7 @@ internal class FrameworkConfigReceiver(
     private var lastErrorAt = 0L
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null || key == FrameworkConfigChannel.SNAPSHOT_KEY) {
-            if (!closed) runCatching { executor.execute { refresh() } }
+            if (!closed) attempt { executor.execute { refresh() } }
         }
     }
 
@@ -63,7 +63,7 @@ internal class FrameworkConfigReceiver(
             }
         } catch (error: Exception) {
             preferences?.let {
-                runCatching { it.unregisterOnSharedPreferenceChangeListener(listener) }
+                attempt { it.unregisterOnSharedPreferenceChangeListener(listener) }
             }
             preferences = null
             report(error)
@@ -94,7 +94,7 @@ internal class FrameworkConfigReceiver(
         val now = System.currentTimeMillis()
         if (now - lastErrorAt >= 60_000) {
             lastErrorAt = now
-            runCatching { onError(error) }
+            attempt { onError(error) }
         }
     }
 
@@ -102,7 +102,7 @@ internal class FrameworkConfigReceiver(
     override fun close() {
         closed = true
         executor.shutdownNow()
-        preferences?.let { runCatching { it.unregisterOnSharedPreferenceChangeListener(listener) } }
+        preferences?.let { attempt { it.unregisterOnSharedPreferenceChangeListener(listener) } }
         preferences = null
     }
 
