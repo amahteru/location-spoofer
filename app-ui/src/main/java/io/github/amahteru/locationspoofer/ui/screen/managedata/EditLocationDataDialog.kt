@@ -27,6 +27,7 @@ import io.github.amahteru.locationspoofer.ui.components.ChoiceLabel
 import io.github.amahteru.locationspoofer.ui.components.ChoiceRow
 import io.github.amahteru.locationspoofer.ui.components.ClearTextButton
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
+import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
 import io.github.amahteru.locationspoofer.ui.screen.isValidLongitude
@@ -62,8 +63,8 @@ fun EditLocationDataDialog(
         remember(item.location.id) { mutableStateOf(CoordinateUtils.format(item.location.lat)) }
     var lngText by
         remember(item.location.id) { mutableStateOf(CoordinateUtils.format(item.location.lng)) }
-    val latError = latText.isNotEmpty() && !latText.isValidLatitude()
-    val lngError = lngText.isNotEmpty() && !lngText.isValidLongitude()
+    val latError = !latText.isValidLatitude()
+    val lngError = !lngText.isValidLongitude()
     var placeName by remember(item.location.id) { mutableStateOf(item.location.placeName) }
     var remark by remember(item.location.id) { mutableStateOf(item.location.remark) }
     var selectedWifiBssid by
@@ -163,8 +164,9 @@ fun EditLocationDataDialog(
                     },
                     actions = {
                         AppTextButton(
-                            text = stringResource(R.string.save_changes),
+                            text = stringResource(R.string.save),
                             onClick = {
+                                if (latError || lngError) return@AppTextButton
                                 onSave(
                                     latText.trim().toDouble(),
                                     lngText.trim().toDouble(),
@@ -175,7 +177,6 @@ fun EditLocationDataDialog(
                                     selectedCellKey,
                                 )
                             },
-                            enabled = latText.isValidLatitude() && lngText.isValidLongitude(),
                         )
                     },
                 )
@@ -194,11 +195,7 @@ fun EditLocationDataDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                text = stringResource(R.string.edit_coordinates_title),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                            SectionTitle(stringResource(R.string.edit_coordinates_title))
                             Text(
                                 text = "#${item.location.id} · $timeStr",
                                 style = MaterialTheme.typography.bodySmall,

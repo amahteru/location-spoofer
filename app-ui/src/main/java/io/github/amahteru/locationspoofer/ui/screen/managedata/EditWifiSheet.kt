@@ -36,7 +36,7 @@ fun EditWifiSheet(
     var isDesignated by remember { mutableStateOf(initialItem?.isDesignated ?: true) }
 
     FormBottomSheet(
-        title = stringResource(if (isEdit) R.string.edit_wifi_title else R.string.new_wifi_title),
+        title = stringResource(if (isEdit) R.string.edit_wifi_title else R.string.add_wifi_btn),
         confirmText = stringResource(R.string.save_wifi),
         onConfirm = {
             val address = editedAddress(bssid, initialItem?.device?.bssid)

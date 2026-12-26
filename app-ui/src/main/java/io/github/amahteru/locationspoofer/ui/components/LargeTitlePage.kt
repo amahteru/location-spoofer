@@ -29,7 +29,7 @@ fun LargeTitlePage(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
-            title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
             navigationIcon = { if (onBack != null) BackButton(onBack) },
             scrollBehavior = scrollBehavior,
         )

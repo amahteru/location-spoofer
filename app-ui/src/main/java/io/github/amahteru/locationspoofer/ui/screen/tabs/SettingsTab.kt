@@ -122,7 +122,7 @@ fun SettingsTab(
             SettingsEntry(
                 MainSubScreen.Update,
                 Icons.Rounded.SystemUpdateAlt,
-                R.string.check_updates,
+                R.string.software_update,
             ),
             SettingsEntry(MainSubScreen.About, Icons.Rounded.Info, R.string.about_title),
         )

@@ -3,7 +3,6 @@ package io.github.amahteru.locationspoofer.ui.screen.managedata
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.LabelTone
 
 fun LazyListScope.bluetoothItems(
     items: List<EditableBluetoothItem>,
@@ -21,13 +20,6 @@ fun LazyListScope.bluetoothItems(
         id = { it.device.address },
         isSelected = { it.isDesignated },
         headline = { it.device.name.ifBlank { "<Unknown Device>" } },
-        badges = { bt ->
-            listOfNotNull(
-                DeviceBadge(R.string.designated_bt_badge, LabelTone.Primary).takeIf {
-                    bt.isDesignated
-                }
-            )
-        },
         details = { bt ->
             listOfNotNull(
                 "${bt.device.address}  •  ${bt.rssi} dBm",

@@ -580,7 +580,7 @@ private fun SaveRecordingForm(onSave: (String) -> Unit, onDiscard: () -> Unit) {
             value = name,
             onValueChange = { name = it },
             singleLine = true,
-            placeholder = { Text(stringResource(R.string.fj_route_name_hint)) },
+            label = { Text(stringResource(R.string.fj_route_name_hint)) },
             textStyle = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.fillMaxWidth(),
         )

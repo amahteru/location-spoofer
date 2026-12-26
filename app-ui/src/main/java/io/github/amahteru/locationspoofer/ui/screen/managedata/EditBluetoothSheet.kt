@@ -26,7 +26,7 @@ fun EditBluetoothSheet(
     var isDesignated by remember { mutableStateOf(initialItem?.isDesignated ?: true) }
 
     FormBottomSheet(
-        title = stringResource(if (isEdit) R.string.edit_bt_title else R.string.new_bt_title),
+        title = stringResource(if (isEdit) R.string.edit_bt_title else R.string.add_bt_btn),
         confirmText = stringResource(R.string.save_bt),
         onConfirm = {
             val device =

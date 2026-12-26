@@ -92,7 +92,6 @@
     <string name="copy">复制</string>
     <string name="copied">已复制</string>
     <string name="restart_required_hint">修改 API 密钥后需重启应用生效</string>
-    <string name="check_updates">检查更新</string>
     <string name="location_permission_denied">未授予精准定位权限，无法获取位置</string>
     <string name="stop_route_first">请先停止当前路线</string>
     <string name="disable_continuous_scan_first">请先停止采集再开启定点模拟</string>
@@ -219,7 +218,6 @@
     <string name="rename">重命名</string>
     <string name="set_place_name_hint">如：教学楼、宿舍</string>
     <string name="add_remark_hint">添加自定义备注说明…</string>
-    <string name="save_changes">保存更改</string>
     <string name="current_engine">当前引擎</string>
     <string name="engine_auto_short">自动</string>
     <string name="engine_amap_short">高德</string>
@@ -238,7 +236,6 @@
     <string name="local_collected_datasource">本地采集数据源</string>
     <string name="layers_and_engine_title">图层与引擎设置</string>
     <string name="map_engine_service">地图引擎服务</string>
-    <string name="auto_match">自动匹配</string>
     <string name="search_remark_coord_hint">搜索备注、地点或坐标…</string>
     <string name="no_local_env_data">暂无本地采集数据</string>
     <string name="scan_or_import_hint">可在「功能」页开始采集，或直接导入环境数据文件</string>
@@ -276,7 +273,6 @@
     <string name="manage_wifi_list_title">模拟 Wi-Fi</string>
     <string name="add_wifi_btn">添加 Wi-Fi</string>
     <string name="edit_wifi_title">编辑 Wi-Fi 数据</string>
-    <string name="new_wifi_title">新增 Wi-Fi 数据</string>
     <string name="wifi_ssid_label">Wi-Fi 名称</string>
     <string name="wifi_ssid_hint">例如：MyHome_5G</string>
     <string name="wifi_bssid_label">MAC 地址</string>
@@ -303,7 +299,6 @@
     <string name="manage_cell_list_title">模拟基站</string>
     <string name="add_cell_btn">添加基站</string>
     <string name="edit_cell_title">编辑基站数据</string>
-    <string name="new_cell_title">新增基站数据</string>
     <string name="cell_type_label">网络制式</string>
     <string name="cell_mcc_label">MCC</string>
     <string name="cell_mnc_label">MNC</string>
@@ -322,7 +317,6 @@
     <string name="manage_bt_list_title">模拟蓝牙</string>
     <string name="add_bt_btn">添加蓝牙</string>
     <string name="edit_bt_title">编辑蓝牙数据</string>
-    <string name="new_bt_title">新增蓝牙数据</string>
     <string name="bt_name_label">设备名称</string>
     <string name="bt_name_hint">例如：Mi Band 8</string>
     <string name="bt_address_label">MAC 地址</string>
@@ -346,7 +340,7 @@
     <string name="category_app_settings">软件设置（模拟、地图）</string>
     <string name="category_api_keys">API 密钥</string>
     <string name="category_with_count">%1$s（%2$d 条）</string>
-    <string name="category_empty">暂无可导出内容</string>
+    <string name="category_empty">暂无内容</string>
     <string name="import_parse_failed">无法解析该文件，请选择有效的备份文件</string>
     <string name="import_version_unsupported">该备份来自更新版本的应用，请先升级</string>
     <string name="add_to_favorites">收藏</string>

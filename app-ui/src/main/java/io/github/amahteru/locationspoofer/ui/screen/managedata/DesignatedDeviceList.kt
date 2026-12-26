@@ -34,7 +34,7 @@ fun <T> LazyListScope.deviceItems(
     id: (T) -> String,
     isSelected: (T) -> Boolean,
     headline: (T) -> String,
-    badges: (T) -> List<DeviceBadge>,
+    badges: (T) -> List<DeviceBadge> = { emptyList() },
     details: (T) -> List<String>,
     onSelect: (String?) -> Unit,
     onAdd: () -> Unit,

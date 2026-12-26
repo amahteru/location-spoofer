@@ -76,7 +76,7 @@ fun PlaceSearchBar(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val searchBarState = rememberSearchBarState()
+    val searchBarState = rememberContainedSearchBarState()
     val textFieldState = rememberTextFieldState()
     val scope = rememberCoroutineScope()
     var outcome by remember { mutableStateOf<SearchOutcome?>(null) }

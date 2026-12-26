@@ -30,7 +30,7 @@ fun MapTypeSheet(
         )
     val engines =
         listOf(
-            Triple(MapEngine.AUTO, Icons.Rounded.AutoMode, R.string.auto_match),
+            Triple(MapEngine.AUTO, Icons.Rounded.AutoMode, R.string.map_engine_auto),
             Triple(MapEngine.AMAP, Icons.Rounded.Navigation, R.string.map_engine_amap),
             Triple(MapEngine.BAIDU, Icons.Rounded.Explore, R.string.map_engine_baidu),
             Triple(MapEngine.GOOGLE, Icons.Rounded.Public, R.string.map_engine_google),

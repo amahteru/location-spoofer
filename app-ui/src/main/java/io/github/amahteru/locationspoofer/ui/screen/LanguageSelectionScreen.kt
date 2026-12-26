@@ -2,7 +2,9 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.*
@@ -51,7 +53,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
                 )
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xl, Alignment.CenterVertically),
         ) {
             PageHero(Icons.Rounded.Language, "Select Language / 选择语言")

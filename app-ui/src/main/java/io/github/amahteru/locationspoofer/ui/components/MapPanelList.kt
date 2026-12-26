@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.screen.RenameDialog
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
@@ -23,18 +22,10 @@ import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 @Composable
 fun MapPanelSectionTitle(text: String, action: @Composable () -> Unit = {}) {
     Row(
-        modifier =
-            Modifier.fillMaxWidth()
-                .padding(start = AppSpacing.xl, end = AppSpacing.sm)
-                .heightIn(min = 40.dp),
+        modifier = Modifier.fillMaxWidth().padding(start = AppSpacing.lg, end = AppSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text,
-            style = MaterialTheme.typography.titleSmallEmphasized,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f),
-        )
+        SectionTitle(text, Modifier.weight(1f))
         action()
     }
 }

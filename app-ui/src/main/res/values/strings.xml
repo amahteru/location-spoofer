@@ -90,7 +90,6 @@
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
     <string name="restart_required_hint">Restart the app for API key changes to take effect</string>
-    <string name="check_updates">Check for updates</string>
     <string name="location_permission_denied">Precise location permission not granted. Couldn’t get location</string>
     <string name="stop_route_first">Stop the current route first</string>
     <string name="disable_continuous_scan_first">Stop collecting before simulating</string>
@@ -223,7 +222,6 @@
     <string name="rename">Rename</string>
     <string name="set_place_name_hint">e.g. Office, Home</string>
     <string name="add_remark_hint">Add a note…</string>
-    <string name="save_changes">Save changes</string>
     <string name="current_engine">Current engine</string>
     <string name="engine_auto_short">Auto</string>
     <string name="engine_amap_short">AMap</string>
@@ -242,7 +240,6 @@
     <string name="local_collected_datasource">Local collected data</string>
     <string name="layers_and_engine_title">Layers &amp; map engine</string>
     <string name="map_engine_service">Map engine</string>
-    <string name="auto_match">Auto</string>
     <string name="search_remark_coord_hint">Search notes or coordinates…</string>
     <string name="no_local_env_data">No local collected data</string>
     <string name="scan_or_import_hint">Start collecting from the Features tab, or import a data file</string>
@@ -279,7 +276,6 @@
     <string name="manage_wifi_list_title">Simulated Wi-Fi</string>
     <string name="add_wifi_btn">Add Wi-Fi</string>
     <string name="edit_wifi_title">Edit Wi-Fi</string>
-    <string name="new_wifi_title">Add Wi-Fi</string>
     <string name="wifi_ssid_label">Wi-Fi name</string>
     <string name="wifi_ssid_hint">e.g. MyHome_5G</string>
     <string name="wifi_bssid_label">MAC address</string>
@@ -306,7 +302,6 @@
     <string name="manage_cell_list_title">Simulated cells</string>
     <string name="add_cell_btn">Add cell</string>
     <string name="edit_cell_title">Edit cell</string>
-    <string name="new_cell_title">Add cell</string>
     <string name="cell_type_label">Radio type</string>
     <string name="cell_mcc_label">MCC</string>
     <string name="cell_mnc_label">MNC</string>
@@ -325,7 +320,6 @@
     <string name="manage_bt_list_title">Simulated Bluetooth</string>
     <string name="add_bt_btn">Add Bluetooth</string>
     <string name="edit_bt_title">Edit Bluetooth device</string>
-    <string name="new_bt_title">Add Bluetooth device</string>
     <string name="bt_name_label">Device name</string>
     <string name="bt_name_hint">e.g. Mi Band 8</string>
     <string name="bt_address_label">MAC address</string>

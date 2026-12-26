@@ -33,7 +33,7 @@ fun EditCellSheet(
         if (form == initialForm) initialItem?.device else form.toDevice(initialItem?.device)
 
     FormBottomSheet(
-        title = stringResource(if (isEdit) R.string.edit_cell_title else R.string.new_cell_title),
+        title = stringResource(if (isEdit) R.string.edit_cell_title else R.string.add_cell_btn),
         confirmText = stringResource(R.string.save_cell),
         confirmEnabled = device != null,
         onConfirm = {

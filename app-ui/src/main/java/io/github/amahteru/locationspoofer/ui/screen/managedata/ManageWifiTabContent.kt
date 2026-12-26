@@ -23,12 +23,9 @@ fun LazyListScope.wifiItems(
         headline = { it.device.ssid.ifBlank { "<Hidden SSID>" } },
         badges = { wifi ->
             listOfNotNull(
-                DeviceBadge(R.string.designated_simulation_badge, LabelTone.Primary).takeIf {
-                    wifi.isDesignated
-                },
                 DeviceBadge(R.string.connected_wifi_badge, LabelTone.Success).takeIf {
                     wifi.connected != null
-                },
+                }
             )
         },
         details = { wifi ->

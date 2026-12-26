@@ -109,7 +109,11 @@ fun MapPanelScaffold(
         searchBar(
             Modifier.align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(start = AppSpacing.lg, end = AppSpacing.lg, top = AppSpacing.sm)
+                .padding(
+                    start = (sideWidth ?: 0.dp) + AppSpacing.lg,
+                    end = AppSpacing.lg,
+                    top = AppSpacing.sm,
+                )
                 .fillMaxWidth()
         )
         AnimatedVisibility(
