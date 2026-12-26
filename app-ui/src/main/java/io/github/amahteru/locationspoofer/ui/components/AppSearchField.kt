@@ -17,23 +17,20 @@ fun AppSearchField(
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
-    Surface(
+    val searchBarState = rememberSearchBarState()
+    SearchBarDefaults.InputField(
+        textFieldState = state,
+        searchBarState = searchBarState,
+        onSearch = { focusManager.clearFocus() },
         modifier = modifier.fillMaxWidth(),
-        shape = SearchBarDefaults.inputFieldShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        SearchBarDefaults.InputField(
-            textFieldState = state,
-            searchBarState = rememberSearchBarState(),
-            onSearch = { focusManager.clearFocus() },
-            placeholder = { Text(placeholder, maxLines = 1) },
-            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-            trailingIcon =
-                if (state.text.isNotEmpty()) {
-                    { ClearTextButton { state.clearText() } }
-                } else {
-                    null
-                },
-        )
-    }
+        placeholder = { Text(placeholder, maxLines = 1) },
+        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+        trailingIcon =
+            if (state.text.isNotEmpty()) {
+                { ClearTextButton { state.clearText() } }
+            } else {
+                null
+            },
+        colors = SearchBarDefaults.containedColors(searchBarState).inputFieldColors,
+    )
 }
