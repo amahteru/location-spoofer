@@ -3,7 +3,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 import androidx.activity.compose.BackHandler
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Extension
@@ -24,8 +24,7 @@ import io.github.amahteru.locationspoofer.ui.screen.settings.*
 import io.github.amahteru.locationspoofer.ui.screen.tabs.FeaturesTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.MapTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion.coverFade
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion.coverSlide
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion.cover
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
 import io.github.amahteru.locationspoofer.viewmodel.confirmMapPoint
@@ -176,7 +175,14 @@ fun MainScaffoldScreen(
 
                 AnimatedContent(
                     targetState = selectedTab,
-                    transitionSpec = { coverFade(motionScheme, back = targetState.usesMap) },
+                    transitionSpec = {
+                        cover(
+                            fadeIn(motionScheme.slowEffectsSpec()),
+                            fadeOut(motionScheme.slowEffectsSpec()),
+                            initialState.ordinal,
+                            targetState.ordinal,
+                        )
+                    },
                     contentKey = { if (it.usesMap) BottomTab.Location else it },
                     label = "main_tabs_transition",
                 ) { tab ->
@@ -221,7 +227,12 @@ fun MainScaffoldScreen(
         AnimatedContent(
             targetState = currentSubScreen,
             transitionSpec = {
-                coverSlide(motionScheme, initialState.depth, targetState.depth)
+                cover(
+                    slideInHorizontally(motionScheme.slowSpatialSpec()) { it },
+                    slideOutHorizontally(motionScheme.slowSpatialSpec()) { it },
+                    initialState.depth,
+                    targetState.depth,
+                )
             },
             label = "sub_screen_transition",
         ) { screen ->

@@ -1,6 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs
 
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -19,7 +19,7 @@ import io.github.amahteru.locationspoofer.ui.screen.BottomTab
 import io.github.amahteru.locationspoofer.ui.screen.PlaceSearchBar
 import io.github.amahteru.locationspoofer.ui.screen.tabs.location.*
 import io.github.amahteru.locationspoofer.ui.screen.tabs.route.*
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion.coverFade
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion.cover
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
@@ -113,7 +113,9 @@ fun MapTab(
         actions = {
             AnimatedContent(
                 targetState = tab,
-                transitionSpec = { coverFade(motionScheme) },
+                transitionSpec = {
+                    cover(fadeIn(motionScheme.defaultEffectsSpec()), ExitTransition.None)
+                },
                 contentAlignment = Alignment.BottomCenter,
             ) { target ->
                 Box(Modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
