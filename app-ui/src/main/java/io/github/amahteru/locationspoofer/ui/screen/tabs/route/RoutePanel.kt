@@ -222,9 +222,7 @@ private fun RowScope.SelectingActions(
 ) {
     val empty = pointCount == 0
     ConnectedButton(
-        text =
-            if (empty) stringResource(R.string.add_start_point)
-            else stringResource(R.string.add_nth_point, pointCount + 1),
+        text = addPointLabel(pointCount),
         icon = Icons.Rounded.AddLocation,
         onClick = onAddPoint,
         position = ConnectedPosition.First,
@@ -392,3 +390,8 @@ private fun WaypointBadge(style: MapMarkerStyle) {
         }
     }
 }
+
+@Composable
+internal fun addPointLabel(pointCount: Int): String =
+    if (pointCount == 0) stringResource(R.string.add_start_point)
+    else stringResource(R.string.add_nth_point, pointCount + 1)

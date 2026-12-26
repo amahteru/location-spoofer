@@ -19,6 +19,7 @@ import io.github.amahteru.locationspoofer.ui.components.ConnectedActions
 import io.github.amahteru.locationspoofer.ui.components.ConnectedButton
 import io.github.amahteru.locationspoofer.ui.components.ConnectedIconButton
 import io.github.amahteru.locationspoofer.ui.components.ConnectedPosition
+import io.github.amahteru.locationspoofer.ui.screen.tabs.route.addPointLabel
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -93,7 +94,7 @@ fun CollectionRouteControls(
                             enabled = state.collectionRoutePoints.isNotEmpty(),
                         )
                         ConnectedButton(
-                            text = stringResource(R.string.collection_route_add_point),
+                            text = addPointLabel(state.collectionRoutePoints.size),
                             icon = Icons.Rounded.AddLocation,
                             onClick = {
                                 val lat =
@@ -108,7 +109,7 @@ fun CollectionRouteControls(
                         )
                         ConnectedIconButton(
                             icon = Icons.Rounded.Check,
-                            contentDescription = stringResource(R.string.collection_route_done),
+                            contentDescription = stringResource(R.string.finish_selecting),
                             onClick = viewModel::finishCollectionRouteDrawing,
                             position = ConnectedPosition.Last,
                             enabled = state.collectionRoutePoints.size >= 2,

@@ -102,7 +102,6 @@
     <string name="confirm">Confirm</string>
     <string name="custom_coordinate_title">Custom coordinates</string>
     <string name="env_map_scan">Collect local data</string>
-    <string name="scanning_reference_points">Collecting · %1$d pts</string>
     <string name="env_data_sharing">Import &amp; export data</string>
     <string name="import_data">Import</string>
     <string name="export_data">Export</string>
@@ -359,8 +358,6 @@
 
     <string name="collection_point_mode">Point collection</string>
     <string name="collection_route_mode">Route collection</string>
-    <string name="collection_route_add_point">Add waypoint</string>
-    <string name="collection_route_done">Done</string>
     <string name="collection_route_edit_drawing">Edit route</string>
     <string name="collection_route_start">Start collection</string>
     <string name="collection_route_default_name">Collected route %1$s</string>
@@ -371,7 +368,7 @@
     </plurals>
     <string name="collection_route_details">Route information</string>
     <string name="collection_route_delete_title">Delete collected route</string>
-    <string name="collection_route_delete_message">Delete “%1$s” and all its collected samples?</string>
+    <string name="collection_route_delete_message">Delete “%1$s” and all its collected samples? This can’t be undone.</string>
     <string name="local_collection_records_count">%1$s · %2$s</string>
     <plurals name="local_collection_points_count">
         <item quantity="one">%d point</item>

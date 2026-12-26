@@ -110,7 +110,7 @@ private fun LocalDataSection(uiState: AppState, onNavigate: (MainSubScreen) -> U
                 summary =
                     if (scanning)
                         stringResource(
-                            R.string.scanning_reference_points,
+                            R.string.scanning_status_active,
                             uiState.scannedPointCount,
                         )
                     else null,

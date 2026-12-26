@@ -14,7 +14,7 @@
     <string name="start_simulation">开始模拟</string>
     <string name="back">返回</string>
     <string name="undo">撤销</string>
-    <string name="finish_selecting">结束选点</string>
+    <string name="finish_selecting">完成选点</string>
     <string name="save_current_location">收藏当前位置</string>
     <string name="name">名称</string>
     <string name="save">保存</string>
@@ -104,7 +104,6 @@
     <string name="confirm">确认</string>
     <string name="custom_coordinate_title">自定义坐标</string>
     <string name="env_map_scan">采集本地数据</string>
-    <string name="scanning_reference_points">采集中 · %1$d 点</string>
     <string name="env_data_sharing">导入与导出数据</string>
     <string name="import_data">导入</string>
     <string name="export_data">导出</string>
@@ -356,8 +355,6 @@
 
     <string name="collection_point_mode">点位采集</string>
     <string name="collection_route_mode">路线采集</string>
-    <string name="collection_route_add_point">添加路点</string>
-    <string name="collection_route_done">完成</string>
     <string name="collection_route_edit_drawing">编辑路线</string>
     <string name="collection_route_start">开始路线采集</string>
     <string name="collection_route_default_name">采集路线 %1$s</string>
@@ -367,7 +364,7 @@
     </plurals>
     <string name="collection_route_details">路线基本信息</string>
     <string name="collection_route_delete_title">删除采集路线</string>
-    <string name="collection_route_delete_message">确定删除「%1$s」及其全部采样数据吗？</string>
+    <string name="collection_route_delete_message">确定删除「%1$s」及其全部采样数据吗？删除后无法恢复。</string>
     <string name="local_collection_records_count">%1$s · %2$s</string>
     <plurals name="local_collection_points_count">
         <item quantity="other">%d 个点位</item>
