@@ -3,10 +3,14 @@ package io.github.amahteru.locationspoofer.ui.screen
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.model.AppState
@@ -32,6 +36,7 @@ fun CollectionInfoDialogHost(viewModel: MainViewModel, uiState: AppState) {
     val remaining = uiState.pendingCollectionLocations.size
     CollectionDetailsDialog(
         key = "location-${record.id}",
+        icon = Icons.Rounded.Place,
         title = stringResource(R.string.collection_info_title),
         nameLabel = stringResource(R.string.collection_location_name),
         namePlaceholder = stringResource(R.string.set_place_name_hint),
@@ -62,6 +67,7 @@ fun CollectionRouteInfoDialog(
 ) {
     CollectionDetailsDialog(
         key = "route-${route.id}",
+        icon = Icons.Rounded.Route,
         title = stringResource(R.string.collection_route_details),
         nameLabel = stringResource(R.string.collection_route_name),
         namePlaceholder = null,
@@ -79,6 +85,7 @@ fun CollectionRouteInfoDialog(
 @Composable
 private fun CollectionDetailsDialog(
     key: String,
+    icon: ImageVector,
     title: String,
     nameLabel: String,
     namePlaceholder: String?,
@@ -97,6 +104,7 @@ private fun CollectionDetailsDialog(
     AlertDialog(
         modifier = Modifier.imePadding(),
         onDismissRequest = { if (!saving) onDismiss() },
+        icon = { Icon(icon, contentDescription = null) },
         title = { Text(title) },
         text = {
             Column(

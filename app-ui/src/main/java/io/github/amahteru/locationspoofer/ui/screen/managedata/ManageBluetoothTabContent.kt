@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen.managedata
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.R
 
 fun LazyListScope.bluetoothItems(
@@ -19,10 +20,10 @@ fun LazyListScope.bluetoothItems(
         items = items,
         id = { it.device.address },
         isSelected = { it.isDesignated },
-        headline = { it.device.name.ifBlank { "<Unknown Device>" } },
+        headline = { it.device.name.ifBlank { stringResource(R.string.unknown_device) } },
         details = { bt ->
             listOfNotNull(
-                "${bt.device.address}  •  ${bt.rssi} dBm",
+                "${bt.device.address} · ${bt.rssi} dBm",
                 bt.device.scanRecordHex.takeIf { it.isNotBlank() }?.let { "Hex: $it" },
             )
         },

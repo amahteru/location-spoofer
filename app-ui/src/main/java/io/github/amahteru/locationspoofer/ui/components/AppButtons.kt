@@ -6,7 +6,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -103,13 +102,12 @@ fun AppIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
-    tint: Color = Color.Unspecified,
 ) {
     IconButton(
         onClick = onClick,
         shapes = IconButtonDefaults.shapes(),
         enabled = enabled,
-        colors = IconButtonDefaults.iconButtonColors(contentColor = tint),
+        colors = IconButtonDefaults.iconButtonVibrantColors(),
     ) {
         Icon(icon, contentDescription = contentDescription)
     }

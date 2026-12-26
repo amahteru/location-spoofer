@@ -3,15 +3,13 @@ package io.github.amahteru.locationspoofer.ui.screen
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.rounded.Layers
-import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Wifi
@@ -198,19 +196,11 @@ fun ScannerMapScreen(
             }
         }
 
-        AnimatedVisibility(
+        MapCenterPin(
             visible = uiState.isDrawingCollectionRoute,
-            modifier = Modifier.align(Alignment.Center),
-            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
-        ) {
-            Icon(
-                Icons.Rounded.MyLocation,
-                contentDescription = stringResource(R.string.collection_route_center),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp),
-            )
-        }
+            icon = Icons.Rounded.AddLocationAlt,
+            tint = MaterialTheme.colorScheme.primary,
+        )
         Column(
             modifier =
                 Modifier.align(Alignment.BottomCenter)

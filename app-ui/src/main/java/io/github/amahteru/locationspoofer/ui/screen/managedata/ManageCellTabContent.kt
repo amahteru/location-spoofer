@@ -20,7 +20,7 @@ fun LazyListScope.cellItems(
         items = items,
         id = { it.device.cellKey },
         isSelected = { it.isDesignated },
-        headline = { "${it.device.type.uppercase()} • MCC:${it.device.mcc} MNC:${it.device.mnc}" },
+        headline = { "${it.device.type.uppercase()} · MCC:${it.device.mcc} MNC:${it.device.mnc}" },
         badges = { cell ->
             listOfNotNull(
                 DeviceBadge(R.string.registered_cell_badge, LabelTone.Warning).takeIf {
@@ -33,13 +33,13 @@ fun LazyListScope.cellItems(
             listOf(
                 when (device.type.uppercase()) {
                     "LTE" ->
-                        "TAC: ${device.tac}  •  CI: ${device.ci}  •  PCI: ${device.pci}  •  ${cell.dbm} dBm"
+                        "TAC: ${device.tac} · CI: ${device.ci} · PCI: ${device.pci} · ${cell.dbm} dBm"
                     "NR" ->
-                        "TAC: ${device.tac}  •  NCI: ${device.nci}  •  PCI: ${device.pci}  •  ${cell.dbm} dBm"
-                    "GSM" -> "LAC: ${device.lac}  •  CID: ${device.cid}  •  ${cell.dbm} dBm"
+                        "TAC: ${device.tac} · NCI: ${device.nci} · PCI: ${device.pci} · ${cell.dbm} dBm"
+                    "GSM" -> "LAC: ${device.lac} · CID: ${device.cid} · ${cell.dbm} dBm"
                     "WCDMA" ->
-                        "LAC: ${device.lac}  •  CID: ${device.cid}  •  PSC: ${device.psc}  •  ${cell.dbm} dBm"
-                    else -> "Key: ${device.cellKey}  •  ${cell.dbm} dBm"
+                        "LAC: ${device.lac} · CID: ${device.cid} · PSC: ${device.psc} · ${cell.dbm} dBm"
+                    else -> "Key: ${device.cellKey} · ${cell.dbm} dBm"
                 }
             )
         },

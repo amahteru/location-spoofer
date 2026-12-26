@@ -8,7 +8,7 @@ import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.FolderShared
 import androidx.compose.material.icons.rounded.ImportExport
-import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
@@ -113,7 +113,7 @@ private fun LocalDataSection(uiState: AppState, onNavigate: (MainSubScreen) -> U
                 summaryColor = colors.tertiary,
             ) {
                 ShapeBadge(
-                    icon = Icons.Rounded.Map,
+                    icon = Icons.Rounded.Radar,
                     shape = if (scanning) MaterialShapes.SoftBurst else MaterialShapes.Cookie7Sided,
                     containerColor = if (scanning) colors.tertiary else colors.primaryContainer,
                 )

@@ -195,14 +195,14 @@
     <string name="software_update">Software update</string>
     <string name="checking_latest_release">Checking for updates…</string>
     <string name="check_failed_network">Check failed. Check your network</string>
-    <string name="new_version_found_format">New build %s</string>
+    <string name="new_version_found_format">New version %s</string>
     <string name="already_latest_version">Already on the latest version</string>
     <string name="install_new_version">Install new version</string>
     <string name="downloading_progress">Downloading update (%d%%)</string>
     <string name="update_download_failed">Couldn’t download the update. Check your network and try again</string>
     <string name="recheck">Check again</string>
-    <string name="new_version_found">New build available</string>
-    <string name="build_compare_unknown">Can’t compare with the current build</string>
+    <string name="new_version_found">New version available</string>
+    <string name="build_compare_unknown">Can’t compare with the current version</string>
     <string name="github_token_title">GitHub token</string>
     <string name="github_token_hint">github_pat_…</string>
     <string name="github_token_download_failed">Couldn’t download with the token. Opening the browser instead</string>
@@ -255,8 +255,6 @@
     <string name="altitude_variation_off">Fixed</string>
     <string name="altitude_variation_value">±%1$d m</string>
     <string name="satellite_count">Satellite count</string>
-    <string name="tag_bluetooth">Bluetooth</string>
-    <string name="tag_cell">Cell</string>
 
     <string name="collection_paused_by_system">Collection was paused by the system. Data from that period is missing</string>
     <string name="opencellid_fetch_failed">OpenCellID query failed. No cell data was added</string>
@@ -287,6 +285,7 @@
     <string name="designated_simulation_badge">Preferred</string>
     <string name="connected_wifi_badge">Connected</string>
     <string name="no_designated_wifi">Auto (collected)</string>
+    <string name="hidden_wifi">Hidden network</string>
     <string name="no_wifi_data_in_record">No Wi-Fi data. Tap “Add Wi-Fi” above.</string>
     <string name="delete_wifi_confirm">Delete Wi-Fi “%1$s”?</string>
     <string name="save_wifi">Save</string>
@@ -329,6 +328,7 @@
     <string name="bt_scan_record_hint">Hex, e.g. 02010403033CFE…</string>
     <string name="designated_bt_badge">Preferred</string>
     <string name="no_designated_bt">Auto (collected)</string>
+    <string name="unknown_device">Unknown device</string>
     <string name="no_bt_data_in_record">No Bluetooth data. Tap “Add Bluetooth” above.</string>
     <string name="delete_bt_confirm">Delete Bluetooth device “%1$s”?</string>
     <string name="save_bt">Save</string>
@@ -382,7 +382,6 @@
     <string name="collection_route_done">Done</string>
     <string name="collection_route_edit_drawing">Edit route</string>
     <string name="collection_route_start">Start collection</string>
-    <string name="collection_route_center">Waypoint crosshair</string>
     <string name="collection_route_default_name">Collected route %1$s</string>
     <string name="collection_route_unnamed">Unnamed route</string>
     <plurals name="collection_route_summary">

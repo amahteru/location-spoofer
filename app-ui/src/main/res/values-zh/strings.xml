@@ -191,14 +191,14 @@
     <string name="software_update">软件更新</string>
     <string name="checking_latest_release">正在检查更新…</string>
     <string name="check_failed_network">检查失败，请检查网络</string>
-    <string name="new_version_found_format">发现新构建 %s</string>
+    <string name="new_version_found_format">发现新版本 %s</string>
     <string name="already_latest_version">当前已是最新版本</string>
     <string name="install_new_version">安装新版本</string>
     <string name="downloading_progress">正在下载更新（%d%%）</string>
     <string name="update_download_failed">更新下载失败，请检查网络后重试</string>
     <string name="recheck">重新检查</string>
-    <string name="new_version_found">发现新构建</string>
-    <string name="build_compare_unknown">无法与当前构建比较</string>
+    <string name="new_version_found">发现新版本</string>
+    <string name="build_compare_unknown">无法与当前版本比较</string>
     <string name="github_token_title">GitHub Token</string>
     <string name="github_token_hint">github_pat_…</string>
     <string name="github_token_download_failed">使用 Token 下载失败，已改为跳转浏览器</string>
@@ -251,8 +251,6 @@
     <string name="altitude_variation_off">固定</string>
     <string name="altitude_variation_value">±%1$d 米</string>
     <string name="satellite_count">卫星数</string>
-    <string name="tag_bluetooth">蓝牙</string>
-    <string name="tag_cell">基站</string>
     <string name="app_description">位置模拟器模块</string>
 
     <string name="collection_paused_by_system">采集曾被系统暂停，这段时间没有数据</string>
@@ -274,9 +272,9 @@
     <string name="add_wifi_btn">添加 Wi-Fi</string>
     <string name="edit_wifi_title">编辑 Wi-Fi 数据</string>
     <string name="wifi_ssid_label">Wi-Fi 名称</string>
-    <string name="wifi_ssid_hint">例如：MyHome_5G</string>
+    <string name="wifi_ssid_hint">如：MyHome_5G</string>
     <string name="wifi_bssid_label">MAC 地址</string>
-    <string name="wifi_bssid_hint">例如：AA:BB:CC:11:22:33</string>
+    <string name="wifi_bssid_hint">如：AA:BB:CC:11:22:33</string>
     <string name="wifi_level_label">信号强度（%1$d dBm）</string>
     <string name="wifi_freq_label">频率</string>
     <string name="wifi_capabilities_label">加密方式</string>
@@ -284,8 +282,9 @@
     <string name="designated_simulation_badge">模拟首选</string>
     <string name="connected_wifi_badge">已连接</string>
     <string name="no_designated_wifi">自动（跟随采集）</string>
+    <string name="hidden_wifi">隐藏网络</string>
     <string name="no_wifi_data_in_record">暂无 Wi-Fi 数据，点击「添加 Wi-Fi」新增</string>
-    <string name="delete_wifi_confirm">确定要删除 Wi-Fi「%1$s」吗？</string>
+    <string name="delete_wifi_confirm">确定删除 Wi-Fi「%1$s」吗？</string>
     <string name="save_wifi">保存</string>
 
     <string name="pinned_collected_location_badge">已锁定采集点：%1$s</string>
@@ -311,23 +310,24 @@
     <string name="registered_cell_badge">服务小区</string>
     <string name="no_designated_cell">自动（跟随采集）</string>
     <string name="no_cell_data_in_record">暂无基站数据，点击「添加基站」新增</string>
-    <string name="delete_cell_confirm">确定要删除基站「%1$s」吗？</string>
+    <string name="delete_cell_confirm">确定删除基站「%1$s」吗？</string>
     <string name="save_cell">保存</string>
 
     <string name="manage_bt_list_title">模拟蓝牙</string>
     <string name="add_bt_btn">添加蓝牙</string>
     <string name="edit_bt_title">编辑蓝牙数据</string>
     <string name="bt_name_label">设备名称</string>
-    <string name="bt_name_hint">例如：Mi Band 8</string>
+    <string name="bt_name_hint">如：Mi Band 8</string>
     <string name="bt_address_label">MAC 地址</string>
-    <string name="bt_address_hint">例如：AA:BB:CC:11:22:33</string>
+    <string name="bt_address_hint">如：AA:BB:CC:11:22:33</string>
     <string name="bt_rssi_label">信号强度（%1$d dBm）</string>
     <string name="bt_scan_record_label">广播数据</string>
     <string name="bt_scan_record_hint">十六进制，如 02010403033CFE…</string>
     <string name="designated_bt_badge">模拟首选</string>
     <string name="no_designated_bt">自动（跟随采集）</string>
+    <string name="unknown_device">未知设备</string>
     <string name="no_bt_data_in_record">暂无蓝牙数据，点击「添加蓝牙」新增</string>
-    <string name="delete_bt_confirm">确定要删除蓝牙设备「%1$s」吗？</string>
+    <string name="delete_bt_confirm">确定删除蓝牙设备「%1$s」吗？</string>
     <string name="save_bt">保存</string>
     <string name="export_select_title">选择要导出的内容</string>
     <string name="import_select_title">选择要导入的内容</string>
@@ -379,7 +379,6 @@
     <string name="collection_route_done">完成</string>
     <string name="collection_route_edit_drawing">编辑路线</string>
     <string name="collection_route_start">开始路线采集</string>
-    <string name="collection_route_center">路点中心标记</string>
     <string name="collection_route_default_name">采集路线 %1$s</string>
     <string name="collection_route_unnamed">未命名路线</string>
     <plurals name="collection_route_summary">
@@ -388,7 +387,7 @@
     <string name="collection_route_details">路线基本信息</string>
     <string name="collection_route_name">路线名称</string>
     <string name="collection_route_delete_title">删除采集路线</string>
-    <string name="collection_route_delete_message">删除「%1$s」及其全部采样数据？</string>
+    <string name="collection_route_delete_message">确定删除「%1$s」及其全部采样数据吗？</string>
     <string name="local_collection_records_count">%1$s · %2$s</string>
     <plurals name="local_collection_points_count">
         <item quantity="other">%d 个点位</item>

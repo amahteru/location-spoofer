@@ -10,14 +10,16 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.AppIconButton
 import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
+import io.github.amahteru.locationspoofer.ui.components.MenuAction
+import io.github.amahteru.locationspoofer.ui.components.MoreActionsButton
 import io.github.amahteru.locationspoofer.ui.components.RadioItem
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
@@ -33,7 +35,7 @@ fun <T> LazyListScope.deviceItems(
     items: List<T>,
     id: (T) -> String,
     isSelected: (T) -> Boolean,
-    headline: (T) -> String,
+    headline: @Composable (T) -> String,
     badges: (T) -> List<DeviceBadge> = { emptyList() },
     details: (T) -> List<String>,
     onSelect: (String?) -> Unit,
@@ -89,19 +91,22 @@ fun <T> LazyListScope.deviceItems(
                 }
             },
             trailing = {
-                Row {
-                    AppIconButton(
-                        Icons.Rounded.Edit,
-                        stringResource(R.string.edit),
-                        onClick = { onEdit(item) },
-                    )
-                    AppIconButton(
-                        Icons.Rounded.DeleteOutline,
-                        stringResource(R.string.delete),
-                        onClick = { onDelete(id(item)) },
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                }
+                MoreActionsButton(
+                    listOf(
+                        MenuAction(stringResource(R.string.edit), Icons.Rounded.Edit) {
+                            onEdit(item)
+                        }
+                    ),
+                    listOf(
+                        MenuAction(
+                            stringResource(R.string.delete),
+                            Icons.Rounded.DeleteOutline,
+                            destructive = true,
+                        ) {
+                            onDelete(id(item))
+                        }
+                    ),
+                )
             },
         ) {
             Text(headline(item), maxLines = 1, overflow = TextOverflow.Ellipsis)

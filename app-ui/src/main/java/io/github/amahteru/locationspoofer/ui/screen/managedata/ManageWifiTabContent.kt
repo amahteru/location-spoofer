@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen.managedata
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.LabelTone
 
@@ -20,7 +21,7 @@ fun LazyListScope.wifiItems(
         items = items,
         id = { it.device.bssid },
         isSelected = { it.isDesignated },
-        headline = { it.device.ssid.ifBlank { "<Hidden SSID>" } },
+        headline = { it.device.ssid.ifBlank { stringResource(R.string.hidden_wifi) } },
         badges = { wifi ->
             listOfNotNull(
                 DeviceBadge(R.string.connected_wifi_badge, LabelTone.Success).takeIf {
@@ -30,7 +31,7 @@ fun LazyListScope.wifiItems(
         },
         details = { wifi ->
             listOfNotNull(
-                "${wifi.device.bssid}  •  ${wifi.level} dBm  •  ${wifi.device.frequency} MHz",
+                "${wifi.device.bssid} · ${wifi.level} dBm · ${wifi.device.frequency} MHz",
                 wifi.device.capabilities.takeIf { it.isNotBlank() },
             )
         },

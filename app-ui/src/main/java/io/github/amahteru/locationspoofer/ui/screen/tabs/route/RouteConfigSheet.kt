@@ -49,7 +49,7 @@ private val RUN_MODES =
         Triple(RouteRunMode.LOOP, Icons.Rounded.Autorenew, R.string.loop_auto_cruise),
         Triple(
             RouteRunMode.MANUAL,
-            Icons.Rounded.SportsEsports,
+            Icons.Rounded.Gamepad,
             R.string.joystick_manual_control,
         ),
     )

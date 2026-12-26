@@ -1,5 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -15,6 +17,7 @@ fun ManageDeleteConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null) },
         title = { Text(text = title) },
         text = { Text(text = message) },
         confirmButton = {

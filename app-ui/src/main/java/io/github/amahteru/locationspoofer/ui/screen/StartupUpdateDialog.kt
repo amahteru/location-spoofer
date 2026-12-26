@@ -2,7 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import android.text.format.DateFormat
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -36,7 +36,7 @@ fun StartupUpdateDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Rounded.SystemUpdate, contentDescription = null) },
+        icon = { Icon(Icons.Rounded.SystemUpdateAlt, contentDescription = null) },
         title = { Text(stringResource(R.string.new_version_found)) },
         text = { Text(lines.joinToString("\n")) },
         confirmButton = {

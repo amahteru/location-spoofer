@@ -26,7 +26,7 @@ fun EditCellSheet(
     val isEdit = initialItem != null
     val initialForm = remember { initialItem?.device.toForm() }
     var form by remember { mutableStateOf(initialForm) }
-    var dbm by remember { mutableIntStateOf(initialItem?.dbm ?: -85) }
+    var dbm by remember { mutableIntStateOf(initialItem?.dbm ?: -80) }
     var isRegistered by remember { mutableStateOf(initialItem?.isRegistered ?: true) }
     var isDesignated by remember { mutableStateOf(initialItem?.isDesignated ?: true) }
     val device =

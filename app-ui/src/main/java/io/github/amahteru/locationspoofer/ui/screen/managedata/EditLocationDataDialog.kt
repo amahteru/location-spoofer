@@ -25,8 +25,6 @@ import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.ui.components.ChoiceLabel
 import io.github.amahteru.locationspoofer.ui.components.ChoiceRow
 import io.github.amahteru.locationspoofer.ui.components.ClearTextButton
-import io.github.amahteru.locationspoofer.ui.components.LabelTone
-import io.github.amahteru.locationspoofer.ui.components.StatusLabel
 import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
 import io.github.amahteru.locationspoofer.ui.screen.isValidLongitude
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -226,24 +224,6 @@ fun EditLocationDataDialog(
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                            StatusLabel(
-                                text = "${wifiList.size} Wi-Fi",
-                                icon = Icons.Rounded.Wifi,
-                                tone = LabelTone.Primary,
-                            )
-                            StatusLabel(
-                                text = "${cellList.size} ${stringResource(R.string.tag_cell)}",
-                                icon = Icons.Rounded.CellTower,
-                                tone = LabelTone.Warning,
-                            )
-                            StatusLabel(
-                                text = "${btList.size} ${stringResource(R.string.tag_bluetooth)}",
-                                icon = Icons.Rounded.Bluetooth,
-                                tone = LabelTone.Tertiary,
-                            )
-                        }
-
                         OutlinedTextField(
                             value = placeName,
                             onValueChange = { placeName = it },
