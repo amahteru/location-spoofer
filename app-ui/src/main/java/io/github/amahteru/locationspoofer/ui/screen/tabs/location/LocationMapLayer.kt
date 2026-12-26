@@ -7,6 +7,7 @@ import io.github.amahteru.locationspoofer.ui.components.AppMapController
 import io.github.amahteru.locationspoofer.ui.components.STREET_ZOOM
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.confirmMapPoint
+import io.github.amahteru.locationspoofer.viewmodel.evaluateMockCapabilities
 import io.github.amahteru.locationspoofer.viewmodel.setMapType
 
 @Composable
@@ -22,6 +23,8 @@ fun LocationMapLayer(viewModel: MainViewModel, uiState: AppState, map: AppMapCon
     LaunchedEffect(Unit) {
         if (uiState.isSpoofingActive) {
             if (lat != null && lng != null) map?.animateCamera(lat, lng)
+        } else if (uiState.pinnedCollectedLocationId != null) {
+            viewModel.evaluateMockCapabilities()
         } else {
             val cameraLat = map?.cameraTargetLat
             val cameraLng = map?.cameraTargetLng
