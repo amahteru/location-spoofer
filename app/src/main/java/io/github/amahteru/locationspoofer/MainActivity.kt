@@ -20,7 +20,6 @@ import io.github.amahteru.locationspoofer.ui.screen.CollectionInfoDialogHost
 import io.github.amahteru.locationspoofer.ui.screen.LanguageSelectionScreen
 import io.github.amahteru.locationspoofer.ui.screen.MainScaffoldScreen
 import io.github.amahteru.locationspoofer.ui.screen.PermissionSetupScreen
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppTheme
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -88,14 +87,14 @@ fun MainScreen(
             else -> AppStage.Main
         }
 
-    val crossfade = AppMotion.crossfade()
+    val fadeSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
     AnimatedContent(
         targetState = stage,
         transitionSpec = {
             if (initialState == AppStage.Initializing) {
                 EnterTransition.None togetherWith ExitTransition.None
             } else {
-                crossfade()
+                fadeIn(fadeSpec) togetherWith fadeOut(fadeSpec)
             }
         },
     ) { targetStage ->
