@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,7 +22,8 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.ui.components.ChoiceLabel
 import io.github.amahteru.locationspoofer.ui.components.ChoiceRow
-import io.github.amahteru.locationspoofer.ui.components.ClearTextButton
+import io.github.amahteru.locationspoofer.ui.screen.InfoField
+import io.github.amahteru.locationspoofer.ui.screen.RemarkField
 import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
 import io.github.amahteru.locationspoofer.ui.screen.isValidLongitude
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -222,35 +222,14 @@ fun EditLocationDataDialog(
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        OutlinedTextField(
+                        InfoField(
                             value = placeName,
                             onValueChange = { placeName = it },
-                            label = { Text(stringResource(R.string.collection_location_name)) },
-                            placeholder = { Text(stringResource(R.string.set_place_name_hint)) },
-                            leadingIcon = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                            trailingIcon =
-                                if (placeName.isNotEmpty()) {
-                                    { ClearTextButton { placeName = "" } }
-                                } else null,
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                            label = stringResource(R.string.collection_location_name),
+                            icon = Icons.Rounded.Place,
+                            placeholder = stringResource(R.string.set_place_name_hint),
                         )
-                        OutlinedTextField(
-                            value = remark,
-                            onValueChange = { remark = it },
-                            label = { Text(stringResource(R.string.remark_note)) },
-                            placeholder = { Text(stringResource(R.string.add_remark_hint)) },
-                            leadingIcon = {
-                                Icon(Icons.AutoMirrored.Rounded.Notes, contentDescription = null)
-                            },
-                            trailingIcon =
-                                if (remark.isNotEmpty()) {
-                                    { ClearTextButton { remark = "" } }
-                                } else null,
-                            minLines = 1,
-                            maxLines = 3,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        RemarkField(remark, { remark = it })
                     }
                 }
                 item(key = "tabs") {

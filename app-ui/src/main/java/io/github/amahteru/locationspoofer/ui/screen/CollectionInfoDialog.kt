@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.*
@@ -16,6 +17,7 @@ import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppTextButton
+import io.github.amahteru.locationspoofer.ui.components.ClearTextButton
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.viewmodel.*
@@ -112,25 +114,8 @@ private fun CollectionDetailsDialog(
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
                 details()
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(nameLabel) },
-                    placeholder = namePlaceholder?.let { { Text(it) } },
-                    singleLine = true,
-                    enabled = !saving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = remark,
-                    onValueChange = { remark = it },
-                    label = { Text(stringResource(R.string.remark_note)) },
-                    placeholder = { Text(stringResource(R.string.add_remark_hint)) },
-                    minLines = 2,
-                    maxLines = 3,
-                    enabled = !saving,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                InfoField(name, { name = it }, nameLabel, icon, namePlaceholder, !saving)
+                RemarkField(remark, { remark = it }, !saving)
             }
         },
         dismissButton = {
@@ -144,5 +129,49 @@ private fun CollectionDetailsDialog(
                 onClick = { onSave(name, remark) },
             )
         },
+    )
+}
+
+@Composable
+internal fun RemarkField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    enabled: Boolean = true,
+) {
+    InfoField(
+        value = value,
+        onValueChange = onValueChange,
+        label = stringResource(R.string.remark_note),
+        icon = Icons.AutoMirrored.Rounded.Notes,
+        placeholder = stringResource(R.string.add_remark_hint),
+        enabled = enabled,
+        maxLines = 3,
+    )
+}
+
+@Composable
+internal fun InfoField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    icon: ImageVector,
+    placeholder: String?,
+    enabled: Boolean = true,
+    maxLines: Int = 1,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        trailingIcon =
+            if (enabled && value.isNotEmpty()) {
+                { ClearTextButton { onValueChange("") } }
+            } else null,
+        singleLine = maxLines == 1,
+        maxLines = maxLines,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
     )
 }
