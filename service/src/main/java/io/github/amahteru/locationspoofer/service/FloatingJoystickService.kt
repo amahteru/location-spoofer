@@ -6,6 +6,7 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateOffsetAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.BorderStroke
@@ -345,9 +346,15 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
             animationSpec = motionScheme.defaultEffectsSpec(),
         )
 
+    val alpha by
+        animateFloatAsState(
+            targetValue = if (enabled) 1f else 0.38f,
+            animationSpec = motionScheme.defaultEffectsSpec(),
+        )
+
     Surface(
         modifier =
-            Modifier.size(baseSize).alpha(if (enabled) 1f else 0.38f).pointerInput(enabled) {
+            Modifier.size(baseSize).alpha(alpha).pointerInput(enabled) {
                 if (!enabled) return@pointerInput
                 detectDragGestures(
                     onDragStart = { dragging = true },
