@@ -116,8 +116,10 @@ fun LocalDataButton(
             isLoading = dataState.isLoading,
             savedLocations = uiState.savedLocations,
             onSelectPoint = { item ->
-                viewModel.selectCollectedLocation(item.location.id, announce = true)
-                mapController?.animateCamera(item.location.lat, item.location.lng, STREET_ZOOM)
+                if (viewModel.canReplaceRoute()) {
+                    viewModel.selectCollectedLocation(item.location.id, announce = true)
+                    mapController?.animateCamera(item.location.lat, item.location.lng, STREET_ZOOM)
+                }
             },
             onFavorite = { item -> viewModel.toggleCollectedLocationFavorite(item.location.id) },
             savedRoutes = uiState.savedRoutes,

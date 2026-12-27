@@ -47,9 +47,10 @@ fun MapTab(
     LaunchedEffect(running) { if (running) panelState.collapse() }
 
     val goTo = { lat: Double, lng: Double ->
-        if (isRoute) followArmed.value = false else viewModel.selectPoint(lat, lng)
-        mapController?.animateCamera(lat, lng, STREET_ZOOM)
-        Unit
+        if (isRoute || viewModel.canReplaceRoute()) {
+            if (isRoute) followArmed.value = false else viewModel.selectPoint(lat, lng)
+            mapController?.animateCamera(lat, lng, STREET_ZOOM)
+        }
     }
     val fitRoute = { points: List<RoutePoint> ->
         mapController?.fitRoute(points, density, cameraInsets)

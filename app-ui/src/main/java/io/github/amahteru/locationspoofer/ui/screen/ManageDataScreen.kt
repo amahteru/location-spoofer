@@ -217,10 +217,11 @@ fun ManageDataScreen(
                                     }
                                 },
                                 onLocationClick = { item ->
-                                    viewModel.selectCollectedLocation(
-                                        item.location.id,
-                                        announce = true,
-                                    )
+                                    if (viewModel.canReplaceRoute())
+                                        viewModel.selectCollectedLocation(
+                                            item.location.id,
+                                            announce = true,
+                                        )
                                     mapController?.animateCamera(
                                         item.location.lat,
                                         item.location.lng,
