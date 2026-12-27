@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.amahteru.locationspoofer.data.db.CompleteCollectionRoute
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.db.EnvironmentDao
 import io.github.amahteru.locationspoofer.data.model.AppState
@@ -17,6 +18,14 @@ import io.github.amahteru.locationspoofer.utils.WigleClient
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Mutex
+
+data class CollectedData(
+    val locations: List<CompleteLocation> = emptyList(),
+    val routes: List<CompleteCollectionRoute> = emptyList(),
+    val isLoading: Boolean = false,
+) {
+    val points = locations.filter { it.location.collectionRouteId == null }
+}
 
 class MainViewModel(
     internal val locationRepository: LocationRepository,
@@ -39,17 +48,14 @@ class MainViewModel(
     internal var environmentUpdateJob: Job? = null
     internal var routeFetchJob: Job? = null
 
-    val collectionRoutes =
-        environmentDao
-            .observeCollectionRoutes()
-            .distinctUntilChanged()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    val environmentLocations: StateFlow<List<CompleteLocation>> =
-        environmentDao
-            .observeAllCompleteLocations()
-            .distinctUntilChanged()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val collectedData: StateFlow<CollectedData> =
+        combine(
+                environmentDao.observeAllCompleteLocations(),
+                environmentDao.observeCollectionRoutes(),
+            ) { locations, routes ->
+                CollectedData(locations, routes)
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, CollectedData(isLoading = true))
 
     internal val mutableUiState =
         MutableStateFlow(

@@ -38,12 +38,8 @@ fun ScannerMapScreen(
 ) {
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
     var showMapTypeSheet by remember { mutableStateOf(false) }
-    val environmentLocations by viewModel.environmentLocations.collectAsStateWithLifecycle()
-    val collectionRoutes by viewModel.collectionRoutes.collectAsStateWithLifecycle()
-    val locations =
-        remember(environmentLocations) {
-            environmentLocations.map { it.location }.filter { it.collectionRouteId == null }
-        }
+    val collectedData by viewModel.collectedData.collectAsStateWithLifecycle()
+    val locations = remember(collectedData) { collectedData.points.map { it.location } }
 
     val initialCamera = uiState.mapCamera(16.5f)
 
@@ -60,7 +56,7 @@ fun ScannerMapScreen(
     val palette = rememberMapPalette()
     val routeLayer = remember { MapRouteLayer() }
     var baseLayerVersion by remember { mutableIntStateOf(0) }
-    LaunchedEffect(mapController, locations, collectionRoutes, palette) {
+    LaunchedEffect(mapController, locations, collectedData.routes, palette) {
         val controller = mapController ?: return@LaunchedEffect
         controller.clear()
         routeLayer.reset()
@@ -71,7 +67,7 @@ fun ScannerMapScreen(
             initialCamera.lat,
             initialCamera.lng,
         )
-        collectionRoutes.take(10).forEach {
+        collectedData.routes.take(10).forEach {
             CollectionRouteMapHelper.draw(controller, it.route, palette)
         }
         baseLayerVersion++

@@ -629,7 +629,7 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double) {
 
     val coveredRouteId =
         CollectionRouteMatcher.routeAt(
-                collectionRoutes.value,
+                collectedData.value.routes,
                 CoordinateUtils.LatLng(lat, lng),
                 mutableUiState.value.selectedCollectionRouteId,
             )

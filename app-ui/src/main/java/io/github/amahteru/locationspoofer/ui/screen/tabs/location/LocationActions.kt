@@ -14,7 +14,6 @@ import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog
 import io.github.amahteru.locationspoofer.ui.screen.StartSpoofingSheet
 import io.github.amahteru.locationspoofer.ui.screen.tabs.rememberDataImporter
 import io.github.amahteru.locationspoofer.viewmodel.*
-import org.koin.androidx.compose.koinViewModel
 
 private enum class LocationDialog {
     Start,
@@ -92,7 +91,6 @@ fun LocalDataButton(
     uiState: AppState,
     mapController: AppMapController?,
     onSelectRoute: () -> Unit,
-    manageDataViewModel: ManageDataViewModel = koinViewModel(),
 ) {
     var showSheet by rememberSaveable { mutableStateOf(false) }
     val importData = rememberDataImporter(viewModel)
@@ -104,16 +102,16 @@ fun LocalDataButton(
     )
 
     if (showSheet) {
-        val dataState by manageDataViewModel.uiState.collectAsStateWithLifecycle()
+        val collectedData by viewModel.collectedData.collectAsStateWithLifecycle()
         LocalEnvironmentDataSheet(
-            dataList = dataState.dataList,
-            collectionRoutes = dataState.collectionRoutes,
+            dataList = collectedData.points,
+            collectionRoutes = collectedData.routes,
             onSelectRoute = { route ->
                 showSheet = false
                 viewModel.selectCollectedRoute(route.route.id)
                 onSelectRoute()
             },
-            isLoading = dataState.isLoading,
+            isLoading = collectedData.isLoading,
             savedLocations = uiState.savedLocations,
             onSelectPoint = { item ->
                 if (viewModel.canReplaceRoute()) {

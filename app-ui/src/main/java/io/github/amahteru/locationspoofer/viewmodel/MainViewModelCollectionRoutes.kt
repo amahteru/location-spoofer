@@ -96,7 +96,7 @@ internal fun MainViewModel.skipCollectionRouteInfo() {
 }
 
 internal fun MainViewModel.selectCollectedRoute(id: Long) {
-    val route = collectionRoutes.value.firstOrNull { it.route.id == id } ?: return
+    val route = collectedData.value.routes.firstOrNull { it.route.id == id } ?: return
     val points = route.route.geometry().takeIf { it.isNotEmpty() } ?: return
     if (!canReplaceRoute()) return
     pinnedLocationRecordId = null
@@ -122,8 +122,8 @@ internal fun MainViewModel.deleteCollectedRoute(id: Long) {
 
 internal fun MainViewModel.environmentRecordsAt(lat: Double, lng: Double): List<CompleteLocation> =
     EnvironmentResolver.recordsAt(
-        environmentLocations.value,
-        collectionRoutes.value,
+        collectedData.value.locations,
+        collectedData.value.routes,
         lat,
         lng,
         mutableUiState.value.selectedCollectionRouteId,

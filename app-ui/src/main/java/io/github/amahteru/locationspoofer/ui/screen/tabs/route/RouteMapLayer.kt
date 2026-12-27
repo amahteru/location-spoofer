@@ -9,9 +9,7 @@ import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
 import io.github.amahteru.locationspoofer.data.model.RouteRunMode
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
-import io.github.amahteru.locationspoofer.viewmodel.ManageDataViewModel
 import io.github.amahteru.locationspoofer.viewmodel.setMapType
-import org.koin.androidx.compose.koinViewModel
 
 private const val CURRENT_MARKER = "current"
 
@@ -23,9 +21,8 @@ fun RouteMapLayer(
     cameraInsets: MapCameraInsets,
     waypointsKnown: Boolean,
     followArmed: MutableState<Boolean>,
-    manageDataViewModel: ManageDataViewModel = koinViewModel(),
 ) {
-    val collectionRoutes by viewModel.collectionRoutes.collectAsStateWithLifecycle()
+    val collectedData by viewModel.collectedData.collectAsStateWithLifecycle()
     val density = LocalDensity.current
     val windowSize = LocalWindowInfo.current.containerSize
     val stage = uiState.routePlanStage
@@ -35,26 +32,25 @@ fun RouteMapLayer(
         map?.setMapType(uiState.mapType, animated = stage != RoutePlanStage.RUNNING)
     }
 
-    val manageDataList = manageDataViewModel.uiState.collectAsStateWithLifecycle().value.dataList
     val palette = rememberMapPalette()
     val routeLayer = remember { MapRouteLayer() }
     var baseLayerVersion by remember { mutableIntStateOf(0) }
     LaunchedEffect(
         map,
-        manageDataList,
-        collectionRoutes,
+        collectedData.points,
+        collectedData.routes,
         uiState.selectedCollectionRouteId,
         palette,
     ) {
         if (map == null) return@LaunchedEffect
         map.clear()
         routeLayer.reset()
-        collectionRoutes
+        collectedData.routes
             .firstOrNull { it.route.id == uiState.selectedCollectionRouteId }
             ?.let {
                 CollectionRouteMapHelper.draw(map, it.route, palette)
             }
-        MapCoverageHelper.drawCoverage(map, manageDataList.map { it.location }, palette)
+        MapCoverageHelper.drawCoverage(map, collectedData.points.map { it.location }, palette)
         baseLayerVersion++
     }
 

@@ -91,10 +91,7 @@ internal fun MainViewModel.initialize() {
     observeMotionController()
 
     viewModelScope.launch {
-        combine(environmentLocations, collectionRoutes) { locations, routes -> locations to routes }
-            .collect {
-                evaluateMockCapabilities()
-            }
+        collectedData.collect { evaluateMockCapabilities() }
     }
 
     viewModelScope.launch {

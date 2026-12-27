@@ -5,26 +5,10 @@ import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.*
 import io.github.amahteru.locationspoofer.ui.screen.managedata.*
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-data class ManageDataUiState(
-    val dataList: List<CompleteLocation> = emptyList(),
-    val collectionRoutes: List<CompleteCollectionRoute> = emptyList(),
-    val isLoading: Boolean = false,
-)
-
 class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewModel() {
-    val uiState: StateFlow<ManageDataUiState> =
-        combine(
-                environmentDao.observeAllCompleteLocations(),
-                environmentDao.observeCollectionRoutes(),
-            ) { list, routes ->
-                ManageDataUiState(list.filter { it.location.collectionRouteId == null }, routes)
-            }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, ManageDataUiState(isLoading = true))
-
     fun deleteManageDataSingle(id: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             environmentDao.deleteLocationWithDevices(id)
@@ -72,18 +56,17 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
             else if (original?.isDesignated == true) updateSelectedWifi(id, null)
         }
 
-    fun deleteLocationWifi(locationId: Long, bssid: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            environmentDao.deleteLocationWifi(locationId, bssid)
-            val target = uiState.value.dataList.find { it.location.id == locationId }
+    fun deleteLocationWifi(locationId: Long, bssid: String) =
+        editLocation(locationId) {
+            deleteLocationWifi(locationId, bssid)
+            val target = getCompleteLocationById(locationId)
             if (target?.connectedWifi?.bssid.equals(bssid, ignoreCase = true)) {
-                environmentDao.deleteConnectedWifi(locationId)
+                deleteConnectedWifi(locationId)
             }
             if (target?.location?.selectedWifiBssid.equals(bssid, ignoreCase = true)) {
-                environmentDao.updateSelectedWifi(locationId, null)
+                updateSelectedWifi(locationId, null)
             }
         }
-    }
 
     fun saveLocationCell(id: Long, original: EditableCellItem?, edited: EditableCellItem) =
         editLocation(id) {
@@ -95,15 +78,14 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
             else if (original?.isDesignated == true) updateSelectedCell(id, null)
         }
 
-    fun deleteLocationCell(locationId: Long, cellKey: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            environmentDao.deleteLocationCell(locationId, cellKey)
-            val target = uiState.value.dataList.find { it.location.id == locationId }
+    fun deleteLocationCell(locationId: Long, cellKey: String) =
+        editLocation(locationId) {
+            deleteLocationCell(locationId, cellKey)
+            val target = getCompleteLocationById(locationId)
             if (target?.location?.selectedCellKey.equals(cellKey, ignoreCase = true)) {
-                environmentDao.updateSelectedCell(locationId, null)
+                updateSelectedCell(locationId, null)
             }
         }
-    }
 
     fun saveLocationBluetooth(
         id: Long,
@@ -119,15 +101,14 @@ class ManageDataViewModel(private val environmentDao: EnvironmentDao) : ViewMode
             else if (original?.isDesignated == true) updateSelectedBluetooth(id, null)
         }
 
-    fun deleteLocationBluetooth(locationId: Long, address: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            environmentDao.deleteLocationBluetooth(locationId, address)
-            val target = uiState.value.dataList.find { it.location.id == locationId }
+    fun deleteLocationBluetooth(locationId: Long, address: String) =
+        editLocation(locationId) {
+            deleteLocationBluetooth(locationId, address)
+            val target = getCompleteLocationById(locationId)
             if (target?.location?.selectedBluetoothAddress.equals(address, ignoreCase = true)) {
-                environmentDao.updateSelectedBluetooth(locationId, null)
+                updateSelectedBluetooth(locationId, null)
             }
         }
-    }
 
     private fun editLocation(id: Long, edit: suspend EnvironmentDao.() -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {

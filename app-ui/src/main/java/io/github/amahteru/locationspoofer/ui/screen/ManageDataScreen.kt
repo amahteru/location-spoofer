@@ -53,9 +53,9 @@ fun ManageDataScreen(
     var editingItem by remember { mutableStateOf<CompleteLocation?>(null) }
     var itemToDelete by remember { mutableStateOf<CompleteLocation?>(null) }
 
-    val manageDataUiState by manageDataViewModel.uiState.collectAsStateWithLifecycle()
-    val dataList = manageDataUiState.dataList
-    val collectionRoutes = manageDataUiState.collectionRoutes
+    val collectedData by viewModel.collectedData.collectAsStateWithLifecycle()
+    val dataList = collectedData.points
+    val collectionRoutes = collectedData.routes
     var editingRoute by remember { mutableStateOf<CollectionRouteRecord?>(null) }
     var deletingRoute by remember { mutableStateOf<CollectionRouteRecord?>(null) }
 
@@ -101,7 +101,7 @@ fun ManageDataScreen(
     ) { innerPadding ->
         val content =
             when {
-                manageDataUiState.isLoading -> ManageDataContent.Loading
+                collectedData.isLoading -> ManageDataContent.Loading
                 dataList.isEmpty() && collectionRoutes.isEmpty() -> ManageDataContent.Empty
                 else -> ManageDataContent.Records
             }
