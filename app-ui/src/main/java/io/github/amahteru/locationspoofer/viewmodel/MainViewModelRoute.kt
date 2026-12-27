@@ -158,6 +158,7 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
 }
 
 internal fun MainViewModel.previewMapPoint(lat: Double, lng: Double) {
+    if (mutableUiState.value.isSavingConfig) return
     val now = System.currentTimeMillis()
     if (now - lastMapMoveTime > 500) {
         lastMapMoveTime = now

@@ -21,10 +21,9 @@ fun LocationMapLayer(viewModel: MainViewModel, uiState: AppState, map: AppMapCon
     }
 
     LaunchedEffect(uiState.isSpoofingActive, uiState.isSavingConfig) {
-        if (uiState.isSpoofingActive) {
-            if (lat != null && lng != null) map?.animateCamera(lat, lng)
-        } else if (uiState.pinnedCollectedLocationId != null) {
+        if (uiState.isSpoofingActive || uiState.pinnedCollectedLocationId != null) {
             viewModel.evaluateMockCapabilities()
+            if (lat != null && lng != null) map?.animateCamera(lat, lng)
         } else {
             val cameraLat = map?.cameraTargetLat
             val cameraLng = map?.cameraTargetLng
