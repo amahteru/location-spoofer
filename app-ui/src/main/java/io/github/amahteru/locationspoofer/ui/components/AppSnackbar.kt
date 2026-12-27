@@ -27,6 +27,7 @@ object AppSnackbar {
         onAction: (() -> Unit)? = null,
     ) {
         scope.launch {
+            state.currentSnackbarData?.dismiss()
             val result =
                 state.showSnackbar(
                     text,
