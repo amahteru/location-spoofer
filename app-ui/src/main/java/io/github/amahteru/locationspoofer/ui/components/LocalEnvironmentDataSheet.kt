@@ -82,8 +82,8 @@ fun LocalEnvironmentDataSheet(
         actions = {
             if (dataList.isNotEmpty() || collectionRoutes.isNotEmpty()) {
                 AppIconButton(
-                    Icons.Rounded.FolderOpen,
-                    stringResource(R.string.import_external_data_json),
+                    Icons.Rounded.FileDownload,
+                    stringResource(R.string.import_data),
                     onImportClick,
                 )
             }
@@ -124,14 +124,14 @@ fun LocalEnvironmentDataSheet(
 
                 LocalDataContent.Empty ->
                     EmptyState(
-                        icon = Icons.Rounded.FolderOff,
-                        title = stringResource(R.string.no_local_env_data),
+                        icon = Icons.Rounded.Storage,
+                        title = stringResource(R.string.no_data_collected),
                         description = stringResource(R.string.scan_or_import_hint),
                         action = {
                             AppButton(
-                                stringResource(R.string.import_external_data_json),
+                                stringResource(R.string.import_data),
                                 onImportClick,
-                                icon = Icons.Rounded.FolderOpen,
+                                icon = Icons.Rounded.FileDownload,
                                 colors = ButtonDefaults.filledTonalButtonColors(),
                             )
                         },

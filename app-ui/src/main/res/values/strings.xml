@@ -240,9 +240,7 @@
     <string name="layers_and_engine_title">Layers &amp; map engine</string>
     <string name="map_engine_service">Map engine</string>
     <string name="search_remark_coord_hint">Search notes or coordinates</string>
-    <string name="no_local_env_data">No local collected data</string>
     <string name="scan_or_import_hint">Start collecting from the Features tab, or import a data file</string>
-    <string name="import_external_data_json">Import data (JSON)</string>
     <string name="no_matching_collected_points">No matching points</string>
     <string name="search_place_building_coord_hint">Search places or coordinates</string>
     <string name="map_save_location_hint">Pick a point on the map and tap “Favorite” to save it</string>
