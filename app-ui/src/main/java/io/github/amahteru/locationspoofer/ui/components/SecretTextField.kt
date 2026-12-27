@@ -2,9 +2,9 @@ package io.github.amahteru.locationspoofer.ui.components
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -16,19 +16,12 @@ import io.github.amahteru.locationspoofer.ui.R
 
 @Composable
 fun SecretTextField(
+    state: TextFieldState,
     label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
 ) {
-    val state = rememberTextFieldState(value)
-    val currentOnValueChange by rememberUpdatedState(onValueChange)
     var revealed by remember(label) { mutableStateOf(false) }
-
-    LaunchedEffect(state) {
-        snapshotFlow { state.text.toString() }.collect { currentOnValueChange(it) }
-    }
 
     OutlinedSecureTextField(
         state = state,

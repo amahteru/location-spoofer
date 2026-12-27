@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Check
@@ -95,7 +96,7 @@ private fun GithubTokenDialog(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit,
 ) {
-    var token by remember { mutableStateOf(initialToken) }
+    val token = rememberTextFieldState(initialToken)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -104,17 +105,16 @@ private fun GithubTokenDialog(
         title = { Text(stringResource(R.string.github_token_title)) },
         text = {
             SecretTextField(
+                state = token,
                 label = stringResource(R.string.github_token_title),
-                value = token,
-                onValueChange = { token = it },
                 placeholder = stringResource(R.string.github_token_hint),
             )
         },
         confirmButton = {
             AppTextButton(
                 text = stringResource(R.string.save),
-                onClick = { onSave(token) },
-                enabled = token.trim() != initialToken,
+                onClick = { onSave(token.text.toString()) },
+                enabled = token.text.trim().toString() != initialToken,
             )
         },
         dismissButton = {

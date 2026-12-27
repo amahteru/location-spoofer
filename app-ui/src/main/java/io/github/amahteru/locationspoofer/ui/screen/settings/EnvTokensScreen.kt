@@ -1,6 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen.settings
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -21,28 +21,25 @@ fun EnvTokensScreen(
     onClose: () -> Unit,
 ) {
     val resources = LocalResources.current
-    var localWigleToken by remember(uiState.wigleToken) { mutableStateOf(uiState.wigleToken) }
-    var localOpencellidToken by
-        remember(uiState.opencellidToken) { mutableStateOf(uiState.opencellidToken) }
+    val wigleToken = rememberTextFieldState(uiState.wigleToken)
+    val opencellidToken = rememberTextFieldState(uiState.opencellidToken)
 
     SubPage(title = stringResource(R.string.env_datasource_tokens_title), onBack = onClose) {
         SecretTextField(
+            state = wigleToken,
             label = stringResource(R.string.custom_wigle_token),
-            value = localWigleToken,
-            onValueChange = { localWigleToken = it },
             placeholder = stringResource(R.string.custom_wigle_token_hint),
         )
         SecretTextField(
+            state = opencellidToken,
             label = stringResource(R.string.custom_opencellid_token),
-            value = localOpencellidToken,
-            onValueChange = { localOpencellidToken = it },
             placeholder = stringResource(R.string.custom_opencellid_token_hint),
         )
         PrimaryButton(
             text = stringResource(R.string.save),
             onClick = {
-                viewModel.setWigleApiToken(localWigleToken)
-                viewModel.setOpencellidApiToken(localOpencellidToken)
+                viewModel.setWigleApiToken(wigleToken.text.toString())
+                viewModel.setOpencellidApiToken(opencellidToken.text.toString())
                 AppSnackbar.show(resources.getString(R.string.save_success))
             },
         )

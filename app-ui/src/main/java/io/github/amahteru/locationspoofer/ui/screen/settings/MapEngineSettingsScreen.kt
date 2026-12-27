@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen.settings
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PinDrop
 import androidx.compose.material3.*
@@ -23,9 +24,9 @@ fun MapEngineSettingsScreen(
     onClose: () -> Unit,
 ) {
     val resources = LocalResources.current
-    var localAmapApiKey by remember(uiState.amapApiKey) { mutableStateOf(uiState.amapApiKey) }
-    var localBaiduApiKey by remember(uiState.baiduApiKey) { mutableStateOf(uiState.baiduApiKey) }
-    var localGoogleApiKey by remember(uiState.googleApiKey) { mutableStateOf(uiState.googleApiKey) }
+    val amapApiKey = rememberTextFieldState(uiState.amapApiKey)
+    val baiduApiKey = rememberTextFieldState(uiState.baiduApiKey)
+    val googleApiKey = rememberTextFieldState(uiState.googleApiKey)
 
     val engines =
         listOf(
@@ -52,23 +53,20 @@ fun MapEngineSettingsScreen(
                 MapEngine.AUTO -> Spacer(Modifier.fillMaxWidth())
                 MapEngine.AMAP ->
                     SecretTextField(
+                        state = amapApiKey,
                         label = stringResource(R.string.custom_amap_key),
-                        value = localAmapApiKey,
-                        onValueChange = { localAmapApiKey = it },
                         placeholder = stringResource(R.string.custom_amap_key_hint),
                     )
                 MapEngine.BAIDU ->
                     SecretTextField(
+                        state = baiduApiKey,
                         label = stringResource(R.string.custom_baidu_key),
-                        value = localBaiduApiKey,
-                        onValueChange = { localBaiduApiKey = it },
                         placeholder = stringResource(R.string.custom_baidu_key_hint),
                     )
                 MapEngine.GOOGLE ->
                     SecretTextField(
+                        state = googleApiKey,
                         label = stringResource(R.string.custom_google_key),
-                        value = localGoogleApiKey,
-                        onValueChange = { localGoogleApiKey = it },
                         placeholder = stringResource(R.string.custom_google_key_hint),
                     )
             }
@@ -77,9 +75,9 @@ fun MapEngineSettingsScreen(
         PrimaryButton(
             text = stringResource(R.string.save),
             onClick = {
-                viewModel.setAmapApiKey(localAmapApiKey)
-                viewModel.setBaiduApiKey(localBaiduApiKey)
-                viewModel.setGoogleApiKey(localGoogleApiKey)
+                viewModel.setAmapApiKey(amapApiKey.text.toString())
+                viewModel.setBaiduApiKey(baiduApiKey.text.toString())
+                viewModel.setGoogleApiKey(googleApiKey.text.toString())
                 AppSnackbar.show(resources.getString(R.string.restart_required_hint))
             },
         )
