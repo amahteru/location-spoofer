@@ -92,7 +92,7 @@ private fun CollectedDataItem(
         leadingContent = { ShapeBadge(icon) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                if (subtitle != null) Text(subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(detail)
                 Row(
                     modifier = Modifier.padding(top = AppSpacing.xs),
