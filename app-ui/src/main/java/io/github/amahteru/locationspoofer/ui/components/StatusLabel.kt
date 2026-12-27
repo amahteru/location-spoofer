@@ -17,7 +17,6 @@ enum class LabelTone {
     Secondary,
     Tertiary,
     Success,
-    Warning,
     Error,
     Neutral,
 }
@@ -28,7 +27,6 @@ fun ColorScheme.containerOf(tone: LabelTone): Color =
         LabelTone.Secondary -> secondaryContainer
         LabelTone.Tertiary -> tertiaryContainer
         LabelTone.Success -> successContainer
-        LabelTone.Warning -> warningContainer
         LabelTone.Error -> errorContainer
         LabelTone.Neutral -> surfaceContainerHighest
     }
@@ -39,7 +37,6 @@ fun ColorScheme.onContainerOf(tone: LabelTone): Color =
         LabelTone.Secondary -> onSecondaryContainer
         LabelTone.Tertiary -> onTertiaryContainer
         LabelTone.Success -> onSuccessContainer
-        LabelTone.Warning -> onWarningContainer
         LabelTone.Error -> onErrorContainer
         LabelTone.Neutral -> onSurfaceVariant
     }

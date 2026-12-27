@@ -106,7 +106,7 @@ private fun CollectedDataItem(
                     StatusLabel(
                         text = "${counts.cell}",
                         icon = Icons.Rounded.CellTower,
-                        tone = LabelTone.Warning,
+                        tone = LabelTone.Secondary,
                     )
                     StatusLabel(
                         text = "${counts.bluetooth}",

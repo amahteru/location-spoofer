@@ -22,7 +22,7 @@ fun LazyListScope.cellItems(
         headline = { "${it.device.type.uppercase()} · MCC:${it.device.mcc} MNC:${it.device.mnc}" },
         badges = { cell ->
             listOfNotNull(
-                DeviceBadge(R.string.registered_cell_badge, LabelTone.Warning).takeIf {
+                DeviceBadge(R.string.registered_cell_badge, LabelTone.Success).takeIf {
                     cell.isRegistered
                 }
             )
