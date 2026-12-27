@@ -139,7 +139,7 @@ private fun BuildStatusHero(uiState: UpdateUiState) {
     val status =
         when {
             uiState.isLoading -> BuildStatus.Checking
-            uiState.error != null -> BuildStatus.Failed
+            uiState.hasFailed -> BuildStatus.Failed
             latestBuild?.isUncomparable == true -> BuildStatus.Unknown
             latestBuild?.hasUpdate == true -> BuildStatus.Available
             else -> BuildStatus.Latest

@@ -47,7 +47,7 @@ data class LatestBuild(
 
 data class UpdateUiState(
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val hasFailed: Boolean = false,
     val latestBuild: LatestBuild? = null,
     val hasGithubToken: Boolean = false,
     val isResolvingDownload: Boolean = false,
@@ -103,17 +103,14 @@ class UpdateViewModel(
         get() = settingsManager.githubToken
 
     fun fetchLatestBuild() {
-        mutableUiState.update { it.copy(isLoading = true, error = null) }
+        mutableUiState.update { it.copy(isLoading = true, hasFailed = false) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val build = loadLatestBuild()
-                withContext(Dispatchers.Main) {
-                    mutableUiState.update { it.copy(isLoading = false, latestBuild = build) }
-                }
+                mutableUiState.update { it.copy(isLoading = false, latestBuild = build) }
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    mutableUiState.update { it.copy(isLoading = false, error = e.message) }
-                }
+                Log.w("LocationSpoofer", "Update check failed", e)
+                mutableUiState.update { it.copy(isLoading = false, hasFailed = true) }
             }
         }
     }
