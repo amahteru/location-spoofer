@@ -74,7 +74,7 @@ fun RouteConfigSheet(
 ) {
     FormBottomSheet(
         title = stringResource(R.string.route_sim_settings),
-        confirmText = stringResource(R.string.start_route_simulation),
+        confirmText = stringResource(R.string.start_simulation),
         confirmIcon = Icons.Rounded.PlayArrow,
         onConfirm = onStartRoute,
         onDismiss = onDismiss,

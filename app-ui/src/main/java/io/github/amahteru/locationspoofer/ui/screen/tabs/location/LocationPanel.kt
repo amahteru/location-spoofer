@@ -115,7 +115,7 @@ private fun SpoofingButton(
     val spoofing = uiState.isSpoofingActive
     ConnectedButton(
         text =
-            stringResource(if (spoofing) R.string.stop_simulation else R.string.fixed_simulation),
+            stringResource(if (spoofing) R.string.stop_simulation else R.string.start_simulation),
         icon = if (spoofing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
         onClick = { if (spoofing) onStopSpoofing() else onStartFixedSpoofing() },
         position = ConnectedPosition.First,

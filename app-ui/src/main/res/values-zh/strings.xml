@@ -37,7 +37,6 @@
     <string name="route_hold_here">停在此处</string>
     <string name="route_replan_from_here">从当前位置重新规划</string>
     <string name="route_stop_restore_real">停止并恢复真实定位</string>
-    <string name="fixed_simulation">定点模拟</string>
     <string name="no_saved_locations">暂无收藏的地点</string>
     <string name="close">关闭</string>
     <string name="delete">删除</string>
@@ -187,7 +186,6 @@
     <string name="pace_format">配速：%s</string>
     <string name="stop_at_destination_title">到达终点后停下</string>
     <string name="real_road_matching">真实道路匹配</string>
-    <string name="start_route_simulation">开始路线模拟</string>
     <string name="software_update">软件更新</string>
     <string name="checking_latest_release">正在检查更新…</string>
     <string name="check_failed_network">检查失败，请检查网络</string>

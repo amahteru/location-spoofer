@@ -31,7 +31,6 @@
     <string name="route_hold_here">Stay here</string>
     <string name="route_replan_from_here">Replan from here</string>
     <string name="route_stop_restore_real">Stop &amp; restore location</string>
-    <string name="fixed_simulation">Simulate here</string>
     <string name="no_saved_locations">No favorite locations</string>
     <string name="close">Close</string>
     <string name="delete">Delete</string>
@@ -192,7 +191,6 @@
     <string name="pace_format">Pace: %s</string>
     <string name="stop_at_destination_title">Stop at destination</string>
     <string name="real_road_matching">Snap to roads</string>
-    <string name="start_route_simulation">Start route</string>
     <string name="software_update">Software update</string>
     <string name="checking_latest_release">Checking for updates…</string>
     <string name="check_failed_network">Check failed. Check your network.</string>
