@@ -29,7 +29,7 @@ class UpdateManager(private val context: Context) {
 
     fun getDownloadState(downloadId: Long): Pair<Int, Int> =
         dm.query(DownloadManager.Query().setFilterById(downloadId)).use { cursor ->
-            if (!cursor.moveToFirst()) return DownloadManager.STATUS_FAILED to 0
+            if (cursor == null || !cursor.moveToFirst()) return DownloadManager.STATUS_FAILED to 0
             fun column(name: String) = cursor.getColumnIndexOrThrow(name)
             val downloaded = cursor.getLong(column(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
             val total = cursor.getLong(column(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
