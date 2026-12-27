@@ -142,7 +142,6 @@ class EnvironmentScanner(private val context: Context) {
                         WifiAccessPoint(
                             bssid = connectedBssid,
                             ssid = if (cleanSsid == "<unknown ssid>") "" else cleanSsid,
-                            vendor = MacVendorHelper.getVendor(connectedBssid),
                             level = connectionInfo.rssi,
                             frequency = connectionInfo.frequency,
                             capabilities = match?.capabilities ?: "[WPA2-PSK-CCMP][ESS]",
@@ -163,7 +162,6 @@ class EnvironmentScanner(private val context: Context) {
                     WifiAccessPoint(
                         bssid = bssid,
                         ssid = scanResult.ssidText(),
-                        vendor = MacVendorHelper.getVendor(bssid),
                         level = scanResult.level,
                         capabilities = scanResult.capabilities ?: "",
                         frequency = scanResult.frequency,

@@ -8,7 +8,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-data class WigleNetwork(val ssid: String, val bssid: String, val channel: Int)
+data class WigleNetwork(val ssid: String, val bssid: String, val frequency: Int)
 
 class WigleClient {
     private val client = OkHttpClient()
@@ -38,7 +38,9 @@ class WigleClient {
                     .results
                     .filter { it.netid.isNotEmpty() && it.channel > 0 }
                     .take(MAX_RESULTS)
-                    .map { WigleNetwork(it.ssid.orEmpty(), it.netid, it.channel) }
+                    .map {
+                        WigleNetwork(it.ssid.orEmpty(), it.netid, channelToFrequency(it.channel))
+                    }
             }
         }
 
@@ -50,6 +52,13 @@ class WigleClient {
         val ssid: String? = null,
         val channel: Int = 0,
     )
+
+    private fun channelToFrequency(channel: Int): Int =
+        when {
+            channel == 14 -> 2484
+            channel < 14 -> 2407 + channel * 5
+            else -> 5000 + channel * 5
+        }
 
     private companion object {
         const val MAX_RESULTS = 10

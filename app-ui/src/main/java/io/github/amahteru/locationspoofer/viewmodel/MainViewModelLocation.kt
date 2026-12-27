@@ -20,7 +20,6 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
-import io.github.amahteru.locationspoofer.utils.MacVendorHelper
 import kotlin.coroutines.resume
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
@@ -295,10 +294,9 @@ private suspend fun MainViewModel.fetchWifiFromWigleSync(lat: Double, lng: Doubl
             WifiAccessPoint(
                 bssid = ap.bssid,
                 ssid = ap.ssid,
-                vendor = MacVendorHelper.getVendor(ap.bssid),
                 level = -50 - (i * 2),
                 capabilities = "[WPA2-PSK-CCMP][ESS]",
-                frequency = MacVendorHelper.channelToFrequency(ap.channel),
+                frequency = ap.frequency,
             )
         }
 
