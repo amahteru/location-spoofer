@@ -13,6 +13,7 @@ import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
 import io.github.amahteru.locationspoofer.utils.RoutePath
 import kotlinx.coroutines.*
@@ -20,7 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.withLock
 
 internal fun MainViewModel.addRoutePoint(lat: Double, lng: Double) {
-    val point = RoutePoint(lat, lng)
+    val point = LatLng(lat, lng)
     mutableUiState.update {
         if (it.routePoints.lastOrNull() == point) it
         else it.copy(routePoints = it.routePoints + point)
@@ -54,7 +55,7 @@ internal fun MainViewModel.setRouteRunMode(mode: RouteRunMode) {
     mutableUiState.update { it.copy(routeRunMode = mode) }
 }
 
-internal fun MainViewModel.saveRoute(name: String, points: List<RoutePoint>) {
+internal fun MainViewModel.saveRoute(name: String, points: List<LatLng>) {
     viewModelScope.launch(Dispatchers.IO) {
         locationRepository.insertSavedRoute(name, points)
     }
@@ -62,7 +63,7 @@ internal fun MainViewModel.saveRoute(name: String, points: List<RoutePoint>) {
 }
 
 internal fun MainViewModel.toggleCollectedRouteFavorite(route: CollectionRouteRecord) {
-    val points = route.routePoints()
+    val points = route.geometry()
     val existing = mutableUiState.value.savedRoutes.firstOrNull { it.points == points }
     if (existing != null) deleteSavedRoute(existing)
     else
@@ -145,8 +146,8 @@ internal fun MainViewModel.confirmMapPoint(lat: Double, lng: Double, isDragging:
         selectedLat != null &&
             selectedLng != null &&
             GeoMath.distance(
-                CoordinateUtils.LatLng(selectedLat, selectedLng),
-                CoordinateUtils.LatLng(lat, lng),
+                LatLng(selectedLat, selectedLng),
+                LatLng(lat, lng),
             ) < 1.0
     if (alreadySelected && (isDragging || !mapDragPending)) return
     selectPoint(lat, lng, isDragging)
@@ -202,13 +203,13 @@ internal fun MainViewModel.cancelRoutePlanning() {
     }
 }
 
-private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
+private fun MainViewModel.fetchRealRouteAndStart(points: List<LatLng>) {
     routeFetchJob?.cancel()
     routeFetchJob =
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val routeSearch = RouteSearch(context)
-                val allRealPoints = mutableListOf<RoutePoint>()
+                val allRealPoints = mutableListOf<LatLng>()
                 var hasError = false
 
                 for (i in 0 until points.size - 1) {
@@ -230,10 +231,10 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
                     ensureActive()
                     if (result != null && result.paths.isNotEmpty()) {
                         val path = result.paths[0]
-                        val segmentPoints = mutableListOf<RoutePoint>()
+                        val segmentPoints = mutableListOf<LatLng>()
                         for (step in path.steps) {
                             for (polyline in step.polyline) {
-                                segmentPoints.add(RoutePoint(polyline.latitude, polyline.longitude))
+                                segmentPoints.add(LatLng(polyline.latitude, polyline.longitude))
                             }
                         }
                         allRealPoints.addAll(segmentPoints)
@@ -287,7 +288,7 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
 }
 
 private fun MainViewModel.startSimulationWithPoints(
-    pointsToRun: List<RoutePoint>,
+    pointsToRun: List<LatLng>,
     realRoute: Boolean,
 ) {
     val startPoint = pointsToRun.first()
@@ -333,8 +334,7 @@ private fun MainViewModel.startSimulationWithPoints(
                             speedMs = if (isLoop) speed else 0.0,
                             startTimestamp = now,
                             isRouteMode = isLoop,
-                            routePoints =
-                                pointsToRun.map { CoordinateUtils.LatLng(it.lat, it.lng) },
+                            routePoints = pointsToRun,
                             routeSimMode = preset.name,
                             routeSpeedMs = preset.speedMs,
                             stopAtDestination = state.stopAtDestination,
@@ -401,7 +401,7 @@ private fun MainViewModel.switchRouteToStatic(nextStage: RoutePlanStage, keepSta
     mutableUiState.update {
         it.copy(
             routePlanStage = nextStage,
-            routePoints = if (keepStartPoint) listOf(RoutePoint(lat, lng)) else emptyList(),
+            routePoints = if (keepStartPoint) listOf(LatLng(lat, lng)) else emptyList(),
             routeRunMode = RouteRunMode.LOOP,
             selectedCollectionRouteId = null,
         )
@@ -537,7 +537,7 @@ internal fun MainViewModel.observeMotionController() {
                 mutableUiState.update {
                     it.copy(
                         routePlanStage = RoutePlanStage.RUNNING,
-                        routePoints = route.path.points.map { p -> RoutePoint(p.lat, p.lng) },
+                        routePoints = route.path.points,
                         routeRunMode =
                             if (st.awaitingDeparture) RouteRunMode.MANUAL else RouteRunMode.LOOP,
                         stopAtDestination = route.stopAtDestination,
@@ -592,8 +592,8 @@ private fun MainViewModel.syncStaticPosition(lat: Double, lng: Double) {
         currentLat != null &&
             currentLng != null &&
             GeoMath.distance(
-                CoordinateUtils.LatLng(currentLat, currentLng),
-                CoordinateUtils.LatLng(lat, lng),
+                LatLng(currentLat, currentLng),
+                LatLng(lat, lng),
             ) < 1.0
     )
         return
@@ -611,14 +611,14 @@ private fun MainViewModel.updatePosition(lat: Double, lng: Double) {
 
     val distance =
         GeoMath.distance(
-            CoordinateUtils.LatLng(lastDbQueryLat, lastDbQueryLng),
-            CoordinateUtils.LatLng(lat, lng),
+            LatLng(lastDbQueryLat, lastDbQueryLng),
+            LatLng(lat, lng),
         )
 
     val coveredRouteId =
         CollectionRouteMatcher.routeAt(
                 collectedData.value.routes,
-                CoordinateUtils.LatLng(lat, lng),
+                LatLng(lat, lng),
                 mutableUiState.value.selectedCollectionRouteId,
             )
             ?.route

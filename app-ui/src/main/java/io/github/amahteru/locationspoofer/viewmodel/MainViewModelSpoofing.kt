@@ -223,9 +223,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
                             (realLoc != null &&
                                 PolylineCoverage.distanceMeters(
                                     CoordinateUtils.LatLng(realLoc.first, realLoc.second),
-                                    state.collectionRoutePoints.map {
-                                        CoordinateUtils.LatLng(it.lat, it.lng)
-                                    },
+                                    state.collectionRoutePoints,
                                 ) <= EnvironmentResolver.COVERAGE_RADIUS_M)
                     mutableUiState.update {
                         it.copy(

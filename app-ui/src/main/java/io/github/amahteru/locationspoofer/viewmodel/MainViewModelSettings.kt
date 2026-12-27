@@ -10,6 +10,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.SettingsManager
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import java.security.MessageDigest
@@ -119,7 +120,7 @@ internal fun MainViewModel.initialize() {
             val routes = entities.map { entity ->
                 val points =
                     try {
-                        Json.decodeFromString<List<RoutePoint>>(entity.pointsJson)
+                        Json.decodeFromString<List<LatLng>>(entity.pointsJson)
                     } catch (e: Exception) {
                         Log.w("LocationSpoofer", "Saved route points decode failed", e)
                         emptyList()

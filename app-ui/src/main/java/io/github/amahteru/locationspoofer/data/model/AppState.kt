@@ -4,6 +4,7 @@ import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.LocationRecord
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 import io.github.amahteru.locationspoofer.utils.SettingsManager
 
@@ -49,7 +50,7 @@ data class AppState(
     val isSpoofingActive: Boolean = false,
     val savedLocations: List<SavedLocation> = emptyList(),
     val savedRoutes: List<SavedRoute> = emptyList(),
-    val routePoints: List<RoutePoint> = emptyList(),
+    val routePoints: List<LatLng> = emptyList(),
     val routePlanStage: RoutePlanStage = RoutePlanStage.IDLE,
     val routeRunMode: RouteRunMode = RouteRunMode.LOOP,
     val isRoutePaused: Boolean = false,
@@ -72,7 +73,7 @@ data class AppState(
     val isSavingCollectionInfo: Boolean = false,
     val isRouteCollection: Boolean = false,
     val isDrawingCollectionRoute: Boolean = false,
-    val collectionRoutePoints: List<RoutePoint> = emptyList(),
+    val collectionRoutePoints: List<LatLng> = emptyList(),
     val pendingCollectionRoute: CollectionRouteRecord? = null,
     val selectedCollectionRouteId: Long? = null,
     val scannedPointCount: Int = 0,

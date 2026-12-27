@@ -25,6 +25,7 @@ import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.ExpandWidth
 import io.github.amahteru.locationspoofer.ui.theme.itemMotion
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import java.util.Locale
 
 private data class RoutePanelStage(val stage: RoutePlanStage?, val pointCount: Int)
@@ -353,7 +354,7 @@ fun SavedRoutesList(
 
 @Composable
 fun WaypointList(
-    points: List<RoutePoint>,
+    points: List<LatLng>,
     palette: MapPalette,
     showWaypoints: Boolean,
     onRestartSelecting: (() -> Unit)?,

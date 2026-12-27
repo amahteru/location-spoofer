@@ -22,8 +22,8 @@ import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.db.displayName
 import io.github.amahteru.locationspoofer.data.model.AppState
+import io.github.amahteru.locationspoofer.data.model.geometry
 import io.github.amahteru.locationspoofer.data.model.isAt
-import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.managedata.EditLocationDataDialog
@@ -85,7 +85,7 @@ fun ManageDataScreen(
             drawnRoutes += route.route.id
         }
         if (collectionRoutes.isNotEmpty()) {
-            val points = collectionRoutes.first().route.routePoints()
+            val points = collectionRoutes.first().route.geometry()
             points.firstOrNull()?.let { controller.moveCamera(it.lat, it.lng, STREET_ZOOM) }
             delay(300)
             controller.fitRoute(points, density, PreviewInsets)
@@ -213,7 +213,7 @@ fun ManageDataScreen(
                                         if (drawnRoutes.add(route.route.id))
                                             CollectionRouteMapHelper.draw(it, route.route, palette)
                                         it.fitRoute(
-                                            route.route.routePoints(),
+                                            route.route.geometry(),
                                             density,
                                             PreviewInsets,
                                         )
@@ -233,7 +233,7 @@ fun ManageDataScreen(
                                 },
                                 routeTrailing = { route ->
                                     CollectedDataMenu(
-                                        favorited = route.route.routePoints() in favoritedRoutes,
+                                        favorited = route.route.geometry() in favoritedRoutes,
                                         onFavorite = {
                                             viewModel.toggleCollectedRouteFavorite(route.route)
                                         },

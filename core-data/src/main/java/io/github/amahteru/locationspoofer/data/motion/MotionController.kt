@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.data.motion
 
 import android.util.Log
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.model.SimMode
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
@@ -101,13 +100,13 @@ class MotionController(
 
     @Synchronized
     fun onRouteStarted(
-        points: List<RoutePoint>,
+        points: List<LatLng>,
         preset: SpeedPreset,
         stopAtDestination: Boolean,
         startTimestamp: Long,
         startPaused: Boolean = false,
     ) {
-        val path = RoutePath(points.map { LatLng(it.lat, it.lng) })
+        val path = RoutePath(points)
         if (!path.isValid) return
         val start = path.points.first()
         beginRoute(
@@ -264,8 +263,7 @@ class MotionController(
     suspend fun saveRecording(name: String): Boolean {
         if (name.isBlank()) return false
         val points =
-            synchronized(this) { recorded.map { RoutePoint(it.lat, it.lng) } }
-                .takeIf { it.size >= 2 } ?: return false
+            synchronized(this) { recorded.toList() }.takeIf { it.size >= 2 } ?: return false
         sink.saveRoute(name.trim(), points)
         discardRecording()
         return true

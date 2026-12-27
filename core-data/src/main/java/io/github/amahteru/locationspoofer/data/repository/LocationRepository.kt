@@ -6,10 +6,10 @@ import android.util.Log
 import io.github.amahteru.locationspoofer.data.db.SavedRouteDao
 import io.github.amahteru.locationspoofer.data.db.SavedRouteEntity
 import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.ConfigManager
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.RootManager
 import io.github.amahteru.locationspoofer.utils.SettingsManager
 import kotlinx.coroutines.Dispatchers
@@ -157,7 +157,7 @@ class LocationRepository(
         return savedRouteDao.getAllSavedRoutesList()
     }
 
-    suspend fun insertSavedRoute(name: String, points: List<RoutePoint>) {
+    suspend fun insertSavedRoute(name: String, points: List<LatLng>) {
         val pointsJson = Json.encodeToString(points)
         savedRouteDao.insertSavedRoute(
             SavedRouteEntity(

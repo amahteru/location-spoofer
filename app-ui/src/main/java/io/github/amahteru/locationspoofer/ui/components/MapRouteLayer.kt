@@ -1,6 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 
 class MapRouteLayer {
     private var line: AppMapPolyline? = null
@@ -8,7 +8,7 @@ class MapRouteLayer {
 
     fun update(
         map: AppMapController,
-        points: List<RoutePoint>,
+        points: List<LatLng>,
         palette: MapPalette,
         showWaypoints: Boolean = true,
         extraMarkers: Map<Any, MapMarkerSpec> = emptyMap(),

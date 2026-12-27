@@ -15,23 +15,18 @@ private val geometryCache =
         ): Boolean = size > 64
     }
 
-fun CollectionRouteRecord.routePoints(): List<RoutePoint> =
-    geometry().map { RoutePoint(it.lat, it.lng) }
-
 fun CollectionRouteRecord.geometry(): List<LatLng> =
     synchronized(geometryCache) {
         geometryCache.getOrPut(pointsJson) {
             runCatching {
-                    Json.decodeFromString<List<RoutePoint>>(pointsJson)
-                        .map { LatLng(it.lat, it.lng) }
-                        .takeIf { points ->
-                            points.all {
-                                it.lat.isFinite() &&
-                                    it.lng.isFinite() &&
-                                    it.lat in -90.0..90.0 &&
-                                    it.lng in -180.0..180.0
-                            }
-                        } ?: emptyList()
+                    Json.decodeFromString<List<LatLng>>(pointsJson).takeIf { points ->
+                        points.all {
+                            it.lat.isFinite() &&
+                                it.lng.isFinite() &&
+                                it.lat in -90.0..90.0 &&
+                                it.lng in -180.0..180.0
+                        }
+                    } ?: emptyList()
                 }
                 .getOrDefault(emptyList())
         }

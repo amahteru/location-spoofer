@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.model.geometry
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
@@ -31,13 +30,9 @@ internal fun MainViewModel.addCollectionRoutePoint(lat: Double, lng: Double) {
     if (mutableUiState.value.isContinuousScanning || mutableUiState.value.isStoppingCollection)
         return
     val previous = mutableUiState.value.collectionRoutePoints.lastOrNull()
-    if (
-        previous != null &&
-            GeoMath.distance(LatLng(previous.lat, previous.lng), LatLng(lat, lng)) < 2.0
-    )
-        return
+    if (previous != null && GeoMath.distance(previous, LatLng(lat, lng)) < 2.0) return
     mutableUiState.update {
-        it.copy(collectionRoutePoints = it.collectionRoutePoints + RoutePoint(lat, lng))
+        it.copy(collectionRoutePoints = it.collectionRoutePoints + LatLng(lat, lng))
     }
 }
 
@@ -105,7 +100,7 @@ internal fun MainViewModel.selectCollectedRoute(id: Long) {
             selectedCollectionRouteId = id,
             pinnedCollectedLocationId = null,
             pinnedLocationName = null,
-            routePoints = points.map { p -> RoutePoint(p.lat, p.lng) },
+            routePoints = points,
             routePlanStage = RoutePlanStage.READY,
             useRealRoute = false,
         )

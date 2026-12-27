@@ -1,9 +1,9 @@
 package io.github.amahteru.locationspoofer.data.motion
 
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.data.repository.LocationRepository
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.ConfigManager
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -34,7 +34,7 @@ class ConfigMotionSink(
         }
     }
 
-    suspend fun saveRoute(name: String, points: List<RoutePoint>) {
+    suspend fun saveRoute(name: String, points: List<LatLng>) {
         locationRepository.insertSavedRoute(name, points)
     }
 

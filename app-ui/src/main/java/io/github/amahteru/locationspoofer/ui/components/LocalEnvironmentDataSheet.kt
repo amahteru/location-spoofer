@@ -18,8 +18,8 @@ import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.db.coordinateText
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.data.model.SavedRoute
+import io.github.amahteru.locationspoofer.data.model.geometry
 import io.github.amahteru.locationspoofer.data.model.isAt
-import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
@@ -160,7 +160,7 @@ fun LocalEnvironmentDataSheet(
                                 }
                             },
                             routeTrailing = {
-                                FavoriteToggle(it.route.routePoints() in favoritedRoutes) {
+                                FavoriteToggle(it.route.geometry() in favoritedRoutes) {
                                     onFavoriteRoute(it)
                                 }
                             },

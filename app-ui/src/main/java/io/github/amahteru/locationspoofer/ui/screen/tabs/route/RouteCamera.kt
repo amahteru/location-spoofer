@@ -1,13 +1,13 @@
 package io.github.amahteru.locationspoofer.ui.screen.tabs.route
 
 import androidx.compose.ui.unit.Density
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.ui.components.AppMapController
 import io.github.amahteru.locationspoofer.ui.components.MapCameraInsets
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import kotlin.math.cos
 
 fun AppMapController.fitRoute(
-    points: List<RoutePoint>,
+    points: List<LatLng>,
     density: Density,
     insets: MapCameraInsets,
 ) {

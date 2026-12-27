@@ -12,12 +12,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.BottomTab
 import io.github.amahteru.locationspoofer.ui.screen.PlaceSearchBar
 import io.github.amahteru.locationspoofer.ui.screen.tabs.location.*
 import io.github.amahteru.locationspoofer.ui.screen.tabs.route.*
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 @Composable
@@ -52,7 +52,7 @@ fun MapTab(
             mapController?.animateCamera(lat, lng, STREET_ZOOM)
         }
     }
-    val fitRoute = { points: List<RoutePoint> ->
+    val fitRoute = { points: List<LatLng> ->
         mapController?.fitRoute(points, density, cameraInsets)
         Unit
     }

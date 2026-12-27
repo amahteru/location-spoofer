@@ -7,10 +7,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
-import io.github.amahteru.locationspoofer.data.model.RoutePoint
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.SaveNameDialog
+import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.viewmodel.*
 
 private enum class RouteDialog {
@@ -111,7 +111,7 @@ fun RouteList(
     panelState: MapPanelState,
     waypointsKnown: Boolean,
     modifier: Modifier,
-    onShowRoute: (List<RoutePoint>) -> Unit,
+    onShowRoute: (List<LatLng>) -> Unit,
 ) {
     if (uiState.routePoints.isEmpty()) {
         SavedRoutesList(
