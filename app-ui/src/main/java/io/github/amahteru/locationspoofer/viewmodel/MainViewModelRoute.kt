@@ -101,7 +101,7 @@ internal fun MainViewModel.setRouteSimMode(mode: SimMode) {
 }
 
 internal fun MainViewModel.setCustomSpeedMs(speed: Double) {
-    mutableUiState.update { it.copy(customSpeedMs = speed.coerceIn(0.1, 100.0)) }
+    mutableUiState.update { it.copy(customSpeedMs = speed) }
 }
 
 internal fun MainViewModel.joystickMaxSpeedMs(): Float =

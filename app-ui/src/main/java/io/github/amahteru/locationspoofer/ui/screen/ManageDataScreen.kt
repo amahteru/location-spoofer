@@ -80,7 +80,7 @@ fun ManageDataScreen(
         val last = locations.lastOrNull()
         MapCoverageHelper.drawCoverage(controller, locations, palette, last?.lat, last?.lng)
         drawnRoutes.clear()
-        collectionRoutes.take(20).forEach { route ->
+        collectionRoutes.take(CollectionRouteMapHelper.MAX_ROUTES).forEach { route ->
             CollectionRouteMapHelper.draw(controller, route.route, palette)
             drawnRoutes += route.route.id
         }

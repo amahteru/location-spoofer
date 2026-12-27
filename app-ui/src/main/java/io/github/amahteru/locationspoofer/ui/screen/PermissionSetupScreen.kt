@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -100,8 +99,9 @@ private enum class AppPermission(
         when (this) {
             Overlay -> Settings.canDrawOverlays(context)
             Battery ->
-                (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)
-                    ?.isIgnoringBatteryOptimizations(context.packageName) == true
+                context
+                    .getSystemService(PowerManager::class.java)
+                    .isIgnoringBatteryOptimizations(context.packageName)
             else ->
                 runtime.all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
         }
@@ -120,9 +120,7 @@ private val OPTIONAL_PERMISSIONS =
 @Composable
 fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
     val context = LocalContext.current
-    val resources = LocalResources.current
     val environmentReady = uiState.hasRootAccess && uiState.isLSPosedActive
-    var checkingRoot by remember { mutableStateOf(false) }
     val activity = LocalActivity.current
 
     fun snapshot() = AppPermission.entries.filter { it.isGranted(context) }.toSet()
@@ -215,19 +213,8 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
             EnvironmentGroup(
                 hasRoot = uiState.hasRootAccess,
                 isLSPosedActive = uiState.isLSPosedActive,
-                checkingRoot = checkingRoot,
-                onCheckRoot = {
-                    checkingRoot = true
-                    viewModel.recheckRootAccess { root ->
-                        checkingRoot = false
-                        if (!root) {
-                            AppSnackbar.show(
-                                resources.getString(R.string.env_root_denied),
-                                long = true,
-                            )
-                        }
-                    }
-                },
+                checkingRoot = uiState.isCheckingRoot,
+                onCheckRoot = { viewModel.recheckRootAccess() },
                 onRestart = {
                     val launch =
                         context.packageManager.getLaunchIntentForPackage(context.packageName)

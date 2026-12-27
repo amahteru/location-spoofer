@@ -27,7 +27,7 @@ class BaiduMapControllerImpl(
     private var isDark = false
     private var appliedThemeMode: BMThemeMode? = null
 
-    override fun setDarkMode(isDark: Boolean, context: Context) {
+    override fun setDarkMode(isDark: Boolean) {
         this.isDark = isDark
         applyTheme()
     }
@@ -336,7 +336,7 @@ fun BaiduMapViewContainer(
     MapAndroidView(baiduMapView, modifier) {
         showZoomControls(false)
         val controller = BaiduMapControllerImpl(map, this, context)
-        controller.setDarkMode(isDark, context)
+        controller.setDarkMode(isDark)
         map.setOnFirstFrameDrawListener { post { onMapReady(controller) } }
     }
 }

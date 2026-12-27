@@ -101,11 +101,8 @@ class EnvironmentScanner(private val context: Context) {
 
     suspend fun scanWifi(): WifiEnvironment =
         withContext(Dispatchers.IO) {
-            val wifiManager =
-                context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            val connectivityManager =
-                context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE)
-                    as ConnectivityManager
+            val wifiManager = context.getSystemService(WifiManager::class.java)
+            val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
             try {
                 val connectionInfo = connectedWifiInfo(connectivityManager)
                 val isWifiConnected = connectionInfo != null
@@ -182,8 +179,7 @@ class EnvironmentScanner(private val context: Context) {
         withContext(Dispatchers.IO) {
             if (!checkPermission(Manifest.permission.ACCESS_FINE_LOCATION))
                 return@withContext emptyList()
-            val telephonyManager =
-                context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+            val telephonyManager = context.getSystemService(TelephonyManager::class.java)
             val cells = mutableListOf<CellTower>()
             val operator = telephonyManager.networkOperator.orEmpty()
             val operatorMcc = operator.take(3).toIntOrNull() ?: 0
@@ -296,9 +292,7 @@ class EnvironmentScanner(private val context: Context) {
 
     suspend fun scanBluetooth(): List<BluetoothBeacon> =
         withContext(Dispatchers.IO) {
-            val bluetoothManager =
-                context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-            val adapter = bluetoothManager?.adapter
+            val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
             val scanner = adapter?.bluetoothLeScanner
 
             if (

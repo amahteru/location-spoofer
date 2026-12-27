@@ -8,10 +8,12 @@ import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.SettingsManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal suspend fun MainViewModel.saveEnvironmentData(
     lat: Double,
@@ -163,15 +165,11 @@ internal fun MainViewModel.collectExportCounts(onResult: (ImportExportCounts) ->
                 Log.w("LocationSpoofer", "Export count failed", e)
                 ImportExportCounts()
             }
-        launch(Dispatchers.Main) { onResult(counts) }
+        withContext(Dispatchers.Main) { onResult(counts) }
     }
 }
 
-internal fun MainViewModel.exportEnvironmentData(
-    uri: Uri,
-    selection: ImportExportSelection,
-    onResult: (Boolean) -> Unit,
-) {
+internal fun MainViewModel.exportEnvironmentData(uri: Uri, selection: ImportExportSelection) {
     viewModelScope.launch(Dispatchers.IO) {
         try {
             val locations =
@@ -222,66 +220,44 @@ internal fun MainViewModel.exportEnvironmentData(
             val jsonStr = DataPackageCodec.encode(dataPackage)
 
             val bytes = jsonStr.toByteArray(Charsets.UTF_8)
-            val written =
+            val stream =
                 try {
-                        context.contentResolver.openOutputStream(uri, "wt")
-                    } catch (e: Exception) {
-                        Log.w("LocationSpoofer", "Truncating export open failed", e)
-                        context.contentResolver.openOutputStream(uri)
-                    }
-                    ?.use { outputStream ->
-                        outputStream.write(bytes)
-                        outputStream.flush()
-                        true
-                    } ?: false
-
-            launch(Dispatchers.Main) { onResult(written) }
+                    context.contentResolver.openOutputStream(uri, "wt")
+                } catch (e: Exception) {
+                    Log.w("LocationSpoofer", "Truncating export open failed", e)
+                    context.contentResolver.openOutputStream(uri)
+                }
+            checkNotNull(stream).use { it.write(bytes) }
+            AppSnackbar.show(context.getString(R.string.export_success))
         } catch (e: Exception) {
             Log.w("LocationSpoofer", "Data export failed", e)
-            launch(Dispatchers.Main) { onResult(false) }
+            AppSnackbar.show(context.getString(R.string.export_failed), long = true)
         }
     }
 }
 
 internal fun MainViewModel.parseImportPackage(
     uri: Uri,
-    onError: (Int) -> Unit,
     onParsed: (LocationSpooferDataPackage) -> Unit,
 ) {
     viewModelScope.launch(Dispatchers.IO) {
-        val result =
-            try {
-                parseImportPackageInternal(uri)?.let { Result.success(it) }
-                    ?: Result.failure(IllegalStateException("Empty import"))
-            } catch (e: Exception) {
-                Log.w("LocationSpoofer", "Import parse failed", e)
-                Result.failure(e)
-            }
-        launch(Dispatchers.Main) {
-            result.fold(onParsed) { error ->
-                onError(
-                    if (error is UnsupportedDataPackageVersionException)
-                        R.string.import_version_unsupported
-                    else R.string.import_parse_failed
-                )
-            }
+        try {
+            val stream = checkNotNull(context.contentResolver.openInputStream(uri))
+            val pkg = DataPackageCodec.decode(stream.bufferedReader().use { it.readText() })
+            withContext(Dispatchers.Main) { onParsed(pkg) }
+        } catch (e: Exception) {
+            Log.w("LocationSpoofer", "Import parse failed", e)
+            val message =
+                if (e is UnsupportedDataPackageVersionException) R.string.import_version_unsupported
+                else R.string.import_parse_failed
+            AppSnackbar.show(context.getString(message), long = true)
         }
     }
-}
-
-private fun MainViewModel.parseImportPackageInternal(uri: Uri): LocationSpooferDataPackage? {
-    val jsonStr =
-        context.contentResolver.openInputStream(uri)?.use { inputStream ->
-            inputStream.bufferedReader().use { it.readText() }
-        } ?: return null
-
-    return DataPackageCodec.decode(jsonStr)
 }
 
 internal fun MainViewModel.applyImportPackage(
     pkg: LocationSpooferDataPackage,
     selection: ImportExportSelection,
-    onComplete: (Int) -> Unit,
 ) {
     viewModelScope.launch(Dispatchers.IO) {
         try {
@@ -358,13 +334,10 @@ internal fun MainViewModel.applyImportPackage(
             }
 
             mutableUiState.update { it.withSettings(settingsManager) }
-
-            launch(Dispatchers.Main) {
-                onComplete(R.string.import_merge_success)
-            }
+            AppSnackbar.show(context.getString(R.string.import_merge_success))
         } catch (e: Exception) {
             Log.w("LocationSpoofer", "Import merge failed", e)
-            launch(Dispatchers.Main) { onComplete(R.string.import_failed) }
+            AppSnackbar.show(context.getString(R.string.import_failed), long = true)
         }
     }
 }

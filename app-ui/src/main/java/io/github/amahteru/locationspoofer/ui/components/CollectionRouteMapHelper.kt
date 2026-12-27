@@ -4,6 +4,8 @@ import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.model.geometry
 
 object CollectionRouteMapHelper {
+    const val MAX_ROUTES = 20
+
     fun draw(controller: AppMapController, route: CollectionRouteRecord, palette: MapPalette) {
         val points = route.geometry()
         if (points.size < 2) return

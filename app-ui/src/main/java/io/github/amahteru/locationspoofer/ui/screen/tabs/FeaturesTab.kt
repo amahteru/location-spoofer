@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import io.github.amahteru.locationspoofer.data.db.LocationSpooferDataPackage
@@ -22,7 +21,6 @@ import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.ImportExportCounts
 import io.github.amahteru.locationspoofer.data.model.ImportExportSelection
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.ConnectedActions
 import io.github.amahteru.locationspoofer.ui.components.ConnectedButton
 import io.github.amahteru.locationspoofer.ui.components.ConnectedPosition
@@ -46,8 +44,6 @@ fun FeaturesTab(
     bottomBarHeight: Dp,
     onNavigate: (MainSubScreen) -> Unit,
 ) {
-    val resources = LocalResources.current
-
     var exportCounts by remember { mutableStateOf<ImportExportCounts?>(null) }
     var exportSelection by remember { mutableStateOf(ImportExportSelection()) }
     val importData = rememberDataImporter(viewModel)
@@ -56,16 +52,7 @@ fun FeaturesTab(
         rememberLauncherForActivityResult(
             ActivityResultContracts.CreateDocument("application/json")
         ) { uri ->
-            uri?.let {
-                viewModel.exportEnvironmentData(it, exportSelection) { success ->
-                    AppSnackbar.show(
-                        resources.getString(
-                            if (success) R.string.export_success else R.string.export_failed
-                        ),
-                        long = !success,
-                    )
-                }
-            }
+            uri?.let { viewModel.exportEnvironmentData(it, exportSelection) }
         }
     exportCounts?.let { counts ->
         ImportExportSelectionDialog(
@@ -166,19 +153,11 @@ private fun BackupSection(onImportClick: () -> Unit, onExportClick: () -> Unit) 
 
 @Composable
 internal fun rememberDataImporter(viewModel: MainViewModel): () -> Unit {
-    val resources = LocalResources.current
     var pendingImportPackage by remember { mutableStateOf<LocationSpooferDataPackage?>(null) }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             uri?.let {
-                viewModel.parseImportPackage(
-                    it,
-                    onError = { message ->
-                        AppSnackbar.show(resources.getString(message), long = true)
-                    },
-                ) { pkg ->
-                    pendingImportPackage = pkg
-                }
+                viewModel.parseImportPackage(it) { pkg -> pendingImportPackage = pkg }
             }
         }
 
@@ -195,9 +174,7 @@ internal fun rememberDataImporter(viewModel: MainViewModel): () -> Unit {
                 ),
             onConfirm = { selection ->
                 pendingImportPackage = null
-                viewModel.applyImportPackage(pkg, selection) { message ->
-                    AppSnackbar.show(resources.getString(message))
-                }
+                viewModel.applyImportPackage(pkg, selection)
             },
             onDismiss = { pendingImportPackage = null },
         )

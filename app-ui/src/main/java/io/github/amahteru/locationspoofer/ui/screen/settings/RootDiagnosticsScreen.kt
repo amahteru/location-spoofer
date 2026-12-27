@@ -13,12 +13,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
-import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.ListSection
 import io.github.amahteru.locationspoofer.ui.components.NavigationItem
 import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
@@ -31,8 +29,6 @@ fun RootDiagnosticsScreen(
     uiState: AppState,
     onClose: () -> Unit,
 ) {
-    val resources = LocalResources.current
-
     SubPage(title = stringResource(R.string.root_solution_title), onBack = onClose) {
         ListSection {
             item { shapes ->
@@ -71,17 +67,7 @@ fun RootDiagnosticsScreen(
         RestartHookedAppsConfirmDialog(
             apps = appsToRestart,
             onDismiss = { viewModel.dismissRestartHookedAppsDialog() },
-            onConfirm = {
-                viewModel.confirmRestartHookedApps { count ->
-                    AppSnackbar.show(
-                        resources.getQuantityString(
-                            R.plurals.restart_hooked_apps_done,
-                            count,
-                            count,
-                        )
-                    )
-                }
-            },
+            onConfirm = { viewModel.confirmRestartHookedApps() },
         )
     }
 }

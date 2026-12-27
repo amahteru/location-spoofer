@@ -161,14 +161,20 @@ internal fun MainViewModel.dismissRestartHookedAppsDialog() {
     mutableUiState.update { it.copy(hookedAppsToRestart = null) }
 }
 
-internal fun MainViewModel.confirmRestartHookedApps(onDone: (Int) -> Unit) {
+internal fun MainViewModel.confirmRestartHookedApps() {
     val apps = mutableUiState.value.hookedAppsToRestart ?: return
     mutableUiState.update { it.copy(isRestartingHookedApps = true, hookedAppsToRestart = null) }
     viewModelScope.launch(Dispatchers.IO) {
         locationRepository.checkRootAccess()
         locationRepository.forceStopApps(apps.map { it.packageName })
         mutableUiState.update { it.copy(isRestartingHookedApps = false) }
-        withContext(Dispatchers.Main) { onDone(apps.size) }
+        AppSnackbar.show(
+            context.resources.getQuantityString(
+                R.plurals.restart_hooked_apps_done,
+                apps.size,
+                apps.size,
+            )
+        )
     }
 }
 
@@ -179,11 +185,12 @@ internal fun MainViewModel.selectLanguage(languageCode: String) {
     mutableUiState.update { it.copy(isLanguageSet = true) }
 }
 
-internal fun MainViewModel.recheckRootAccess(onResult: (Boolean) -> Unit) {
+internal fun MainViewModel.recheckRootAccess() {
     viewModelScope.launch(Dispatchers.IO) {
+        mutableUiState.update { it.copy(isCheckingRoot = true) }
         val root = locationRepository.checkRootAccess()
-        mutableUiState.update { it.copy(hasRootAccess = root) }
-        withContext(Dispatchers.Main) { onResult(root) }
+        mutableUiState.update { it.copy(isCheckingRoot = false, hasRootAccess = root) }
+        if (!root) AppSnackbar.show(context.getString(R.string.env_root_denied), long = true)
     }
 }
 

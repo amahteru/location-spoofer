@@ -67,7 +67,7 @@ fun ScannerMapScreen(
             initialCamera.lat,
             initialCamera.lng,
         )
-        collectedData.routes.take(10).forEach {
+        collectedData.routes.take(CollectionRouteMapHelper.MAX_ROUTES).forEach {
             CollectionRouteMapHelper.draw(controller, it.route, palette)
         }
         baseLayerVersion++

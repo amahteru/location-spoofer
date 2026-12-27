@@ -36,7 +36,7 @@ class AMapControllerImpl(
     private var isDarkMode: Boolean = false
     private var currentMapType: AppMapType? = null
 
-    override fun setDarkMode(isDark: Boolean, context: Context) {
+    override fun setDarkMode(isDark: Boolean) {
         isDarkMode = isDark
         currentMapType?.let { setMapType(it) }
     }
@@ -318,7 +318,7 @@ fun AMapViewContainer(
     MapAndroidView(amapView, modifier) {
         map.setOnMapLoadedListener {
             val controller = AMapControllerImpl(map, context)
-            controller.setDarkMode(isDark, context)
+            controller.setDarkMode(isDark)
             onMapReady(controller)
         }
     }

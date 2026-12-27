@@ -37,7 +37,7 @@ class GMapControllerImpl(
 ) : AppMapController {
     private var currentMapType: AppMapType? = null
 
-    override fun setDarkMode(isDark: Boolean, context: Context) {
+    override fun setDarkMode(isDark: Boolean) {
         try {
             if (isDark) {
                 map.setMapStyle(
@@ -321,7 +321,7 @@ fun GoogleMapViewContainer(
     MapAndroidView(gmapView, modifier) {
         getMapAsync { map ->
             val controller = GMapControllerImpl(map, this, context)
-            controller.setDarkMode(isDark, context)
+            controller.setDarkMode(isDark)
             onMapReady(controller)
         }
     }

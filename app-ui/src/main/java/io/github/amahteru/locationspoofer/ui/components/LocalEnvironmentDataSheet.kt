@@ -41,10 +41,10 @@ fun LocalEnvironmentDataSheet(
     onFavorite: (item: CompleteLocation) -> Unit,
     onImportClick: () -> Unit,
     onDismiss: () -> Unit,
-    collectionRoutes: List<CompleteCollectionRoute> = emptyList(),
-    onSelectRoute: (CompleteCollectionRoute) -> Unit = {},
-    savedRoutes: List<SavedRoute> = emptyList(),
-    onFavoriteRoute: (CompleteCollectionRoute) -> Unit = {},
+    collectionRoutes: List<CompleteCollectionRoute>,
+    onSelectRoute: (CompleteCollectionRoute) -> Unit,
+    savedRoutes: List<SavedRoute>,
+    onFavoriteRoute: (CompleteCollectionRoute) -> Unit,
 ) {
     val searchState = rememberTextFieldState()
     val searchQuery = searchState.text.toString()

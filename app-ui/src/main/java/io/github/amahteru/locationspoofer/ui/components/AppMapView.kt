@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.components
 
-import android.content.Context
 import android.graphics.Point
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
@@ -102,7 +101,7 @@ interface AppMapController {
 
     fun setMapType(type: AppMapType, animated: Boolean = true)
 
-    fun setDarkMode(isDark: Boolean, context: Context)
+    fun setDarkMode(isDark: Boolean)
 }
 
 @Composable
@@ -119,7 +118,7 @@ fun AppMapView(
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
 
     LaunchedEffect(isDark, mapController) {
-        mapController?.setDarkMode(isDark, context)
+        mapController?.setDarkMode(isDark)
     }
 
     val activeEngine =
