@@ -35,8 +35,6 @@ import io.github.amahteru.locationspoofer.viewmodel.*
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 
-private const val MAX_DRAWN_ROUTES = 20
-
 private enum class ManageDataContent {
     Loading,
     Empty,
@@ -69,14 +67,17 @@ fun ManageDataScreen(
     }
 
     val palette = rememberMapPalette()
+    val drawnRoutes = remember { mutableSetOf<Long>() }
     LaunchedEffect(mapController, dataList, collectionRoutes, palette) {
         val controller = mapController ?: return@LaunchedEffect
         controller.clear()
         val locations = dataList.map { it.location }
         val last = locations.lastOrNull()
         MapCoverageHelper.drawCoverage(controller, locations, palette, last?.lat, last?.lng)
-        collectionRoutes.take(MAX_DRAWN_ROUTES).forEach { route ->
+        drawnRoutes.clear()
+        collectionRoutes.take(20).forEach { route ->
             CollectionRouteMapHelper.draw(controller, route.route, palette)
+            drawnRoutes += route.route.id
         }
         if (collectionRoutes.isNotEmpty()) {
             val geometry = collectionRoutes.first().route.geometry()
@@ -204,9 +205,15 @@ fun ManageDataScreen(
                                 onRouteClick = { route ->
                                     viewModel.selectCollectedRoute(route.route.id)
                                     mapController?.let {
-                                        if (route !in collectionRoutes.take(MAX_DRAWN_ROUTES))
+                                        if (drawnRoutes.add(route.route.id))
                                             CollectionRouteMapHelper.draw(it, route.route, palette)
-                                        CollectionRouteMapHelper.show(it, route.route, 120)
+                                        it.fitBounds(
+                                            route.route.geometry().map { p -> p.lat to p.lng },
+                                            80,
+                                            120,
+                                            80,
+                                            120,
+                                        )
                                     }
                                 },
                                 onLocationClick = { item ->

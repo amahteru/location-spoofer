@@ -11,12 +11,4 @@ object CollectionRouteMapHelper {
         controller.addMarker(points.first().lat, points.first().lng, palette.start)
         controller.addMarker(points.last().lat, points.last().lng, palette.end)
     }
-
-    fun show(
-        controller: AppMapController,
-        route: CollectionRouteRecord,
-        bottomPadding: Int,
-    ) {
-        controller.fitBounds(route.geometry().map { it.lat to it.lng }, 80, 120, 80, bottomPadding)
-    }
 }
