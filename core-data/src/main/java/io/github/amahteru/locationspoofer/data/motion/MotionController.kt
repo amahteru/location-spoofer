@@ -17,17 +17,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 
 class MotionController(
-    private val sink: MotionSink,
+    private val sink: ConfigMotionSink,
     private val realismParams: () -> Pair<Int, Int>,
-    private val clock: () -> Long = System::currentTimeMillis,
-    private val autoTick: Boolean = true,
 ) {
-    interface MotionSink {
-        suspend fun write(state: State, speedMs: Double, timestamp: Long)
-
-        suspend fun saveRoute(name: String, points: List<RoutePoint>)
-    }
-
     enum class Mode {
         IDLE,
         STATIC,
@@ -163,7 +155,7 @@ class MotionController(
                     preset = preset,
                     customPreset = preset.takeIf { p -> PRESETS.none { it.name == p.name } },
                 )
-                .advanced(clock(), 0.0)
+                .advanced(System.currentTimeMillis(), 0.0)
         }
         ensureTicking()
     }
@@ -199,7 +191,7 @@ class MotionController(
         joyBearing = bearing
         joyIntensity = intensity.coerceIn(0f, 1f)
         if (wasMoving && joyIntensity == 0f) {
-            requestWrite(_state.value, 0.0, clock())
+            requestWrite(_state.value, 0.0, System.currentTimeMillis())
         }
     }
 
@@ -208,7 +200,7 @@ class MotionController(
         val s = _state.value
         val route = s.route ?: return
         if (s.mode != Mode.ROUTE) return
-        val now = clock()
+        val now = System.currentTimeMillis()
         val traveled = traveled(route, s.preset, now)
         val position = route.path.positionAt(traveled, route.stopAtDestination)
         val pausedAt = LatLng(position.lat, position.lng)
@@ -230,12 +222,12 @@ class MotionController(
         if (!_state.value.paused) return
         joyIntensity = 0f
         _state.update { it.copy(returning = true) }
-        advance(clock(), 0.0)
+        advance(System.currentTimeMillis(), 0.0)
     }
 
     @Synchronized
     fun setSpeedPreset(preset: SpeedPreset) {
-        val now = clock()
+        val now = System.currentTimeMillis()
         val next = _state.updateAndGet { s ->
             val route = s.route
             s.copy(
@@ -301,11 +293,11 @@ class MotionController(
     }
 
     private fun ensureTicking() {
-        if (!autoTick || tickJob?.isActive == true) return
-        lastTickTs = clock()
+        if (tickJob?.isActive == true) return
+        lastTickTs = System.currentTimeMillis()
         tickJob = scope.launch {
             while (isActive) {
-                tick(clock())
+                tick(System.currentTimeMillis())
                 delay(TICK_MS)
             }
         }
@@ -317,7 +309,7 @@ class MotionController(
     }
 
     @Synchronized
-    internal fun tick(now: Long) {
+    private fun tick(now: Long) {
         val seconds = ((now - lastTickTs).coerceIn(0L, 1000L)) / 1000.0
         lastTickTs = now
         advance(now, seconds)

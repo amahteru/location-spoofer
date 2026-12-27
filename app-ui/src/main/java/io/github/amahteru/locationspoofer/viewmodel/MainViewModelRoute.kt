@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.amap.api.services.core.AMapException
 import com.amap.api.services.core.LatLonPoint
-import com.amap.api.services.core.ServiceSettings
 import com.amap.api.services.route.RouteSearch
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.displayName
@@ -212,9 +211,6 @@ private fun MainViewModel.fetchRealRouteAndStart(points: List<RoutePoint>) {
     routeFetchJob =
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                ServiceSettings.updatePrivacyShow(context, true, true)
-                ServiceSettings.updatePrivacyAgree(context, true)
-
                 val routeSearch = RouteSearch(context)
                 val allRealPoints = mutableListOf<RoutePoint>()
                 var hasError = false

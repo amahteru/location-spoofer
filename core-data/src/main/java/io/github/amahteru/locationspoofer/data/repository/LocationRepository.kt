@@ -89,7 +89,7 @@ class LocationRepository(
     fun setFloatingJoystickVisible(context: Context, visible: Boolean) =
         spoofingServiceController.setFloatingJoystickVisible(context, visible)
 
-    suspend fun patchConfig(mutate: (SpoofConfig) -> SpoofConfig): Boolean =
+    suspend fun patchConfig(mutate: (SpoofConfig) -> SpoofConfig) =
         configManager.patchConfig(mutate)
 
     val configWriteFailures

@@ -9,6 +9,7 @@ class RootManager {
 
     companion object {
         private const val TAG = "LocationSpoofer"
+        private const val PACKAGE = "io.github.amahteru.locationspoofer"
         private const val ROOT_IMPLEMENTATION_PROBE =
             "if [ -d /data/adb/ap ]; then echo APatch; elif [ -d /data/adb/ksu ]; then echo KernelSU; " +
                 "elif [ -d /data/adb/magisk ]; then echo Magisk; else echo unknown; fi"
@@ -21,22 +22,19 @@ class RootManager {
             hasRoot
         }
 
-    suspend fun applyRootBackgroundExemptions(
-        packageName: String = "io.github.amahteru.locationspoofer"
-    ): Boolean =
-        withContext(Dispatchers.IO) {
-            val cmds =
-                """
-                dumpsys deviceidle whitelist +$packageName 2>/dev/null || true
-                cmd appops set $packageName RUN_IN_BACKGROUND allow 2>/dev/null || true
-                cmd appops set $packageName RUN_ANY_IN_BACKGROUND allow 2>/dev/null || true
-                cmd appops set $packageName WAKE_LOCK allow 2>/dev/null || true
-                cmd appops set $packageName AUTO_REVOKE_PERMISSIONS_IF_UNUSED ignore 2>/dev/null || true
-                am set-standby-bucket $packageName active 2>/dev/null || true
+    private fun applyRootBackgroundExemptions() {
+        executeCommand(
             """
-                    .trimIndent()
-            executeCommand(cmds) != "ERROR"
-        }
+            dumpsys deviceidle whitelist +$PACKAGE 2>/dev/null || true
+            cmd appops set $PACKAGE RUN_IN_BACKGROUND allow 2>/dev/null || true
+            cmd appops set $PACKAGE RUN_ANY_IN_BACKGROUND allow 2>/dev/null || true
+            cmd appops set $PACKAGE WAKE_LOCK allow 2>/dev/null || true
+            cmd appops set $PACKAGE AUTO_REVOKE_PERMISSIONS_IF_UNUSED ignore 2>/dev/null || true
+            am set-standby-bucket $PACKAGE active 2>/dev/null || true
+            """
+                .trimIndent()
+        )
+    }
 
     suspend fun testRootSetup(): RootSetupTestResult =
         withContext(Dispatchers.IO) {
@@ -72,19 +70,15 @@ class RootManager {
             )
         }
 
-    suspend fun forceStopApps(packages: List<String>): List<Pair<String, Boolean>> =
-        withContext(Dispatchers.IO) {
-            packages.map { pkg -> pkg to (executeCommand("am force-stop $pkg") != "ERROR") }
-        }
+    suspend fun forceStopApps(packages: List<String>) {
+        withContext(Dispatchers.IO) { packages.forEach { executeCommand("am force-stop $it") } }
+    }
 
-    suspend fun clearMockLocationApp(): Boolean =
+    suspend fun clearMockLocationApp() {
         withContext(Dispatchers.IO) {
-            val result =
-                executeCommand(
-                    "appops set io.github.amahteru.locationspoofer android:mock_location default"
-                )
-            result != "ERROR"
+            executeCommand("appops set $PACKAGE android:mock_location default")
         }
+    }
 
     fun executeCommand(command: String): String {
         return try {

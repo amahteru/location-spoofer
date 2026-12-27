@@ -10,8 +10,8 @@ import kotlinx.coroutines.withContext
 class ConfigMotionSink(
     private val locationRepository: LocationRepository,
     private val configManager: ConfigManager,
-) : MotionController.MotionSink {
-    override suspend fun write(state: MotionController.State, speedMs: Double, timestamp: Long) {
+) {
+    suspend fun write(state: MotionController.State, speedMs: Double, timestamp: Long) {
         val address = addressAt(state.lat, state.lng)
         val route = state.route
         val following = state.mode == MotionController.Mode.ROUTE && route != null
@@ -34,7 +34,7 @@ class ConfigMotionSink(
         }
     }
 
-    override suspend fun saveRoute(name: String, points: List<RoutePoint>) {
+    suspend fun saveRoute(name: String, points: List<RoutePoint>) {
         locationRepository.insertSavedRoute(name, points)
     }
 

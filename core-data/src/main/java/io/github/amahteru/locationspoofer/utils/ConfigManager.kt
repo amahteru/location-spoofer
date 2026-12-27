@@ -4,7 +4,6 @@ import android.app.LocaleManager
 import android.content.Context
 import android.location.Address
 import android.location.Geocoder
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
 import io.github.amahteru.locationspoofer.model.SpoofAddress
@@ -26,7 +25,7 @@ class ConfigManager(private val context: Context, private val settingsManager: S
     private var geocoded: Pair<CoordinateUtils.LatLng, SpoofAddress>? = null
     private var lastGeocodeFailureMs = 0L
 
-    suspend fun saveConfig(config: SpoofConfig): Boolean =
+    suspend fun saveConfig(config: SpoofConfig) {
         withContext(Dispatchers.IO) {
             val positioned =
                 if (config.active) config.copy(address = addressAt(config.lat, config.lng))
@@ -36,6 +35,7 @@ class ConfigManager(private val context: Context, private val settingsManager: S
                 writeLocked(withPersistentSettings(positioned))
             }
         }
+    }
 
     private val _writeFailures =
         MutableSharedFlow<Unit>(
@@ -45,13 +45,13 @@ class ConfigManager(private val context: Context, private val settingsManager: S
 
     val writeFailures: SharedFlow<Unit> = _writeFailures
 
-    suspend fun patchConfig(mutate: (SpoofConfig) -> SpoofConfig): Boolean =
+    suspend fun patchConfig(mutate: (SpoofConfig) -> SpoofConfig) {
         withContext(Dispatchers.IO) {
             writeMutex.withLock {
-                val base = lastConfig ?: return@withLock false
-                writeLocked(withPersistentSettings(mutate(base)))
+                lastConfig?.let { writeLocked(withPersistentSettings(mutate(it))) }
             }
         }
+    }
 
     suspend fun addressAt(lat: Double, lng: Double): SpoofAddress = geocodeMutex.withLock {
         geocoded
@@ -167,12 +167,12 @@ class ConfigManager(private val context: Context, private val settingsManager: S
         }
     }
 
-    private fun writeLocked(config: SpoofConfig): Boolean {
+    private fun writeLocked(config: SpoofConfig) {
         if (
             !transportPrefs.edit().putString("desired_config", Json.encodeToString(config)).commit()
         ) {
             _writeFailures.tryEmit(Unit)
-            return false
+            return
         }
         lastConfig = config
         publicationPending = true
@@ -180,56 +180,23 @@ class ConfigManager(private val context: Context, private val settingsManager: S
         if (service == null) {
             Log.w("LocationSpoofer", "Framework disconnected; latest configuration queued")
             _writeFailures.tryEmit(Unit)
-            return false
+            return
         }
-        return publishLocked(config, service)
+        publishLocked(config, service)
     }
 
     private fun publishLocked(
         config: SpoofConfig,
         service: XposedService,
         notifyFailure: Boolean = true,
-    ): Boolean {
-        return try {
-            val prefs = service.getRemotePreferences(FrameworkConfigChannel.GROUP)
-            publisher.publish(
-                Json.encodeToString(config),
-                object : FrameworkConfigStore {
-                    override fun commit(snapshot: String): Boolean =
-                        prefs
-                            .edit()
-                            .putString(FrameworkConfigChannel.SNAPSHOT_KEY, snapshot)
-                            .commit()
-
-                    override fun writeFile(name: String, payload: ByteArray) {
-                        ParcelFileDescriptor.AutoCloseOutputStream(service.openRemoteFile(name))
-                            .use { it.write(payload) }
-                    }
-
-                    override fun writeHead(snapshot: String) {
-                        ParcelFileDescriptor.AutoCloseOutputStream(
-                                service.openRemoteFile(FrameworkConfigChannel.HEAD_FILE)
-                            )
-                            .use {
-                                it.channel.truncate(0)
-                                it.write(snapshot.toByteArray(Charsets.UTF_8))
-                            }
-                    }
-
-                    override fun listFiles(): List<String> = service.listRemoteFiles().toList()
-
-                    override fun deleteFile(name: String) {
-                        service.deleteRemoteFile(name)
-                    }
-                },
-            )
+    ) {
+        try {
+            publisher.publish(Json.encodeToString(config), service)
             publicationPending = false
-            true
         } catch (error: Exception) {
             Log.e("LocationSpoofer", "Framework config publication failed", error)
             publicationPending = true
             if (notifyFailure) _writeFailures.tryEmit(Unit)
-            false
         }
     }
 }
