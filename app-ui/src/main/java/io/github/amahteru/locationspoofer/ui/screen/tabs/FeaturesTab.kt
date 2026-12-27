@@ -191,7 +191,7 @@ internal fun rememberDataImporter(viewModel: MainViewModel): () -> Unit {
                     savedLocations = pkg.savedLocations.size,
                     savedRoutes = pkg.savedRoutes.size,
                     settings = if (pkg.settings != null) 1 else 0,
-                    apiKeys = if (pkg.apiKeys != null) 1 else 0,
+                    apiKeys = pkg.apiKeys?.count ?: 0,
                 ),
             onConfirm = { selection ->
                 pendingImportPackage = null

@@ -8,6 +8,7 @@ import io.github.amahteru.locationspoofer.data.model.*
 import io.github.amahteru.locationspoofer.model.CellTower
 import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.ui.R
+import io.github.amahteru.locationspoofer.utils.SettingsManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -135,6 +136,15 @@ internal suspend fun MainViewModel.saveEnvironmentData(
 private fun firstPositive(vararg values: Int, default: Int = 0): Int =
     values.firstOrNull { it > 0 } ?: default
 
+private fun SettingsManager.exportedApiKeys() =
+    ExportedApiKeys(
+        amapApiKey = amapApiKey,
+        baiduApiKey = baiduApiKey,
+        googleApiKey = googleApiKey,
+        wigleApiToken = wigleApiToken,
+        opencellidApiToken = opencellidApiToken,
+    )
+
 internal fun MainViewModel.collectExportCounts(onResult: (ImportExportCounts) -> Unit) {
     viewModelScope.launch(Dispatchers.IO) {
         val counts =
@@ -147,15 +157,7 @@ internal fun MainViewModel.collectExportCounts(onResult: (ImportExportCounts) ->
                     savedLocations = settingsManager.getSavedLocations().size,
                     savedRoutes = locationRepository.getAllSavedRoutesList().size,
                     settings = 1,
-                    apiKeys =
-                        listOf(
-                                settingsManager.amapApiKey,
-                                settingsManager.baiduApiKey,
-                                settingsManager.googleApiKey,
-                                settingsManager.wigleApiToken,
-                                settingsManager.opencellidApiToken,
-                            )
-                            .count { it.isNotBlank() },
+                    apiKeys = settingsManager.exportedApiKeys().count,
                 )
             } catch (e: Exception) {
                 Log.w("LocationSpoofer", "Export count failed", e)
@@ -204,16 +206,7 @@ internal fun MainViewModel.exportEnvironmentData(
                         keepLastMapPosition = settingsManager.keepLastMapPosition,
                     )
                 } else null
-            val apiKeys =
-                if (selection.apiKeys) {
-                    ExportedApiKeys(
-                        amapApiKey = settingsManager.amapApiKey,
-                        baiduApiKey = settingsManager.baiduApiKey,
-                        googleApiKey = settingsManager.googleApiKey,
-                        wigleApiToken = settingsManager.wigleApiToken,
-                        opencellidApiToken = settingsManager.opencellidApiToken,
-                    )
-                } else null
+            val apiKeys = if (selection.apiKeys) settingsManager.exportedApiKeys() else null
 
             val dataPackage =
                 LocationSpooferDataPackage(

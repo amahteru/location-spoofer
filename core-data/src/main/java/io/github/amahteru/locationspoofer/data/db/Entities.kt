@@ -273,7 +273,13 @@ data class ExportedApiKeys(
     val googleApiKey: String = "",
     val wigleApiToken: String = "",
     val opencellidApiToken: String = "",
-)
+) {
+    val count: Int
+        get() =
+            listOf(amapApiKey, baiduApiKey, googleApiKey, wigleApiToken, opencellidApiToken).count {
+                it.isNotBlank()
+            }
+}
 
 @Serializable
 data class LocationSpooferDataPackage(
