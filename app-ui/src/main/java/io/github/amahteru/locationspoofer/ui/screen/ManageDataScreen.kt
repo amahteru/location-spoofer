@@ -334,8 +334,7 @@ fun ManageDataScreen(
                     route.id,
                     name,
                     remark,
-                    closePending = false,
-                    onSaved = { editingRoute = null },
+                    onSaved = { if (editingRoute == route) editingRoute = null },
                 )
             },
         )

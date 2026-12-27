@@ -339,7 +339,6 @@ internal fun MainViewModel.toggleContinuousScanning() {
 }
 
 internal fun MainViewModel.skipCollectionInfo() {
-    if (mutableUiState.value.isSavingCollectionInfo) return
     mutableUiState.update {
         it.copy(pendingCollectionLocations = it.pendingCollectionLocations.drop(1))
     }
@@ -361,7 +360,10 @@ internal fun MainViewModel.saveCollectionInfo(locationId: Long, placeName: Strin
             mutableUiState.update {
                 it.copy(
                     isSavingCollectionInfo = false,
-                    pendingCollectionLocations = it.pendingCollectionLocations.drop(1),
+                    pendingCollectionLocations =
+                        it.pendingCollectionLocations.filterNot { record ->
+                            record.id == locationId
+                        },
                     pinnedLocationName =
                         if (it.pinnedCollectedLocationId == locationId) {
                             placeName

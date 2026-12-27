@@ -106,7 +106,7 @@ private fun CollectionDetailsDialog(
 
     AlertDialog(
         modifier = Modifier.imePadding(),
-        onDismissRequest = { if (!saving) onDismiss() },
+        onDismissRequest = onDismiss,
         icon = { Icon(icon, contentDescription = null) },
         title = { Text(title) },
         text = {
@@ -119,9 +119,7 @@ private fun CollectionDetailsDialog(
                 RemarkField(remark, { remark = it }, !saving)
             }
         },
-        dismissButton = {
-            AppTextButton(dismissLabel, onDismiss, enabled = !saving)
-        },
+        dismissButton = { AppTextButton(dismissLabel, onDismiss) },
         confirmButton = {
             AppTextButton(
                 text =

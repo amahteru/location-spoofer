@@ -65,7 +65,6 @@ internal fun MainViewModel.saveCollectionRouteInfo(
     id: Long,
     name: String,
     remark: String,
-    closePending: Boolean = true,
     onSaved: () -> Unit = {},
 ) {
     if (mutableUiState.value.isSavingCollectionInfo || name.isBlank()) return
@@ -78,7 +77,8 @@ internal fun MainViewModel.saveCollectionRouteInfo(
             mutableUiState.update {
                 it.copy(
                     isSavingCollectionInfo = false,
-                    pendingCollectionRoute = if (closePending) null else it.pendingCollectionRoute,
+                    pendingCollectionRoute =
+                        it.pendingCollectionRoute.takeUnless { route -> route?.id == id },
                 )
             }
             onSaved()
@@ -92,8 +92,7 @@ internal fun MainViewModel.saveCollectionRouteInfo(
 }
 
 internal fun MainViewModel.skipCollectionRouteInfo() {
-    if (!mutableUiState.value.isSavingCollectionInfo)
-        mutableUiState.update { it.copy(pendingCollectionRoute = null) }
+    mutableUiState.update { it.copy(pendingCollectionRoute = null) }
 }
 
 internal fun MainViewModel.selectCollectedRoute(id: Long) {
