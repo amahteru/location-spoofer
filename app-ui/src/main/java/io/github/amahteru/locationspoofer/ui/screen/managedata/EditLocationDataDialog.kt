@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,13 +24,13 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.AppTextButton
 import io.github.amahteru.locationspoofer.ui.components.ChoiceLabel
 import io.github.amahteru.locationspoofer.ui.components.ChoiceRow
-import io.github.amahteru.locationspoofer.ui.components.formatTime
 import io.github.amahteru.locationspoofer.ui.screen.InfoField
 import io.github.amahteru.locationspoofer.ui.screen.RemarkField
 import io.github.amahteru.locationspoofer.ui.screen.isValidLatitude
 import io.github.amahteru.locationspoofer.ui.screen.isValidLongitude
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
+import io.github.amahteru.locationspoofer.utils.formatDateTime
 
 @Composable
 fun EditLocationDataDialog(
@@ -78,7 +79,7 @@ fun EditLocationDataDialog(
     var editor by remember { mutableStateOf<DeviceEditor?>(null) }
     var pendingDelete by remember { mutableStateOf<PendingDelete?>(null) }
 
-    val timeStr = formatTime(item.location.timestamp)
+    val timeStr = LocalContext.current.formatDateTime(item.location.timestamp)
 
     val wifiList =
         remember(item, selectedWifiBssid) {

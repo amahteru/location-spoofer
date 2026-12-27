@@ -9,7 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -22,8 +22,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.ui.theme.itemMotion
-import java.text.SimpleDateFormat
-import java.util.Date
+import io.github.amahteru.locationspoofer.utils.formatDateTime
 
 fun LazyListScope.collectedDataItems(
     routes: List<CompleteCollectionRoute>,
@@ -47,7 +46,7 @@ fun LazyListScope.collectedDataItems(
             icon = Icons.Rounded.Route,
             title = route.route.name.ifBlank { stringResource(R.string.collection_route_unnamed) },
             subtitle = route.route.remark.takeIf { it.isNotBlank() },
-            detail = "$summary\n${formatTime(route.route.timestamp)}",
+            detail = "$summary\n${LocalContext.current.formatDateTime(route.route.timestamp)}",
             records = route.samples,
             shapes = ListItemDefaults.segmentedShapes(index, count),
             onClick = { onRouteClick(route) },
@@ -62,7 +61,8 @@ fun LazyListScope.collectedDataItems(
             icon = Icons.Rounded.Place,
             title = item.location.displayName(stringResource(R.string.coord_record_title)),
             subtitle = remark.takeIf { placeName.isNotBlank() && it.isNotBlank() },
-            detail = "${item.location.coordinateText}\n${formatTime(item.location.timestamp)}",
+            detail =
+                "${item.location.coordinateText}\n${LocalContext.current.formatDateTime(item.location.timestamp)}",
             records = listOf(item),
             shapes = ListItemDefaults.segmentedShapes(routes.size + index, count),
             onClick = { onLocationClick(item) },
@@ -121,11 +121,4 @@ private fun CollectedDataItem(
     ) {
         Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
-}
-
-@Composable
-internal fun formatTime(timestamp: Long): String {
-    val locale = LocalLocale.current.platformLocale
-    val format = remember(locale) { SimpleDateFormat("yyyy-MM-dd HH:mm", locale) }
-    return remember(format, timestamp) { format.format(Date(timestamp)) }
 }

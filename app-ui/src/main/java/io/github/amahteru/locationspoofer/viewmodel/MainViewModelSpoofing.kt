@@ -16,8 +16,7 @@ import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.PolylineCoverage
-import java.text.SimpleDateFormat
-import java.util.*
+import io.github.amahteru.locationspoofer.utils.formatDateTime
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
@@ -249,11 +248,9 @@ internal fun MainViewModel.toggleContinuousScanning() {
                                             name =
                                                 context.getString(
                                                     R.string.collection_route_default_name,
-                                                    SimpleDateFormat(
-                                                            "MM-dd HH:mm",
-                                                            Locale.getDefault(),
-                                                        )
-                                                        .format(Date()),
+                                                    context.formatDateTime(
+                                                        System.currentTimeMillis()
+                                                    ),
                                                 ),
                                             pointsJson =
                                                 Json.encodeToString(state.collectionRoutePoints),

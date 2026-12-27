@@ -1,21 +1,17 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import android.text.format.DateFormat
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppTextButton
+import io.github.amahteru.locationspoofer.utils.formatDateTime
 import io.github.amahteru.locationspoofer.viewmodel.LatestBuild
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 fun StartupUpdateDialog(
@@ -24,9 +20,11 @@ fun StartupUpdateDialog(
     onNavigateToUpdate: () -> Unit,
     onIgnore: (String) -> Unit,
 ) {
-    val locale = LocalLocale.current.platformLocale
-    val builtAt =
-        remember(latestBuild.createdAt, locale) { formatBuildTime(latestBuild.createdAt, locale) }
+    val context = LocalContext.current
+    val builtAt = runCatching {
+        context.formatDateTime(Instant.parse(latestBuild.createdAt).toEpochMilli())
+    }
+        .getOrNull()
     val lines =
         listOfNotNull(
             stringResource(R.string.build_ready_format, latestBuild.shortSha),
@@ -59,10 +57,3 @@ fun StartupUpdateDialog(
         },
     )
 }
-
-private fun formatBuildTime(isoTime: String, locale: Locale): String? = runCatching {
-    val pattern = DateFormat.getBestDateTimePattern(locale, "MMMdHHmm")
-    DateTimeFormatter.ofPattern(pattern, locale)
-        .format(Instant.parse(isoTime).atZone(ZoneId.systemDefault()))
-}
-    .getOrNull()

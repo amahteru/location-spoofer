@@ -33,8 +33,8 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -49,8 +49,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.amahteru.locationspoofer.data.motion.MotionController
 import io.github.amahteru.locationspoofer.ui.theme.*
-import java.text.SimpleDateFormat
-import java.util.*
+import io.github.amahteru.locationspoofer.utils.formatDateTime
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -539,8 +538,8 @@ private fun RowScope.TabButton(
 @Composable
 private fun SaveRecordingForm(onSave: (String) -> Unit, onDiscard: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val locale = LocalLocale.current.platformLocale
-    val savedAt = remember { SimpleDateFormat("MM-dd HH:mm", locale).format(Date()) }
+    val context = LocalContext.current
+    val savedAt = remember { context.formatDateTime(System.currentTimeMillis()) }
     val defaultName = stringResource(R.string.fj_default_route_name, savedAt)
     var name by remember { mutableStateOf(defaultName) }
     Column(modifier = Modifier.fillMaxWidth()) {
