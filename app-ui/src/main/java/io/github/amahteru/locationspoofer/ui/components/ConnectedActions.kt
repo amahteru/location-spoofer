@@ -91,7 +91,7 @@ fun ConnectedButton(
                 Spacer(Modifier.width(AppSpacing.sm))
                 SingleLineText(
                     label.text,
-                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    style = ButtonDefaults.textStyleFor(ActionHeight),
                     minFontSize = MaterialTheme.typography.labelMedium.fontSize,
                 )
             }
