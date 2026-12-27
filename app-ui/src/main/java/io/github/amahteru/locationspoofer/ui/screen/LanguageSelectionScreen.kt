@@ -56,7 +56,7 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
             modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xl, Alignment.CenterVertically),
         ) {
-            PageHero(Icons.Rounded.Language, "Select Language / 选择语言")
+            PageHero(Icons.Rounded.Language, "Select language / 选择语言")
             LanguageList(selected = selectedLang, onSelect = { selectedLang = it })
         }
 

@@ -58,12 +58,12 @@ Building requires JDK 17 and the Android SDK (API 37). Map keys are not included
 
 1. Grant LocationSpoofer root access in your root manager.
 2. Enable the module in LSPosed and set its scope: select the apps to spoof (for example WeChat, DingTalk, Chaoxing, AMap), then force-stop those apps or reboot.
-3. **Location** tab: choose a position, tap "Simulate here", select the Wi-Fi, cell and Bluetooth data to simulate under "Simulation options", then tap "Start simulation".
+3. **Location** tab: choose a position, tap "Simulate here", select the Wi-Fi, cell and Bluetooth data to simulate under "Simulation settings", then tap "Start simulation".
 4. **Route** tab: add waypoints, choose the run mode and speed, then tap "Start route".
 5. **Features** tab: "Collect local data", "Manage collected data", "Import & export data".
 6. **Settings** tab: Map settings, Motion realism, Root & framework, Background keep-alive and more.
 
-Starting a simulation does not restart the target apps by default. If you want the new configuration to take effect immediately, turn on "Restart target apps" under "Simulation options".
+Starting a simulation does not restart the target apps by default. If you want the new configuration to take effect immediately, turn on "Restart target apps" under "Simulation settings".
 
 ## Structure
 

@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -79,6 +80,8 @@ fun EditLocationDataDialog(
     var editor by remember { mutableStateOf<DeviceEditor?>(null) }
     var pendingDelete by remember { mutableStateOf<PendingDelete?>(null) }
 
+    // 读取配置，系统语言改变时日期才会跟着换。
+    LocalConfiguration.current
     val timeStr = LocalContext.current.formatDateTime(item.location.timestamp)
 
     val wifiList =

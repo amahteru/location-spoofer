@@ -222,7 +222,7 @@
     <string name="coord_record_title">Coordinate record</string>
     <string name="edit">Edit</string>
     <string name="rename">Rename</string>
-    <string name="set_place_name_hint">For example, Office or Home</string>
+    <string name="set_place_name_hint">For example, Office</string>
     <string name="add_remark_hint">Add a note</string>
     <string name="current_engine">Current engine</string>
     <string name="engine_auto_short">Auto</string>
@@ -242,7 +242,7 @@
     <string name="local_collected_datasource">Local collected data</string>
     <string name="layers_and_engine_title">Layers &amp; map engine</string>
     <string name="map_engine_service">Map engine</string>
-    <string name="search_remark_coord_hint">Search notes, places, or coordinates</string>
+    <string name="search_remark_coord_hint">Notes, places, or coordinates</string>
     <string name="scan_or_import_hint">Start collecting from the Features tab, or import a data file</string>
     <string name="no_matching_collected_points">No matching points</string>
     <string name="search_place_building_coord_hint">Search places or coordinates</string>
@@ -318,7 +318,7 @@
     <string name="bt_name_label">Device name</string>
     <string name="bt_name_hint">For example, Mi Band 8</string>
     <string name="bt_scan_record_label">Scan record</string>
-    <string name="bt_scan_record_hint">Hex, for example 02010403033CFE…</string>
+    <string name="bt_scan_record_hint">Hex, for example 02010403…</string>
     <string name="unknown_device">Unknown device</string>
     <string name="no_bt_data_in_record">No Bluetooth data. Tap “Add Bluetooth” above.</string>
     <string name="delete_bt_confirm">Delete Bluetooth device “%1$s”?</string>
