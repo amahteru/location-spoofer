@@ -2,7 +2,6 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -37,39 +36,23 @@ fun CustomCoordinateDialog(
         title = { Text(stringResource(R.string.custom_coordinate_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                OutlinedTextField(
+                InfoField(
                     value = lng,
                     onValueChange = { lng = it },
-                    label = { Text(stringResource(R.string.longitude)) },
-                    placeholder = { Text(stringResource(R.string.longitude_hint)) },
-                    leadingIcon = { Icon(Icons.Rounded.East, contentDescription = null) },
+                    label = stringResource(R.string.longitude),
+                    icon = Icons.Rounded.East,
+                    placeholder = stringResource(R.string.longitude_hint),
+                    error = stringResource(R.string.longitude_range_error).takeIf { lngError },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    isError = lngError,
-                    supportingText =
-                        if (lngError) {
-                            { Text(stringResource(R.string.longitude_range_error)) }
-                        } else {
-                            null
-                        },
                 )
-                OutlinedTextField(
+                InfoField(
                     value = lat,
                     onValueChange = { lat = it },
-                    label = { Text(stringResource(R.string.latitude)) },
-                    placeholder = { Text(stringResource(R.string.latitude_hint)) },
-                    leadingIcon = { Icon(Icons.Rounded.North, contentDescription = null) },
+                    label = stringResource(R.string.latitude),
+                    icon = Icons.Rounded.North,
+                    placeholder = stringResource(R.string.latitude_hint),
+                    error = stringResource(R.string.latitude_range_error).takeIf { latError },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    isError = latError,
-                    supportingText =
-                        if (latError) {
-                            { Text(stringResource(R.string.latitude_range_error)) }
-                        } else {
-                            null
-                        },
                 )
             }
         },

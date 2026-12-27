@@ -1,9 +1,12 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.data.db.LocationConnectedWifi
 import io.github.amahteru.locationspoofer.data.db.WifiDevice
@@ -14,6 +17,7 @@ import io.github.amahteru.locationspoofer.ui.components.FormBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.LabeledChoice
 import io.github.amahteru.locationspoofer.ui.components.ListSection
 import io.github.amahteru.locationspoofer.ui.components.SwitchItem
+import io.github.amahteru.locationspoofer.ui.screen.InfoField
 
 private val CAPABILITIES =
     listOf("[WPA2-PSK-CCMP][RSN]" to "WPA2", "[WPA3-SAE]" to "WPA3", "[ESS]" to null)
@@ -68,21 +72,19 @@ fun EditWifiSheet(
         },
         onDismiss = onDismiss,
     ) {
-        OutlinedTextField(
+        InfoField(
             value = ssid,
             onValueChange = { ssid = it },
-            label = { Text(stringResource(R.string.wifi_ssid_label)) },
-            placeholder = { Text(stringResource(R.string.wifi_ssid_hint)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            label = stringResource(R.string.wifi_ssid_label),
+            icon = Icons.Rounded.Wifi,
+            placeholder = stringResource(R.string.wifi_ssid_hint),
         )
-        OutlinedTextField(
+        InfoField(
             value = bssid,
             onValueChange = { bssid = it.uppercase() },
-            label = { Text(stringResource(R.string.wifi_bssid_label)) },
-            placeholder = { Text(stringResource(R.string.wifi_bssid_hint)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            label = stringResource(R.string.wifi_bssid_label),
+            icon = Icons.Rounded.Tag,
+            placeholder = stringResource(R.string.wifi_bssid_hint),
         )
 
         LabeledChoice(
@@ -99,12 +101,11 @@ fun EditWifiSheet(
             onSelect = { frequency = it },
         )
 
-        OutlinedTextField(
+        InfoField(
             value = capabilities,
             onValueChange = { capabilities = it },
-            label = { Text(stringResource(R.string.wifi_capabilities_label)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            label = stringResource(R.string.wifi_capabilities_label),
+            icon = Icons.Rounded.Lock,
         )
         ChoiceRow(
             options = CAPABILITIES,

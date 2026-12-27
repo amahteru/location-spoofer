@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Notes
@@ -155,9 +156,11 @@ internal fun InfoField(
     onValueChange: (String) -> Unit,
     label: String,
     icon: ImageVector,
-    placeholder: String?,
+    placeholder: String? = null,
     enabled: Boolean = true,
     maxLines: Int = 1,
+    error: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     OutlinedTextField(
         value = value,
@@ -172,6 +175,9 @@ internal fun InfoField(
         singleLine = maxLines == 1,
         maxLines = maxLines,
         enabled = enabled,
+        isError = error != null,
+        supportingText = error?.let { { Text(it) } },
+        keyboardOptions = keyboardOptions,
         modifier = Modifier.fillMaxWidth(),
     )
 }

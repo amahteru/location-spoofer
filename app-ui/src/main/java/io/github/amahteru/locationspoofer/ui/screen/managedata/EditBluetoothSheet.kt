@@ -1,9 +1,12 @@
 package io.github.amahteru.locationspoofer.ui.screen.managedata
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.DataObject
+import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.amahteru.locationspoofer.data.db.BluetoothDevice
 import io.github.amahteru.locationspoofer.ui.R
@@ -11,6 +14,7 @@ import io.github.amahteru.locationspoofer.ui.components.FormBottomSheet
 import io.github.amahteru.locationspoofer.ui.components.LabeledChoice
 import io.github.amahteru.locationspoofer.ui.components.ListSection
 import io.github.amahteru.locationspoofer.ui.components.SwitchItem
+import io.github.amahteru.locationspoofer.ui.screen.InfoField
 
 @Composable
 fun EditBluetoothSheet(
@@ -39,21 +43,19 @@ fun EditBluetoothSheet(
         },
         onDismiss = onDismiss,
     ) {
-        OutlinedTextField(
+        InfoField(
             value = name,
             onValueChange = { name = it },
-            label = { Text(stringResource(R.string.bt_name_label)) },
-            placeholder = { Text(stringResource(R.string.bt_name_hint)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            label = stringResource(R.string.bt_name_label),
+            icon = Icons.Rounded.Bluetooth,
+            placeholder = stringResource(R.string.bt_name_hint),
         )
-        OutlinedTextField(
+        InfoField(
             value = address,
             onValueChange = { address = it.uppercase() },
-            label = { Text(stringResource(R.string.wifi_bssid_label)) },
-            placeholder = { Text(stringResource(R.string.wifi_bssid_hint)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            label = stringResource(R.string.wifi_bssid_label),
+            icon = Icons.Rounded.Tag,
+            placeholder = stringResource(R.string.wifi_bssid_hint),
         )
 
         LabeledChoice(
@@ -63,14 +65,13 @@ fun EditBluetoothSheet(
             onSelect = { rssi = it },
         )
 
-        OutlinedTextField(
+        InfoField(
             value = scanRecordHex,
             onValueChange = { scanRecordHex = it },
-            label = { Text(stringResource(R.string.bt_scan_record_label)) },
-            placeholder = { Text(stringResource(R.string.bt_scan_record_hint)) },
-            minLines = 2,
+            label = stringResource(R.string.bt_scan_record_label),
+            icon = Icons.Rounded.DataObject,
+            placeholder = stringResource(R.string.bt_scan_record_hint),
             maxLines = 3,
-            modifier = Modifier.fillMaxWidth(),
         )
 
         ListSection {

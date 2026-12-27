@@ -149,6 +149,7 @@ private fun AltitudeBlock(
             value = altitude,
             onValueChange = onAltitudeChange,
             icon = Icons.Rounded.Terrain,
+            keyboardType = KeyboardType.Decimal,
         )
         val variationLabel = stringResource(R.string.altitude_variation)
         ValueRow(
@@ -172,6 +173,7 @@ private fun NumberField(
     value: String,
     onValueChange: (String) -> Unit,
     icon: ImageVector,
+    keyboardType: KeyboardType = KeyboardType.Number,
 ) {
     OutlinedTextField(
         value = value,
@@ -180,7 +182,7 @@ private fun NumberField(
         leadingIcon = { Icon(icon, contentDescription = null) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
     )
 }
 
