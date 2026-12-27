@@ -16,7 +16,7 @@ import io.github.amahteru.locationspoofer.ui.components.ListSection
 import io.github.amahteru.locationspoofer.ui.components.SwitchItem
 
 private val CAPABILITIES =
-    listOf("[WPA2-PSK-CCMP][RSN]" to "WPA2", "[WPA3-SAE]" to "WPA3", "[ESS]" to "OPEN")
+    listOf("[WPA2-PSK-CCMP][RSN]" to "WPA2", "[WPA3-SAE]" to "WPA3", "[ESS]" to null)
 
 @Composable
 fun EditWifiSheet(
@@ -111,7 +111,7 @@ fun EditWifiSheet(
             selected = { (value, _) -> capabilities == value },
             onSelect = { (value, _) -> capabilities = value },
         ) { (_, label) ->
-            ChoiceLabel(label)
+            ChoiceLabel(label ?: stringResource(R.string.wifi_security_open))
         }
 
         ListSection {
