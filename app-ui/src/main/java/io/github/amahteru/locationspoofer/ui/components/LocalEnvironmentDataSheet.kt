@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.db.CompleteCollectionRoute
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
+import io.github.amahteru.locationspoofer.data.db.coordinateText
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
 import io.github.amahteru.locationspoofer.data.model.SavedRoute
 import io.github.amahteru.locationspoofer.data.model.isAt
@@ -52,17 +53,13 @@ fun LocalEnvironmentDataSheet(
 
     val filteredList =
         remember(dataList, searchQuery) {
-            if (searchQuery.isBlank()) {
-                dataList
-            } else {
-                val query = searchQuery.trim().lowercase()
-                dataList.filter { item ->
-                    item.location.remark.lowercase().contains(query) ||
-                        item.location.placeName.lowercase().contains(query) ||
-                        item.location.lat.toString().contains(query) ||
-                        item.location.lng.toString().contains(query) ||
-                        "${item.location.lng},${item.location.lat}".contains(query)
-                }
+            val query = searchQuery.trim()
+            val coordinates = query.replace(" ", "")
+            dataList.filter {
+                it.location.placeName.contains(query, true) ||
+                    it.location.remark.contains(query, true) ||
+                    coordinates in it.location.coordinateText.replace(" ", "") ||
+                    coordinates in "${it.location.lng},${it.location.lat}"
             }
         }
 
@@ -70,9 +67,7 @@ fun LocalEnvironmentDataSheet(
         remember(collectionRoutes, searchQuery) {
             val query = searchQuery.trim()
             collectionRoutes.filter {
-                query.isBlank() ||
-                    it.route.name.contains(query, true) ||
-                    it.route.remark.contains(query, true)
+                it.route.name.contains(query, true) || it.route.remark.contains(query, true)
             }
         }
 
