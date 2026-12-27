@@ -322,14 +322,12 @@ internal fun MainViewModel.applyImportPackage(
             }
             if (selection.apiKeys) {
                 pkg.apiKeys?.let { k ->
-                    if (k.amapApiKey.isNotBlank()) settingsManager.amapApiKey = k.amapApiKey
-                    if (k.baiduApiKey.isNotBlank()) settingsManager.baiduApiKey = k.baiduApiKey
-                    if (k.googleApiKey.isNotBlank()) settingsManager.googleApiKey = k.googleApiKey
-                    if (k.wigleApiToken.isNotBlank())
-                        settingsManager.wigleApiToken = k.wigleApiToken
-                    if (k.opencellidApiToken.isNotBlank()) {
-                        settingsManager.opencellidApiToken = k.opencellidApiToken
-                    }
+                    if (k.amapApiKey.isNotBlank()) setAmapApiKey(k.amapApiKey)
+                    if (k.baiduApiKey.isNotBlank()) setBaiduApiKey(k.baiduApiKey)
+                    if (k.googleApiKey.isNotBlank()) setGoogleApiKey(k.googleApiKey)
+                    if (k.wigleApiToken.isNotBlank()) setWigleApiToken(k.wigleApiToken)
+                    if (k.opencellidApiToken.isNotBlank())
+                        setOpencellidApiToken(k.opencellidApiToken)
                 }
             }
 
