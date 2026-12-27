@@ -1,6 +1,7 @@
 package io.github.amahteru.locationspoofer.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -145,7 +146,11 @@ fun LocalEnvironmentDataSheet(
 
                 LocalDataContent.Records ->
                     LazyColumn(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier =
+                            Modifier.fillMaxWidth()
+                                .animateContentSize(
+                                    MaterialTheme.motionScheme.defaultSpatialSpec()
+                                ),
                         contentPadding = PaddingValues(horizontal = AppSpacing.lg),
                         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
                     ) {
