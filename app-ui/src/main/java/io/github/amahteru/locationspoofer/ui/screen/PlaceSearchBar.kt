@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Search
@@ -159,11 +160,15 @@ fun PlaceSearchBar(
                         LoadingIndicator()
                     }
 
-                SearchContent.Nothing ->
+                SearchContent.Nothing -> {
+                    val failure = page.outcome?.failure
                     EmptyState(
-                        icon = Icons.Rounded.SearchOff,
-                        title = page.outcome?.failure ?: stringResource(R.string.no_search_results),
+                        icon =
+                            if (failure == null) Icons.Rounded.SearchOff
+                            else Icons.Rounded.ErrorOutline,
+                        title = failure ?: stringResource(R.string.no_search_results),
                     )
+                }
 
                 SearchContent.Places ->
                     LazyColumn(
