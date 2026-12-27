@@ -11,7 +11,8 @@ import androidx.compose.animation.core.animateOffsetAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.draggable2D
+import androidx.compose.foundation.gestures.rememberDraggable2DState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectableGroup
@@ -32,7 +33,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -53,7 +53,6 @@ import io.github.amahteru.locationspoofer.ui.theme.*
 import io.github.amahteru.locationspoofer.utils.formatDateTime
 import kotlin.math.atan2
 import kotlin.math.roundToInt
-import kotlin.math.sqrt
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
@@ -207,13 +206,7 @@ private fun FloatingJoystickOverlay(
         if (state.hasPendingRecording) collapsed = false
         currentOnNeedKeyboard(state.hasPendingRecording)
     }
-    val dragModifier =
-        Modifier.pointerInput(Unit) {
-            detectDragGestures { change, drag ->
-                change.consume()
-                onMoveWindow(drag.x, drag.y)
-            }
-        }
+    val dragModifier = Modifier.draggable2D(rememberDraggable2DState { onMoveWindow(it.x, it.y) })
 
     AnimatedContent(
         targetState = collapsed to state.hasPendingRecording,
@@ -330,6 +323,12 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
             dragging = false
         }
     }
+    val dragState = rememberDraggable2DState { drag ->
+        val raw = thumb + drag
+        thumb = raw * (maxRadiusPx / raw.getDistance()).coerceAtMost(1f)
+        val angle = atan2(thumb.y.toDouble(), thumb.x.toDouble())
+        onJoystick((Math.toDegrees(angle) + 90 + 360) % 360, thumb.getDistance() / maxRadiusPx)
+    }
     val shownThumb by
         animateOffsetAsState(
             targetValue = thumb,
@@ -354,31 +353,18 @@ private fun Joystick(enabled: Boolean, onJoystick: (Double, Float) -> Unit) {
 
     Surface(
         modifier =
-            Modifier.size(baseSize).alpha(alpha).pointerInput(enabled) {
-                if (!enabled) return@pointerInput
-                detectDragGestures(
-                    onDragStart = { dragging = true },
-                    onDragEnd = {
+            Modifier.size(baseSize)
+                .alpha(alpha)
+                .draggable2D(
+                    state = dragState,
+                    enabled = enabled,
+                    onDragStarted = { dragging = true },
+                    onDragStopped = {
                         dragging = false
                         thumb = Offset.Zero
                         onJoystick(0.0, 0f)
                     },
-                    onDragCancel = {
-                        dragging = false
-                        thumb = Offset.Zero
-                        onJoystick(0.0, 0f)
-                    },
-                ) { change, drag ->
-                    change.consume()
-                    val raw = thumb + drag
-                    val dist = sqrt(raw.x * raw.x + raw.y * raw.y)
-                    thumb = if (dist <= maxRadiusPx) raw else raw * (maxRadiusPx / dist)
-                    val angle = atan2(thumb.y.toDouble(), thumb.x.toDouble())
-                    val intensity =
-                        (sqrt(thumb.x * thumb.x + thumb.y * thumb.y) / maxRadiusPx).coerceIn(0f, 1f)
-                    onJoystick((Math.toDegrees(angle) + 90 + 360) % 360, intensity)
-                }
-            },
+                ),
         shape = CircleShape,
         color = colors.surfaceContainerHighest,
         border = BorderStroke(1.dp, colors.outlineVariant),
