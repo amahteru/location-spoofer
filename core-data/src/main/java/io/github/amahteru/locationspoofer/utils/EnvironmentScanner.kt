@@ -303,73 +303,49 @@ class EnvironmentScanner(private val context: Context) {
             val adapter = bluetoothManager?.adapter
             val scanner = adapter?.bluetoothLeScanner
 
-            val beacons = mutableListOf<BluetoothBeacon>()
             if (
                 scanner == null ||
                     !adapter.isEnabled ||
                     !checkPermission(Manifest.permission.BLUETOOTH_SCAN) ||
                     !checkPermission(Manifest.permission.BLUETOOTH_CONNECT)
             ) {
-                return@withContext beacons
+                return@withContext emptyList()
             }
 
-            try {
-                suspendCancellableCoroutine<Unit> { cont ->
-                    val resultsList = ConcurrentLinkedQueue<ScanResult>()
-                    val callback =
-                        object : ScanCallback() {
-                            override fun onScanResult(callbackType: Int, result: ScanResult?) {
-                                if (result != null) {
-                                    resultsList.add(result)
-                                }
-                            }
-
-                            override fun onBatchScanResults(results: MutableList<ScanResult>?) {
-                                if (results != null) {
-                                    resultsList.addAll(results)
-                                }
-                            }
-
-                            override fun onScanFailed(errorCode: Int) {}
-                        }
-
-                    scanner.startScan(callback)
-
-                    CoroutineScope(cont.context).launch {
-                        delay(2000)
-                        try {
-                            scanner.stopScan(callback)
-                        } catch (_: Exception) {}
-
-                        val deduped = resultsList.distinctBy { it.device.address }
-                        deduped.forEach { res ->
-                            beacons +=
-                                BluetoothBeacon(
-                                    address = res.device.address,
-                                    name = res.device.name ?: "",
-                                    rssi = res.rssi,
-                                    scanRecordHex =
-                                        res.scanRecord?.bytes?.joinToString("") {
-                                            "%02X".format(it)
-                                        } ?: "",
-                                )
-                        }
-                        if (cont.isActive) {
-                            cont.resume(Unit)
-                        }
+            val results = ConcurrentLinkedQueue<ScanResult>()
+            val callback =
+                object : ScanCallback() {
+                    override fun onScanResult(callbackType: Int, result: ScanResult) {
+                        results.add(result)
                     }
 
-                    cont.invokeOnCancellation {
-                        try {
-                            scanner.stopScan(callback)
-                        } catch (_: Exception) {}
+                    override fun onScanFailed(errorCode: Int) {
+                        Log.w("LocationSpoofer", "Bluetooth scan failed: $errorCode")
                     }
                 }
+            try {
+                scanner.startScan(callback)
+                delay(2000)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.w("LocationSpoofer", "Bluetooth scan failed", e)
+            } finally {
+                runCatching { scanner.stopScan(callback) }
+                    .onFailure { Log.w("LocationSpoofer", "Bluetooth scan stop failed", it) }
             }
-
-            beacons
+            results
+                .distinctBy { it.device.address }
+                .map {
+                    BluetoothBeacon(
+                        address = it.device.address,
+                        name = it.device.name ?: "",
+                        rssi = it.rssi,
+                        scanRecordHex =
+                            it.scanRecord?.bytes?.joinToString("") { byte -> "%02X".format(byte) }
+                                ?: "",
+                    )
+                }
         }
 
     private fun android.net.wifi.ScanResult.ssidText(): String =
