@@ -197,6 +197,7 @@
     <string name="new_version_found_format">New version %s</string>
     <string name="already_latest_version">Already on the latest version</string>
     <string name="install_new_version">Install new version</string>
+    <string name="downloading_update">Downloading update</string>
     <string name="downloading_progress">Downloading update (%d%%)</string>
     <string name="update_download_failed">Couldn’t download the update. Check your network and try again.</string>
     <string name="recheck">Check again</string>

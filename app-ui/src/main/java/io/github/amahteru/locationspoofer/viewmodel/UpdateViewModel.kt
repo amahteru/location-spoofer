@@ -233,7 +233,8 @@ class UpdateViewModel(
     }
 
     private fun startDownload(url: String, fileName: String) {
-        val downloadId = updateManager.downloadApk(url, fileName)
+        val downloadId =
+            updateManager.downloadApk(url, fileName, context.getString(R.string.downloading_update))
         mutableUiState.update { it.copy(activeDownloadId = downloadId) }
         downloadJob = viewModelScope.launch { monitorDownload(downloadId) }
     }

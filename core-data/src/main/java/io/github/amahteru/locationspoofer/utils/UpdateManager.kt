@@ -9,11 +9,11 @@ import androidx.core.net.toUri
 class UpdateManager(private val context: Context) {
     private val dm = context.getSystemService(DownloadManager::class.java)
 
-    fun downloadApk(url: String, fileName: String): Long {
+    fun downloadApk(url: String, fileName: String, description: String): Long {
         val request =
             DownloadManager.Request(url.toUri())
                 .setTitle("LocationSpoofer $fileName")
-                .setDescription("Downloading update...")
+                .setDescription(description)
                 .setNotificationVisibility(
                     DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
                 )
