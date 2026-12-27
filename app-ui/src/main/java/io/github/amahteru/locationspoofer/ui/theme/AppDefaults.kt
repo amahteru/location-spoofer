@@ -31,7 +31,5 @@ object AppDefaults {
 
     @Composable
     fun mapOverlayColors(): CardColors =
-        CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        )
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
 }

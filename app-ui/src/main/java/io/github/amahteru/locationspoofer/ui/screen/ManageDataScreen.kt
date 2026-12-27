@@ -153,7 +153,7 @@ fun ManageDataScreen(
                                     },
                                 )
 
-                                ElevatedCard(
+                                Card(
                                     shape = CircleShape,
                                     colors = AppDefaults.mapOverlayColors(),
                                     modifier =

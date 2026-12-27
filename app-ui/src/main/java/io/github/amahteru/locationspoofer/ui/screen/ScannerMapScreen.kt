@@ -114,7 +114,7 @@ fun ScannerMapScreen(
                 )
             }
 
-            ElevatedCard(
+            Card(
                 shape = MaterialTheme.shapes.largeIncreased,
                 colors = AppDefaults.mapOverlayColors(),
                 modifier = Modifier.width(IntrinsicSize.Max),

@@ -37,7 +37,7 @@ fun CollectionRouteControls(
 ) {
     val busy = uiState.isContinuousScanning || uiState.isStoppingCollection
     val colors = MaterialTheme.colorScheme
-    ElevatedCard(
+    Card(
         colors = AppDefaults.mapOverlayColors(),
         shape = MaterialTheme.shapes.extraLarge,
         modifier =
