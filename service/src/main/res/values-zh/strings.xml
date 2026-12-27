@@ -6,7 +6,7 @@
     <string name="spoofing_notification_route">路线模拟中</string>
     <string name="spoofing_notification_joystick">摇杆模拟中</string>
     <string name="spoofing_service_channel_name">位置模拟服务</string>
-    <string name="spoofing_bg_notification_title">后台模拟保活</string>
+    <string name="spoofing_service_channel_description">模拟运行时显示</string>
     <string name="floating_joystick_title">摇杆</string>
     <string name="fj_collapse">收起</string>
     <string name="fj_preset_walking">步行</string>

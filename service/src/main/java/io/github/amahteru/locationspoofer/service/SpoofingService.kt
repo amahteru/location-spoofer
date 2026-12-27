@@ -41,7 +41,7 @@ class SpoofingService : Service(), KoinComponent {
         createServiceChannel(
             CHANNEL_ID,
             R.string.spoofing_service_channel_name,
-            getString(R.string.spoofing_bg_notification_title),
+            getString(R.string.spoofing_service_channel_description),
         )
     }
 
