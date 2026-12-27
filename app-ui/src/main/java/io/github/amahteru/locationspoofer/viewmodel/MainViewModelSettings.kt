@@ -220,28 +220,28 @@ internal fun MainViewModel.setSatelliteCount(count: String) {
 }
 
 internal fun MainViewModel.setAmapApiKey(key: String) {
-    settingsManager.amapApiKey = key
-    mutableUiState.update { it.copy(amapApiKey = key) }
+    settingsManager.amapApiKey = key.trim()
+    mutableUiState.update { it.copy(amapApiKey = key.trim()) }
 }
 
 internal fun MainViewModel.setBaiduApiKey(key: String) {
-    settingsManager.baiduApiKey = key
-    mutableUiState.update { it.copy(baiduApiKey = key) }
+    settingsManager.baiduApiKey = key.trim()
+    mutableUiState.update { it.copy(baiduApiKey = key.trim()) }
 }
 
 internal fun MainViewModel.setGoogleApiKey(key: String) {
-    settingsManager.googleApiKey = key
-    mutableUiState.update { it.copy(googleApiKey = key) }
+    settingsManager.googleApiKey = key.trim()
+    mutableUiState.update { it.copy(googleApiKey = key.trim()) }
 }
 
 internal fun MainViewModel.setWigleApiToken(token: String) {
-    settingsManager.wigleApiToken = token
-    mutableUiState.update { it.copy(wigleToken = token) }
+    settingsManager.wigleApiToken = token.trim()
+    mutableUiState.update { it.copy(wigleToken = token.trim()) }
 }
 
 internal fun MainViewModel.setOpencellidApiToken(token: String) {
-    settingsManager.opencellidApiToken = token
-    mutableUiState.update { it.copy(opencellidToken = token) }
+    settingsManager.opencellidApiToken = token.trim()
+    mutableUiState.update { it.copy(opencellidToken = token.trim()) }
 }
 
 private fun MainViewModel.getAppSignatureSHA1(): String {
