@@ -57,10 +57,9 @@
     <string name="test_root_setup_title">Test root &amp; framework</string>
     <string name="test_root_setup_desc">Check root and the config channel</string>
     <string name="root_test_result_title">Diagnostic result</string>
-    <string name="root_test_item_root">Root access</string>
+    <string name="root_test_item_root">Root access granted</string>
     <string name="restart_hooked_apps_title">Restart target apps</string>
     <string name="restart_hooked_apps_desc">Force-stop to reload the module</string>
-    <string name="restart_hooked_apps_confirm_title">Restart apps?</string>
     <plurals name="restart_hooked_apps_confirm_message">
         <item quantity="one">Force-stop %1$d app? Unsaved data may be lost.</item>
         <item quantity="other">Force-stop %1$d apps? Unsaved data may be lost.</item>
@@ -108,7 +107,7 @@
     <string name="scanning_status_active">Collecting (%1$d)</string>
     <string name="scanning_status_inactive">Not started</string>
     <string name="title_manage_data">Manage collected data</string>
-    <string name="spoofing_options_title">Simulation options</string>
+    <string name="spoofing_options_title">Simulation settings</string>
     <string name="mock_wifi_data">Wi-Fi data</string>
     <string name="mock_cell_data">Cell data</string>
     <string name="mock_bluetooth_data">Bluetooth data</string>
@@ -122,7 +121,10 @@
     <string name="save_success">Saved</string>
     <string name="route_library">Favorite routes</string>
     <string name="no_saved_routes">No favorite routes</string>
-    <string name="route_nodes_count">Waypoints: %d</string>
+    <plurals name="route_nodes_count">
+        <item quantity="one">%d waypoint</item>
+        <item quantity="other">%d waypoints</item>
+    </plurals>
     <string name="custom_wigle_token">WiGLE API key</string>
     <string name="custom_wigle_token_hint">Basic Auth Base64</string>
     <string name="custom_opencellid_token">OpenCellID API key</string>
@@ -281,7 +283,7 @@
     <string name="wifi_capabilities_label">Security</string>
     <string name="wifi_security_open">Open</string>
     <string name="wifi_is_connected_label">Set as connected Wi-Fi</string>
-    <string name="designated_simulation_badge">Preferred</string>
+    <string name="designated_simulation_badge">Set as preferred</string>
     <string name="connected_wifi_badge">Connected</string>
     <string name="no_designated_wifi">Auto (collected)</string>
     <string name="hidden_wifi">Hidden network</string>
@@ -353,8 +355,8 @@
     <string name="show_secret">Show</string>
     <string name="hide_secret">Hide</string>
     <string name="more_options">More options</string>
-    <string name="collection_info_saving">Saving…</string>
-    <string name="collection_stopping">Finishing collection…</string>
+    <string name="collection_info_saving">Saving</string>
+    <string name="collection_stopping">Finishing collection</string>
     <string name="collection_no_saved_points">Nothing saved. Check location and stay in range.</string>
     <string name="collection_info_save_failed">Couldn’t save point details. Try again.</string>
 
@@ -407,7 +409,6 @@
     <string name="env_check">Check</string>
     <string name="env_restart">Restart</string>
     <string name="perm_background_location_requires">Allow Location first</string>
-    <string name="perm_battery_desc">Avoid background freezing</string>
     <string name="import_failed">Couldn’t import. Try again.</string>
     <string name="location_unavailable">Couldn’t get current location</string>
 </resources>

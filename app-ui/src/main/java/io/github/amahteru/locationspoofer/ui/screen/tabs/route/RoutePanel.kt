@@ -32,7 +32,7 @@ private data class RoutePanelStage(val stage: RoutePlanStage?, val pointCount: I
 @Composable
 fun routePanelInfo(uiState: AppState, waypointsKnown: Boolean): MapPanelInfo {
     val pointCount = uiState.routePoints.size
-    val nodesCount = stringResource(R.string.route_nodes_count, pointCount)
+    val nodesCount = pluralStringResource(R.plurals.route_nodes_count, pointCount, pointCount)
     return when {
         uiState.isFetchingRoute ->
             MapPanelInfo(
@@ -333,7 +333,11 @@ fun SavedRoutesList(
                         icon = Icons.Rounded.Route,
                         name = route.name,
                         supportingText =
-                            stringResource(R.string.route_nodes_count, route.points.size),
+                            pluralStringResource(
+                                R.plurals.route_nodes_count,
+                                route.points.size,
+                                route.points.size,
+                            ),
                         index = index,
                         count = savedRoutes.size,
                         onClick = { onSelect(route) },

@@ -93,7 +93,7 @@ private enum class AppPermission(
     Battery(
         Icons.Rounded.BatteryChargingFull,
         R.string.ignore_battery_optimizations_title,
-        R.string.perm_battery_desc,
+        R.string.ignore_battery_optimizations_desc,
     );
 
     fun isGranted(context: Context): Boolean =

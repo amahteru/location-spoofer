@@ -144,7 +144,7 @@ fun RestartHookedAppsConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null) },
-        title = { Text(stringResource(R.string.restart_hooked_apps_confirm_title)) },
+        title = { Text(stringResource(R.string.restart_hooked_apps_title)) },
         text = {
             if (apps.isEmpty()) {
                 Text(stringResource(R.string.restart_hooked_apps_empty))
