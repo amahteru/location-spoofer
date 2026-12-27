@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -54,7 +55,10 @@ fun MapTypeSheet(
                     ChoiceLabel(stringResource(label))
                 }
             }
-            ListSection(title = stringResource(R.string.map_engine_service)) {
+            ListSection(
+                modifier = Modifier.selectableGroup(),
+                title = stringResource(R.string.map_engine_service),
+            ) {
                 engines.forEach { (engine, icon, label) ->
                     item { shapes ->
                         RadioItem(

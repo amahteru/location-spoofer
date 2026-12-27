@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,19 +22,22 @@ import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.db.displayName
 import io.github.amahteru.locationspoofer.data.model.AppState
-import io.github.amahteru.locationspoofer.data.model.geometry
 import io.github.amahteru.locationspoofer.data.model.isAt
 import io.github.amahteru.locationspoofer.data.model.routePoints
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.*
 import io.github.amahteru.locationspoofer.ui.screen.managedata.EditLocationDataDialog
 import io.github.amahteru.locationspoofer.ui.screen.managedata.ManageDeleteConfirmDialog
+import io.github.amahteru.locationspoofer.ui.screen.tabs.route.fitRoute
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.viewmodel.*
 import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
+
+private val PreviewInsets =
+    MapCameraInsets(AppSpacing.xl, AppSpacing.xxl * 2, AppSpacing.xl, AppSpacing.xl)
 
 private enum class ManageDataContent {
     Loading,
@@ -66,6 +70,7 @@ fun ManageDataScreen(
         mapController?.setMapType(uiState.mapType)
     }
 
+    val density = LocalDensity.current
     val palette = rememberMapPalette()
     val drawnRoutes = remember { mutableSetOf<Long>() }
     LaunchedEffect(mapController, dataList, collectionRoutes, palette) {
@@ -80,10 +85,10 @@ fun ManageDataScreen(
             drawnRoutes += route.route.id
         }
         if (collectionRoutes.isNotEmpty()) {
-            val geometry = collectionRoutes.first().route.geometry()
-            geometry.firstOrNull()?.let { controller.moveCamera(it.lat, it.lng, STREET_ZOOM) }
+            val points = collectionRoutes.first().route.routePoints()
+            points.firstOrNull()?.let { controller.moveCamera(it.lat, it.lng, STREET_ZOOM) }
             delay(300)
-            controller.fitBounds(geometry.map { it.lat to it.lng }, 80, 200, 80, 80)
+            controller.fitRoute(points, density, PreviewInsets)
         } else if (last != null) {
             controller.moveCamera(last.lat, last.lng, STREET_ZOOM)
         }
@@ -207,12 +212,10 @@ fun ManageDataScreen(
                                     mapController?.let {
                                         if (drawnRoutes.add(route.route.id))
                                             CollectionRouteMapHelper.draw(it, route.route, palette)
-                                        it.fitBounds(
-                                            route.route.geometry().map { p -> p.lat to p.lng },
-                                            80,
-                                            120,
-                                            80,
-                                            120,
+                                        it.fitRoute(
+                                            route.route.routePoints(),
+                                            density,
+                                            PreviewInsets,
                                         )
                                     }
                                 },

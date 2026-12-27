@@ -11,6 +11,7 @@ fun AppMapController.fitRoute(
     density: Density,
     insets: MapCameraInsets,
 ) {
+    if (points.isEmpty()) return
     val centerLat = (points.minOf { it.lat } + points.maxOf { it.lat }) / 2
     val centerLng = (points.minOf { it.lng } + points.maxOf { it.lng }) / 2
     val halfLat = MIN_ROUTE_SPAN_M / 2 / METERS_PER_DEGREE

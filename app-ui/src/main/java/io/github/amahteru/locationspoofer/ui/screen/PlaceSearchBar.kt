@@ -71,6 +71,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 @Composable
 fun PlaceSearchBar(
     mapEngine: MapEngine,
+    googleApiKey: String,
     onResultClick: (AppPoiItem) -> Unit,
     onLayersClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -82,14 +83,14 @@ fun PlaceSearchBar(
     var outcome by remember { mutableStateOf<SearchOutcome?>(null) }
     val collapse: () -> Unit = { scope.launch { searchBarState.animateToCollapsed() } }
 
-    LaunchedEffect(textFieldState, mapEngine) {
+    LaunchedEffect(textFieldState, mapEngine, googleApiKey) {
         snapshotFlow { textFieldState.text.toString() }
             .collectLatest { query ->
                 if (query.isBlank()) {
                     outcome = null
                 } else {
                     delay(300)
-                    outcome = searchPlaces(context, mapEngine, query.trim())
+                    outcome = searchPlaces(context, mapEngine, googleApiKey, query.trim())
                 }
             }
     }
@@ -220,6 +221,7 @@ private class PlaceSearchException(message: String) : Exception(message)
 private suspend fun searchPlaces(
     context: Context,
     mapEngine: MapEngine,
+    googleApiKey: String,
     keyword: String,
 ): SearchOutcome =
     try {
@@ -227,7 +229,7 @@ private suspend fun searchPlaces(
             coordinatePlaces(context, keyword).ifEmpty {
                 when (mapEngine) {
                     MapEngine.BAIDU -> searchBaidu(keyword)
-                    MapEngine.GOOGLE -> searchGoogle(context, keyword)
+                    MapEngine.GOOGLE -> searchGoogle(context, googleApiKey, keyword)
                     else -> searchAMap(context, keyword)
                 }
             }
@@ -303,15 +305,15 @@ private suspend fun searchBaidu(keyword: String): List<AppPoiItem> =
 
 private var cachedPlacesClient: PlacesClient? = null
 
-private suspend fun searchGoogle(context: Context, keyword: String): List<AppPoiItem> {
-    val key =
-        context
-            .getSharedPreferences("app_settings", Context.MODE_PRIVATE)
-            .getString("google_api_key", "")
-    if (key.isNullOrBlank())
+private suspend fun searchGoogle(
+    context: Context,
+    apiKey: String,
+    keyword: String,
+): List<AppPoiItem> {
+    if (apiKey.isBlank())
         throw PlaceSearchException(context.getString(R.string.google_key_required_hint))
     if (!Places.isInitialized())
-        Places.initializeWithNewPlacesApiEnabled(context.applicationContext, key)
+        Places.initializeWithNewPlacesApiEnabled(context.applicationContext, apiKey)
     val client =
         cachedPlacesClient
             ?: Places.createClient(context.applicationContext).also { cachedPlacesClient = it }

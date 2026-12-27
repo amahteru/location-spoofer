@@ -78,6 +78,7 @@ fun MapTab(
         searchBar = { barModifier ->
             PlaceSearchBar(
                 mapEngine = uiState.mapEngine,
+                googleApiKey = uiState.googleApiKey,
                 onResultClick = { poi -> goTo(poi.lat, poi.lng) },
                 onLayersClick = { showMapTypeSheet = true },
                 modifier = barModifier,

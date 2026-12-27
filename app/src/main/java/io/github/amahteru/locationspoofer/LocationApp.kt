@@ -10,20 +10,26 @@ import com.baidu.mapapi.SDKInitializer
 import com.google.android.libraries.places.api.Places
 import io.github.amahteru.locationspoofer.di.appModules
 import io.github.amahteru.locationspoofer.utils.ConfigManager
+import io.github.amahteru.locationspoofer.utils.SettingsManager
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
-import org.koin.java.KoinJavaComponent
 
 class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
 
     override fun onCreate() {
         super.onCreate()
 
-        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val koin = startKoin {
+            androidLogger()
+            androidContext(this@LocationApp)
+            modules(appModules)
+        }
+            .koin
+        val settings = koin.get<SettingsManager>()
         MapsInitializer.updatePrivacyShow(this, true, true)
         MapsInitializer.updatePrivacyAgree(this, true)
         ServiceSettings.updatePrivacyShow(this, true, true)
@@ -31,15 +37,15 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
         AMapLocationClient.updatePrivacyShow(this, true, true)
         AMapLocationClient.updatePrivacyAgree(this, true)
 
-        val customApiKey = prefs.getString("amap_api_key", "")
-        if (!customApiKey.isNullOrEmpty()) {
+        val customApiKey = settings.amapApiKey
+        if (customApiKey.isNotEmpty()) {
             MapsInitializer.setApiKey(customApiKey)
             AMapLocationClient.setApiKey(customApiKey)
             ServiceSettings.getInstance().setApiKey(customApiKey)
         }
 
-        val baiduApiKey = prefs.getString("baidu_api_key", "")
-        if (!baiduApiKey.isNullOrEmpty()) {
+        val baiduApiKey = settings.baiduApiKey
+        if (baiduApiKey.isNotEmpty()) {
             SDKInitializer.setApiKey(baiduApiKey)
         }
 
@@ -51,8 +57,8 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
             Log.w("LocationSpoofer", "Baidu SDK init failed", e)
         }
 
-        val googleApiKey = prefs.getString("google_api_key", "")
-        if (!Places.isInitialized() && !googleApiKey.isNullOrBlank()) {
+        val googleApiKey = settings.googleApiKey
+        if (!Places.isInitialized() && googleApiKey.isNotBlank()) {
             try {
                 Places.initializeWithNewPlacesApiEnabled(this, googleApiKey)
             } catch (e: Exception) {
@@ -60,13 +66,7 @@ class LocationApp : Application(), XposedServiceHelper.OnServiceListener {
             }
         }
 
-        startKoin {
-            androidLogger()
-            androidContext(this@LocationApp)
-            modules(appModules)
-        }
-
-        KoinJavaComponent.get<ConfigManager>(ConfigManager::class.java)
+        koin.get<ConfigManager>()
         Thread {
             try {
                 XposedServiceHelper.registerListener(this@LocationApp)

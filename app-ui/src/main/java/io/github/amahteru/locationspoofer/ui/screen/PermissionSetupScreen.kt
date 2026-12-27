@@ -272,7 +272,8 @@ private fun EnvironmentGroup(
                 description = stringResource(R.string.env_root_desc),
                 done = hasRoot,
                 actionText = stringResource(R.string.env_check),
-                onAction = { if (!checkingRoot) onCheckRoot() },
+                enabled = !checkingRoot,
+                onAction = onCheckRoot,
             )
         }
         item { shapes ->
