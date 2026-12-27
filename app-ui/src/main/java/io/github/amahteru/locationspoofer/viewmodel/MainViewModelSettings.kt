@@ -260,16 +260,9 @@ private fun MainViewModel.getAppSignatureSHA1(): String {
         val signatures = info.signingInfo?.apkContentsSigners ?: return "Unknown"
         if (signatures.isEmpty()) return "Unknown"
         val cert = signatures[0].toByteArray()
-        val md = MessageDigest.getInstance("SHA1")
-        val publicKey = md.digest(cert)
-        val hexString = StringBuilder()
-        for (b in publicKey) {
-            val appendString = Integer.toHexString(0xFF and b.toInt())
-            if (appendString.length == 1) hexString.append("0")
-            hexString.append(appendString)
-            hexString.append(":")
+        return MessageDigest.getInstance("SHA1").digest(cert).joinToString(":") {
+            "%02X".format(it)
         }
-        return hexString.toString().dropLast(1).uppercase()
     } catch (e: Exception) {
         Log.w("LocationSpoofer", "App signature read failed", e)
     }

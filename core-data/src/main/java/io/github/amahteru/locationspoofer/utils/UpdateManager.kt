@@ -27,35 +27,15 @@ class UpdateManager(private val context: Context) {
         return dm.enqueue(request)
     }
 
-    fun getDownloadProgress(downloadId: Long): Int {
-        val query = DownloadManager.Query().setFilterById(downloadId)
-        dm.query(query)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                val bytesDownloaded =
-                    cursor.getLong(
-                        cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
-                    )
-                val bytesTotal =
-                    cursor.getLong(
-                        cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
-                    )
-                if (bytesTotal > 0) {
-                    return (bytesDownloaded * 100L / bytesTotal).toInt()
-                }
-            }
+    fun getDownloadState(downloadId: Long): Pair<Int, Int> =
+        dm.query(DownloadManager.Query().setFilterById(downloadId)).use { cursor ->
+            if (!cursor.moveToFirst()) return DownloadManager.STATUS_FAILED to 0
+            fun column(name: String) = cursor.getColumnIndexOrThrow(name)
+            val downloaded = cursor.getLong(column(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+            val total = cursor.getLong(column(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+            cursor.getInt(column(DownloadManager.COLUMN_STATUS)) to
+                if (total > 0) (downloaded * 100 / total).toInt() else 0
         }
-        return 0
-    }
-
-    fun getDownloadStatus(downloadId: Long): Int {
-        val query = DownloadManager.Query().setFilterById(downloadId)
-        dm.query(query)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                return cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-            }
-        }
-        return DownloadManager.STATUS_FAILED
-    }
 
     fun installApk(downloadId: Long) {
         val uri = dm.getUriForDownloadedFile(downloadId) ?: return

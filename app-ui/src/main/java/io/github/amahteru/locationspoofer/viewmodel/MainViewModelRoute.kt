@@ -103,10 +103,6 @@ internal fun MainViewModel.setCustomSpeedMs(speed: Double) {
     mutableUiState.update { it.copy(customSpeedMs = speed) }
 }
 
-internal fun MainViewModel.joystickMaxSpeedMs(): Float =
-    mutableUiState.value.routeSpeedMs.takeIf { it > 0.0 }?.toFloat()
-        ?: SimMode.WALKING.speedMs.toFloat()
-
 internal fun MainViewModel.selectPoint(lat: Double, lng: Double, isDragging: Boolean = false) {
     if (motionController.state.value.hasRoute || mutableUiState.value.isSavingConfig) return
     if (!isDragging) mapMoveJob?.cancel()
@@ -317,11 +313,7 @@ private fun MainViewModel.startSimulationWithPoints(
                 startPoint.lat,
                 startPoint.lng,
             )
-            val preset =
-                MotionController.SpeedPreset(
-                    mutableUiState.value.routeSimMode.name,
-                    joystickMaxSpeedMs().toDouble(),
-                )
+            val preset = MotionController.SpeedPreset(mutableUiState.value.routeSimMode.name, speed)
             motionController.onRouteStarted(
                 pointsToRun,
                 preset,

@@ -239,10 +239,7 @@ class UpdateViewModel(
     private suspend fun monitorDownload(downloadId: Long) {
         do {
             val (status, progress) =
-                withContext(Dispatchers.IO) {
-                    updateManager.getDownloadStatus(downloadId) to
-                        updateManager.getDownloadProgress(downloadId)
-                }
+                withContext(Dispatchers.IO) { updateManager.getDownloadState(downloadId) }
             if (status == DownloadManager.STATUS_FAILED) {
                 clearDownload()
                 AppSnackbar.show(context.getString(R.string.update_download_failed), long = true)

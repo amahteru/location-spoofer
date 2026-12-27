@@ -2,6 +2,7 @@ package io.github.amahteru.locationspoofer.data.motion
 
 import android.util.Log
 import io.github.amahteru.locationspoofer.data.model.RoutePoint
+import io.github.amahteru.locationspoofer.data.model.SimMode
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
@@ -417,11 +418,6 @@ class MotionController(
         private const val MIN_WRITE_INTERVAL_MS = 250L
 
         val PRESETS =
-            listOf(
-                SpeedPreset("WALKING", 1.4),
-                SpeedPreset("RUNNING", 3.0),
-                SpeedPreset("CYCLING", 5.5),
-                SpeedPreset("DRIVING", 15.0),
-            )
+            SimMode.entries.filter { it != SimMode.CUSTOM }.map { SpeedPreset(it.name, it.speedMs) }
     }
 }

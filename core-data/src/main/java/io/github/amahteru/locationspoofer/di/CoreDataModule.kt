@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.di
 
+import androidx.room.Room
 import io.github.amahteru.locationspoofer.data.db.AppDatabase
 import io.github.amahteru.locationspoofer.data.motion.ConfigMotionSink
 import io.github.amahteru.locationspoofer.data.motion.MotionController
@@ -28,7 +29,11 @@ val coreDataModule = module {
             .apply { config.desiredConfig()?.takeIf { it.active }?.let(::restore) }
     }
 
-    single { AppDatabase.getDatabase(androidContext()) }
+    single {
+        Room.databaseBuilder(androidContext(), AppDatabase::class.java, "environment_database")
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+    }
     single { get<AppDatabase>().environmentDao() }
     single { get<AppDatabase>().savedRouteDao() }
 }

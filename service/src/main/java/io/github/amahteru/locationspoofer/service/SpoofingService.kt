@@ -20,7 +20,11 @@ class SpoofingService : Service(), KoinComponent {
     private val locationRepository: LocationRepository by inject()
     private val scope = MainScope()
     private var notificationJob: Job? = null
-    private var wakeLock: PowerManager.WakeLock? = null
+    private val wakeLock by lazy {
+        getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "LocationSpoofer:Spoofing")
+            .apply { setReferenceCounted(false) }
+    }
     private val contentIntent by lazy { launchPendingIntent() }
 
     companion object {
@@ -74,7 +78,7 @@ class SpoofingService : Service(), KoinComponent {
             revertSpoofing()
             return
         }
-        acquireWakeLock()
+        wakeLock.acquire()
         isRunning = true
 
         notificationJob?.cancel()
@@ -111,38 +115,11 @@ class SpoofingService : Service(), KoinComponent {
             .build()
     }
 
-    private fun acquireWakeLock() {
-        if (wakeLock?.isHeld == true) return
-        try {
-            wakeLock =
-                getSystemService(PowerManager::class.java)
-                    .newWakeLock(
-                        PowerManager.PARTIAL_WAKE_LOCK,
-                        "LocationSpoofer:BackgroundSpoofingWakeLock",
-                    )
-                    .apply {
-                        setReferenceCounted(false)
-                        acquire()
-                    }
-        } catch (e: Throwable) {
-            Log.w("LocationSpoofer", "Wake lock acquire failed", e)
-        }
-    }
-
-    private fun releaseWakeLock() {
-        try {
-            if (wakeLock?.isHeld == true) {
-                wakeLock?.release()
-            }
-        } catch (_: Throwable) {}
-        wakeLock = null
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         scope.cancel()
         isRunning = false
-        releaseWakeLock()
+        wakeLock.release()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

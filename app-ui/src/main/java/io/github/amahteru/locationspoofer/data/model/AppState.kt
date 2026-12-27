@@ -7,15 +7,6 @@ import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.MotionRealism
 import io.github.amahteru.locationspoofer.utils.SettingsManager
 
-enum class SimMode(val speedMs: Double) {
-    STILL(0.0),
-    WALKING(1.4),
-    RUNNING(3.0),
-    CYCLING(5.5),
-    DRIVING(15.0),
-    CUSTOM(0.0),
-}
-
 enum class RoutePlanStage {
     IDLE,
     SELECTING,
