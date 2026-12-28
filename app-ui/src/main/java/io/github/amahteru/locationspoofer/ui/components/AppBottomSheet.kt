@@ -81,7 +81,6 @@ fun FormBottomSheet(
             modifier =
                 Modifier.weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
-                    .imePadding()
                     .padding(horizontal = AppSpacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             content = content,

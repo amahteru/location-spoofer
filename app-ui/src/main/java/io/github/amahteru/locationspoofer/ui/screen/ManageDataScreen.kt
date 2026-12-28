@@ -45,7 +45,7 @@ private enum class ManageDataContent {
     Records,
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ManageDataScreen(
     viewModel: MainViewModel,

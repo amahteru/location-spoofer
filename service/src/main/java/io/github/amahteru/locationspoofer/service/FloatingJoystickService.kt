@@ -56,7 +56,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
-class FloatingJoystickService : LifecycleService(), ViewModelStoreOwner, SavedStateRegistryOwner {
+class FloatingJoystickService : LifecycleService(), SavedStateRegistryOwner {
 
     private val motionController: MotionController by inject()
 
@@ -64,11 +64,7 @@ class FloatingJoystickService : LifecycleService(), ViewModelStoreOwner, SavedSt
     private lateinit var params: WindowManager.LayoutParams
     private var composeView: ComposeView? = null
 
-    private val store = ViewModelStore()
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
-
-    override val viewModelStore: ViewModelStore
-        get() = store
 
     override val savedStateRegistry: SavedStateRegistry
         get() = savedStateRegistryController.savedStateRegistry
@@ -106,7 +102,6 @@ class FloatingJoystickService : LifecycleService(), ViewModelStoreOwner, SavedSt
         composeView =
             ComposeView(this).apply {
                 setViewTreeLifecycleOwner(this@FloatingJoystickService)
-                setViewTreeViewModelStoreOwner(this@FloatingJoystickService)
                 setViewTreeSavedStateRegistryOwner(this@FloatingJoystickService)
                 setContent {
                     MaterialExpressiveTheme(
@@ -170,7 +165,6 @@ class FloatingJoystickService : LifecycleService(), ViewModelStoreOwner, SavedSt
         motionController.joystick(0.0, 0f)
         composeView?.let { windowManager.removeView(it) }
         composeView = null
-        store.clear()
         super.onDestroy()
     }
 }

@@ -143,44 +143,42 @@ fun MainScaffoldScreen(
             },
         ) { paddingValues ->
             Box(modifier = Modifier.fillMaxSize()) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    AppMapView(
-                        modifier = Modifier.fillMaxSize(),
-                        mapEngine = mapEngineOnScreen,
-                        initialCamera = uiState.mapCamera(15f),
-                        onMapReady = { controller ->
-                            mapController = controller
-                            controller.disableUiControls()
-                            controller.setMapType(uiState.mapType)
+                AppMapView(
+                    modifier = Modifier.fillMaxSize(),
+                    mapEngine = mapEngineOnScreen,
+                    initialCamera = uiState.mapCamera(15f),
+                    onMapReady = { controller ->
+                        mapController = controller
+                        controller.disableUiControls()
+                        controller.setMapType(uiState.mapType)
 
-                            controller.setOnCameraChangeListener { lat, lng ->
-                                if (currentSelectedTab == BottomTab.Location)
-                                    viewModel.confirmMapPoint(lat, lng)
-                            }
-                            controller.setOnCameraMoveListener { lat, lng ->
-                                if (currentSelectedTab == BottomTab.Location)
-                                    viewModel.previewMapPoint(lat, lng)
-                            }
-                        },
-                    )
+                        controller.setOnCameraChangeListener { lat, lng ->
+                            if (currentSelectedTab == BottomTab.Location)
+                                viewModel.confirmMapPoint(lat, lng)
+                        }
+                        controller.setOnCameraMoveListener { lat, lng ->
+                            if (currentSelectedTab == BottomTab.Location)
+                                viewModel.previewMapPoint(lat, lng)
+                        }
+                    },
+                )
 
-                    val routeStage = uiState.routePlanStage
-                    MapCenterPin(
-                        visible = selectedTab == BottomTab.Location,
-                        icon = Icons.Rounded.LocationOn,
-                        tint =
-                            if (uiState.isSpoofingActive) MaterialTheme.colorScheme.tertiary
-                            else MaterialTheme.colorScheme.primary,
-                    )
-                    MapCenterPin(
-                        visible =
-                            selectedTab == BottomTab.Route &&
-                                (routeStage == RoutePlanStage.IDLE ||
-                                    routeStage == RoutePlanStage.SELECTING),
-                        icon = Icons.Rounded.AddLocationAlt,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                val routeStage = uiState.routePlanStage
+                MapCenterPin(
+                    visible = selectedTab == BottomTab.Location,
+                    icon = Icons.Rounded.LocationOn,
+                    tint =
+                        if (uiState.isSpoofingActive) MaterialTheme.colorScheme.tertiary
+                        else MaterialTheme.colorScheme.primary,
+                )
+                MapCenterPin(
+                    visible =
+                        selectedTab == BottomTab.Route &&
+                            (routeStage == RoutePlanStage.IDLE ||
+                                routeStage == RoutePlanStage.SELECTING),
+                    icon = Icons.Rounded.AddLocationAlt,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
 
                 AnimatedContent(
                     targetState = selectedTab,

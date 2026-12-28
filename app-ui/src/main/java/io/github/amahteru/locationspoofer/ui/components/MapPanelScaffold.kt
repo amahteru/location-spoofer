@@ -117,7 +117,6 @@ fun MapPanelScaffold(
             sheetContainerColor = MaterialTheme.colorScheme.surfaceContainer,
             sheetSwipeEnabled = expandable,
             containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
             sheetContent = {
                 Column(
                     Modifier.onPlaced {
@@ -171,7 +170,7 @@ fun MapPanelHeader(info: MapPanelInfo) {
         Crossfade(info.loading, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) {
             loading ->
             if (loading) {
-                ContainedLoadingIndicator(Modifier.size(48.dp))
+                ContainedLoadingIndicator()
             } else {
                 ShapeBadge(
                     icon = info.icon,

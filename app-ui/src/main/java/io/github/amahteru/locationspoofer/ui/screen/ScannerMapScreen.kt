@@ -1,7 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddLocationAlt
@@ -78,7 +77,7 @@ fun ScannerMapScreen(
         routeLayer.update(controller, uiState.collectionRoutePoints, palette)
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+    Box(modifier = Modifier.fillMaxSize()) {
         AppMapView(
             mapEngine = uiState.mapEngine,
             modifier = Modifier.fillMaxSize(),

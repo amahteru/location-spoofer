@@ -2,7 +2,6 @@ package io.github.amahteru.locationspoofer
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.*
@@ -33,22 +32,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            CompositionLocalProvider(LocalActivityResultRegistryOwner provides this@MainActivity) {
-                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-                if (!uiState.isInitializing) SideEffect { isContentReady = true }
-                val isDark = isSystemInDarkTheme()
-                LaunchedEffect(isDark) { enableEdgeToEdge() }
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            if (!uiState.isInitializing) SideEffect { isContentReady = true }
 
-                AppTheme(isDark = isDark) {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.surface,
-                    ) {
-                        MainScreen(
-                            viewModel = viewModel,
-                            uiState = uiState,
-                        )
-                    }
+            AppTheme(isDark = isSystemInDarkTheme()) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    MainScreen(
+                        viewModel = viewModel,
+                        uiState = uiState,
+                    )
                 }
             }
         }
