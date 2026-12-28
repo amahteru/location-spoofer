@@ -184,10 +184,7 @@ private fun FavoriteToggle(favorited: Boolean, onToggle: () -> Unit) {
     ) {
         Icon(
             imageVector = if (favorited) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-            contentDescription =
-                stringResource(
-                    if (favorited) R.string.remove_from_favorites else R.string.bookmark
-                ),
+            contentDescription = stringResource(R.string.bookmark),
         )
     }
 }

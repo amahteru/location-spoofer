@@ -41,6 +41,7 @@ fun StatusLabel(
     modifier: Modifier = Modifier,
     tone: LabelTone = LabelTone.Primary,
     icon: ImageVector? = null,
+    iconDescription: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -57,7 +58,7 @@ fun StatusLabel(
             if (icon != null) {
                 Icon(
                     icon,
-                    contentDescription = null,
+                    contentDescription = iconDescription,
                     modifier = Modifier.size(AssistChipDefaults.IconSize),
                 )
             }

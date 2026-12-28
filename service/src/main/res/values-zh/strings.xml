@@ -7,6 +7,7 @@
     <string name="spoofing_service_channel_name">位置模拟服务</string>
     <string name="spoofing_service_channel_description">模拟运行时显示</string>
     <string name="floating_joystick_title">摇杆</string>
+    <string name="floating_joystick_recording">摇杆，正在录制</string>
     <string name="fj_collapse">收起</string>
     <string name="fj_preset_walking">步行</string>
     <string name="fj_preset_running">跑步</string>

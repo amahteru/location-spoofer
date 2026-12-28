@@ -284,7 +284,10 @@ private fun CollapsedBubble(
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     Icons.Rounded.Gamepad,
-                    stringResource(R.string.floating_joystick_title),
+                    stringResource(
+                        if (state.recording) R.string.floating_joystick_recording
+                        else R.string.floating_joystick_title
+                    ),
                     tint = colors.primary,
                     modifier = Modifier.size(22.dp),
                 )

@@ -7,6 +7,7 @@
     <string name="spoofing_service_channel_name">Location simulation service</string>
     <string name="spoofing_service_channel_description">Shown while a simulation is running</string>
     <string name="floating_joystick_title">Joystick</string>
+    <string name="floating_joystick_recording">Joystick, recording</string>
     <string name="fj_collapse">Collapse</string>
     <string name="fj_preset_walking">Walking</string>
     <string name="fj_preset_running">Running</string>

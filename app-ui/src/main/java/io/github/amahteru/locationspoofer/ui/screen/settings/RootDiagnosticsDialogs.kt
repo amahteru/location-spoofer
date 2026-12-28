@@ -29,12 +29,16 @@ import io.github.amahteru.locationspoofer.ui.theme.success
 import kotlinx.coroutines.launch
 
 @Composable
+private fun testResultText(ok: Boolean) =
+    stringResource(if (ok) R.string.root_test_passed else R.string.root_test_failed)
+
+@Composable
 private fun DiagnosticItemRow(label: String, ok: Boolean, detail: String? = null) {
     ListItem(
         leadingContent = {
             Icon(
                 if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
-                contentDescription = null,
+                contentDescription = testResultText(ok),
                 tint =
                     if (ok) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.error,
             )
@@ -62,7 +66,7 @@ fun RootSetupTestResultDialog(
         icon = {
             Icon(
                 if (overallOk) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
-                contentDescription = null,
+                contentDescription = testResultText(overallOk),
                 tint =
                     if (overallOk) MaterialTheme.colorScheme.success
                     else MaterialTheme.colorScheme.error,

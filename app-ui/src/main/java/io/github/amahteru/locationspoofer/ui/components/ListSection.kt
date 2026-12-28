@@ -10,6 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
@@ -87,6 +90,7 @@ fun SwitchItem(
         checked = checked,
         onCheckedChange = onCheckedChange,
         shapes = shapes.copy(selectedShape = shapes.shape),
+        modifier = Modifier.semantics { role = Role.Switch },
         leadingContent = icon?.let { { ShapeBadge(it) } },
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },

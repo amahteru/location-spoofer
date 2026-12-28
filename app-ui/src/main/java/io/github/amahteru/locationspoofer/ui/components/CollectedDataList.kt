@@ -101,16 +101,19 @@ private fun CollectedDataItem(
                     StatusLabel(
                         text = "${counts.wifi}",
                         icon = Icons.Rounded.Wifi,
+                        iconDescription = stringResource(R.string.mock_wifi_data),
                         tone = LabelTone.Primary,
                     )
                     StatusLabel(
                         text = "${counts.cell}",
                         icon = Icons.Rounded.CellTower,
+                        iconDescription = stringResource(R.string.mock_cell_data),
                         tone = LabelTone.Secondary,
                     )
                     StatusLabel(
                         text = "${counts.bluetooth}",
                         icon = Icons.Rounded.Bluetooth,
+                        iconDescription = stringResource(R.string.mock_bluetooth_data),
                         tone = LabelTone.Tertiary,
                     )
                 }

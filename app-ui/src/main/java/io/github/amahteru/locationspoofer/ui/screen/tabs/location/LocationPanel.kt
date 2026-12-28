@@ -92,8 +92,7 @@ fun LocationPanelActions(
                 if (favorite != null) onRemoveSavedLocation(favorite) else onSaveClick()
             },
             icon = if (favorite != null) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-            contentDescription =
-                stringResource(if (favorite != null) R.string.favorited else R.string.bookmark),
+            contentDescription = stringResource(R.string.bookmark),
             position = ConnectedPosition.Middle,
         )
         MapPanelListToggle(
