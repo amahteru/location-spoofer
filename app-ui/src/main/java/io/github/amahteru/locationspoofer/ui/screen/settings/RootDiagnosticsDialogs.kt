@@ -12,14 +12,13 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.data.model.AppInfoItem
 import io.github.amahteru.locationspoofer.data.model.RootSetupTestResult
 import io.github.amahteru.locationspoofer.ui.R
@@ -31,31 +30,20 @@ import kotlinx.coroutines.launch
 
 @Composable
 private fun DiagnosticItemRow(label: String, ok: Boolean, detail: String? = null) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Icon(
-            if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
-            contentDescription = null,
-            tint = if (ok) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(20.dp),
-        )
-        Spacer(Modifier.width(AppSpacing.md))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+    ListItem(
+        leadingContent = {
+            Icon(
+                if (ok) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+                contentDescription = null,
+                tint =
+                    if (ok) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.error,
             )
-            if (!detail.isNullOrBlank()) {
-                Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        },
+        supportingContent = detail?.takeIf { it.isNotBlank() }?.let { { Text(it) } },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        contentPadding = PaddingValues(vertical = AppSpacing.sm),
+    ) {
+        Text(label)
     }
 }
 
@@ -82,10 +70,7 @@ fun RootSetupTestResultDialog(
         },
         title = { Text(stringResource(R.string.root_test_result_title)) },
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
-            ) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 DiagnosticItemRow(
                     label = stringResource(R.string.root_test_item_root),
                     ok = result.hasRoot,
