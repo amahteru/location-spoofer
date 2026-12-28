@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -40,30 +39,30 @@ fun LanguageSelectionScreen(viewModel: MainViewModel) {
 
     var selectedLang by remember { mutableStateOf(defaultLang) }
 
-    Column(
-        modifier =
-            Modifier.fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
-                .safeDrawingPadding()
-                .padding(
-                    start = AppSpacing.lg,
-                    top = AppSpacing.xl,
-                    end = AppSpacing.lg,
-                    bottom = AppSpacing.md,
-                )
-    ) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets.safeDrawing,
+        bottomBar = {
+            PrimaryButton(
+                text = if (selectedLang == "zh") "继续" else "Continue",
+                onClick = { viewModel.selectLanguage(selectedLang) },
+                modifier =
+                    Modifier.navigationBarsPadding()
+                        .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md),
+            )
+        },
+    ) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+            modifier =
+                Modifier.fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.xl),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xl, Alignment.CenterVertically),
         ) {
             PageHero(Icons.Rounded.Language, "Select language / 选择语言")
             LanguageList(selected = selectedLang, onSelect = { selectedLang = it })
         }
-
-        PrimaryButton(
-            text = if (selectedLang == "zh") "继续" else "Continue",
-            onClick = { viewModel.selectLanguage(selectedLang) },
-        )
     }
 }
 
