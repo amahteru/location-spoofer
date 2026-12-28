@@ -118,7 +118,9 @@ fun ConnectedIconButton(
         enabled = enabled,
         modifier = Modifier.size(IconActionWidth, ActionHeight),
     ) {
-        Icon(icon, contentDescription = contentDescription)
+        Crossfade(icon, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) {
+            Icon(it, contentDescription = contentDescription)
+        }
     }
 }
 

@@ -136,9 +136,9 @@ fun RoutePanelActions(
         transitionSpec = AppMotion.crossfade(),
         contentKey = {
             when (it.stage) {
-                null -> "FETCHING"
-                RoutePlanStage.IDLE -> RoutePlanStage.SELECTING
-                else -> it.stage
+                null,
+                RoutePlanStage.RUNNING -> it.stage
+                else -> RoutePlanStage.SELECTING
             }
         },
         contentAlignment = Alignment.BottomCenter,
@@ -154,32 +154,6 @@ fun RoutePanelActions(
                         colors = ButtonDefaults.filledTonalButtonColors(),
                         modifier = Modifier.weight(1f),
                     )
-
-                RoutePlanStage.IDLE,
-                RoutePlanStage.SELECTING ->
-                    SelectingActions(count, onAddPoint, onUndoPoint, onFinishSelecting)
-
-                RoutePlanStage.READY -> {
-                    ConnectedButton(
-                        text = stringResource(R.string.start_simulation),
-                        icon = Icons.Rounded.PlayArrow,
-                        onClick = onStartPlanning,
-                        position = ConnectedPosition.First,
-                        modifier = Modifier.weight(1f),
-                    )
-                    ConnectedIconButton(
-                        icon = Icons.Rounded.StarOutline,
-                        contentDescription = stringResource(R.string.bookmark),
-                        onClick = onSaveRoute,
-                        position = ConnectedPosition.Middle,
-                    )
-                    ConnectedIconButton(
-                        icon = Icons.Rounded.Refresh,
-                        contentDescription = stringResource(R.string.reselect),
-                        onClick = onRestartSelecting,
-                        position = ConnectedPosition.Middle,
-                    )
-                }
 
                 RoutePlanStage.RUNNING -> {
                     val paused = uiState.isRoutePaused
@@ -203,6 +177,18 @@ fun RoutePanelActions(
                         modifier = Modifier.weight(1f),
                     )
                 }
+
+                else ->
+                    PlanningActions(
+                        count,
+                        ready = panelStage == RoutePlanStage.READY,
+                        onAddPoint,
+                        onUndoPoint,
+                        onFinishSelecting,
+                        onStartPlanning,
+                        onSaveRoute,
+                        onRestartSelecting,
+                    )
             }
             if (panelStage != null) {
                 if (count == 0) {
@@ -224,36 +210,41 @@ fun RoutePanelActions(
 }
 
 @Composable
-private fun RowScope.SelectingActions(
+private fun RowScope.PlanningActions(
     pointCount: Int,
+    ready: Boolean,
     onAddPoint: () -> Unit,
     onUndoPoint: () -> Unit,
     onFinishSelecting: () -> Unit,
+    onStartPlanning: () -> Unit,
+    onSaveRoute: () -> Unit,
+    onRestartSelecting: () -> Unit,
 ) {
-    val empty = pointCount == 0
     ConnectedButton(
-        text = addPointLabel(pointCount),
-        icon = Icons.Rounded.AddLocation,
-        onClick = onAddPoint,
+        text = if (ready) stringResource(R.string.start_simulation) else addPointLabel(pointCount),
+        icon = if (ready) Icons.Rounded.PlayArrow else Icons.Rounded.AddLocation,
+        onClick = if (ready) onStartPlanning else onAddPoint,
         position = ConnectedPosition.First,
         modifier = Modifier.weight(1f),
     )
-    ExpandWidth(visible = !empty) {
+    ExpandWidth(visible = ready || pointCount > 0) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
         ) {
             ConnectedIconButton(
-                icon = Icons.AutoMirrored.Rounded.Undo,
-                contentDescription = stringResource(R.string.undo),
-                onClick = onUndoPoint,
+                icon = if (ready) Icons.Rounded.StarOutline else Icons.AutoMirrored.Rounded.Undo,
+                contentDescription =
+                    stringResource(if (ready) R.string.bookmark else R.string.undo),
+                onClick = if (ready) onSaveRoute else onUndoPoint,
                 position = ConnectedPosition.Middle,
             )
             ConnectedIconButton(
-                icon = Icons.Rounded.Check,
-                contentDescription = stringResource(R.string.finish_selecting),
-                onClick = onFinishSelecting,
+                icon = if (ready) Icons.Rounded.Refresh else Icons.Rounded.Check,
+                contentDescription =
+                    stringResource(if (ready) R.string.reselect else R.string.finish_selecting),
+                onClick = if (ready) onRestartSelecting else onFinishSelecting,
                 position = ConnectedPosition.Middle,
-                enabled = pointCount >= 2,
+                enabled = ready || pointCount >= 2,
             )
         }
     }

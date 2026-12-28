@@ -1,6 +1,5 @@
 package io.github.amahteru.locationspoofer.ui.screen
 
-import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -21,7 +20,6 @@ import io.github.amahteru.locationspoofer.ui.components.ConnectedIconButton
 import io.github.amahteru.locationspoofer.ui.components.ConnectedPosition
 import io.github.amahteru.locationspoofer.ui.screen.tabs.route.addPointLabel
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.ui.theme.ExpandVisibility
 import io.github.amahteru.locationspoofer.ui.theme.ExpandWidth
@@ -80,78 +78,76 @@ fun CollectionRouteControls(
                 }
             }
 
-            AnimatedContent(
-                targetState = uiState.isRouteCollection && uiState.isDrawingCollectionRoute,
-                transitionSpec = AppMotion.crossfade(),
-            ) { isDrawing ->
-                ConnectedActions {
-                    if (isDrawing) {
-                        ConnectedIconButton(
-                            icon = Icons.AutoMirrored.Rounded.Undo,
-                            contentDescription = stringResource(R.string.undo),
-                            onClick = viewModel::undoCollectionRoutePoint,
-                            position = ConnectedPosition.First,
-                            enabled = uiState.collectionRoutePoints.isNotEmpty(),
-                        )
-                        ConnectedButton(
-                            text = addPointLabel(uiState.collectionRoutePoints.size),
-                            icon = Icons.Rounded.AddLocation,
-                            onClick = {
-                                val lat =
-                                    map?.cameraTargetLat ?: uiState.latitudeInput.toDoubleOrNull()
-                                val lng =
-                                    map?.cameraTargetLng ?: uiState.longitudeInput.toDoubleOrNull()
-                                if (lat != null && lng != null)
-                                    viewModel.addCollectionRoutePoint(lat, lng)
-                            },
-                            position = ConnectedPosition.Middle,
-                            modifier = Modifier.weight(1f),
-                        )
-                        ConnectedIconButton(
-                            icon = Icons.Rounded.Check,
-                            contentDescription = stringResource(R.string.finish_selecting),
-                            onClick = viewModel::finishCollectionRouteDrawing,
-                            position = ConnectedPosition.Last,
-                            enabled = uiState.collectionRoutePoints.size >= 2,
-                        )
-                    } else {
-                        val scanning = uiState.isContinuousScanning
-                        val editable = uiState.isRouteCollection && !busy
-                        ExpandWidth(visible = editable) {
-                            ConnectedIconButton(
-                                icon = Icons.Rounded.Edit,
-                                contentDescription =
-                                    stringResource(R.string.collection_route_edit_drawing),
-                                onClick = viewModel::drawCollectionRoute,
-                                position = ConnectedPosition.First,
+            val drawing = uiState.isRouteCollection && uiState.isDrawingCollectionRoute
+            val editable = uiState.isRouteCollection && !drawing && !busy
+            val scanning = uiState.isContinuousScanning
+            ConnectedActions {
+                ExpandWidth(visible = drawing || editable) {
+                    val undo = drawing || uiState.collectionRoutePoints.size < 2
+                    ConnectedIconButton(
+                        icon = if (undo) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.Edit,
+                        contentDescription =
+                            stringResource(
+                                if (undo) R.string.undo else R.string.collection_route_edit_drawing
+                            ),
+                        onClick =
+                            if (undo) viewModel::undoCollectionRoutePoint
+                            else viewModel::drawCollectionRoute,
+                        position = ConnectedPosition.First,
+                        enabled = !undo || uiState.collectionRoutePoints.isNotEmpty(),
+                    )
+                }
+                ConnectedButton(
+                    text =
+                        when {
+                            drawing -> addPointLabel(uiState.collectionRoutePoints.size)
+                            uiState.isStoppingCollection ->
+                                stringResource(R.string.collection_stopping)
+                            scanning -> stringResource(R.string.stop_collection)
+                            uiState.isRouteCollection ->
+                                stringResource(R.string.collection_route_start)
+                            else -> stringResource(R.string.start_collection)
+                        },
+                    icon =
+                        when {
+                            drawing -> Icons.Rounded.AddLocation
+                            scanning -> Icons.Rounded.Stop
+                            else -> Icons.Rounded.Radar
+                        },
+                    onClick = {
+                        if (drawing) {
+                            val lat = map?.cameraTargetLat ?: uiState.latitudeInput.toDoubleOrNull()
+                            val lng =
+                                map?.cameraTargetLng ?: uiState.longitudeInput.toDoubleOrNull()
+                            if (lat != null && lng != null)
+                                viewModel.addCollectionRoutePoint(lat, lng)
+                        } else viewModel.toggleContinuousScanning()
+                    },
+                    position =
+                        when {
+                            drawing -> ConnectedPosition.Middle
+                            editable -> ConnectedPosition.Last
+                            else -> ConnectedPosition.Only
+                        },
+                    enabled = !uiState.isStoppingCollection,
+                    loading = uiState.isStoppingCollection,
+                    colors =
+                        if (scanning)
+                            ButtonDefaults.buttonColors(
+                                containerColor = colors.tertiary,
+                                contentColor = colors.onTertiary,
                             )
-                        }
-                        ConnectedButton(
-                            text =
-                                stringResource(
-                                    when {
-                                        uiState.isStoppingCollection -> R.string.collection_stopping
-                                        scanning -> R.string.stop_collection
-                                        uiState.isRouteCollection -> R.string.collection_route_start
-                                        else -> R.string.start_collection
-                                    }
-                                ),
-                            icon = if (scanning) Icons.Rounded.Stop else Icons.Rounded.Radar,
-                            onClick = viewModel::toggleContinuousScanning,
-                            position =
-                                if (editable) ConnectedPosition.Last else ConnectedPosition.Only,
-                            enabled = !uiState.isStoppingCollection,
-                            loading = uiState.isStoppingCollection,
-                            colors =
-                                if (scanning)
-                                    ButtonDefaults.buttonColors(
-                                        containerColor = colors.tertiary,
-                                        contentColor = colors.onTertiary,
-                                    )
-                                else ButtonDefaults.buttonColors(),
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                        else ButtonDefaults.buttonColors(),
+                    modifier = Modifier.weight(1f),
+                )
+                ExpandWidth(visible = drawing) {
+                    ConnectedIconButton(
+                        icon = Icons.Rounded.Check,
+                        contentDescription = stringResource(R.string.finish_selecting),
+                        onClick = viewModel::finishCollectionRouteDrawing,
+                        position = ConnectedPosition.Last,
+                        enabled = uiState.collectionRoutePoints.size >= 2,
+                    )
                 }
             }
         }
