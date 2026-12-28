@@ -4,7 +4,6 @@ import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -12,7 +11,6 @@ data class WigleNetwork(val ssid: String, val bssid: String, val frequency: Int)
 
 class WigleClient {
     private val client = OkHttpClient()
-    private val apiJson = Json { ignoreUnknownKeys = true }
 
     suspend fun fetchWifiData(lat: Double, lng: Double, token: String): List<WigleNetwork> =
         withContext(Dispatchers.IO) {
@@ -33,7 +31,7 @@ class WigleClient {
 
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("WiGLE ${response.code}")
-                apiJson
+                LenientJson
                     .decodeFromString<WigleResponse>(response.body.string())
                     .results
                     .filter { it.netid.isNotEmpty() && it.channel > 0 }

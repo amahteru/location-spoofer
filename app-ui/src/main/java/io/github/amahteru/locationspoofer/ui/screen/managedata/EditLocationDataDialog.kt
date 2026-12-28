@@ -75,7 +75,6 @@ fun EditLocationDataDialog(
     var editor by remember { mutableStateOf<DeviceEditor?>(null) }
     var pendingDelete by remember { mutableStateOf<PendingDelete?>(null) }
 
-    // 读取配置，系统语言改变时日期才会跟着换。
     LocalConfiguration.current
     val timeStr = LocalContext.current.formatDateTime(item.location.timestamp)
 

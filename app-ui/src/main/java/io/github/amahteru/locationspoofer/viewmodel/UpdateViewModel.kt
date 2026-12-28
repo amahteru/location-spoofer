@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.ui.BuildConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
+import io.github.amahteru.locationspoofer.utils.LenientJson
 import io.github.amahteru.locationspoofer.utils.SettingsManager
 import io.github.amahteru.locationspoofer.utils.UpdateManager
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -96,7 +96,6 @@ class UpdateViewModel(
     private val updateManager = UpdateManager(context)
     private val okHttpClient = OkHttpClient()
     private val noRedirectClient = okHttpClient.newBuilder().followRedirects(false).build()
-    private val apiJson = Json { ignoreUnknownKeys = true }
     private var downloadJob: Job? = null
 
     val githubToken: String
@@ -121,7 +120,7 @@ class UpdateViewModel(
                 "$API/actions/workflows/$WORKFLOW/runs?branch=main&event=push&status=success&per_page=1"
             ) ?: throw Exception("Failed to fetch builds")
         val run =
-            apiJson.decodeFromString<WorkflowRunsResponse>(runs).workflowRuns.firstOrNull()
+            LenientJson.decodeFromString<WorkflowRunsResponse>(runs).workflowRuns.firstOrNull()
                 ?: throw Exception("No successful build")
         val headSha = run.headSha
 
@@ -130,7 +129,7 @@ class UpdateViewModel(
                 "identical"
             } else {
                 getJson("$API/compare/${BuildConfig.COMMIT_SHA}...$headSha?per_page=1")?.let {
-                    apiJson.decodeFromString<CompareResponse>(it).status
+                    LenientJson.decodeFromString<CompareResponse>(it).status
                 } ?: "unknown"
             }
 
@@ -145,7 +144,7 @@ class UpdateViewModel(
 
     private fun findArtifact(runId: Long): WorkflowArtifact? {
         val body = getJson("$API/actions/runs/$runId/artifacts") ?: return null
-        return apiJson.decodeFromString<ArtifactsResponse>(body).artifacts.firstOrNull {
+        return LenientJson.decodeFromString<ArtifactsResponse>(body).artifacts.firstOrNull {
             !it.expired && it.name.endsWith(".apk") && !it.name.contains("unsigned")
         }
     }

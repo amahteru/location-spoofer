@@ -19,12 +19,10 @@ object AppMotion {
         }
     }
 
-    // M3 页面过渡的时长和曲线，官方组件库没有公开这组常量。
     fun <T> pageEnter() = tween<T>(400, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f))
 
     fun <T> pageExit() = tween<T>(200, easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f))
 
-    // 层级高的页面始终盖在上面，下层页面保持不透明，中途不会只剩底色。
     fun AnimatedContentTransitionScope<*>.cover(
         enter: EnterTransition,
         exit: ExitTransition,

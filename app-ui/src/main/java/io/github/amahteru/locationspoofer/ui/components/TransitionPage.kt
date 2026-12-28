@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.Color
 fun AnimatedVisibilityScope.TransitionPage(content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize()) {
         content()
-        // 页面退出时盖一层透明的 Surface，挡住误触。
         if (transition.targetState != EnterExitState.Visible) {
             Surface(Modifier.fillMaxSize(), color = Color.Transparent) {}
         }
