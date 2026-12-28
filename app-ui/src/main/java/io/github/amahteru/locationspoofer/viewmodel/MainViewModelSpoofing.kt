@@ -85,7 +85,6 @@ internal fun MainViewModel.showStartRefused() {
 private suspend fun MainViewModel.restartHookedAppsSilently() {
     val toKill = lsposedManager.getHookedApps(context).map { it.packageName }
     if (toKill.isNotEmpty()) {
-        locationRepository.checkRootAccess()
         locationRepository.forceStopApps(toKill)
     }
 }

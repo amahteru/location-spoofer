@@ -126,7 +126,7 @@ class SettingsManager(context: Context) {
     fun getSavedLocations(): List<SavedLocation> {
         val jsonString = prefs.getString("saved_locations", null) ?: return emptyList()
         return try {
-            Json.decodeFromString<List<SavedLocation>>(jsonString)
+            LenientJson.decodeFromString<List<SavedLocation>>(jsonString)
         } catch (e: Exception) {
             Log.w("LocationSpoofer", "Saved locations decode failed", e)
             emptyList()

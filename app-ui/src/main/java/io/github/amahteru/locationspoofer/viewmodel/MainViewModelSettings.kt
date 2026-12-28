@@ -11,6 +11,7 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
+import io.github.amahteru.locationspoofer.utils.LenientJson
 import io.github.amahteru.locationspoofer.utils.SettingsManager
 import io.github.amahteru.locationspoofer.utils.XposedModuleStatus
 import java.security.MessageDigest
@@ -20,7 +21,6 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 
 internal fun AppState.withSettings(settings: SettingsManager): AppState =
     copy(
@@ -120,7 +120,7 @@ internal fun MainViewModel.initialize() {
             val routes = entities.map { entity ->
                 val points =
                     try {
-                        Json.decodeFromString<List<LatLng>>(entity.pointsJson)
+                        LenientJson.decodeFromString<List<LatLng>>(entity.pointsJson)
                     } catch (e: Exception) {
                         Log.w("LocationSpoofer", "Saved route points decode failed", e)
                         emptyList()
@@ -166,7 +166,6 @@ internal fun MainViewModel.confirmRestartHookedApps() {
     val apps = mutableUiState.value.hookedAppsToRestart ?: return
     mutableUiState.update { it.copy(isRestartingHookedApps = true, hookedAppsToRestart = null) }
     viewModelScope.launch(Dispatchers.IO) {
-        locationRepository.checkRootAccess()
         locationRepository.forceStopApps(apps.map { it.packageName })
         mutableUiState.update { it.copy(isRestartingHookedApps = false) }
         AppSnackbar.show(

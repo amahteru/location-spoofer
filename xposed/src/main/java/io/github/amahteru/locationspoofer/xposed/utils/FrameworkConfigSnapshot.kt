@@ -3,7 +3,7 @@ package io.github.amahteru.locationspoofer.xposed.utils
 import io.github.amahteru.locationspoofer.model.ConfigEnvelope
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.utils.FrameworkConfigChannel
-import kotlinx.serialization.json.Json
+import io.github.amahteru.locationspoofer.utils.LenientJson
 
 internal data class FrameworkConfigSnapshot(
     val config: SpoofConfig,
@@ -13,7 +13,7 @@ internal data class FrameworkConfigSnapshot(
 ) {
     companion object {
         fun decode(text: String, readFile: (String) -> String): FrameworkConfigSnapshot {
-            val envelope = Json.decodeFromString<ConfigEnvelope>(text)
+            val envelope = LenientJson.decodeFromString<ConfigEnvelope>(text)
             require(envelope.id.isNotBlank()) { "Missing snapshot identity" }
             val file = envelope.file
             val payload =
@@ -25,7 +25,7 @@ internal data class FrameworkConfigSnapshot(
                     readFile(file)
                 }
             return FrameworkConfigSnapshot(
-                Json.decodeFromString<SpoofConfig>(payload),
+                LenientJson.decodeFromString<SpoofConfig>(payload),
                 if (file == null) "libxposed:remote-preferences" else "libxposed:remote-file",
                 envelope.publishedAt,
                 envelope.id,

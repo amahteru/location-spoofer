@@ -5,8 +5,8 @@ import io.github.amahteru.locationspoofer.data.db.CompleteCollectionRoute
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils.LatLng
 import io.github.amahteru.locationspoofer.utils.GeoMath
+import io.github.amahteru.locationspoofer.utils.LenientJson
 import io.github.amahteru.locationspoofer.utils.PolylineCoverage
-import kotlinx.serialization.json.Json
 
 private val geometryCache =
     object : LinkedHashMap<String, List<LatLng>>(64, 0.75f, true) {
@@ -19,7 +19,7 @@ fun CollectionRouteRecord.geometry(): List<LatLng> =
     synchronized(geometryCache) {
         geometryCache.getOrPut(pointsJson) {
             runCatching {
-                    Json.decodeFromString<List<LatLng>>(pointsJson).takeIf { points ->
+                    LenientJson.decodeFromString<List<LatLng>>(pointsJson).takeIf { points ->
                         points.all {
                             it.lat.isFinite() &&
                                 it.lng.isFinite() &&
