@@ -40,6 +40,8 @@ android {
     val amapApiKey = mapConfig("AMAP_API_KEY")
     val baiduApiKey = mapConfig("BAIDU_API_KEY")
 
+    androidResources { generateLocaleConfig = true }
+
     defaultConfig {
         applicationId = "io.github.amahteru.locationspoofer"
         minSdk = 33
