@@ -43,7 +43,7 @@ fun AboutScreen(onOpenLicenses: () -> Unit, onClose: () -> Unit) {
 
     SubPage(title = stringResource(R.string.about_title), onBack = onClose) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.xl),
+            modifier = Modifier.fillMaxWidth().padding(vertical = AppSpacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
         ) {

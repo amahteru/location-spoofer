@@ -16,18 +16,22 @@ import androidx.compose.ui.unit.dp
 private val PinSize = 32.dp
 
 @Composable
-fun BoxScope.MapCenterPin(visible: Boolean, icon: ImageVector, tint: Color) {
-    AnimatedVisibility(
-        visible = visible,
+fun BoxScope.MapCenterPin(
+    icon: ImageVector?,
+    tint: @Composable (ImageVector) -> Color = { MaterialTheme.colorScheme.primary },
+) {
+    Crossfade(
+        icon,
         modifier = Modifier.align(Alignment.Center),
-        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
     ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = tint,
-            modifier = Modifier.padding(bottom = PinSize * 5 / 6).size(PinSize),
-        )
+        if (it != null) {
+            Icon(
+                it,
+                contentDescription = null,
+                tint = tint(it),
+                modifier = Modifier.padding(bottom = PinSize * 5 / 6).size(PinSize),
+            )
+        }
     }
 }

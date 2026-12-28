@@ -107,7 +107,7 @@ fun MapPanelScaffold(
             visible = !state.isExpanded,
             modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = state.collapsedHeight),
             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             toolbar()
         }

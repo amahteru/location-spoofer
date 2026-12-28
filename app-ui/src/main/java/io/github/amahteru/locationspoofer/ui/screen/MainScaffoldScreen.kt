@@ -163,20 +163,19 @@ fun MainScaffoldScreen(
 
                 val routeStage = uiState.routePlanStage
                 MapCenterPin(
-                    visible = selectedTab == BottomTab.Location,
-                    icon = Icons.Rounded.LocationOn,
-                    tint =
-                        if (uiState.isSpoofingActive) MaterialTheme.colorScheme.tertiary
-                        else MaterialTheme.colorScheme.primary,
-                )
-                MapCenterPin(
-                    visible =
+                    when {
+                        selectedTab == BottomTab.Location -> Icons.Rounded.LocationOn
                         selectedTab == BottomTab.Route &&
                             (routeStage == RoutePlanStage.IDLE ||
-                                routeStage == RoutePlanStage.SELECTING),
-                    icon = Icons.Rounded.AddLocationAlt,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
+                                routeStage == RoutePlanStage.SELECTING) ->
+                            Icons.Rounded.AddLocationAlt
+                        else -> null
+                    }
+                ) {
+                    if (it == Icons.Rounded.LocationOn && uiState.isSpoofingActive)
+                        MaterialTheme.colorScheme.tertiary
+                    else MaterialTheme.colorScheme.primary
+                }
 
                 AnimatedContent(
                     targetState = selectedTab,

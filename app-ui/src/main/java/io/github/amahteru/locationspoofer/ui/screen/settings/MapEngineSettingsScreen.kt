@@ -48,7 +48,11 @@ fun MapEngineSettingsScreen(
             }
         }
 
-        AnimatedContent(uiState.mapEngine, transitionSpec = AppMotion.crossfade()) { engine ->
+        AnimatedContent(
+            uiState.mapEngine,
+            transitionSpec = AppMotion.crossfade(),
+            contentKey = { it == MapEngine.AUTO },
+        ) { engine ->
             when (engine) {
                 MapEngine.AUTO -> Spacer(Modifier.fillMaxWidth())
                 MapEngine.AMAP ->

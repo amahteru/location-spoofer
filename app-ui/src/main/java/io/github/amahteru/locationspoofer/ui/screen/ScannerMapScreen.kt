@@ -88,7 +88,7 @@ fun ScannerMapScreen(
             modifier =
                 Modifier.fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.md),
+                    .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
@@ -168,11 +168,7 @@ fun ScannerMapScreen(
             }
         }
 
-        MapCenterPin(
-            visible = uiState.isDrawingCollectionRoute,
-            icon = Icons.Rounded.AddLocationAlt,
-            tint = MaterialTheme.colorScheme.primary,
-        )
+        MapCenterPin(Icons.Rounded.AddLocationAlt.takeIf { uiState.isDrawingCollectionRoute })
         Column(
             modifier =
                 Modifier.align(Alignment.BottomCenter)
