@@ -63,17 +63,11 @@ fun EditLocationDataDialog(
     var placeName by remember(item.location.id) { mutableStateOf(item.location.placeName) }
     var remark by remember(item.location.id) { mutableStateOf(item.location.remark) }
     var selectedWifiBssid by
-        remember(item.location.id, item.location.selectedWifiBssid) {
-            mutableStateOf(item.location.selectedWifiBssid)
-        }
+        remember(item.location.id) { mutableStateOf(item.location.selectedWifiBssid) }
     var selectedBluetoothAddress by
-        remember(item.location.id, item.location.selectedBluetoothAddress) {
-            mutableStateOf(item.location.selectedBluetoothAddress)
-        }
+        remember(item.location.id) { mutableStateOf(item.location.selectedBluetoothAddress) }
     var selectedCellKey by
-        remember(item.location.id, item.location.selectedCellKey) {
-            mutableStateOf(item.location.selectedCellKey)
-        }
+        remember(item.location.id) { mutableStateOf(item.location.selectedCellKey) }
 
     var selectedTab by remember { mutableStateOf(EditDataTab.Wifi) }
 
