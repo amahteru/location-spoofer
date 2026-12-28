@@ -58,8 +58,8 @@ internal fun MainViewModel.setRouteRunMode(mode: RouteRunMode) {
 internal fun MainViewModel.saveRoute(name: String, points: List<LatLng>) {
     viewModelScope.launch(Dispatchers.IO) {
         locationRepository.insertSavedRoute(name, points)
+        AppSnackbar.show(context.getString(R.string.favorite_added, name))
     }
-    AppSnackbar.show(context.getString(R.string.favorite_added, name))
 }
 
 internal fun MainViewModel.toggleCollectedRouteFavorite(route: CollectionRouteRecord) {
@@ -92,8 +92,8 @@ internal fun MainViewModel.deleteSavedRoute(route: SavedRoute) {
 internal fun MainViewModel.renameSavedRoute(route: SavedRoute, name: String) {
     viewModelScope.launch(Dispatchers.IO) {
         locationRepository.renameSavedRoute(route.id, name)
+        AppSnackbar.show(context.getString(R.string.save_success))
     }
-    AppSnackbar.show(context.getString(R.string.save_success))
 }
 
 internal fun MainViewModel.setRouteSimMode(mode: SimMode) {
