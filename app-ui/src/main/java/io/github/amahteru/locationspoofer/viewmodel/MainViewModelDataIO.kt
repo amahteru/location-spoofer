@@ -208,7 +208,6 @@ internal fun MainViewModel.exportEnvironmentData(uri: Uri, selection: ImportExpo
 
             val dataPackage =
                 LocationSpooferDataPackage(
-                    exportTimestamp = System.currentTimeMillis(),
                     locations = locations,
                     collectionRoutes = collectionRoutes,
                     savedLocations = savedLocations,
@@ -242,10 +241,7 @@ internal fun MainViewModel.parseImportPackage(
             withContext(Dispatchers.Main) { onParsed(pkg) }
         } catch (e: Exception) {
             Log.w("LocationSpoofer", "Import parse failed", e)
-            val message =
-                if (e is UnsupportedDataPackageVersionException) R.string.import_version_unsupported
-                else R.string.import_parse_failed
-            AppSnackbar.show(context.getString(message), long = true)
+            AppSnackbar.show(context.getString(R.string.import_parse_failed), long = true)
         }
     }
 }
@@ -302,17 +298,16 @@ internal fun MainViewModel.applyImportPackage(
                     settingsManager.mockCell = s.mockCell
                     settingsManager.mockBluetooth = s.mockBluetooth
                     settingsManager.enableJitter = s.enableJitter
-                    if (s.altitude.isNotBlank()) settingsManager.altitude = s.altitude
-                    s.altitudeVariationM?.let { settingsManager.altitudeVariationM = it }
-                    if (s.satelliteCount.isNotBlank())
-                        settingsManager.satelliteCount = s.satelliteCount
-                    if (s.mapType.isNotBlank()) settingsManager.mapType = s.mapType
-                    if (s.mapEngine.isNotBlank()) settingsManager.mapEngine = s.mapEngine
-                    s.restartAppsOnSpoof?.let { settingsManager.restartAppsOnSpoof = it }
-                    s.realismLevel?.let { settingsManager.realismLevel = it }
-                    s.speedFluctuationPct?.let { settingsManager.speedFluctuationPct = it }
-                    s.stepSimulationEnabled?.let { settingsManager.stepSimulationEnabled = it }
-                    s.keepLastMapPosition?.let { settingsManager.keepLastMapPosition = it }
+                    settingsManager.altitude = s.altitude
+                    settingsManager.altitudeVariationM = s.altitudeVariationM
+                    settingsManager.satelliteCount = s.satelliteCount
+                    settingsManager.mapType = s.mapType
+                    settingsManager.mapEngine = s.mapEngine
+                    settingsManager.restartAppsOnSpoof = s.restartAppsOnSpoof
+                    settingsManager.realismLevel = s.realismLevel
+                    settingsManager.speedFluctuationPct = s.speedFluctuationPct
+                    settingsManager.stepSimulationEnabled = s.stepSimulationEnabled
+                    settingsManager.keepLastMapPosition = s.keepLastMapPosition
                 }
             }
             if (selection.apiKeys) {

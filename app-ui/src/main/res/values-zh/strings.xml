@@ -317,7 +317,6 @@
     <string name="category_with_count">%1$s（%2$d 条）</string>
     <string name="category_empty">暂无内容</string>
     <string name="import_parse_failed">无法解析该文件，请选择有效的备份文件</string>
-    <string name="import_version_unsupported">该备份来自更新版本的应用，请先升级</string>
     <string name="favorite_failed">操作失败，该记录可能已被删除</string>
     <string name="favorite_added">已收藏「%1$s」</string>
     <string name="favorite_removed">已取消收藏「%1$s」</string>

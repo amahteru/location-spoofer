@@ -23,7 +23,6 @@ internal class FrameworkConfigPublisher {
             snapshot =
                 Json.encodeToString(
                     ConfigEnvelope(
-                        version = FrameworkConfigChannel.VERSION,
                         id = UUID.randomUUID().toString(),
                         publishedAt = System.currentTimeMillis(),
                         payload = if (file == null) payload else null,

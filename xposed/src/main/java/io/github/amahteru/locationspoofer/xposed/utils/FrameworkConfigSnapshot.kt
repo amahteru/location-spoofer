@@ -14,9 +14,6 @@ internal data class FrameworkConfigSnapshot(
     companion object {
         fun decode(text: String, readFile: (String) -> String): FrameworkConfigSnapshot {
             val envelope = Json.decodeFromString<ConfigEnvelope>(text)
-            require(envelope.version == FrameworkConfigChannel.VERSION) {
-                "Unsupported config version"
-            }
             require(envelope.id.isNotBlank()) { "Missing snapshot identity" }
             val file = envelope.file
             val payload =

@@ -74,12 +74,6 @@ class RootManager {
         withContext(Dispatchers.IO) { packages.forEach { executeCommand("am force-stop $it") } }
     }
 
-    suspend fun clearMockLocationApp() {
-        withContext(Dispatchers.IO) {
-            executeCommand("appops set $PACKAGE android:mock_location default")
-        }
-    }
-
     fun executeCommand(command: String): String {
         return try {
             val process = ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()

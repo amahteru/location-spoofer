@@ -3,7 +3,10 @@ package io.github.amahteru.locationspoofer.data.db
 import androidx.room.*
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
 import io.github.amahteru.locationspoofer.data.model.SavedLocation
+import io.github.amahteru.locationspoofer.utils.AltitudeModel
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
+import io.github.amahteru.locationspoofer.utils.MotionRealism
+import io.github.amahteru.locationspoofer.utils.SettingsManager
 import java.util.*
 import kotlinx.serialization.Serializable
 
@@ -254,16 +257,16 @@ data class ExportedSettings(
     val mockCell: Boolean = true,
     val mockBluetooth: Boolean = true,
     val enableJitter: Boolean = true,
-    val altitude: String = "",
-    val altitudeVariationM: Int? = null,
-    val satelliteCount: String = "",
-    val mapType: String = "",
-    val mapEngine: String = "",
-    val restartAppsOnSpoof: Boolean? = null,
-    val realismLevel: Int? = null,
-    val speedFluctuationPct: Int? = null,
-    val stepSimulationEnabled: Boolean? = null,
-    val keepLastMapPosition: Boolean? = null,
+    val altitude: String = "0.0",
+    val altitudeVariationM: Int = AltitudeModel.DEFAULT_VARIATION_M,
+    val satelliteCount: String = SettingsManager.DEFAULT_SATELLITE_COUNT,
+    val mapType: String = "NORMAL",
+    val mapEngine: String = "AUTO",
+    val restartAppsOnSpoof: Boolean = false,
+    val realismLevel: Int = MotionRealism.DEFAULT_LEVEL_ID,
+    val speedFluctuationPct: Int = MotionRealism.DEFAULT_SPEED_FLUCTUATION_PCT,
+    val stepSimulationEnabled: Boolean = true,
+    val keepLastMapPosition: Boolean = true,
 )
 
 @Serializable
@@ -283,8 +286,6 @@ data class ExportedApiKeys(
 
 @Serializable
 data class LocationSpooferDataPackage(
-    val formatVersion: Int = DataPackageCodec.FORMAT_VERSION,
-    val exportTimestamp: Long = System.currentTimeMillis(),
     val locations: List<CompleteLocation> = emptyList(),
     val collectionRoutes: List<CompleteCollectionRoute> = emptyList(),
     val savedLocations: List<SavedLocation> = emptyList(),

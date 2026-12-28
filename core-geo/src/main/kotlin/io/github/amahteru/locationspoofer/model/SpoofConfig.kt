@@ -124,7 +124,6 @@ data class BluetoothBeacon(
 
 @Serializable
 data class ConfigEnvelope(
-    val version: Int,
     val id: String,
     val publishedAt: Long,
     val payload: String? = null,

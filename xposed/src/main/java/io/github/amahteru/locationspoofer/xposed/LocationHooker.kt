@@ -68,8 +68,6 @@ class LocationHooker : XposedModule() {
         startFrameworkConfigReceiver()
     }
 
-    override fun onPackageLoaded(param: XposedModuleInterface.PackageLoadedParam) {}
-
     override fun onPackageReady(param: XposedModuleInterface.PackageReadyParam) {
         val pkg = param.packageName
         val classLoader = param.classLoader
@@ -135,7 +133,6 @@ class LocationHooker : XposedModule() {
     }
 
     companion object {
-        internal const val VERBOSE_CELL_BUILD_LOGS = false
         private const val LOCATION_PUSH_INTERVAL_MS = 1_000L
         private const val STEP_DISPATCH_INTERVAL_MS = 40L
         internal const val BLE_DISPATCH_INTERVAL_MS = 200L

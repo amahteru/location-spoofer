@@ -12,12 +12,6 @@ android {
         version = release(37) { minorApiLevel = 1 }
     }
 
-    bundle {
-        language {
-            enableSplit = false
-        }
-    }
-
     fun getLocalConfig(key: String): String? {
         val localYml = file("../local.yml")
         if (localYml.exists()) {

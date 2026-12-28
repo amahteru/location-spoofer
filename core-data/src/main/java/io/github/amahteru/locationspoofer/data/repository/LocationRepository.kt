@@ -57,7 +57,6 @@ class LocationRepository(
     fun activeConfig(): SpoofConfig? = configManager.desiredConfig()?.takeIf { it.active }
 
     suspend fun startSpoofing(context: Context, config: SpoofConfig): Boolean {
-        rootManager.clearMockLocationApp()
         save(config, settingsManager.realismLevel to settingsManager.speedFluctuationPct)
         return startService(context, config)
     }
@@ -78,7 +77,6 @@ class LocationRepository(
         configManager.saveConfig(SpoofConfig())
 
         spoofingServiceController.stop(context)
-        rootManager.clearMockLocationApp()
     }
 
     fun startCollectionService(context: Context) =

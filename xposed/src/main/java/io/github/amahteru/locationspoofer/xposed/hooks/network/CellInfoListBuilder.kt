@@ -51,12 +51,6 @@ internal fun LocationHooker.buildFakeCellInfoList(
                     firstSummary =
                         "$type/$operator area=$tacOrLac identity=$cellId dbm=$dbm registered=$isRegistered"
                 }
-                if (LocationHooker.VERBOSE_CELL_BUILD_LOGS) {
-                    XposedBridge.logOpenCellId(
-                        "buildFakeCellInfoList source[$i] type=$type registered=$isRegistered operator=$operator area=$tacOrLac identity=$cellId pci=$pci dbm=$dbm"
-                    )
-                }
-
                 val kind =
                     when (type) {
                         "GSM" -> "Gsm"
@@ -100,12 +94,6 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         cellId,
                         pci,
                     )
-                if (LocationHooker.VERBOSE_CELL_BUILD_LOGS) {
-                    XposedBridge.logOpenCellId(
-                        "Built $type identity: operator=$operator TAC/LAC=$tacOrLac CI/CID=$cellId PCI=$pci -> ${cellIdentity.javaClass.simpleName}"
-                    )
-                }
-
                 attempt {
                     val verifyMethod =
                         when (type) {
@@ -121,8 +109,6 @@ internal fun LocationHooker.buildFakeCellInfoList(
                         XposedBridge.logOpenCellId(
                             "WARNING: $type.$verifyMethod()=$readBack, identity injection may have failed"
                         )
-                    } else if (LocationHooker.VERBOSE_CELL_BUILD_LOGS) {
-                        XposedBridge.logOpenCellId("VERIFY OK: $type.$verifyMethod()=$readBack")
                     }
                 }
 
