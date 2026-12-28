@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,6 +19,15 @@ class MenuAction(
     val destructive: Boolean = false,
     val onClick: () -> Unit,
 )
+
+@Composable
+fun deleteAction(onDelete: () -> Unit) =
+    MenuAction(
+        stringResource(R.string.delete),
+        Icons.Rounded.DeleteOutline,
+        destructive = true,
+        onClick = onDelete,
+    )
 
 @Composable
 fun ActionMenu(expanded: Boolean, onDismiss: () -> Unit, groups: List<List<MenuAction>>) {

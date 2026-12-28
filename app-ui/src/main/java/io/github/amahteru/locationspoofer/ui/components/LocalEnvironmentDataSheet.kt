@@ -153,12 +153,7 @@ fun LocalEnvironmentDataSheet(
                             routes = filteredRoutes,
                             locations = filteredList,
                             onRouteClick = { close { onSelectRoute(it) } },
-                            onLocationClick = {
-                                close {
-                                    onSelectPoint(it)
-                                    onDismiss()
-                                }
-                            },
+                            onLocationClick = { close { onSelectPoint(it) } },
                             routeTrailing = {
                                 FavoriteToggle(it.route.geometry() in favoritedRoutes) {
                                     onFavoriteRoute(it)

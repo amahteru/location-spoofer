@@ -67,7 +67,7 @@ class MotionController(
             get() = paused && route?.offset == 0.0
 
         val joystickEnabled: Boolean
-            get() = active && mode != Mode.ROUTE && !returning
+            get() = mode == Mode.MANUAL && !returning
     }
 
     private val _state = MutableStateFlow(State())
@@ -183,10 +183,6 @@ class MotionController(
     fun joystick(bearing: Double, intensity: Float) {
         val s = _state.value
         if (!s.joystickEnabled) return
-        if (intensity > 0f && s.mode == Mode.STATIC) {
-            _state.update { it.copy(mode = Mode.MANUAL) }
-            ensureTicking()
-        }
         val wasMoving = joyIntensity > 0f
         joyBearing = bearing
         joyIntensity = intensity.coerceIn(0f, 1f)

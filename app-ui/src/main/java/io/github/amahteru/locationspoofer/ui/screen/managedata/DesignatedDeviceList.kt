@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import io.github.amahteru.locationspoofer.ui.components.MoreActionsButton
 import io.github.amahteru.locationspoofer.ui.components.RadioItem
 import io.github.amahteru.locationspoofer.ui.components.SectionTitle
 import io.github.amahteru.locationspoofer.ui.components.StatusLabel
+import io.github.amahteru.locationspoofer.ui.components.deleteAction
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 import io.github.amahteru.locationspoofer.ui.theme.itemMotion
 
@@ -96,15 +96,7 @@ fun <T> LazyListScope.deviceItems(
                             onEdit(item)
                         }
                     ),
-                    listOf(
-                        MenuAction(
-                            stringResource(R.string.delete),
-                            Icons.Rounded.DeleteOutline,
-                            destructive = true,
-                        ) {
-                            onDelete(id(item))
-                        }
-                    ),
+                    listOf(deleteAction { onDelete(id(item)) }),
                 )
             },
         ) {

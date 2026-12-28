@@ -4,7 +4,6 @@
     <string name="collection_service_channel_name">Data collection service</string>
     <string name="spoofing_notification_point">Simulating location</string>
     <string name="spoofing_notification_route">Simulating route</string>
-    <string name="spoofing_notification_joystick">Joystick control</string>
     <string name="spoofing_service_channel_name">Location simulation service</string>
     <string name="spoofing_service_channel_description">Shown while a simulation is running</string>
     <string name="floating_joystick_title">Joystick</string>

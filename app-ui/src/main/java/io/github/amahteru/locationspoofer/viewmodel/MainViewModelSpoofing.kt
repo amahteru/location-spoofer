@@ -13,7 +13,6 @@ import io.github.amahteru.locationspoofer.model.SignalEnvironment
 import io.github.amahteru.locationspoofer.model.SpoofConfig
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
-import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.PolylineCoverage
 import io.github.amahteru.locationspoofer.utils.formatDateTime
 import io.github.amahteru.locationspoofer.utils.packageSettingsIntent
@@ -99,12 +98,7 @@ internal fun MainViewModel.stopSpoofing(alreadyStopped: Boolean = false) {
 
 internal fun MainViewModel.ensureOverlayPermission(): Boolean {
     if (Settings.canDrawOverlays(context)) return true
-    Toast.makeText(
-            context,
-            context.getString(R.string.overlay_permission_required),
-            Toast.LENGTH_LONG,
-        )
-        .show()
+    Toast.makeText(context, R.string.overlay_permission_required, Toast.LENGTH_LONG).show()
     context.startActivity(
         context
             .packageSettingsIntent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
@@ -220,7 +214,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
                         !state.isRouteCollection ||
                             (realLoc != null &&
                                 PolylineCoverage.distanceMeters(
-                                    CoordinateUtils.LatLng(realLoc.first, realLoc.second),
+                                    realLoc,
                                     state.collectionRoutePoints,
                                 ) <= EnvironmentResolver.COVERAGE_RADIUS_M)
                     mutableUiState.update {
@@ -234,8 +228,7 @@ internal fun MainViewModel.toggleContinuousScanning() {
                         )
                     }
                     if (realLoc != null && insideRoute) {
-                        val lat = realLoc.first
-                        val lng = realLoc.second
+                        val (lat, lng) = realLoc
                         withContext(NonCancellable) {
                             if (state.isRouteCollection && routeId == null) {
                                 routeId =
@@ -372,6 +365,7 @@ internal fun MainViewModel.saveCollectionInfo(locationId: Long, placeName: Strin
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
+            Log.w("LocationSpoofer", "Collection info save failed", error)
             mutableUiState.update { it.copy(isSavingCollectionInfo = false) }
             AppSnackbar.show(context.getString(R.string.collection_info_save_failed), long = true)
         }

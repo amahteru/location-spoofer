@@ -1,5 +1,6 @@
 package io.github.amahteru.locationspoofer.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
 import io.github.amahteru.locationspoofer.data.model.EnvironmentResolver
@@ -80,6 +81,7 @@ internal fun MainViewModel.saveCollectionRouteInfo(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
+            Log.w("LocationSpoofer", "Collection info save failed", error)
             mutableUiState.update { it.copy(isSavingCollectionInfo = false) }
             AppSnackbar.show(context.getString(R.string.collection_info_save_failed), long = true)
         }
@@ -94,7 +96,6 @@ internal fun MainViewModel.selectCollectedRoute(id: Long) {
     val route = collectedData.value.routes.firstOrNull { it.route.id == id } ?: return
     val points = route.route.geometry().takeIf { it.isNotEmpty() } ?: return
     if (!canReplaceRoute()) return
-    pinnedLocationRecordId = null
     mutableUiState.update {
         it.copy(
             selectedCollectionRouteId = id,

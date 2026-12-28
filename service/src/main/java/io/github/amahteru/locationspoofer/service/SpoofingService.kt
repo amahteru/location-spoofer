@@ -102,12 +102,8 @@ class SpoofingService : Service(), KoinComponent {
 
     private fun buildNotification(state: MotionController.State): Notification {
         val title =
-            when {
-                state.hasRoute -> R.string.spoofing_notification_route
-                state.mode == MotionController.Mode.MANUAL ->
-                    R.string.spoofing_notification_joystick
-                else -> R.string.spoofing_notification_point
-            }
+            if (state.hasRoute) R.string.spoofing_notification_route
+            else R.string.spoofing_notification_point
         return serviceNotification(CHANNEL_ID, contentIntent)
             .setContentTitle(getString(title))
             .setContentText(CoordinateUtils.displayText(state.lat, state.lng))

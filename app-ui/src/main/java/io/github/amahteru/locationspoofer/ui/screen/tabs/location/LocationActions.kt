@@ -114,6 +114,7 @@ fun LocalDataButton(
             isLoading = collectedData.isLoading,
             savedLocations = uiState.savedLocations,
             onSelectPoint = { item ->
+                showSheet = false
                 if (viewModel.canReplaceRoute()) {
                     viewModel.selectCollectedLocation(item.location.id, announce = true)
                     mapController?.animateCamera(item.location.lat, item.location.lng, STREET_ZOOM)

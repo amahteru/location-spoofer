@@ -40,19 +40,13 @@ fun StartupUpdateDialog(
         confirmButton = {
             AppTextButton(
                 text = stringResource(R.string.view),
-                onClick = {
-                    onDismiss()
-                    onNavigateToUpdate()
-                },
+                onClick = onNavigateToUpdate,
             )
         },
         dismissButton = {
             AppTextButton(
                 text = stringResource(R.string.ignore),
-                onClick = {
-                    onIgnore(latestBuild.sha)
-                    onDismiss()
-                },
+                onClick = { onIgnore(latestBuild.sha) },
             )
         },
     )

@@ -57,10 +57,10 @@ internal fun MainViewModel.fetchCurrentLocation(onLocated: ((Double, Double) -> 
     }
 }
 
-internal suspend fun MainViewModel.fetchRealLocation(): Pair<Double, Double>? {
+internal suspend fun MainViewModel.fetchRealLocation(): LatLng? {
     val amapResult =
         withTimeoutOrNull(15_000) {
-            suspendCancellableCoroutine<Pair<Double, Double>?> { cont ->
+            suspendCancellableCoroutine<LatLng?> { cont ->
                 val client =
                     try {
                         AMapLocationClient(context.applicationContext)
@@ -83,7 +83,7 @@ internal suspend fun MainViewModel.fetchRealLocation(): Pair<Double, Double>? {
                     if (cont.isActive) {
                         cont.resume(
                             if (location != null && location.errorCode == 0) {
-                                location.latitude to location.longitude
+                                LatLng(location.latitude, location.longitude)
                             } else null
                         )
                     }
@@ -94,7 +94,7 @@ internal suspend fun MainViewModel.fetchRealLocation(): Pair<Double, Double>? {
     return amapResult ?: fetchNativeLocation()
 }
 
-private suspend fun MainViewModel.fetchNativeLocation(): Pair<Double, Double>? =
+private suspend fun MainViewModel.fetchNativeLocation(): LatLng? =
     suspendCancellableCoroutine { cont ->
         val locationManager = context.getSystemService(LocationManager::class.java)
         val cancellation = CancellationSignal()
@@ -115,10 +115,7 @@ private suspend fun MainViewModel.fetchNativeLocation(): Pair<Double, Double>? =
                 location ->
                 if (cont.isActive)
                     cont.resume(
-                        location?.let {
-                            val (lat, lng) = CoordinateUtils.wgs84ToGcj02(it.latitude, it.longitude)
-                            lat to lng
-                        }
+                        location?.let { CoordinateUtils.wgs84ToGcj02(it.latitude, it.longitude) }
                     )
             }
         } catch (e: Exception) {
@@ -157,7 +154,6 @@ internal fun MainViewModel.selectCollectedLocation(locationId: Long, announce: B
                 environmentDao.getCompleteLocationById(locationId)
             }
         if (record != null) {
-            pinnedLocationRecordId = locationId
             val name = record.location.displayName()
             mutableUiState.update {
                 it.copy(
@@ -174,7 +170,6 @@ internal fun MainViewModel.selectCollectedLocation(locationId: Long, announce: B
 }
 
 internal fun MainViewModel.clearPinnedCollectedLocation() {
-    pinnedLocationRecordId = null
     mutableUiState.update {
         it.copy(
             pinnedCollectedLocationId = null,
@@ -189,7 +184,7 @@ internal suspend fun MainViewModel.evaluateMockCapabilitiesSuspend(
     lng: Double,
     fromDatabase: Boolean = false,
 ) {
-    val currentPinnedId = pinnedLocationRecordId
+    val currentPinnedId = mutableUiState.value.pinnedCollectedLocationId
     var pinnedRecord: CompleteLocation? = null
 
     if (currentPinnedId != null) {
@@ -206,7 +201,6 @@ internal suspend fun MainViewModel.evaluateMockCapabilitiesSuspend(
         if (isNearPinned) {
             pinnedRecord = pinned
         } else {
-            pinnedLocationRecordId = null
             mutableUiState.update {
                 it.copy(pinnedCollectedLocationId = null, pinnedLocationName = null)
             }
@@ -251,7 +245,8 @@ internal fun MainViewModel.applyEnvironment(
     lat: Double,
     lng: Double,
 ) {
-    val environment = EnvironmentResolver.resolve(records, lat, lng, pinnedLocationRecordId)
+    val pinnedId = mutableUiState.value.pinnedCollectedLocationId
+    val environment = EnvironmentResolver.resolve(records, lat, lng, pinnedId)
     mutableUiState.update {
         it.withMockCapabilities(records).copy(collectedEnvironment = environment)
     }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
@@ -386,13 +385,6 @@ private fun CollectedDataMenu(
             ),
             MenuAction(stringResource(R.string.edit), Icons.Rounded.Edit, onClick = onEdit),
         ),
-        listOf(
-            MenuAction(
-                stringResource(R.string.delete),
-                Icons.Rounded.DeleteOutline,
-                destructive = true,
-                onClick = onDelete,
-            )
-        ),
+        listOf(deleteAction(onDelete)),
     )
 }

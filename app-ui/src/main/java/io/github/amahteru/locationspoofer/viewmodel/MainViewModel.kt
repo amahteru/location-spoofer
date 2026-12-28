@@ -73,8 +73,6 @@ class MainViewModel(
         initialize()
     }
 
-    internal var pinnedLocationRecordId: Long? = null
-
     internal val favoriteToggleMutex = Mutex()
 
     internal var lastEnvironmentRouteId: Long? = null
