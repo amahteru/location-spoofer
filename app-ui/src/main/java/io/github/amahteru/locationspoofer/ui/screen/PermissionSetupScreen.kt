@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
@@ -349,6 +351,8 @@ private fun SetupItem(
                     AppButton(
                         text = actionText,
                         onClick = onAction,
+                        modifier =
+                            Modifier.semantics { contentDescription = "$actionText, $title" },
                         enabled = enabled,
                         colors = ButtonDefaults.filledTonalButtonColors(),
                     )
