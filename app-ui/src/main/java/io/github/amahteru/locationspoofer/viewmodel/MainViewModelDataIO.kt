@@ -220,14 +220,9 @@ internal fun MainViewModel.exportEnvironmentData(uri: Uri, selection: ImportExpo
             val jsonStr = DataPackageCodec.encode(dataPackage)
 
             val bytes = jsonStr.toByteArray(Charsets.UTF_8)
-            val stream =
-                try {
-                    context.contentResolver.openOutputStream(uri, "wt")
-                } catch (e: Exception) {
-                    Log.w("LocationSpoofer", "Truncating export open failed", e)
-                    context.contentResolver.openOutputStream(uri)
-                }
-            checkNotNull(stream).use { it.write(bytes) }
+            checkNotNull(context.contentResolver.openOutputStream(uri, "wt")).use {
+                it.write(bytes)
+            }
             AppSnackbar.show(context.getString(R.string.export_success))
         } catch (e: Exception) {
             Log.w("LocationSpoofer", "Data export failed", e)
