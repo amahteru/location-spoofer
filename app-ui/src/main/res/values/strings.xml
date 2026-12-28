@@ -240,7 +240,7 @@
     <string name="local_collected_datasource">Local collected data</string>
     <string name="layers_and_engine_title">Layers &amp; map engine</string>
     <string name="map_engine_service">Map engine</string>
-    <string name="search_remark_coord_hint">Notes, places, or coordinates</string>
+    <string name="search_remark_coord_hint">Search collected data</string>
     <string name="scan_or_import_hint">Start collecting from the Features tab, or import a data file</string>
     <string name="no_matching_collected_points">No matching points</string>
     <string name="search_place_building_coord_hint">Search places or coordinates</string>
