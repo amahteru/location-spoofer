@@ -233,7 +233,8 @@ fun MainScaffoldScreen(
                 cover(
                     fadeIn(motionScheme.slowEffectsSpec()) +
                         slideInHorizontally(motionScheme.slowSpatialSpec()) { it / 10 },
-                    fadeOut(motionScheme.slowEffectsSpec()),
+                    fadeOut(motionScheme.slowEffectsSpec()) +
+                        slideOutHorizontally(motionScheme.defaultEffectsSpec()) { it / 10 },
                     initialState.size,
                     targetState.size,
                 )
