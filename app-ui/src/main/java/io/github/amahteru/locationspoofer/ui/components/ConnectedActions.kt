@@ -11,7 +11,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
@@ -125,6 +129,7 @@ fun ConnectedIconToggleButton(
     icon: ImageVector,
     contentDescription: String,
     position: ConnectedPosition,
+    modifier: Modifier = Modifier,
 ) {
     FilledTonalIconToggleButton(
         checked = checked,
@@ -137,7 +142,7 @@ fun ConnectedIconToggleButton(
                 checkedContainerColor = MaterialTheme.colorScheme.primary,
                 checkedContentColor = MaterialTheme.colorScheme.onPrimary,
             ),
-        modifier = Modifier.size(IconActionWidth, ActionHeight),
+        modifier = modifier.size(IconActionWidth, ActionHeight),
     ) {
         Crossfade(icon, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) {
             Icon(it, contentDescription = contentDescription)
@@ -147,11 +152,14 @@ fun ConnectedIconToggleButton(
 
 @Composable
 fun MapPanelListToggle(state: MapPanelState, icon: ImageVector, contentDescription: String) {
+    val stateText =
+        stringResource(if (state.isExpanded) R.string.list_expanded else R.string.list_collapsed)
     ConnectedIconToggleButton(
         checked = state.isExpanded,
         onCheckedChange = { if (it) state.expand() else state.collapse() },
         icon = icon,
         contentDescription = contentDescription,
         position = ConnectedPosition.Last,
+        modifier = Modifier.semantics { stateDescription = stateText },
     )
 }

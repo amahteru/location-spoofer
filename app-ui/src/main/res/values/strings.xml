@@ -121,6 +121,8 @@
     <string name="route_name">Route name</string>
     <string name="save_success">Saved</string>
     <string name="route_library">Favorite routes</string>
+    <string name="list_expanded">Expanded</string>
+    <string name="list_collapsed">Collapsed</string>
     <string name="no_saved_routes">No favorite routes</string>
     <plurals name="route_nodes_count">
         <item quantity="one">%d waypoint</item>

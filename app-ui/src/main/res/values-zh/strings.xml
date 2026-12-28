@@ -9,6 +9,8 @@
     <string name="route_name">路线名称</string>
     <string name="save_success">已保存</string>
     <string name="route_library">收藏的路线</string>
+    <string name="list_expanded">已展开</string>
+    <string name="list_collapsed">已收起</string>
     <string name="no_saved_routes">暂无收藏的路线</string>
     <plurals name="route_nodes_count">
         <item quantity="other">%d 个路点</item>

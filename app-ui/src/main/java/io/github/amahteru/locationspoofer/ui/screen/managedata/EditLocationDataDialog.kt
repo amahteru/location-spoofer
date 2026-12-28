@@ -3,6 +3,7 @@ package io.github.amahteru.locationspoofer.ui.screen.managedata
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -176,7 +177,8 @@ fun EditLocationDataDialog(
             },
         ) { innerPadding ->
             LazyColumn(
-                modifier = Modifier.padding(innerPadding).imePadding().fillMaxSize(),
+                modifier =
+                    Modifier.padding(innerPadding).imePadding().fillMaxSize().selectableGroup(),
                 contentPadding =
                     PaddingValues(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
