@@ -4,9 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.*
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Extension
@@ -15,14 +13,12 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.NavEntry
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
-import androidx.navigation3.ui.NavDisplay
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
 import io.github.amahteru.locationspoofer.ui.R
@@ -31,6 +27,7 @@ import io.github.amahteru.locationspoofer.ui.screen.settings.*
 import io.github.amahteru.locationspoofer.ui.screen.tabs.FeaturesTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.MapTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
+import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion.cover
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
@@ -82,7 +79,10 @@ fun MainScaffoldScreen(
     val openSubScreen = { screen: MainSubScreen ->
         if (screen !in subScreens) subScreens += screen
     }
-    val closeSubScreen = { if (subScreens.size > 1) subScreens.removeAt(subScreens.lastIndex) }
+    val pageStates = rememberSaveableStateHolder()
+    val closeSubScreen = {
+        if (subScreens.size > 1) pageStates.removeState(subScreens.removeAt(subScreens.lastIndex))
+    }
     var mapController by remember { mutableStateOf<AppMapController?>(null) }
     val currentSelectedTab by rememberUpdatedState(selectedTab)
     val updateViewModel: UpdateViewModel = koinViewModel()
@@ -228,27 +228,26 @@ fun MainScaffoldScreen(
             }
         }
 
-        NavDisplay(
-            backStack = subScreens,
-            onBack = closeSubScreen,
+        BackHandler(enabled = currentSubScreen != MainSubScreen.None, onBack = closeSubScreen)
+        AnimatedContent(
+            targetState = subScreens.toList(),
             transitionSpec = {
-                slideInHorizontally(motionScheme.slowSpatialSpec()) { it } togetherWith
-                    ExitTransition.KeepUntilTransitionsFinished
+                cover(
+                    fadeIn(AppMotion.pageEnter()) +
+                        slideInHorizontally(AppMotion.pageEnter()) { it / 10 },
+                    fadeOut(AppMotion.pageExit()) +
+                        slideOutHorizontally(AppMotion.pageExit()) { it / 10 },
+                    initialState.size,
+                    targetState.size,
+                )
             },
-            popTransitionSpec = {
-                EnterTransition.None togetherWith
-                    slideOutHorizontally(motionScheme.slowSpatialSpec()) { it }
-            },
-            // 跟手阶段进度直接对应位移，所以用匀速。
-            predictivePopTransitionSpec = {
-                EnterTransition.None togetherWith
-                    slideOutHorizontally(tween(easing = LinearEasing)) { it }
-            },
-        ) { screen ->
-            NavEntry(screen) {
+            contentKey = { it.last() },
+        ) { stack ->
+            val screen = stack.last()
+            pageStates.SaveableStateProvider(screen) {
                 if (screen == MainSubScreen.None) Spacer(Modifier.fillMaxSize())
                 else
-                    LocalNavAnimatedContentScope.current.TransitionPage {
+                    TransitionPage {
                         when (screen) {
                             MainSubScreen.ScannerMap ->
                                 ScannerMapScreen(
