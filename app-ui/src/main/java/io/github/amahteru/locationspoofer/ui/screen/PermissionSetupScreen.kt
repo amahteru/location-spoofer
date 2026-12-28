@@ -128,7 +128,7 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
     fun snapshot() = AppPermission.entries.filter { it.isGranted(context) }.toSet()
 
     var granted by remember { mutableStateOf(snapshot()) }
-    var requested by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    var blocked by rememberSaveable { mutableStateOf(emptySet<String>()) }
 
     LifecycleResumeEffect(Unit) {
         granted = snapshot()
@@ -137,7 +137,12 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
 
     val runtimeLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            result ->
             granted = snapshot()
+            blocked =
+                result.keys
+                    .filterNot { activity?.shouldShowRequestPermissionRationale(it) == true }
+                    .toSet() + (blocked - result.keys)
         }
 
     fun openSettings(intent: Intent) {
@@ -151,9 +156,7 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
     }
 
     fun isBlocked(permission: AppPermission): Boolean =
-        permission.runtime.isNotEmpty() &&
-            permission.name in requested &&
-            permission.runtime.none { activity?.shouldShowRequestPermissionRationale(it) == true }
+        permission.runtime.isNotEmpty() && blocked.containsAll(permission.runtime)
 
     fun request(permission: AppPermission) {
         when {
@@ -171,10 +174,7 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
                 openSettings(
                     context.packageSettingsIntent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                 )
-            else -> {
-                requested = requested + permission.name
-                runtimeLauncher.launch(permission.runtime.toTypedArray())
-            }
+            else -> runtimeLauncher.launch(permission.runtime.toTypedArray())
         }
     }
 
