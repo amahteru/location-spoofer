@@ -114,7 +114,7 @@ private fun GithubTokenDialog(
             AppTextButton(
                 text = stringResource(R.string.save),
                 onClick = { onSave(token.text.toString()) },
-                enabled = token.text.trim().toString() != initialToken,
+                enabled = token.isChangedFrom(initialToken),
             )
         },
         dismissButton = {

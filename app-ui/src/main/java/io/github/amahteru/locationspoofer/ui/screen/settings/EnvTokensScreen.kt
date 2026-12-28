@@ -10,6 +10,7 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.PrimaryButton
 import io.github.amahteru.locationspoofer.ui.components.SecretTextField
 import io.github.amahteru.locationspoofer.ui.components.SubPage
+import io.github.amahteru.locationspoofer.ui.components.isChangedFrom
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.setOpencellidApiToken
 import io.github.amahteru.locationspoofer.viewmodel.setWigleApiToken
@@ -42,6 +43,9 @@ fun EnvTokensScreen(
                 viewModel.setOpencellidApiToken(opencellidToken.text.toString())
                 AppSnackbar.show(resources.getString(R.string.save_success))
             },
+            enabled =
+                wigleToken.isChangedFrom(uiState.wigleToken) ||
+                    opencellidToken.isChangedFrom(uiState.opencellidToken),
         )
     }
 }

@@ -45,3 +45,5 @@ fun SecretTextField(
         modifier = modifier.fillMaxWidth(),
     )
 }
+
+fun TextFieldState.isChangedFrom(saved: String) = text.trim().toString() != saved

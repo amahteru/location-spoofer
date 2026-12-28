@@ -80,6 +80,10 @@ fun MapEngineSettingsScreen(
                 viewModel.setGoogleApiKey(googleApiKey.text.toString())
                 AppSnackbar.show(resources.getString(R.string.restart_required_hint))
             },
+            enabled =
+                amapApiKey.isChangedFrom(uiState.amapApiKey) ||
+                    baiduApiKey.isChangedFrom(uiState.baiduApiKey) ||
+                    googleApiKey.isChangedFrom(uiState.googleApiKey),
         )
 
         ListSection {
