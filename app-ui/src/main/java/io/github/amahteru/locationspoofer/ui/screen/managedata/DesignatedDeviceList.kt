@@ -42,13 +42,13 @@ fun <T> LazyListScope.deviceItems(
     onEdit: (T) -> Unit,
     onDelete: (String) -> Unit,
 ) {
-    item(key = "$title-title") {
+    item(key = "title") {
         Row(itemMotion(), verticalAlignment = Alignment.CenterVertically) {
             SectionTitle(stringResource(title), Modifier.weight(1f))
             AppTextButton(stringResource(addLabel), onAdd, icon = Icons.Rounded.Add)
         }
     }
-    item(key = "$title-auto") {
+    item(key = "auto") {
         RadioItem(
             shapes = ListItemDefaults.segmentedShapes(0, items.size + 1),
             selected = items.none(isSelected),
@@ -59,7 +59,7 @@ fun <T> LazyListScope.deviceItems(
         }
     }
     if (items.isEmpty()) {
-        item(key = "$title-empty") {
+        item(key = "empty") {
             Text(
                 text = stringResource(emptyText),
                 style = MaterialTheme.typography.bodyMedium,

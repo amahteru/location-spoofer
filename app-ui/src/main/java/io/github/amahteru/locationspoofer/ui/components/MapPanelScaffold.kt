@@ -187,18 +187,18 @@ fun MapPanelHeader(info: MapPanelInfo) {
                 )
             }
         }
-        AnimatedContent(
-            targetState = info,
-            modifier = Modifier.weight(1f),
-            transitionSpec = AppMotion.crossfade(),
-            contentKey = { it.copy(title = "") },
-        ) {
-            Column {
-                SingleLineText(
-                    it.title,
-                    style = MaterialTheme.typography.titleLargeEmphasized,
-                    minFontSize = MaterialTheme.typography.titleSmall.fontSize,
-                )
+        Column(Modifier.weight(1f)) {
+            SingleLineText(
+                info.title,
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                minFontSize = MaterialTheme.typography.titleSmall.fontSize,
+            )
+            AnimatedContent(
+                targetState = info,
+                modifier = Modifier.fillMaxWidth(),
+                transitionSpec = AppMotion.crossfade(),
+                contentKey = { it.copy(title = "") },
+            ) {
                 if (it.status != null) {
                     SingleLineText(
                         it.status,

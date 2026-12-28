@@ -191,19 +191,13 @@ fun RoutePanelActions(
                     )
             }
             if (panelStage != null) {
-                if (count == 0) {
-                    MapPanelListToggle(
-                        state = state,
-                        icon = Icons.Rounded.Bookmarks,
-                        contentDescription = stringResource(R.string.route_library),
-                    )
-                } else {
-                    MapPanelListToggle(
-                        state = state,
-                        icon = Icons.Rounded.FormatListNumbered,
-                        contentDescription = stringResource(R.string.waypoints),
-                    )
-                }
+                val empty = count == 0
+                MapPanelListToggle(
+                    state = state,
+                    icon = if (empty) Icons.Rounded.Bookmarks else Icons.Rounded.FormatListNumbered,
+                    contentDescription =
+                        stringResource(if (empty) R.string.route_library else R.string.waypoints),
+                )
             }
         }
     }
