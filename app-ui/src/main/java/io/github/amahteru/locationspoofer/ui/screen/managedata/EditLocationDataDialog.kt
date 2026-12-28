@@ -82,7 +82,7 @@ fun EditLocationDataDialog(
         remember(item, selectedWifiBssid) {
             val connected = item.connectedWifi
             val connectedItem = connected?.run {
-                val device = WifiDevice(bssid, ssid, frequency, capabilities, vendor)
+                val device = WifiDevice(bssid, ssid, frequency, capabilities)
                 EditableWifiItem(
                     device,
                     level,

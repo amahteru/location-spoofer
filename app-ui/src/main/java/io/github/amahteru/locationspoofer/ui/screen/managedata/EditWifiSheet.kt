@@ -63,7 +63,6 @@ fun EditWifiSheet(
                     .copy(
                         bssid = device.bssid,
                         ssid = device.ssid,
-                        vendor = device.vendor,
                         frequency = device.frequency,
                         level = level,
                         capabilities = device.capabilities,

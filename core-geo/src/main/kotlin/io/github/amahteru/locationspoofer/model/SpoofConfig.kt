@@ -70,7 +70,6 @@ data class WifiEnvironment(
 data class WifiAccessPoint(
     val bssid: String,
     val ssid: String = "",
-    val vendor: String = "",
     val level: Int = -65,
     val frequency: Int = 2412,
     val capabilities: String = "",
@@ -92,8 +91,6 @@ data class CellTower(
     val pci: Int = 0,
     val psc: Int = 0,
     val nci: Long = 0L,
-    val networkId: Int = 0,
-    val systemId: Int = 0,
     val basestationId: Int = 0,
     val dbm: Int = -80,
     val isRegistered: Boolean = false,

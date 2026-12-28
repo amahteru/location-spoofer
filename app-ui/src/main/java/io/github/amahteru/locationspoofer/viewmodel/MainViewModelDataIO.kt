@@ -54,7 +54,6 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                 locationId = locId,
                 bssid = conn.bssid,
                 ssid = conn.ssid,
-                vendor = conn.vendor,
                 macAddress = conn.macAddress,
                 frequency = conn.frequency,
                 linkSpeed = conn.linkSpeed,
@@ -74,7 +73,6 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                 ssid = ap.ssid,
                 frequency = ap.frequency,
                 capabilities = ap.capabilities,
-                vendor = ap.vendor,
             )
         )
         environmentDao.insertLocationWifi(
@@ -111,8 +109,6 @@ internal suspend fun MainViewModel.saveEnvironmentData(
                     cid = cid,
                     psc = firstPositive(cell.psc),
                     nci = nci,
-                    networkId = firstPositive(cell.networkId),
-                    systemId = firstPositive(cell.systemId),
                     basestationId = basestationId,
                 )
                 .withIdentityKey()

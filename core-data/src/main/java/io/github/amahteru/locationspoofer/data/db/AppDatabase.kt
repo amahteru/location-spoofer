@@ -17,7 +17,7 @@ import androidx.room.RoomDatabase
             SavedRouteEntity::class,
             CollectionRouteRecord::class,
         ],
-    version = 9,
+    version = 10,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {

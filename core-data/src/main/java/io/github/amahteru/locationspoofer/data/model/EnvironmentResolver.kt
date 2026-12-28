@@ -91,7 +91,6 @@ object EnvironmentResolver {
                     WifiAccessPoint(
                         ssid = it.ssid,
                         bssid = it.bssid,
-                        vendor = it.vendor,
                         macAddress = it.macAddress,
                         frequency = it.frequency,
                         linkSpeed = it.linkSpeed,
@@ -140,8 +139,6 @@ object EnvironmentResolver {
                         cid = seen.device.cid,
                         psc = seen.device.psc,
                         nci = seen.device.nci,
-                        networkId = seen.device.networkId,
-                        systemId = seen.device.systemId,
                         basestationId = seen.device.basestationId,
                         dbm = dbm,
                         isRegistered = seen.device.cellKey.equals(servingKey, ignoreCase = true),
@@ -177,7 +174,6 @@ object EnvironmentResolver {
         WifiAccessPoint(
             bssid = bssid,
             ssid = ssid,
-            vendor = vendor,
             frequency = frequency,
             capabilities = capabilities,
             level = level,

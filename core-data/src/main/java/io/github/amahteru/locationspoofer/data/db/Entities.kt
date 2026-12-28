@@ -77,7 +77,6 @@ data class WifiDevice(
     val ssid: String = "",
     val frequency: Int = 2412,
     val capabilities: String = "",
-    val vendor: String = "",
 )
 
 @Serializable
@@ -97,7 +96,6 @@ data class LocationConnectedWifi(
     @PrimaryKey val locationId: Long = 0,
     val bssid: String,
     val ssid: String = "",
-    val vendor: String = "",
     val macAddress: String = "",
     val frequency: Int = 2412,
     val linkSpeed: Int = 0,
@@ -175,8 +173,6 @@ data class CellDevice(
     val cid: Int = 0,
     val psc: Int = 0,
     val nci: Long = 0,
-    val networkId: Int = 0,
-    val systemId: Int = 0,
     val basestationId: Int = 0,
 ) {
     fun withIdentityKey() =

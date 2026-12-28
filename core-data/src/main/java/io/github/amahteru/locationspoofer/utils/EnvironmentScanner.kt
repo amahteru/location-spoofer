@@ -274,8 +274,6 @@ class EnvironmentScanner(private val context: Context) {
                                     type = "CDMA",
                                     mcc = operatorMcc,
                                     mnc = operatorMnc,
-                                    networkId = id.networkId,
-                                    systemId = id.systemId,
                                     basestationId = id.basestationId,
                                     dbm = cellInfo.cellSignalStrength.dbm,
                                 )
