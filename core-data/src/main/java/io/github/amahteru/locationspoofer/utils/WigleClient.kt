@@ -31,8 +31,7 @@ class WigleClient {
 
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("WiGLE ${response.code}")
-                LenientJson
-                    .decodeFromString<WigleResponse>(response.body.string())
+                LenientJson.decodeFromString<WigleResponse>(response.body.string())
                     .results
                     .filter { it.netid.isNotEmpty() && it.channel > 0 }
                     .take(MAX_RESULTS)
