@@ -144,12 +144,10 @@ fun MainScaffoldScreen(
         ) { paddingValues ->
             Box(modifier = Modifier.fillMaxSize()) {
                 AppMapView(
-                    modifier = Modifier.fillMaxSize(),
                     mapEngine = mapEngineOnScreen,
                     initialCamera = uiState.mapCamera(15f),
                     onMapReady = { controller ->
                         mapController = controller
-                        controller.disableUiControls()
                         controller.setMapType(uiState.mapType)
 
                         controller.setOnCameraChangeListener { lat, lng ->

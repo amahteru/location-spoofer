@@ -193,37 +193,17 @@ fun EditLocationDataDialog(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
                         ) {
-                            OutlinedTextField(
+                            CoordinateField(
                                 value = lngText,
                                 onValueChange = { lngText = it },
-                                label = { Text(stringResource(R.string.longitude)) },
-                                singleLine = true,
-                                isError = lngError,
-                                supportingText =
-                                    if (lngError) {
-                                        { Text(stringResource(R.string.longitude_range_error)) }
-                                    } else {
-                                        null
-                                    },
-                                keyboardOptions =
-                                    KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.weight(1f),
+                                label = R.string.longitude,
+                                error = R.string.longitude_range_error.takeIf { lngError },
                             )
-                            OutlinedTextField(
+                            CoordinateField(
                                 value = latText,
                                 onValueChange = { latText = it },
-                                label = { Text(stringResource(R.string.latitude)) },
-                                singleLine = true,
-                                isError = latError,
-                                supportingText =
-                                    if (latError) {
-                                        { Text(stringResource(R.string.latitude_range_error)) }
-                                    } else {
-                                        null
-                                    },
-                                keyboardOptions =
-                                    KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                modifier = Modifier.weight(1f),
+                                label = R.string.latitude,
+                                error = R.string.latitude_range_error.takeIf { latError },
                             )
                         }
                         InfoField(
@@ -358,3 +338,22 @@ private sealed interface DeviceEditor {
 }
 
 private class PendingDelete(@StringRes val message: Int, val id: String, val delete: () -> Unit)
+
+@Composable
+private fun RowScope.CoordinateField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    @StringRes label: Int,
+    @StringRes error: Int?,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(label)) },
+        singleLine = true,
+        isError = error != null,
+        supportingText = error?.let { { Text(stringResource(it)) } },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = Modifier.weight(1f),
+    )
+}

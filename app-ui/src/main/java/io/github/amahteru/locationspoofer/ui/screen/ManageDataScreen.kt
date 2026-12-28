@@ -151,11 +151,7 @@ fun ManageDataScreen(
                             Box(modifier = Modifier.fillMaxSize()) {
                                 AppMapView(
                                     mapEngine = uiState.mapEngine,
-                                    modifier = Modifier.fillMaxSize(),
-                                    onMapReady = { controller ->
-                                        mapController = controller
-                                        controller.disableUiControls()
-                                    },
+                                    onMapReady = { mapController = it },
                                 )
 
                                 Card(

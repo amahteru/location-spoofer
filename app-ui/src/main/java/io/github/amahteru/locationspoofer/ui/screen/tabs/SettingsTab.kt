@@ -12,16 +12,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.graphics.shapes.RoundedPolygon
 import io.github.amahteru.locationspoofer.data.model.AppState
-import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.LargeTitlePage
 import io.github.amahteru.locationspoofer.ui.components.ListSection
+import io.github.amahteru.locationspoofer.ui.components.MAP_ENGINES
 import io.github.amahteru.locationspoofer.ui.components.NavigationItem
 import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
 import io.github.amahteru.locationspoofer.ui.screen.LANGUAGES
 import io.github.amahteru.locationspoofer.ui.screen.MainSubScreen
 import io.github.amahteru.locationspoofer.ui.screen.UpdateCheckCard
+import io.github.amahteru.locationspoofer.ui.screen.settings.REALISM_LEVELS
 import io.github.amahteru.locationspoofer.ui.theme.ExpandVisibility
+import io.github.amahteru.locationspoofer.utils.MotionRealism
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateUiState
 import io.github.amahteru.locationspoofer.viewmodel.getSavedLanguage
@@ -40,24 +42,9 @@ fun SettingsTab(
     val languageName =
         LANGUAGES.firstOrNull { it.code == savedLanguage }?.nativeName
             ?: stringResource(R.string.default_language)
-    val realismName =
-        stringResource(
-            when (uiState.realismLevel) {
-                0 -> R.string.realism_level_off
-                1 -> R.string.realism_level_low
-                3 -> R.string.realism_level_high
-                else -> R.string.realism_level_medium
-            }
-        )
-    val engineName =
-        stringResource(
-            when (uiState.mapEngine) {
-                MapEngine.AUTO -> R.string.map_engine_auto
-                MapEngine.AMAP -> R.string.map_engine_amap
-                MapEngine.BAIDU -> R.string.map_engine_baidu
-                MapEngine.GOOGLE -> R.string.map_engine_google
-            }
-        )
+    val realismLevel = MotionRealism.Level.fromId(uiState.realismLevel)
+    val realismName = stringResource(REALISM_LEVELS.first { it.first == realismLevel }.second)
+    val engineName = stringResource(MAP_ENGINES.first { it.first == uiState.mapEngine }.third)
 
     LargeTitlePage(title = stringResource(R.string.tab_info), bottomPadding = bottomBarHeight) {
         val newBuild = updateUiState.latestBuild?.takeIf { it.hasUpdate }

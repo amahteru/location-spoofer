@@ -10,19 +10,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.core.net.toUri
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.ui.components.ListSection
 import io.github.amahteru.locationspoofer.ui.components.NavigationItem
 import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
 import io.github.amahteru.locationspoofer.ui.components.SubPage
+import io.github.amahteru.locationspoofer.utils.packageSettingsIntent
 
 @Composable
 fun BackgroundKeepAliveScreen(onClose: () -> Unit) {
     val context = LocalContext.current
     val resources = LocalResources.current
-    val packageUri = "package:${context.packageName}".toUri()
 
     fun open(@StringRes failedMessage: Int, vararg intents: Intent) {
         val opened = intents.any { runCatching { context.startActivity(it) }.isSuccess }
@@ -39,9 +38,8 @@ fun BackgroundKeepAliveScreen(onClose: () -> Unit) {
                     onClick = {
                         open(
                             R.string.open_battery_opt_failed,
-                            Intent(
-                                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                packageUri,
+                            context.packageSettingsIntent(
+                                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
                             ),
                             Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
                         )
@@ -58,7 +56,9 @@ fun BackgroundKeepAliveScreen(onClose: () -> Unit) {
                     onClick = {
                         open(
                             R.string.open_app_info_failed,
-                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri),
+                            context.packageSettingsIntent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                            ),
                         )
                     },
                 ) {

@@ -5,7 +5,6 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
-import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
 import io.github.amahteru.locationspoofer.data.db.CollectionRouteRecord
 import io.github.amahteru.locationspoofer.data.db.CompleteLocation
@@ -17,6 +16,7 @@ import io.github.amahteru.locationspoofer.ui.components.AppSnackbar
 import io.github.amahteru.locationspoofer.utils.CoordinateUtils
 import io.github.amahteru.locationspoofer.utils.PolylineCoverage
 import io.github.amahteru.locationspoofer.utils.formatDateTime
+import io.github.amahteru.locationspoofer.utils.packageSettingsIntent
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
@@ -106,10 +106,8 @@ internal fun MainViewModel.ensureOverlayPermission(): Boolean {
         )
         .show()
     context.startActivity(
-        Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                "package:${context.packageName}".toUri(),
-            )
+        context
+            .packageSettingsIntent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
     return false

@@ -30,7 +30,6 @@ data class DeviceBadge(@StringRes val text: Int, val tone: LabelTone)
 fun <T> LazyListScope.deviceItems(
     @StringRes title: Int,
     @StringRes addLabel: Int,
-    @StringRes autoLabel: Int,
     @StringRes emptyText: Int,
     items: List<T>,
     id: (T) -> String,
@@ -56,7 +55,7 @@ fun <T> LazyListScope.deviceItems(
             onSelect = { onSelect(null) },
             modifier = itemMotion(),
         ) {
-            Text(stringResource(autoLabel))
+            Text(stringResource(R.string.no_designated_wifi))
         }
     }
     if (items.isEmpty()) {

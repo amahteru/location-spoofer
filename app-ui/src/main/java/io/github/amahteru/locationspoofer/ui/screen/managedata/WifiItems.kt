@@ -15,7 +15,6 @@ fun LazyListScope.wifiItems(
     deviceItems(
         title = R.string.manage_wifi_list_title,
         addLabel = R.string.add_wifi_btn,
-        autoLabel = R.string.no_designated_wifi,
         emptyText = R.string.no_wifi_data_in_record,
         items = items,
         id = { it.device.bssid },

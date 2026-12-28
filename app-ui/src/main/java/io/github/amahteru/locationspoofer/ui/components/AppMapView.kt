@@ -108,7 +108,6 @@ interface AppMapController {
 fun AppMapView(
     mapEngine: MapEngine,
     onMapReady: (AppMapController) -> Unit,
-    modifier: Modifier = Modifier,
     initialCamera: MapCamera? = null,
 ) {
     val context = LocalContext.current
@@ -130,7 +129,7 @@ fun AppMapView(
     var settledEngine by remember { mutableStateOf(activeEngine) }
     var renderedEngine by remember { mutableStateOf<MapEngine?>(null) }
 
-    Box(modifier = modifier) {
+    Box(Modifier.fillMaxSize()) {
         listOf(settledEngine, activeEngine).distinct().forEach { engine ->
             key(engine) {
                 val alpha =
@@ -145,6 +144,7 @@ fun AppMapView(
                 val engineModifier =
                     Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value }
                 val onEngineReady = { controller: AppMapController ->
+                    controller.disableUiControls()
                     mapController = controller
                     renderedEngine = engine
                     onMapReady(controller)

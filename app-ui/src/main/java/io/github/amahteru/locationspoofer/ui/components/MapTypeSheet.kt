@@ -15,6 +15,14 @@ import io.github.amahteru.locationspoofer.data.model.MapEngine
 import io.github.amahteru.locationspoofer.ui.R
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
+internal val MAP_ENGINES =
+    listOf(
+        Triple(MapEngine.AUTO, Icons.Rounded.AutoMode, R.string.map_engine_auto),
+        Triple(MapEngine.AMAP, Icons.Rounded.Navigation, R.string.map_engine_amap),
+        Triple(MapEngine.BAIDU, Icons.Rounded.Explore, R.string.map_engine_baidu),
+        Triple(MapEngine.GOOGLE, Icons.Rounded.Public, R.string.map_engine_google),
+    )
+
 @Composable
 fun MapTypeSheet(
     currentMapType: AppMapType,
@@ -28,13 +36,6 @@ fun MapTypeSheet(
             AppMapType.NORMAL to R.string.map_type_standard,
             AppMapType.SATELLITE to R.string.map_type_satellite,
             AppMapType.MAP_3D to R.string.map_type_3d,
-        )
-    val engines =
-        listOf(
-            Triple(MapEngine.AUTO, Icons.Rounded.AutoMode, R.string.map_engine_auto),
-            Triple(MapEngine.AMAP, Icons.Rounded.Navigation, R.string.map_engine_amap),
-            Triple(MapEngine.BAIDU, Icons.Rounded.Explore, R.string.map_engine_baidu),
-            Triple(MapEngine.GOOGLE, Icons.Rounded.Public, R.string.map_engine_google),
         )
 
     AppBottomSheet(
@@ -59,7 +60,7 @@ fun MapTypeSheet(
                 modifier = Modifier.selectableGroup(),
                 title = stringResource(R.string.map_engine_service),
             ) {
-                engines.forEach { (engine, icon, label) ->
+                MAP_ENGINES.forEach { (engine, icon, label) ->
                     item { shapes ->
                         RadioItem(
                             shapes = shapes,

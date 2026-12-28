@@ -80,12 +80,8 @@ fun ScannerMapScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         AppMapView(
             mapEngine = uiState.mapEngine,
-            modifier = Modifier.fillMaxSize(),
             initialCamera = initialCamera,
-            onMapReady = { controller ->
-                mapController = controller
-                controller.disableUiControls()
-            },
+            onMapReady = { mapController = it },
         )
 
         Row(

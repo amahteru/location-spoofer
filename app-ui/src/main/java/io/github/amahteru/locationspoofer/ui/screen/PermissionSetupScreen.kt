@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.ui.R
@@ -41,6 +40,7 @@ import io.github.amahteru.locationspoofer.ui.components.PrimaryButton
 import io.github.amahteru.locationspoofer.ui.components.ShapeBadge
 import io.github.amahteru.locationspoofer.ui.theme.AppDefaults
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
+import io.github.amahteru.locationspoofer.utils.packageSettingsIntent
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.completePermissionSetup
 import io.github.amahteru.locationspoofer.viewmodel.recheckRootAccess
@@ -143,10 +143,7 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
             context.startActivity(intent)
         } catch (_: Exception) {
             context.startActivity(
-                Intent(
-                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    "package:${context.packageName}".toUri(),
-                )
+                context.packageSettingsIntent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             )
         }
     }
@@ -160,24 +157,17 @@ fun PermissionSetupScreen(viewModel: MainViewModel, uiState: AppState) {
         when {
             permission == AppPermission.Overlay ->
                 openSettings(
-                    Intent(
-                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        "package:${context.packageName}".toUri(),
-                    )
+                    context.packageSettingsIntent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
                 )
             permission == AppPermission.Battery ->
                 openSettings(
-                    Intent(
-                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        "package:${context.packageName}".toUri(),
+                    context.packageSettingsIntent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
                     )
                 )
             isBlocked(permission) ->
                 openSettings(
-                    Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        "package:${context.packageName}".toUri(),
-                    )
+                    context.packageSettingsIntent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                 )
             else -> {
                 requested = requested + permission.name

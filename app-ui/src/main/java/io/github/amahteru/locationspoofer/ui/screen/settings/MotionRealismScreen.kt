@@ -29,7 +29,7 @@ import io.github.amahteru.locationspoofer.viewmodel.setSpeedFluctuationPct
 import io.github.amahteru.locationspoofer.viewmodel.setStepSimulationEnabled
 import kotlin.math.roundToInt
 
-private val REALISM_LEVELS =
+internal val REALISM_LEVELS =
     listOf(
         MotionRealism.Level.OFF to R.string.realism_level_off,
         MotionRealism.Level.LOW to R.string.realism_level_low,
