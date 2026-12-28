@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,25 +11,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppSpacing
 
 private val ActionHeight = 56.dp
 private val IconActionWidth = 48.dp
-private val OuterCorner = ActionHeight / 2
-private val InnerCorner = 8.dp
-private val PressedShape = RoundedCornerShape(InnerCorner)
 
-enum class ConnectedPosition(start: Dp, end: Dp) {
-    Only(OuterCorner, OuterCorner),
-    First(OuterCorner, InnerCorner),
-    Middle(InnerCorner, InnerCorner),
-    Last(InnerCorner, OuterCorner);
+enum class ConnectedPosition {
+    Only,
+    First,
+    Middle,
+    Last;
 
-    internal val shape =
-        RoundedCornerShape(topStart = start, topEnd = end, bottomEnd = end, bottomStart = start)
+    internal val shapes: ToggleButtonShapes
+        @Composable
+        get() =
+            when (this) {
+                Only -> ToggleButtonDefaults.shapesFor(ActionHeight)
+                First -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                Middle -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                Last -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+            }
 }
 
 private data class ActionLabel(val text: String, val icon: ImageVector?)
@@ -70,7 +71,7 @@ fun ConnectedButton(
         )
     Button(
         onClick = onClick,
-        shapes = ButtonShapes(shape = position.shape, pressedShape = PressedShape),
+        shapes = position.shapes.run { ButtonShapes(shape, pressedShape) },
         enabled = enabled,
         colors = ButtonColors(containerColor, contentColor, containerColor, contentColor),
         contentPadding = PaddingValues(horizontal = AppSpacing.md),
@@ -109,7 +110,7 @@ fun ConnectedIconButton(
 ) {
     FilledTonalIconButton(
         onClick = onClick,
-        shapes = IconButtonShapes(shape = position.shape, pressedShape = PressedShape),
+        shapes = position.shapes.run { IconButtonShapes(shape, pressedShape) },
         enabled = enabled,
         modifier = Modifier.size(IconActionWidth, ActionHeight),
     ) {
@@ -128,12 +129,7 @@ fun ConnectedIconToggleButton(
     FilledTonalIconToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        shapes =
-            IconToggleButtonShapes(
-                shape = position.shape,
-                pressedShape = PressedShape,
-                checkedShape = CircleShape,
-            ),
+        shapes = position.shapes.run { IconToggleButtonShapes(shape, pressedShape, checkedShape) },
         colors =
             IconButtonDefaults.filledTonalIconToggleButtonColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
