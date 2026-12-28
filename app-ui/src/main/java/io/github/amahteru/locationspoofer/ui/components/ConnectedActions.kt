@@ -125,57 +125,21 @@ fun ConnectedIconToggleButton(
     contentDescription: String,
     position: ConnectedPosition,
 ) {
-    ActionToggleButton(
+    FilledTonalIconToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        icon = icon,
-        contentDescription = contentDescription,
         shapes =
             IconToggleButtonShapes(
                 shape = position.shape,
                 pressedShape = PressedShape,
-                checkedShape = position.shape,
-            ),
-        checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-    )
-}
-
-@Composable
-fun MapPanelListToggle(state: MapPanelState, icon: ImageVector, contentDescription: String) {
-    ActionToggleButton(
-        checked = state.isExpanded,
-        onCheckedChange = { if (it) state.expand() else state.collapse() },
-        icon = icon,
-        contentDescription = contentDescription,
-        shapes =
-            IconToggleButtonShapes(
-                shape = ConnectedPosition.Last.shape,
-                pressedShape = PressedShape,
                 checkedShape = CircleShape,
             ),
-        checkedContainerColor = MaterialTheme.colorScheme.primary,
-    )
-}
-
-@Composable
-private fun ActionToggleButton(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    icon: ImageVector,
-    contentDescription: String,
-    shapes: IconToggleButtonShapes,
-    checkedContainerColor: Color,
-) {
-    FilledTonalIconToggleButton(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        shapes = shapes,
         colors =
             IconButtonDefaults.filledTonalIconToggleButtonColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                checkedContainerColor = checkedContainerColor,
-                checkedContentColor = contentColorFor(checkedContainerColor),
+                checkedContainerColor = MaterialTheme.colorScheme.primary,
+                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
             ),
         modifier = Modifier.size(IconActionWidth, ActionHeight),
     ) {
@@ -183,4 +147,15 @@ private fun ActionToggleButton(
             Icon(it, contentDescription = contentDescription)
         }
     }
+}
+
+@Composable
+fun MapPanelListToggle(state: MapPanelState, icon: ImageVector, contentDescription: String) {
+    ConnectedIconToggleButton(
+        checked = state.isExpanded,
+        onCheckedChange = { if (it) state.expand() else state.collapse() },
+        icon = icon,
+        contentDescription = contentDescription,
+        position = ConnectedPosition.Last,
+    )
 }
