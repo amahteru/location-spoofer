@@ -1,8 +1,6 @@
 package io.github.amahteru.locationspoofer.ui.theme
 
 import androidx.compose.animation.*
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -18,10 +16,6 @@ object AppMotion {
                 SizeTransform { _, _ -> motion.defaultSpatialSpec() }
         }
     }
-
-    fun <T> pageEnter() = tween<T>(400, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f))
-
-    fun <T> pageExit() = tween<T>(200, easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f))
 
     fun AnimatedContentTransitionScope<*>.cover(
         enter: EnterTransition,

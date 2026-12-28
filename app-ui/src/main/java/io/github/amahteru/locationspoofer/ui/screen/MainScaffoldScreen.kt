@@ -27,7 +27,6 @@ import io.github.amahteru.locationspoofer.ui.screen.settings.*
 import io.github.amahteru.locationspoofer.ui.screen.tabs.FeaturesTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.MapTab
 import io.github.amahteru.locationspoofer.ui.screen.tabs.SettingsTab
-import io.github.amahteru.locationspoofer.ui.theme.AppMotion
 import io.github.amahteru.locationspoofer.ui.theme.AppMotion.cover
 import io.github.amahteru.locationspoofer.viewmodel.MainViewModel
 import io.github.amahteru.locationspoofer.viewmodel.UpdateViewModel
@@ -232,10 +231,10 @@ fun MainScaffoldScreen(
             targetState = subScreens.toList(),
             transitionSpec = {
                 cover(
-                    fadeIn(AppMotion.pageEnter()) +
-                        slideInHorizontally(AppMotion.pageEnter()) { it / 10 },
-                    fadeOut(AppMotion.pageExit()) +
-                        slideOutHorizontally(AppMotion.pageExit()) { it / 10 },
+                    fadeIn(motionScheme.slowEffectsSpec()) +
+                        slideInHorizontally(motionScheme.slowSpatialSpec()) { it / 10 },
+                    fadeOut(motionScheme.slowEffectsSpec()) +
+                        slideOutHorizontally(motionScheme.slowSpatialSpec()) { it / 10 },
                     initialState.size,
                     targetState.size,
                 )
