@@ -158,6 +158,7 @@ private fun PinnedLocationChip(name: String, onClear: () -> Unit) {
                 modifier = Modifier.size(InputChipDefaults.IconSize),
             )
         },
+        shapes = InputChipDefaults.shapes(),
     )
 }
 
