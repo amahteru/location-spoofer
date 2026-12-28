@@ -91,7 +91,6 @@ fun MapEngineSettingsScreen(
                 SwitchItem(
                     shapes = shapes,
                     title = stringResource(R.string.keep_last_map_position_title),
-                    summary = stringResource(R.string.keep_last_map_position_desc),
                     icon = Icons.Rounded.PinDrop,
                     checked = uiState.keepLastMapPosition,
                     onCheckedChange = { viewModel.setKeepLastMapPosition(it) },

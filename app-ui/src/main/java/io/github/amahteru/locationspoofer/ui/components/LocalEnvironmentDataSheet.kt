@@ -122,7 +122,6 @@ fun LocalEnvironmentDataSheet(
                     EmptyState(
                         icon = Icons.Rounded.Storage,
                         title = stringResource(R.string.no_data_collected),
-                        description = stringResource(R.string.scan_or_import_hint),
                         action = {
                             AppButton(
                                 stringResource(R.string.import_data),

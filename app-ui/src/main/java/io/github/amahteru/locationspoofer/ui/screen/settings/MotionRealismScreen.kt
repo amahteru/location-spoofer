@@ -46,7 +46,6 @@ fun MotionRealismScreen(viewModel: MainViewModel, uiState: AppState, onClose: ()
                     SectionBlockHeader(
                         Icons.Rounded.Shuffle,
                         stringResource(R.string.realism_level_title),
-                        stringResource(R.string.realism_level_desc),
                     )
                     ChoiceRow(
                         options = REALISM_LEVELS,
@@ -62,7 +61,6 @@ fun MotionRealismScreen(viewModel: MainViewModel, uiState: AppState, onClose: ()
                     SectionBlockHeader(
                         Icons.Rounded.Speed,
                         stringResource(R.string.speed_fluctuation_title),
-                        stringResource(R.string.speed_fluctuation_desc),
                     )
                     SpeedFluctuationSlider(uiState.speedFluctuationPct) {
                         viewModel.setSpeedFluctuationPct(it)
@@ -73,7 +71,6 @@ fun MotionRealismScreen(viewModel: MainViewModel, uiState: AppState, onClose: ()
                 SwitchItem(
                     shapes = shapes,
                     title = stringResource(R.string.step_simulation_title),
-                    summary = stringResource(R.string.step_simulation_desc),
                     icon = Icons.AutoMirrored.Rounded.DirectionsWalk,
                     checked = uiState.stepSimulationEnabled,
                     onCheckedChange = { viewModel.setStepSimulationEnabled(it) },

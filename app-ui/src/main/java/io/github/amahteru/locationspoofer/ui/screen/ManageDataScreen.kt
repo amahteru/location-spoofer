@@ -131,7 +131,6 @@ fun ManageDataScreen(
                         EmptyState(
                             icon = Icons.Rounded.Storage,
                             title = stringResource(R.string.no_data_collected),
-                            description = stringResource(R.string.manage_data_empty_desc),
                         )
                     }
 

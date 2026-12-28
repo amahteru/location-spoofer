@@ -175,7 +175,6 @@ fun SavedLocationsList(
             EmptyState(
                 icon = Icons.Rounded.StarOutline,
                 title = stringResource(R.string.no_saved_locations),
-                description = stringResource(R.string.map_save_location_hint),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         } else {

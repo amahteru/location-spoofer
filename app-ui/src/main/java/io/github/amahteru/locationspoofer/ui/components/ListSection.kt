@@ -84,7 +84,6 @@ fun SwitchItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     icon: ImageVector? = null,
-    summary: String? = null,
 ) {
     SegmentedListItem(
         checked = checked,
@@ -92,7 +91,6 @@ fun SwitchItem(
         shapes = shapes.copy(selectedShape = shapes.shape),
         modifier = Modifier.semantics { role = Role.Switch },
         leadingContent = icon?.let { { ShapeBadge(it) } },
-        supportingContent = summary?.let { { Text(it) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         colors = AppDefaults.listItemColors(),
     ) {
@@ -138,21 +136,12 @@ fun SectionBlock(shapes: ListItemShapes, content: @Composable ColumnScope.() -> 
 }
 
 @Composable
-fun SectionBlockHeader(icon: ImageVector, title: String, summary: String? = null) {
+fun SectionBlockHeader(icon: ImageVector, title: String) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ShapeBadge(icon)
-        Column {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (summary != null) {
-                Text(
-                    summary,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        Text(title, style = MaterialTheme.typography.bodyLarge)
     }
 }

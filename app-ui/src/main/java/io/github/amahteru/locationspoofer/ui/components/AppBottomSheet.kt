@@ -105,7 +105,6 @@ fun EmptyState(
     icon: ImageVector,
     title: String,
     modifier: Modifier = Modifier,
-    description: String? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
     Column(
@@ -122,14 +121,6 @@ fun EmptyState(
             style = MaterialTheme.typography.titleMediumEmphasized,
             textAlign = TextAlign.Center,
         )
-        if (description != null) {
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
         if (action != null) {
             Spacer(Modifier.height(AppSpacing.sm))
             action()

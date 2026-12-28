@@ -36,7 +36,6 @@ fun RootDiagnosticsScreen(
                     shapes = shapes,
                     icon = Icons.Rounded.VerifiedUser,
                     title = stringResource(R.string.test_root_setup_title),
-                    summary = stringResource(R.string.test_root_setup_desc),
                     running = uiState.isTestingRootSetup,
                     onRun = { viewModel.testRootSetup() },
                 )
@@ -46,7 +45,6 @@ fun RootDiagnosticsScreen(
                     shapes = shapes,
                     icon = Icons.Rounded.RestartAlt,
                     title = stringResource(R.string.restart_hooked_apps_title),
-                    summary = stringResource(R.string.restart_hooked_apps_desc),
                     running = uiState.isRestartingHookedApps,
                     onRun = { viewModel.requestRestartHookedApps() },
                 )
@@ -78,14 +76,12 @@ private fun RunnableItem(
     shapes: ListItemShapes,
     icon: ImageVector,
     title: String,
-    summary: String,
     running: Boolean,
     onRun: () -> Unit,
 ) {
     NavigationItem(
         shapes = shapes,
         title = title,
-        summary = summary,
         onClick = { if (!running) onRun() },
         trailing = {
             Crossfade(running, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) {

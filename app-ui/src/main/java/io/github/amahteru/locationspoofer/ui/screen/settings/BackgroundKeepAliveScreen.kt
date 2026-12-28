@@ -34,7 +34,6 @@ fun BackgroundKeepAliveScreen(onClose: () -> Unit) {
                 NavigationItem(
                     shapes = shapes,
                     title = stringResource(R.string.ignore_battery_optimizations_title),
-                    summary = stringResource(R.string.ignore_battery_optimizations_desc),
                     onClick = {
                         open(
                             R.string.open_battery_opt_failed,
@@ -52,7 +51,6 @@ fun BackgroundKeepAliveScreen(onClose: () -> Unit) {
                 NavigationItem(
                     shapes = shapes,
                     title = stringResource(R.string.app_info_settings_title),
-                    summary = stringResource(R.string.app_info_settings_desc),
                     onClick = {
                         open(
                             R.string.open_app_info_failed,

@@ -324,7 +324,6 @@ fun SavedRoutesList(
             EmptyState(
                 icon = Icons.Rounded.Route,
                 title = stringResource(R.string.no_saved_routes),
-                description = stringResource(R.string.add_points_save_hint),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         } else {
