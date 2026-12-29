@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.amahteru.locationspoofer.data.model.AppState
 import io.github.amahteru.locationspoofer.data.model.RoutePlanStage
@@ -115,7 +116,7 @@ fun MainScaffoldScreen(
         selectedTab = BottomTab.Location
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             snackbarHost = {
@@ -229,12 +230,17 @@ fun MainScaffoldScreen(
         BackHandler(enabled = currentSubScreen != MainSubScreen.None, onBack = closeSubScreen)
         AnimatedContent(
             targetState = subScreens.toList(),
+            modifier =
+                Modifier.zIndex(if (currentSubScreen == MainSubScreen.None) -1f else 0f)
+                    .renderInSharedTransitionScopeOverlay {
+                        currentSubScreen == MainSubScreen.None
+                    },
             transitionSpec = {
                 cover(
                     fadeIn(motionScheme.slowEffectsSpec()) +
                         slideInHorizontally(motionScheme.slowSpatialSpec()) { it / 10 },
                     fadeOut(motionScheme.slowEffectsSpec()) +
-                        slideOutHorizontally(motionScheme.defaultEffectsSpec()) { it / 10 },
+                        slideOutHorizontally(motionScheme.slowSpatialSpec()) { it / 10 },
                     initialState.size,
                     targetState.size,
                 )
