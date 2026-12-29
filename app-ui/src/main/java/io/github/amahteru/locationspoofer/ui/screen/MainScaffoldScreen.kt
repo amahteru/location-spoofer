@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -229,12 +230,15 @@ fun MainScaffoldScreen(
         BackHandler(enabled = currentSubScreen != MainSubScreen.None, onBack = closeSubScreen)
         AnimatedContent(
             targetState = subScreens.toList(),
+            modifier =
+                if (currentSubScreen == MainSubScreen.None) Modifier.pointerInteropFilter { false }
+                else Modifier,
             transitionSpec = {
                 cover(
                     fadeIn(motionScheme.slowEffectsSpec()) +
                         slideInHorizontally(motionScheme.slowSpatialSpec()) { it / 10 },
                     fadeOut(motionScheme.slowEffectsSpec()) +
-                        slideOutHorizontally(motionScheme.defaultEffectsSpec()) { it / 10 },
+                        slideOutHorizontally(motionScheme.slowSpatialSpec()) { it / 10 },
                     initialState.size,
                     targetState.size,
                 )
